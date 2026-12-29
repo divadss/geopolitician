@@ -1178,7 +1178,8 @@ internal static partial class RegimeCalendar
                 };
                 var open = parameters.ReformRisk * openingRate *
                     (.32 + power.ReformPressure / 60 + g.Protest / 55 + .35 * input.Contagion);
-                var leader = country.Politics!.Parties.FirstOrDefault(p => p.Id == PoliticalMonth.IncumbentId(country));
+                var incumbent = PoliticalMonth.IncumbentId(country);
+                var leader = country.Politics!.Parties.FirstOrDefault(p => p.Id == incumbent);
                 var dominance = leader?.Support ?? 0;
                 // An established liberal system has more independent checks
                 // to lose. Even a consolidation that weakens some of them
@@ -1194,6 +1195,9 @@ internal static partial class RegimeCalendar
                 var erosion = parameters.ReformRisk * erosionRate *
                     Math.Clamp((102 - g.Resilience) / 55, .05, 1.6) *
                     (.5 + dominance / 80 + strain / 65 + Math.Max(0, 50 - (leader?.Program.Liberties ?? 50)) / 65);
+                var climate = InstitutionalPressure.Assess(country, g, power, leader, date, contested, strain);
+                open *= climate.Opening;
+                erosion *= climate.Consolidation;
                 if (country.Politics.Direction is { } agenda)
                 {
                     erosion = agenda.Veto || agenda.Recovery > .05 ? 0 : erosion + .023 * agenda.Pressure;

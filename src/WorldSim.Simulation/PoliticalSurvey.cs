@@ -87,7 +87,25 @@ internal sealed partial class PoliticalMonth
         // Voters judge current economic outcomes against their recent experience.
         // Long incumbencies raise expectations even during prosperous months.
         var normal = 53 + .46 * (memory - 53) + .25 * (power.Approval - 53);
-        var fatigue = Math.Min(8, (Previous?.Pact.Months ?? 0) * .16);
+        var fatigue = Previous?.Pact is { } term && term.Term == state.GovernmentTerm
+            ? Math.Min(8, term.Months * .16) : 0;
+        var contestable = false;
+        for (var i = 0; incumbent != null && i < parties.Count; i++)
+            if (!governing[i] && parties[i].Admitted && parties[i].Id != "civic-bloc")
+            {
+                contestable = true;
+                break;
+            }
+        var tenure = Incumbency.Fatigue(state, power, date, incumbent?.Id, contestable);
+        // Evaluate the lead party once per survey. A new
+        // junior partner did not govern through earlier terms.
+        var standing = new double[parties.Count];
+        for (var i = 0; i < parties.Count; i++)
+        {
+            var p = parties[i];
+            var accountability = p.Id == incumbent?.Id ? 1 : governing[i] || !p.Admitted ? 0 : opposition;
+            standing[i] = .15 * (p.Organization!.Reputation - 50) - tenure * accountability;
+        }
         // A shared campaign reaches the floating electorate across regions.
         // Keep its draw stable throughout a contest, including across New Year.
         var contest = state.NextElection;
@@ -259,7 +277,7 @@ internal sealed partial class PoliticalMonth
                 {
                     var p = parties[i];
                     var a = p.Organization!;
-                    var performance = (governing[i] ? 1 : opposition) * change + .15 * (a.Reputation - 50);
+                    var performance = (governing[i] ? 1 : opposition) * change + standing[i];
                     var (localBase, home, share) = pressure[i];
                     var influence = localBase + (a.Character == "Protest" ? protest : 0) + home;
                     var priority = issue switch
