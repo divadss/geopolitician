@@ -39,6 +39,20 @@ public sealed class InputSecurityTests
     }
 
     [Fact]
+    public void AStandbyBidKeepsTheEarnedPartOfEachExistingAllocation()
+    {
+        const double normal = 1d / 3;
+        const double widened = 1d / 4;
+        double Share(SupplyContract? prior) => InputSecurity.RetainedShare(prior, normal, widened);
+        Assert.Equal(widened, Share(null));
+        Assert.Equal(widened, Share(Supply("new", 0, 0)));
+        Assert.Equal(widened, Share(Supply("missed", 30, 0)));
+        Assert.Equal(normal, Share(Supply("old", 30, 30)));
+        Assert.Equal((normal + widened) / 2, Share(Supply("late", 30, 15)), 10);
+        Assert.Equal(normal, Share(Supply("rebate", 25, 25) with { ExportDiscountUsd = 5 }));
+    }
+
+    [Fact]
     public void AlternativeSourcesMustActuallyImproveFulfilmentAndDiscountsDoNotRemoveParts()
     {
         var discounted = Supply("discount", 90, 40) with { ExportDiscountUsd = 10 };
@@ -85,6 +99,21 @@ public sealed class InputSecurityTests
         Assert.Equal(0, InputSecurity.HiringLoss(Close(clearing, 100, 100, 0)));
         Assert.Equal(.06, InputSecurity.HiringLoss(shortage with { Pressure = 1 }));
         Assert.Equal(0, InputSecurity.HiringLoss(shortage with { DemandUsd = 0 }));
+    }
+
+    [Fact]
+    public void CurrencyKeptForEmergencyPurchasesFallsWithArrivalsAndReliableSupply()
+    {
+        var empty = Close(null, 0, 0, 0, reserve: 0);
+        Assert.Equal(0, InputSecurity.ImportBuffer(null, 100, 500));
+        Assert.Equal(0, InputSecurity.ImportBuffer(empty, 100, 0));
+        Assert.Equal(.25, InputSecurity.ImportBuffer(empty, 100, 10));
+        var committed = empty with { InTransitUsd = 30 };
+        var reliable = committed with { Reliability = 1 };
+        Assert.True(InputSecurity.ImportBuffer(committed, 100, 1500) < InputSecurity.ImportBuffer(empty, 100, 1500));
+        Assert.True(InputSecurity.ImportBuffer(reliable, 100, 1500) < InputSecurity.ImportBuffer(committed, 100, 1500));
+        var ready = reliable with { Days = reliable.TargetDays, UsedUsd = reliable.DemandUsd };
+        Assert.Equal(0, InputSecurity.ImportBuffer(ready, 100, 500));
     }
 
     [Fact]

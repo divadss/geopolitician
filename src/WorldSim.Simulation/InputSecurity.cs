@@ -94,6 +94,18 @@ internal static class InputSecurity
         return Math.Min(.25, (gap + exposed) / purchases);
     }
 
+    // When bills already paid for cannot be resold, a second purchase
+    // needs liquid currency. Deduct part of cargo under way from the stock
+    // gap. Only the unreliable share of orders risks a second payment.
+    internal static double ImportBuffer(InputStocks? store, double parts, double purchases)
+    {
+        if (purchases <= 0 || store == null || store.DemandUsd <= 0) return 0;
+        var gap = Math.Max(0, (store.TargetDays - store.Days) * store.DemandUsd / 30 - .5 * store.InTransitUsd);
+        var unfilled = Math.Max(0, store.DemandUsd - store.UsedUsd);
+        var exposed = (store.InTransitUsd + parts) * (1 - store.Reliability);
+        return Math.Min(.25, (gap + unfilled + exposed) / purchases);
+    }
+
     // Firms source interchangeable parts on the spot market while they
     // rebuild their core stocks. Use only a fraction of the uncovered need,
     // with an allowance for recent cargo already paid for and on the way.
@@ -125,6 +137,11 @@ internal static class InputSecurity
     internal static double Fulfilment(SupplyContract? prior) => prior is { OrderedUsd: > 0 }
         ? Unit((prior.DeliveredUsd + prior.ExportDiscountUsd) / (prior.OrderedUsd + prior.ExportDiscountUsd))
         : .85;
+
+    // Opening a standby slot must not dilute reliable suppliers by the same
+    // amount as those missing deliveries. Bids still compete for one budget.
+    internal static double RetainedShare(SupplyContract? prior, double regular, double expanded) =>
+        prior is { OrderedUsd: > 0 } ? expanded + Fulfilment(prior) * (regular - expanded) : expanded;
 
     // Only shift existing orders, at most the supplier's remaining expansion
     // margin. Goods already loaded cannot be transferred to another seller.
