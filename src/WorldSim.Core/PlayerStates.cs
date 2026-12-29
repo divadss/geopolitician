@@ -58,9 +58,20 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
     public int Milestone { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FoundingStory? Story { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PartitionReport? Partition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MonetaryTransition? Monetary { get; init; }
+}
+
+// Dated reactions are part of the founding record. Later elections and
+// changes of trading partners cannot rewrite what happened at the handover.
+public sealed record FoundingReaction(DateOnly On, string Text, int Capital, string? Party = null, string? Country = null);
+public sealed record FoundingStory(FoundingReaction? Local = null, FoundingReaction? Garrison = null, FoundingReaction? Trade = null)
+{
+    public int Capital => (Local?.Capital ?? 0) + (Garrison?.Capital ?? 0) + (Trade?.Capital ?? 0);
 }
 
 public sealed record MonetaryTransition(string Code, string Stage, DateOnly Reviewed, double BackingUsd = 0,

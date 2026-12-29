@@ -4,6 +4,56 @@ import { t } from '../observer/locale'
 // The simulation returns the reason attached to the live condition. Keep
 // unfamiliar messages readable if a newer server adds another condition.
 const english: Record<string, string> = {
+  'Obyvatelé předali místním úřadům žádost o zveřejnění pravidel předání správy.':
+    'Residents asked the local offices to publish the rules for the handover.',
+  'Místní organizace žádá civilní dohled nad posádkou a záruky pro opozici.':
+    'The local party organisation demanded civilian oversight of the garrison and safeguards for the opposition.',
+  'Místní organizace odmítla převod obecních pravomocí na ústřední úřady.':
+    'The local party organisation opposed transferring municipal powers to the central government.',
+  'Místní organizace podpořila zachování regionální samosprávy.':
+    'The local party organisation backed continued regional autonomy.',
+  'Místní organizace žádá záruky pro občany mimo státní církev.':
+    'The local party organisation sought guarantees for people outside the state religion.',
+  'Místní organizace požaduje zachování soukromých smluv při přechodu na státní řízení ekonomiky.':
+    'The local party organisation asked that private contracts be honoured as the economy comes under state control.',
+  'Místní organizace spojila podporu nové vlády s omezením pravomocí hlavy státu.':
+    'The local party organisation made its support conditional on limits to the powers of the head of state.',
+  'Místní organizace přijala výsledek hlasování a nabídla součinnost při předání úřadů.':
+    'The local party organisation accepted the ballot result and offered to help with the handover.',
+  'Místní organizace požádala o zastoupení ve výboru pro předání správy.':
+    'The local party organisation requested a seat on the handover committee.',
+  'V regionu nezůstala volná pozemní jednotka. Místní úřady převzaly přípravu ostrahy budov.':
+    'With no available ground unit in the region, local officials took charge of arranging security for public buildings.',
+  'Část posádky podpořila převrat. Zástupci důstojníků jednají o velení ostatním jednotkám.':
+    'Part of the garrison backed the coup. Officers opened negotiations over command of the other units.',
+  'Po přesunu jednotek se výbor pro převrat musel obejít bez části původně přislíbené podpory.':
+    'After troop movements, the coup committee lost some of its pledged support.',
+  'Kvůli nedoplatkům státní pokladny požádala posádka o záruky včasné výplaty žoldu.':
+    'With the treasury in arrears, the garrison sought guarantees of timely pay.',
+  'Posádka trvá na rozkazech původního velení. Předávací výbor jedná o odchodu jednotek.':
+    'The garrison insisted on orders from its original command. The handover committee opened talks on withdrawal.',
+  'Posádka si vyžádala pravidla pro odvedence s bydlištěm za novou hranicí.':
+    'The garrison requested guidance on conscripts living across the new border.',
+  'Obě správy se s posádkou dohodly na společné inventuře zařízení.':
+    'The two administrations and the garrison agreed on a joint inventory of facilities.',
+  'Velení ověřuje, které jednotky přijmou přísahu nové vládě.':
+    'Command began checking which units would swear allegiance to the new government.',
+  'Po výpadcích dodávek požádaly obchodní firmy o zajištění plateb před další expedicí.':
+    'After supply disruptions, trading firms requested payment guarantees before further shipments.',
+  'Obchodní firmy požádaly o potvrzení měny pro vypořádání starších faktur.':
+    'Trading firms requested confirmation of the currency for outstanding invoices.',
+  'Dopravci požádali o průjezd novou hranicí. Bez dohody nelze počítat s volným tranzitem.':
+    'Carriers requested border access. Free transit requires an agreement.',
+  'Dopravci využili dohodu o tranzitu k přípravě přepravních dokladů.':
+    'Carriers used the transit agreement to prepare freight documents.',
+  'Dodavatelé žádají jednotné celní doklady pro příští dodávky do regionu.':
+    'Suppliers called for consistent customs documents for deliveries to the region.',
+  'Odběratelé si vyžádali potvrzení původu zboží z nového státu.':
+    'Buyers requested proof of origin for goods from the new state.',
+  'Přístavní správa zveřejnila pravidla odbavení pro místní přepravce.':
+    'The port authority published clearance rules for local carriers.',
+  'Místní úřady otevřely registraci podniků podle nových pravidel.':
+    'Local offices opened business registration under the new rules.',
   'Tento zákon už nelze podepsat ani vrátit.': 'This bill can no longer be signed or returned.',
   'Nabídka už není platná pro tento úřad.': 'The current office can no longer respond to this proposal.',
   'Založení strany vyžaduje patnáct bodů politického kapitálu.': 'Registration requires 15 points of political capital.',

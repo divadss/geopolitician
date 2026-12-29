@@ -88,7 +88,10 @@ export type DebtHandover = {
     consent: boolean | null; reason?: string | null; principalPaid: number; interestPaid: number; writtenOff: number
     revaluation: number; viaPredecessor: number; advances: number; overdue: number }[]
 }
+type Reaction = { on: string; text: string; capital: number; party?: string | null; country?: string | null }
+export type Story = { local?: Reaction | null; garrison?: Reaction | null; trade?: Reaction | null }
 export type State = {
+  story?: Story | null
   debtHandover?: DebtHandover | null
   pensionSettlement?: PensionSettlement | null
   nameHidden: boolean; flagHidden: boolean
@@ -176,7 +179,7 @@ export type Cabinet = {
   } | null
 }
 export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
-  available: boolean; claim: Claim | null; cabinet: Cabinet | null }
+  available: boolean; story?: Story | null; claim: Claim | null; cabinet: Cabinet | null }
 export type Decision = { action: string; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }
