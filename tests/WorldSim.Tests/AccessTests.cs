@@ -56,7 +56,10 @@ public sealed class AccessTests
                 f.Id.StartsWith("historical-net", StringComparison.Ordinal) && f.Moved > 0);
             visits += world.Tourism!.Flows.Where(f => f.CrossBorder && regions.Contains(f.FromRegionId))
                 .Sum(f => f.OvernightTrips + f.DayTrips);
-            Assert.Equal(world.Regions.Sum(r => r.Accounts!.Food!.AidSent), world.Regions.Sum(r => r.Accounts!.Food!.AidReceived), 6);
+            static double InTransit(WorldState state) => (state.CivilTransport?.Maritime?.Afloat ?? [])
+                .Where(b => b.Order.Relief && b.Order.Traffic == "food").Sum(b => b.Quantity);
+            Assert.Equal(InTransit(previous) + world.Regions.Sum(r => r.Accounts!.Food!.AidSent),
+                world.Regions.Sum(r => r.Accounts!.Food!.AidReceived) + InTransit(world), 6);
             foreach (var (before, after) in previous.Regions.Zip(world.Regions).Where(pair => regions.Contains(pair.First.Id)))
             {
                 var food = after.Accounts!.Food!;

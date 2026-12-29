@@ -87,7 +87,8 @@ internal sealed class CivilTransportNetwork
                 _ => 0
             };
             var contractedEnergy = traffic == TerminalTraffic.Energy ? scenario.EnergyLinks[route].MonthlyUnits : 0;
-            groups[(int)traffic].Add(new(route, from, to, connection, price, contractedEnergy));
+            groups[(int)traffic].Add(new(route, from, to, connection, price, contractedEnergy, Order:
+                new(connection.Traffic, owners[origin.RegionId], owners[destination.RegionId], destination.RegionId)));
         }
         // The food contract may start inland. Its sea leg uses two actual
         // terminals and shares their limits with all other food contracts.
@@ -105,7 +106,7 @@ internal sealed class CivilTransportNetwork
                     continue;
                 }
                 group.Add(new(index, from, to, new("food", origin, destination), food.ReferencePriceUsd, 0,
-                    link.ToRegionId));
+                    link.ToRegionId, new("food", owners[link.FromRegionId], owners[link.ToRegionId], link.ToRegionId)));
             }
         }
         _bindings = [.. groups.Select(group => group.ToArray())];
@@ -117,7 +118,7 @@ internal sealed class CivilTransportNetwork
             ? _definition.Disruption : null, conflict, investment, effects);
 
     private readonly record struct Binding(int Route, int From, int To, TerminalConnection Connection,
-        double ReferencePriceMillionsUsd, double ContractedEnergy, string? InlandBuyer = null);
+        double ReferencePriceMillionsUsd, double ContractedEnergy, string? InlandBuyer = null, CargoOrder? Order = null);
     private readonly record struct CapacityLoss(double LostShare, double EquivalentDelayDays, string? CauseId, bool Conflict = false);
 
     internal sealed class TerminalMonth
@@ -133,6 +134,7 @@ internal sealed class CivilTransportNetwork
         private readonly double[,] _handled;
         private readonly PublicInvestmentModel.Month? _investment;
         private Dictionary<string, double>? _militaryDemand;
+        private Dictionary<string, double>? _portWorks;
         private readonly ImmutableDictionary<string, RegionalEffect>? _effects;
 
         public TerminalMonth(CivilTransportNetwork network, DateOnly month, TerminalDisruption? disruption,
@@ -172,9 +174,17 @@ internal sealed class CivilTransportNetwork
         private int _foodStart;
         private int _reserveRound;
 
+        internal double OpeningFood(string region) =>
+            (_beforeFood ?? Shipping)?.Transit("food", region).Landed(0) ?? 0;
+
+        internal double FoodReceipts(string region, double orders, bool record) =>
+            (record ? Shipping : _comparisonFood ?? Shipping)?.Transit("food", region).Landed(orders) ?? orders;
+
         public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards)
         {
             var owners = ArmyFormations.RegionOwners(scenario);
+            _portWorks = world.Regions.Where(r => r.Transport?.PortImprovement > 0)
+                .ToDictionary(r => r.Id, r => r.Transport!.PortImprovement / 100);
             var shares = (world.Security?.Defense ?? []).Where(f => f.Sustainment != null)
                 .ToDictionary(f => f.CountryId, f => Math.Min(.24, .12 * f.Sustainment!.TransportLoad +
                     .08 * (1 - f.Sustainment.FuelCoverage) + .04 * f.Sustainment.Conversion));
@@ -182,7 +192,9 @@ internal sealed class CivilTransportNetwork
                 t => owners.TryGetValue(t.RegionId, out var owner) ? shares.GetValueOrDefault(owner) : 0);
             var capacity = _network._definition.Terminals.Select((t, i) => (t.Id, Share: 1 - _losses[i].LostShare))
                 .ToDictionary(p => p.Id, p => p.Share);
-            Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id));
+            var food = _network._definition.Terminals.Select((t, i) => (t.Id, Space: Available(i, TerminalTraffic.Food, true)))
+                .ToDictionary(p => p.Id, p => p.Space);
+            Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id), foodCapacity: food);
         }
 
         private double[] FoodHandling(double[] delivered)
@@ -218,8 +230,18 @@ internal sealed class CivilTransportNetwork
             return sea;
         }
 
+        // Donations use the same physical units and capacity as paid food.
+        // Keep their beneficiary and delivery separate from market purchases.
+        public (double Sent, double Landed) Relief(int route, string region, double[] requested, double[] handled,
+            IReadOnlyList<(string Region, double Share)>? recipients = null)
+        {
+            var relief = new FreightManifest.ReliefDelivery(region, recipients);
+            var sent = Settle(TerminalTraffic.Food, requested, priorFood: handled, relief: relief)[route];
+            return (sent, Math.Clamp(sent - relief.Pending, 0, sent));
+        }
+
         public double[] Settle(TerminalTraffic traffic, double[] requested, bool record = true,
-            double[]? priorFood = null)
+            double[]? priorFood = null, FreightManifest.ReliefDelivery? relief = null)
         {
             var bindings = _network._bindings[(int)traffic];
             if (traffic == TerminalTraffic.Food && _network._unreachableFood.Count > 0)
@@ -247,7 +269,7 @@ internal sealed class CivilTransportNetwork
                     foreach (var binding in bindings)
                         delivered[binding.Route] = comparison.Primary(binding.Connection.FromTerminalId,
                             binding.Connection.ToTerminalId, binding.Connection.Traffic, delivered[binding.Route],
-                            binding.ReferencePriceMillionsUsd);
+                            binding.ReferencePriceMillionsUsd, binding.Order);
                 }
             }
             if (!record) return delivered;
@@ -293,7 +315,9 @@ internal sealed class CivilTransportNetwork
                 if (Shipping != null && traffic != TerminalTraffic.Passengers && (traffic != TerminalTraffic.Energy || !_network._physicalFuel))
                 {
                     amount = Shipping.Primary(binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
-                        binding.Connection.Traffic, amount, binding.ReferencePriceMillionsUsd);
+                        binding.Connection.Traffic, amount, binding.ReferencePriceMillionsUsd,
+                        relief != null && binding.Order is { } order
+                            ? order with { Relief = true, Region = relief.Region } : binding.Order, relief);
                     delivered[binding.Route] = amount;
                 }
                 _handled[binding.From, ordinal] += amount;
@@ -385,11 +409,14 @@ internal sealed class CivilTransportNetwork
             }
         }
 
+        private double PriorFood(int i) => Shipping?.PriorFood(_network._definition.Terminals[i].Id) ?? 0;
+
         public CivilTransportState Finish() => new(
             [.. _network._definition.Terminals.Select((terminal, index) => new TerminalActivity(terminal.Id,
                 new(Available(index, TerminalTraffic.Passengers, true), Available(index, TerminalTraffic.Energy, true),
                     Available(index, TerminalTraffic.Food, true)),
-                new(_handled[index, 0], _handled[index, 1], _handled[index, 2]),
+                new(_handled[index, 0], _handled[index, 1], Math.Max(0, _handled[index, 2] +
+                    PriorFood(index) - (Shipping?.PendingFood(terminal.Id) ?? 0))),
                 _losses[index].CauseId))],
             _movements.ToImmutable(), Shipping?.Finish());
 
@@ -404,6 +431,8 @@ internal sealed class CivilTransportNetwork
             var terminalCount = _network._definition.Terminals.Length;
             var demand = new double[terminalCount];
             var used = prior == null ? null : FoodHandling(prior);
+            // This allocates new contract space. Actual quay work, including
+            // earlier arrivals, is separately limited at loading and discharge.
             double Free(int index) => Math.Max(0, Available(index, traffic, restricted) - (used?[index] ?? 0));
             foreach (var binding in bindings)
             {
@@ -501,6 +530,8 @@ internal sealed class CivilTransportNetwork
                 _ => PublicCapacityKind.Food
             };
             var capacity = terminal.CapacityFor(kind) + (_investment?.AddedCapacity(terminal.Id, kind) ?? 0);
+            if (traffic != TerminalTraffic.Passengers && terminal.Mode == "port")
+                capacity *= 1 + (_portWorks?.GetValueOrDefault(terminal.RegionId) ?? 0);
             if (traffic == TerminalTraffic.Food)
                 capacity *= _effects?.GetValueOrDefault(terminal.RegionId)?.PortFood?.GetValueOrDefault(terminal.Id, 1) ?? 1;
             capacity *= _investment?.Condition(terminal.Id, kind) ?? 1;

@@ -114,6 +114,17 @@ internal sealed class PublicInvestmentModel
                 }
             }
 
+        // Use persistent queues and throughput in the previous settled
+        // ledger. An isolated closure does not justify a new terminal.
+        var congestion = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var p in world.CivilTransport?.Maritime?.Ports ?? [])
+        {
+            if (p.CongestedMonths < 3 || p.Capacity <= 0 || !_terminals.TryGetValue(p.TerminalId, out var port) ||
+                port.SmallLanding) continue;
+            var strain = Math.Clamp((p.Handled + p.Waiting) / p.Capacity - .85, 0, 1);
+            congestion[port.RegionId] = Math.Max(congestion.GetValueOrDefault(port.RegionId),
+                strain * Math.Min(1, p.CongestedMonths / 6d));
+        }
         var assetsByCountry = _assets.ToLookup(asset => owners[asset.RegionIndex]);
         for (var country = 0; country < _byCountry.Length; country++)
         {
@@ -173,7 +184,8 @@ internal sealed class PublicInvestmentModel
             var works = !_regionalTransport ? null : TransportConstruction.Plan(world, domesticRegions, _regionCurrencies, month,
                 remainingUsd * .25 * transportPriority, canStart, _seed,
                 budget.CompactGrants > 0 ? government.PublicAccounts?.Compact?.Road : null,
-                IslandEconomy.For(government.Id) != null, renewals?.GetValueOrDefault(government.Id));
+                IslandEconomy.For(government.Id) != null, renewals?.GetValueOrDefault(government.Id), congestion,
+                government.Development?.Stocks?.Pressure ?? 0);
             if (works != null)
             {
                 transport.Add(works.Region, works);

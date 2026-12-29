@@ -10,9 +10,25 @@ internal sealed class PowerConstruction
     internal const int TrainMonths = 10;
     internal const int ProgrammeMonths = 4 * TrainMonths;
     internal readonly Dictionary<string, double> GasAdditions = [];
-    internal readonly List<(string Country, int Index, int Duration)> Plants = [];
+    private readonly List<(string Country, int Index, int Duration, double Work)> Plants = [];
     internal readonly List<(string Country, int Index, double Addition)> Grids = [];
     internal readonly List<(string A, string B, int Carrier, double Cost, double Expansion)> Lines = [];
+
+    // The equipment available at the last close limits work that can be put
+    // out to tender. The same fraction goes into the order and the physical
+    // schedule, so a partially funded month is never charged twice.
+    internal double SchedulePlant(string country, int index, int duration, double progress, double monthlyCost,
+        double inputs)
+    {
+        // Civil works and final checks continue independently. Contractors
+        // can use the on-site buffer for small shortfalls during installation.
+        var fitting = progress >= .4 * duration && progress < .8 * duration;
+        var delay = fitting ? Math.Max(0, .85 - Math.Clamp(inputs, 0, 1)) : 0;
+        var work = Math.Min(1 - delay, Math.Max(0, duration - progress));
+        if (work <= 0) return 0;
+        Plants.Add((country, index, duration, work));
+        return monthlyCost * work;
+    }
 
     internal void Settle(PowerSystem power, Func<PowerGrid, double>? investmentUsd = null)
     {
@@ -36,11 +52,11 @@ internal sealed class PowerConstruction
             shares[country] = order <= 0 ? 0 : Math.Clamp(payment / order, 0, 1);
             paid[country] = order * shares[country];
         }
-        foreach (var (country, index, duration) in Plants)
+        foreach (var (country, index, duration, work) in Plants)
         {
             var plants = power.Countries[country].Plants;
             var plant = plants[index];
-            var progress = plant.Progress + Math.Min(1, duration - plant.Progress) * shares[country];
+            var progress = plant.Progress + work * shares[country];
             if (progress < duration - 1e-9)
             {
                 plants[index] = plant with { Progress = progress };

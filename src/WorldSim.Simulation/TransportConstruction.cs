@@ -6,7 +6,8 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
 {
     internal static TransportConstruction? Plan(WorldState world, int[] domestic, int[] currencies, DateOnly month,
         double limitUsd, bool canStart, int seed, GrantRoad? compactRoad = null, bool island = false,
-        (string Region, double Target)? railPriority = null)
+        (string Region, double Target)? railPriority = null,
+        IReadOnlyDictionary<string, double>? portCongestion = null, double supplyPressure = 0)
     {
         if (limitUsd <= 0) return null;
         var best = 0d;
@@ -35,6 +36,14 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
             var annualUsd = 12 * r.NominalOutput / world.Currencies[currencies[i]].UnitsPerDollar;
             var road = a.CarKm + a.RoadTonneKm * 1.6;
             var rail = a.RailTonneKm * 3 + a.RoadTonneKm * 1.3 + .24 * a.CarKm;
+            // Congested seaports compete with the same region's road and rail
+            // projects for the existing appropriation. Inland buyers improve
+            // their freight connections under sustained supply pressure.
+            var port = portCongestion?.GetValueOrDefault(r.Id) ?? 0;
+            if (port > 0) Consider("cargoPort", (road + rail) * (1 + supplyPressure) * port * 2,
+                n.PortImprovement, .005, 30);
+            rail *= 1 + .6 * supplyPressure;
+            road += .4 * supplyPressure * a.RoadTonneKm;
             Consider("motorwayAccess", road, n.MotorwayAccess, .008, 42);
             if (n.RailAccess > 0 || !island) Consider("railAccess", rail, n.RailAccess, .007, 48);
             Consider("motorwayQuality", road * n.MotorwayAccess / 100, n.MotorwayQuality, .003, 24);
@@ -99,6 +108,7 @@ internal sealed record TransportConstruction(int Region, TransportProject Projec
                 RailQuality = network.RailAccess == 0 ? 55 : network.RailQuality
             },
             "motorwayQuality" => network with { MotorwayQuality = Math.Min(100, network.MotorwayQuality + 9) },
+            "cargoPort" => network with { PortImprovement = Math.Min(100, network.PortImprovement + 12) },
             "waterway" => network with { WaterwayImprovement = Math.Min(100, network.WaterwayImprovement + 15) },
             "railQuality" => network with { RailQuality = Math.Min(100, network.RailQuality + 9) },
             _ => throw new InvalidOperationException(Project.Kind)

@@ -65,7 +65,8 @@ public sealed partial class WorldEngine
     }
 
     private WorldState CloseDevelopment(WorldState result, int[][]? moved, HashSet<TradeContact> contacts,
-        IndustrialTradeSettlement[]? supplies, ImmutableArray<CurrencyState> openingRates, MigrationProfile[]? profiles)
+        IndustrialTradeSettlement[]? supplies, ImmutableArray<CurrencyState> openingRates, MigrationProfile[]? profiles,
+        List<SupplyContract>[]? contracts)
     {
         var date = result.Date;
         var countries = result.Countries.ToBuilder();
@@ -123,6 +124,8 @@ public sealed partial class WorldEngine
         foreach (var flow in result.FoodMarket?.Flows ?? [])
             Record(_regionIndex[flow.FromRegionId], _regionIndex[flow.ToRegionId], "Food security", flow.Delivered);
         var imports = deliveries.ToLookup(item => item.Key.Buyer);
+        var afloat = (result.CivilTransport?.Maritime?.Afloat ?? []).Where(b => b.Order.Traffic == "industry")
+            .ToLookup(b => b.Order.Buyer);
         var triggers = result.Events.Where(e => e.Type.Contains("harvest") || e.Type.Contains("energy") || e.Type.Contains("food"))
             .ToLookup(e => e.CountryId);
 
@@ -271,8 +274,15 @@ public sealed partial class WorldEngine
             if (achieved.Length > count)
                 Publish("technology_milestone", achieved[^1].Name, "Funded research and investment enabled nationwide adoption.");
 
-            // Ten percent of contracted capacity is available to rebuild the input buffer.
-            var (coverage, reserve) = DevelopmentModel.Supply(old?.InputReserve ?? 0.5, orders * 0.9, delivered);
+            // The input stock is carried at the original merchandise value.
+            // A price change or a smaller order cannot create additional cargo.
+            var stocks = supplies == null || contracts == null ? null : InputSecurity.Close(old?.Stocks,
+                old?.InputReserve ?? .5, date.DayNumber - date.AddMonths(-1).DayNumber, orders, delivered,
+                afloat[country.Id].Sum(b => b.ValueUsd), nominal, contracts[index],
+                country.Institutions?.HasState == true, country.EconomyReport?.Funding?.Stress ?? 0);
+            var (coverage, reserve) = stocks is { DemandUsd: > 0 }
+                ? (Math.Min(1, stocks.UsedUsd / stocks.DemandUsd), stocks.ClosingUsd / stocks.DemandUsd)
+                : DevelopmentModel.Supply(old?.InputReserve ?? .5, orders * .9, delivered);
             if ((old?.InputCoverage < 0.9) != (coverage < 0.9))
                 Publish("supply_chain", coverage < 0.9 ? "Industrial inputs disrupted" : "Input deliveries stabilize",
                     FormattableString.Invariant($"Imports and reserves covered {coverage:P1} of industrial input needs."));
@@ -507,7 +517,8 @@ public sealed partial class WorldEngine
             {
                 GovernmentSupport = observation.Support,
                 Development = new(observation, ages,
-                policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality, rural)
+                    policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality, rural)
+                { Stocks = stocks }
             };
 
             void Publish(string type, string title, string reason, string? cause = null, string? partner = null) =>

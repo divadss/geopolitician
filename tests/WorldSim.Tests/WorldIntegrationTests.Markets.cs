@@ -72,6 +72,44 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Theory]
+    [InlineData("CZE")]
+    [InlineData("KOR")]
+    public void PowerProjectsPayOnlyForDeliverableWorkAndResumeAfterPartsArrive(string id)
+    {
+        var original = February.Value.Power!.Countries[id];
+        var plant = original.Plants[0] with { Building = 2, Progress = 15 };
+        var grid = original.Regions[0] with { Demand = 1 };
+        PowerAccount Close(GeneratorFleet fleet, double coverage, double paid)
+        {
+            var construction = new PowerConstruction();
+            var invoice = construction.SchedulePlant(id, 0, 30, fleet.Progress, 100, coverage);
+            var account = original with { Plants = [fleet], Regions = [grid], Demand = 1, InvestmentUsd = invoice };
+            var system = new PowerSystem(Scenario.Start, new() { [id] = account }, []);
+            construction.Settle(system, _ => paid / PowerConstruction.InvestmentLimit);
+            return system.Countries[id];
+        }
+
+        Assert.Equal(1, Close(plant with { Progress = 0 }, 0, 100).Plants[0].Progress);
+        Assert.Equal(28, Close(plant with { Progress = 27 }, 0, 100).Plants[0].Progress);
+        var normal = Close(plant, 1, 100);
+        Assert.Equal(16, normal.Plants[0].Progress);
+        Assert.Equal(100, normal.InvestmentUsd, 7);
+        var delayed = Close(plant, .35, 100);
+        Assert.InRange(delayed.Plants[0].Progress, 15 + 1e-8, 16 - 1e-8);
+        Assert.Equal(plant.Capacity, delayed.Plants[0].Capacity);
+        Assert.Equal(100 * (delayed.Plants[0].Progress - 15), delayed.InvestmentUsd, 7);
+        var partial = Close(plant, .35, delayed.InvestmentUsd / 2);
+        Assert.Equal((15 + delayed.Plants[0].Progress) / 2, partial.Plants[0].Progress, 7);
+        Assert.Equal(delayed.InvestmentUsd / 2, partial.InvestmentUsd, 7);
+        var restored = Close(partial.Plants[0], 1, 100);
+        Assert.Equal(partial.Plants[0].Progress + 1, restored.Plants[0].Progress, 7);
+        var final = Close(plant with { Progress = 29.8 }, 1, 100);
+        Assert.Equal(20, final.InvestmentUsd, 7);
+        Assert.Equal(plant.Capacity + 2, final.Plants[0].Capacity, 7);
+        Assert.Equal(0, final.Plants[0].Building + final.Plants[0].Progress);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(.5)]
     [InlineData(1)]
@@ -91,7 +129,7 @@ public sealed partial class WorldIntegrationTests
         };
         var power = new PowerSystem(Scenario.Start, new() { ["A"] = Book("A"), ["B"] = Book("B") }, []);
         var work = new PowerConstruction();
-        work.Plants.Add(("A", 0, 30));
+        Assert.Equal(24, work.SchedulePlant("A", 0, 30, plant.Progress, 24, 1));
         work.Grids.Add(("A", 0, 1));
         work.Lines.Add(("A", "B", 4, 10, .4));
         work.Settle(power, g => g.Region == "A" ? 100 * share : 100);

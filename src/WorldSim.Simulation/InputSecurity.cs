@@ -72,6 +72,27 @@ internal static class InputSecurity
         { AdaptedUsd = adapted };
     }
 
+    // Only the uncovered order and the uncovered part of the stock target
+    // are eligible for a spot purchase. A paid conversion will be available
+    // at this close. Allow for half the nominal volume still in transit.
+    private static double Outstanding(InputStocks store)
+    {
+        var unmet = Math.Max(0, store.DemandUsd - store.UsedUsd);
+        var replenish = store.DemandUsd * (store.TargetDays - store.Days) / 30;
+        var outstanding = Math.Max(0, replenish - .5 * store.InTransitUsd);
+        return Math.Max(0, unmet + outstanding - store.AdaptingUsd);
+    }
+
+    // Only part of a rush order can use new credit. Fund the rest by moving
+    // existing purchases into the priority basket before matching suppliers.
+    internal static (double Order, double Shifted) SpotOrder(InputStocks? store, double parts, double funding)
+    {
+        if (store == null || store.DemandUsd <= 0 || parts <= 0) return default;
+        var order = Math.Min(parts * Contingency(store), Outstanding(store));
+        var shifted = (1 - .5 * Math.Clamp(funding, 0, 1)) * order;
+        return (order, shifted);
+    }
+
     // Only invoiced spare parts left after complementary input needs can
     // enter the workshop. The conversion line has limited monthly throughput.
     internal static double Adapt(InputStocks? store, double received, double required, double ordered)

@@ -19,7 +19,7 @@ public sealed partial class WorldEngine
         public LabourMobility? Mobility;
         public long ForeignResidents;
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
-        public double Digital, Royalties, ReserveDeposit, FieldIncome;
+        public double Digital, Royalties, ReserveDeposit, FieldIncome, AdaptingInputsUsd;
         public OtherTrade? Other;
         public double PartnerCycle;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
@@ -713,6 +713,8 @@ public sealed partial class WorldEngine
                 InheritedReservesUsd = null,
                 Development = d with
                 {
+                    Stocks = flow.AdaptingInputsUsd > 0 && d.Stocks != null
+                        ? d.Stocks with { AdaptingUsd = flow.AdaptingInputsUsd } : d.Stocks,
                     FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28, 0, .25))
                     * (report.BalanceSheet is { } household ? 1 - MatureEconomy.FamilyCost(report)
                         - household.DeferredBirths + .85 * (old?.BalanceSheet?.DeferredBirths ?? 0) : 1)

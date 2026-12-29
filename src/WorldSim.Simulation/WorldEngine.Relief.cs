@@ -5,6 +5,38 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    // Keep the receiving stocks regional, but announce a split shipment only
+    // once per donor and recipient. A change of administration can separate
+    // the beneficiaries of a grant while it is under way.
+    internal void ReceiveMaritimeAid(WorldState world, DateOnly date, int[] owners,
+        List<(CargoOrder Order, double Quantity, double Value)> arrivals, FoodAidAllocation[] aid,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        foreach (var shipment in arrivals.GroupBy(a => (a.Order.Seller, Owner: owners[_regionIndex[a.Order.Region!]])))
+        {
+            var recipient = world.Countries[shipment.Key.Owner].Id;
+            var region = shipment.First().Order.Region;
+            var quantity = 0d;
+            foreach (var (order, amount, value) in shipment)
+            {
+                if (order.Region != region) region = null;
+                quantity += amount;
+                var i = _regionIndex[order.Region!];
+                var before = aid[i];
+                aid[i] = before with
+                {
+                    Received = before.Received + amount,
+                    ReceivedValueUsd = before.ReceivedValueUsd + value,
+                    TransitChangeUsd = before.TransitChangeUsd - value
+                };
+            }
+            events.Add(new($"{date:yyyyMMdd}/relief-unloaded/{shipment.Key.Seller}/{recipient}", "aid_delivered", date,
+                recipient, region, "Food aid shipment unloaded",
+                FormattableString.Invariant($"{shipment.Key.Seller} delivered {quantity:N2} food units by sea to {recipient}."),
+                null, PartnerCountryId: shipment.Key.Seller));
+        }
+    }
+
     // Recipient-side observations define possible reach and throughput. The
     // sending store is selected in the simulation. A funder need not be the
     // country from which an in-kind shipment travelled.
@@ -108,7 +140,8 @@ public sealed partial class WorldEngine
             handled ??= [.. flows.Select(f => f.Delivered)];
             var requests = new double[flows.Length];
             requests[index] = Math.Min(ceiling, need);
-            var amount = terminals.Settle(TerminalTraffic.Food, requests, priorFood: handled)[index];
+            var recipients = gaps.Select(g => (world.Regions[g.Region].Id, g.Need / need)).ToArray();
+            var (amount, landed) = terminals.Relief(index, grant.ToRegionId, requests, handled, recipients);
             if (amount <= CapacityAllocator.QuantityTolerance) continue;
             handled[index] += amount;
             loads[index] = loads.GetValueOrDefault(index) + amount;
@@ -121,16 +154,18 @@ public sealed partial class WorldEngine
             };
             foreach (var (i, gap) in gaps)
             {
-                var share = amount * gap / need;
+                var share = landed * gap / need;
                 aid[i] = aid[i] with
                 {
                     Received = aid[i].Received + share,
-                    ReceivedValueUsd = aid[i].ReceivedValueUsd + share * food.ReferencePriceUsd
+                    ReceivedValueUsd = aid[i].ReceivedValueUsd + share * food.ReferencePriceUsd,
+                    TransitChangeUsd = aid[i].TransitChangeUsd + (amount - landed) * food.ReferencePriceUsd * gap / need
                 };
             }
+            if (landed <= CapacityAllocator.QuantityTolerance) continue;
             events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}/maritime-food/{donor.Id}/{recipient.Id}"),
                 "aid_delivered", date, recipient.Id, grant.ToRegionId, "Emergency food aid",
-                FormattableString.Invariant($"{donor.Id} delivered {amount:N2} food units by sea to {recipient.Id}."),
+                FormattableString.Invariant($"{donor.Id} delivered {landed:N2} food units by sea to {recipient.Id}."),
                 null, PartnerCountryId: donor.Id));
         }
         return aid;
@@ -167,23 +202,30 @@ public sealed partial class WorldEngine
             var unused = route.Capacity - route.Delivered - loads.GetValueOrDefault(i);
             var amount = Math.Min(needAid, Math.Min(surplus, unused * ReliefReach(world.Regions[to], recipient, crisis)));
             if (amount <= CapacityAllocator.QuantityTolerance) continue;
+            var landed = amount;
             if (route.Shipping != null)
             {
                 if (terminals == null) continue;
                 handled ??= [.. flows.Index().Select(p => p.Item.Delivered + loads.GetValueOrDefault(p.Index))];
                 var order = new double[flows.Length];
                 order[i] = amount;
-                amount = terminals.Settle(TerminalTraffic.Food, order, priorFood: handled)[i];
+                (amount, landed) = terminals.Relief(i, route.ToRegionId, order, handled);
                 if (amount <= CapacityAllocator.QuantityTolerance) continue;
                 handled[i] += amount;
             }
             aid ??= new FoodAidAllocation[world.Regions.Length];
             var value = amount * market.ReferencePriceUsd;
             aid[from] = aid[from] with { Sent = aid[from].Sent + amount, SentValueUsd = aid[from].SentValueUsd + value };
-            aid[to] = aid[to] with { Received = aid[to].Received + amount, ReceivedValueUsd = aid[to].ReceivedValueUsd + value };
+            aid[to] = aid[to] with
+            {
+                Received = aid[to].Received + landed,
+                ReceivedValueUsd = aid[to].ReceivedValueUsd + landed * market.ReferencePriceUsd,
+                TransitChangeUsd = aid[to].TransitChangeUsd + (amount - landed) * market.ReferencePriceUsd
+            };
+            if (landed <= CapacityAllocator.QuantityTolerance) continue;
             if (announced.Add((from, to)))
                 events.Add(new($"{date:yyyyMMdd}/relief-corridor/{from}/{to}", "aid_delivered", date, recipient.Id,
-                    route.ToRegionId, "Humanitární koridor", "Potravinová pomoc dorazila do postiženého regionu.",
+                    route.ToRegionId, "Humanitarian corridor", "Food aid reached the affected region.",
                     null, PartnerCountryId: donor.Id));
         }
         return aid;
@@ -251,7 +293,7 @@ public sealed partial class WorldEngine
             if (!announced.Add((owners[from], owners[to]))) continue;
             events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}/emergency-food/{donor.Id}/{recipient.Id}"),
                 refused ? "aid_declined" : "aid_delivered", date, recipient.Id, route.ToRegionId,
-                refused ? "Food aid declined" : request?.AidRequested == true ? "Humanitární koridor" : "Emergency food aid",
+                refused ? "Food aid declined" : request?.AidRequested == true ? "Humanitarian corridor" : "Emergency food aid",
                 refused ? $"{recipient.Id} declined the offer from {donor.Id}." :
                     $"{donor.Id} released food stocks for {recipient.Id}.", null, PartnerCountryId: donor.Id));
         }

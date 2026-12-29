@@ -104,7 +104,7 @@ internal sealed partial class PowerMarket
             }).ToArray(),
             Fuels = b.Fuels.Select(f => new FuelBook(f.Opening * share, f.Production * share, f.Imports * share,
                 f.Exports * share, f.Demand * share, f.Used * share, f.Closing * share, f.ReserveDays,
-                f.Deposit * share, f.Discovery * share, f.Capacity * share, f.TargetStock * share, f.Released * share)).ToArray(),
+                f.Deposit * share, f.Discovery * share, f.Capacity * share, f.TargetStock * share, f.Released * share, f.InTransit * share)).ToArray(),
             Storage = b.Storage.Select(s => new StorageBook(s.Capacity * share, s.Opening * share,
                 s.Charge * share, s.Discharge * share, s.Closing * share, s.Efficiency)).ToArray(),
             Purchases = b.Purchases.Select(f => f with
@@ -170,12 +170,30 @@ internal sealed partial class PowerMarket
         internal Dictionary<string, double>? WindWeights;
         internal double Reservoir, PriceCap;
         internal HydroBasin[]? Basins;
-        internal double Lng, Sent, AtSea, Fees, Quota, Compliance, Temperature, Runoff, Fx, Efficiency,
+        internal readonly double[] Afloat = new double[4];
+        internal readonly double[] Overdue = new double[4];
+        internal double AtSea => Afloat[1];
+        internal double Lng, Sent, Fees, Quota, Compliance, Temperature, Runoff, Fx, Efficiency,
             Welfare, Green, Finance, Gdp, Investment, Industry, Wealth, Technology, Weather, BaseOil;
         internal string? Accident;
         internal double Balance(int k) => Opening[k] + Output[k] + Imports[k] - Exports[k];
         internal double Available(int k) => Math.Max(0, Balance(k) - Need[k] - Target[k]);
     }
+
+    // Additional days of storage sought after a disruption. Use only the
+    // preceding fuel ledger and past purchases. The increment is an unfunded
+    // target until a supplier actually ships and a port accepts the fuel.
+    internal static double Precaution(FuelBook fuel, double concentration, double finance)
+    {
+        if (fuel.Demand <= 0) return 0;
+        var dependence = Math.Clamp(1 - fuel.Production / fuel.Demand, 0, 1);
+        var shortage = Math.Clamp(1 - fuel.Used / fuel.Demand, 0, 1);
+        var draw = Math.Clamp(fuel.Released / fuel.Demand, 0, 1);
+        var risk = Math.Clamp(shortage + .5 * draw, 0, 1);
+        return 12 * dependence * risk * (.5 + .5 * concentration) * Math.Clamp(finance, 0, 1);
+    }
+
+    internal static string CargoType(int k) => k switch { 0 => "oil", 1 => "lng", 2 => "coal", _ => "products" };
 
     internal PowerSystem Close(WorldState world, DateOnly month, double[] flows, MaritimeTrade? shipping,
         ImmutableArray<WorldEvent>.Builder events, TransportFuel[]? transport = null, CustomsMonth? customs = null,
@@ -198,6 +216,19 @@ internal sealed partial class PowerMarket
             var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction);
             if (b.Old == null && opening?.GetValueOrDefault(b.Id) is { } contracts) b.Contracts.AddRange(contracts);
             Prepare(b, world, wars, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default, parameters ?? CalibrationParameters.Default);
+            for (var k = 0; k < 4; k++)
+            {
+                // Older saves record just the aggregate LNG on its way.
+                // A standalone power market can also run without port history.
+                if (shipping != null && world.CivilTransport?.Maritime?.Afloat != null)
+                {
+                    var carry = shipping.Transit(CargoType(k), b.Id);
+                    b.Imports[k] = carry.Landed(0);
+                    b.Afloat[k] = carry.Closing;
+                    b.Overdue[k] = carry.Closing;
+                }
+                else b.Imports[k] = k == 1 ? b.Old?.AtSea ?? 0 : b.Old?.Fuels[k].InTransit ?? 0;
+            }
             books.Add(b.Id, b);
         }
         var network = OpenNetwork(books, month);
@@ -221,7 +252,7 @@ internal sealed partial class PowerMarket
                 b.Fuels[k] = new(b.Opening[k], b.Output[k], b.Imports[k], b.Exports[k], b.Need[k], used, stock,
                     b.Need[k] > 0 ? stock * DateTime.DaysInMonth(month.Year, month.Month) / b.Need[k] : 0,
                     b.Deposit[k], b.Discovery[k], b.Capacity[k], b.Target[k],
-                    Math.Max(0, Math.Min(b.Opening[k], b.Target[k]) - stock));
+                    Math.Max(0, Math.Min(b.Opening[k], b.Target[k]) - stock), b.Afloat[k]);
                 if (k == 0) b.Output[3] = used * .92;
                 if (k == 3) Dispatch(b, month);
             }
@@ -483,7 +514,6 @@ internal sealed partial class PowerMarket
             else b.Receive = cap;
         }
         b.Lng = Math.Max(b.Receive, b.Liquefy);
-        b.Imports[1] = old?.AtSea ?? 0;
         for (var k = 0; k < 4; k++)
         {
             var days = k switch { 0 => 26 + 55 * b.Wealth, 1 => 14 + Math.Abs(latitude) * .62, 2 => 45, _ => 18 + 14 * b.Wealth };
@@ -498,6 +528,8 @@ internal sealed partial class PowerMarket
                 target = Math.Max(target, 2 * opening.Use[k] / 12 * scale);
             if (b.Id is "JPN" or "KOR" && k is 1 or 2)
                 target = Math.Max(target, opening.Use[k] / 12 * scale * (k == 1 ? 1.25 : 2.4));
+            if (old != null)
+                target += b.Need[k] * Precaution(old.Fuels[k], old.Concentration, b.Finance) / 30;
             b.Target[k] = b.Need[k] > 0 || k == 2 ? target : 0;
             b.Opening[k] = old?.Fuels[k].Closing ?? b.Target[k];
             if (k == 3) break;

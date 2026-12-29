@@ -3,7 +3,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal readonly record struct FoodAidAllocation(double Received, double Sent, double ReceivedValueUsd, double SentValueUsd);
+internal readonly record struct FoodAidAllocation(double Received, double Sent, double ReceivedValueUsd, double SentValueUsd,
+    double TransitChangeUsd = 0);
 
 internal sealed class HumanitarianAid(Scenario scenario, SecurityDefinition definition)
 {

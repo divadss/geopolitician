@@ -132,6 +132,32 @@ public sealed class InputSecurityTests
     }
 
     [Fact]
+    public void RushOrdersUseAvailableCreditAndExcludePartsAlreadyBeingAdapted()
+    {
+        var shortages = Close(null, 0, 0, 0, reserve: 0);
+        Assert.Equal((0d, 0d), InputSecurity.SpotOrder(null, 1_000, 1));
+        Assert.Equal((0d, 0d), InputSecurity.SpotOrder(shortages, 0, 1));
+        var (ordered, shifted) = InputSecurity.SpotOrder(shortages, 100, 1);
+        Assert.InRange(ordered, 1d, 15d);
+        Assert.InRange(shifted, 0, ordered);
+        Assert.Equal((ordered, ordered), InputSecurity.SpotOrder(shortages, 100, 0));
+        Assert.Equal((ordered, shifted), InputSecurity.SpotOrder(shortages, 100, 2));
+        var tight = InputSecurity.SpotOrder(shortages, 100, .25);
+        Assert.Equal(ordered, tight.Order);
+        Assert.True(tight.Shifted > shifted);
+
+        var recovering = shortages with
+        {
+            Days = shortages.TargetDays,
+            UsedUsd = shortages.DemandUsd - 4,
+            AdaptingUsd = 3,
+            Pressure = .4
+        };
+        Assert.Equal(1, InputSecurity.SpotOrder(recovering, 100, 1).Order, 8);
+        Assert.Equal((0d, 0d), InputSecurity.SpotOrder(recovering with { AdaptingUsd = 4 }, 100, 1));
+    }
+
+    [Fact]
     public void SpotOrdersShrinkWhenReplenishmentIsAlreadyOnTheWay()
     {
         Assert.Equal(0, InputSecurity.Contingency(null));

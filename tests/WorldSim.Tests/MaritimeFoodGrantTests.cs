@@ -44,6 +44,10 @@ public sealed class MaritimeFoodGrantTests
         Assert.Equal(paid.Delivered + transfer, cargo, 7);
         Assert.All(state.CivilTransport.Terminals, t => Assert.True(t.Handled.Food <= t.Available.Food + 1e-8));
 
+        // A commercial receipt can clear a prior booking. Outstanding
+        // commercial cargo is distinct from the donor's relief shipment.
+        static double AtSea(WorldState world, string region) => world.CivilTransport!.Maritime!.Afloat!.Value
+            .Where(b => b.Order is { Traffic: "food", Relief: false } && b.Order.Region == region).Sum(b => b.Quantity);
         var previous = opening.Regions.ToDictionary(r => r.Id);
         var sold = commercial.ToLookup(f => f.FromRegionId);
         var bought = commercial.ToLookup(f => f.ToRegionId);
@@ -51,7 +55,8 @@ public sealed class MaritimeFoodGrantTests
         {
             var a = r.Accounts!.Food!;
             Assert.Equal(sold[r.Id].Sum(f => f.Delivered), a.Exports, 7);
-            Assert.Equal(bought[r.Id].Sum(f => f.Delivered), a.Imports, 7);
+            Assert.Equal(AtSea(opening, r.Id) + bought[r.Id].Sum(f => f.Delivered),
+                a.Imports + AtSea(state, r.Id), 7);
             Assert.Equal(previous[r.Id].FoodStock + a.Harvest + a.Imports - a.Exports + a.AidReceived -
                 a.AidSent - a.Consumed - a.StorageLoss, r.FoodStock, 7);
         }

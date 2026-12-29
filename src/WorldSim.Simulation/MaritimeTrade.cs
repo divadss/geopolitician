@@ -4,22 +4,28 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 // One ledger per monthly close. All traffic draws from the same passage quotas.
-internal sealed class MaritimeTrade
+internal sealed partial class MaritimeTrade
 {
     private sealed class Port(CivilTerminal terminal, string owner, double capacity, Shipyard? yard)
     {
         public readonly CivilTerminal Site = terminal;
         public readonly string Owner = owner;
         public readonly SeaPassages.Basin Area = terminal.Caspian ? SeaPassages.Basin.Caspian :
-            SeaPassages.Area(owner, terminal.Longitude, terminal.Latitude);
+            SeaPassages.Area(terminal.Longitude, terminal.Latitude);
         public readonly double Capacity = capacity;
-        public double Used, Waiting;
+        public double Used, Waiting, Reserved, FoodSpace, ReceivedFood, DeferredFood, CurrentFood;
+        public int PriorCongestion;
+        public double FreeFood => Math.Max(0, FoodSpace - ReceivedFood - CurrentFood);
         public PortReport Report(int days)
         {
             var wait = Capacity > 0 ? Math.Min(days, days * Waiting / Capacity + 2 * Math.Pow(Used / Capacity, 3))
                 : Waiting > 0 ? days : 0;
             return new(Site.Id, Owner, Capacity, Used, Waiting, wait, Used * .035,
-                (int)Math.Round(Capacity * 9 + Used * 14), yard);
+                (int)Math.Round(Capacity * 9 + Used * 14), yard)
+            {
+                CongestedMonths = Capacity > 0 && (Used >= .94 * Capacity || Waiting >= .05 * Capacity)
+                    ? Math.Min(120, PriorCongestion + 1) : 0
+            };
         }
     }
 
@@ -42,9 +48,12 @@ internal sealed class MaritimeTrade
     private readonly Dictionary<string, double> _risk = [];
 
     internal MaritimeTrade(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards,
-        Func<string, double> availability, IReadOnlyDictionary<string, double>? restrictions = null)
+        Func<string, double> availability, IReadOnlyDictionary<string, double>? restrictions = null,
+        IReadOnlyDictionary<string, double>? foodCapacity = null)
     {
         _month = month;
+        var priorSea = world.CivilTransport?.Maritime;
+        _manifest = new(month, priorSea?.Afloat?.Length ?? 0);
         foreach (var war in (world.Security?.Disputes ?? []).Where(w => w.WarSince != null &&
             w.PeaceOn == null && w.DomesticOpposition == null))
         {
@@ -69,6 +78,7 @@ internal sealed class MaritimeTrade
             && (t.MonthlyCapacity.Food > 0 || t.MonthlyCapacity.Energy > 0)).ToArray();
         var attacks = (world.Security?.Defense ?? []).Where(f => f.Approaches != null)
             .ToDictionary(f => f.CountryId, f => f.Approaches!);
+        var priorPorts = (priorSea?.Ports ?? []).ToDictionary(p => p.TerminalId);
         foreach (var group in sites.GroupBy(t => Owner(t.RegionId)))
         {
             var total = group.Sum(Weight);
@@ -81,7 +91,13 @@ internal sealed class MaritimeTrade
                 var cap = t.SmallLanding ? .025 : Math.Max(.25, (income.GetValueOrDefault(group.Key) * .045 + bulk) * Weight(t) / total);
                 if (!t.Caspian && attacks.TryGetValue(group.Key, out var risk))
                     cap *= PortAvailability(risk, t.Id);
-                _ports.Add(t.Id, new(t, group.Key, cap * availability(t.Id), yards.GetValueOrDefault(t.RegionId)));
+                var works = regions[t.RegionId].Transport?.PortImprovement ?? 0;
+                var access = availability(t.Id);
+                _ports.Add(t.Id, new(t, group.Key, cap * access * (1 + works / 100), yards.GetValueOrDefault(t.RegionId))
+                {
+                    FoodSpace = foodCapacity?.GetValueOrDefault(t.Id) ?? t.MonthlyCapacity.Food * access,
+                    PriorCongestion = priorPorts.GetValueOrDefault(t.Id)?.CongestedMonths ?? 0
+                });
             }
         }
         _byOwner = _ports.Values.Where(p => !p.Site.Caspian).GroupBy(p => p.Owner).ToDictionary(g => g.Key,
@@ -91,6 +107,9 @@ internal sealed class MaritimeTrade
             foreach (var (country, id) in transit)
                 if (_ports.TryGetValue(id, out var port)) _industryPorts.TryAdd(country, [port]);
 
+        if (priorSea is { Afloat: { } afloat } && priorSea.Month < month)
+            foreach (var batch in afloat) Resume(batch);
+
         static double Weight(CivilTerminal t) => t.SmallLanding ? 0 : Math.Sqrt(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy);
     }
 
@@ -99,11 +118,19 @@ internal sealed class MaritimeTrade
     internal MaritimeTrade(MaritimeTrade source)
     {
         _month = source._month;
+        _manifest = new(source._manifest, _month);
         _risk = source._risk;
         _belligerents = source._belligerents;
         _passages = new(source._passages);
         foreach (var (id, p) in source._ports)
-            _ports.Add(id, new(p.Site, p.Owner, p.Capacity, null) { Used = p.Used });
+            _ports.Add(id, new(p.Site, p.Owner, p.Capacity, null)
+            {
+                Used = p.Used,
+                Reserved = p.Reserved,
+                FoodSpace = p.FoodSpace,
+                ReceivedFood = p.ReceivedFood,
+                CurrentFood = p.CurrentFood
+            });
         _byOwner = source._byOwner.ToDictionary(x => x.Key, x => x.Value.Select(p => _ports[p.Site.Id]).ToArray());
         _industryPorts = source._industryPorts.ToDictionary(x => x.Key, x => x.Value.Select(p => _ports[p.Site.Id]).ToArray());
     }
@@ -116,7 +143,7 @@ internal sealed class MaritimeTrade
     internal bool Connects(string exporter, string importer) =>
         _byOwner.ContainsKey(exporter) && _byOwner.ContainsKey(importer);
 
-    internal double Fuel(string exporter, string importer, string traffic, double volume, double price)
+    internal double Fuel(string exporter, string importer, string traffic, double volume, double price, string seller, string buyer)
     {
         if (!Connects(exporter, importer) || volume <= 0 || price <= 0) return 0;
         var remaining = volume * price;
@@ -125,7 +152,7 @@ internal sealed class MaritimeTrade
             foreach (var b in _byOwner[importer])
             {
                 if (a.Used >= a.Capacity || b.Used >= b.Capacity) continue;
-                remaining -= Ship(a, b, traffic, remaining, false, false);
+                remaining -= Ship(a, b, traffic, remaining, false, false, new(traffic, seller, buyer), price);
                 if (remaining <= 1e-10) break;
             }
             if (remaining <= 1e-10) break;
@@ -133,15 +160,26 @@ internal sealed class MaritimeTrade
         return Math.Clamp(volume - remaining / price, 0, volume);
     }
 
-    internal double Primary(string from, string to, string traffic, double quantity, double unitPrice)
+    internal void HoldFuel(string origin, string destination, string traffic, double value, string seller, string buyer)
+    {
+        if (value > 1e-9 && Connects(origin, destination))
+            Hold(_byOwner[origin][0], _byOwner[destination][0], traffic, value, new(traffic, seller, buyer));
+    }
+
+    internal double PriorFood(string terminal) => _ports.GetValueOrDefault(terminal)?.ReceivedFood ?? 0;
+    internal double PendingFood(string terminal) => _ports.GetValueOrDefault(terminal)?.DeferredFood ?? 0;
+
+    internal double Primary(string from, string to, string traffic, double quantity, double unitPrice, CargoOrder? order = null,
+        FreightManifest.ReliefDelivery? relief = null)
     {
         if (!_ports.TryGetValue(from, out var a) || !_ports.TryGetValue(to, out var b) || quantity <= 0 || unitPrice <= 0)
             return quantity;
-        var booked = Ship(a, b, traffic, quantity * unitPrice, false);
+        var booked = Ship(a, b, traffic, quantity * unitPrice, false, true, traffic == "food" ? order : null, unitPrice, relief);
         return Math.Min(quantity, booked / unitPrice);
     }
 
-    internal (double Delivered, double Surcharge) Industry(string exporter, string importer, double value)
+    internal (double Delivered, double Surcharge) Industry(string exporter, string importer, double value, string? region = null,
+        bool neighbors = false, double overland = 0)
     {
         if (_belligerents.Contains((exporter, importer))) return (0, 0);
         if (value <= 0 || exporter == importer || !_industryPorts.TryGetValue(exporter, out var origins) ||
@@ -149,11 +187,15 @@ internal sealed class MaritimeTrade
             origins.Length == 1 && destinations.Contains(origins[0]) ||
             destinations.Length == 1 && origins.Contains(destinations[0])) return (value, 0);
 
-        // Only the estimated seaborne share participates. Inland orders keep their existing transport.
-        var nearby = origins[0].Area == destinations[0].Area &&
+        // A shared land border lets inland customers take deliveries directly.
+        // Foreign gateways are for overseas trade, not a detour around a border.
+        if (neighbors && (!_byOwner.ContainsKey(exporter) || !_byOwner.ContainsKey(importer))) return (value, 0);
+        var nearby = neighbors || origins[0].Area == destinations[0].Area &&
             Math.Abs(origins[0].Site.Longitude - destinations[0].Site.Longitude) +
             Math.Abs(origins[0].Site.Latitude - destinations[0].Site.Latitude) < 12;
-        var remaining = value * (nearby ? .20 : .80);
+        // A booked overland leg replaces the sea portion only beyond the
+        // normal non-maritime share. The same goods cannot use both modes.
+        var remaining = Math.Min(value - overland, value * (nearby ? .20 : .80));
         var start = _shipments.Count;
         foreach (var a in origins)
         {
@@ -161,7 +203,7 @@ internal sealed class MaritimeTrade
             {
                 if (remaining < 1e-9) break;
                 var alternate = a != origins[0] || b != destinations[0];
-                remaining -= Ship(a, b, "industry", remaining, alternate, false);
+                remaining -= Ship(a, b, "industry", remaining, alternate, false, new("industry", exporter, importer, region));
             }
             if (remaining < 1e-9) break;
         }
@@ -171,38 +213,67 @@ internal sealed class MaritimeTrade
             var leg = _shipments[i];
             cost += leg.FeesUsd + leg.InsuranceUsd + leg.ValueUsd * (.007 + .0005 * leg.Days);
         }
-        if (remaining > 1e-9) Hold(origins[0], destinations[0], "industry", remaining);
+        if (remaining > 1e-9) Hold(origins[0], destinations[0], "industry", remaining, new("industry", exporter, importer));
         return (value - Math.Max(0, remaining), cost / value);
     }
 
-    private double Ship(Port a, Port b, string traffic, double value, bool alternate, bool recordHeld = true)
+    private double Ship(Port a, Port b, string traffic, double value, bool alternate, bool recordHeld = true,
+        CargoOrder? order = null, double price = 1, FreightManifest.ReliefDelivery? relief = null)
     {
         if (_belligerents.Contains((a.Owner, b.Owner)))
         {
-            if (recordHeld) Hold(a, b, traffic, value);
+            if (recordHeld) Hold(a, b, traffic, value, order);
             return 0;
         }
         var insurance = Math.Max(_risk.GetValueOrDefault(a.Owner), _risk.GetValueOrDefault(b.Owner));
-        var slots = Math.Max(0, Math.Min(value / 10, Math.Min(a.Capacity - a.Used, b.Capacity - b.Used)));
+        var slots = Math.Max(0, Math.Min(value / 10, Math.Min(a.Capacity - a.Used, b.Capacity - Math.Max(b.Used, b.Reserved))));
+        if (order is { Traffic: "food" }) slots = Math.Min(slots, a.FreeFood * price / 10);
+        if (a == b) slots = Math.Min(slots, .5 * (a.Capacity - a.Used));
         var sent = 0d;
-        foreach (var booking in _passages.Book(a.Area, b.Area, slots))
+        SeaPassages.Voyage? trip = order == null ? null : new(Point(a), Point(b), traffic);
+        foreach (var booking in _passages.Book(a.Area, b.Area, slots, trip))
         {
             a.Used += booking.Slots;
-            b.Used += booking.Slots;
+            b.Reserved += booking.Slots;
             sent += booking.Slots * 10;
+            var rerouted = alternate || booking.Rerouted;
+            var days = booking.Days;
+            double? arrived = null;
+            if (order is { } cargo)
+            {
+                var landed = Dispatch(cargo, price, a, b, booking, rerouted, days, relief);
+                if (landed < booking.Slots * 10) arrived = landed;
+            }
+            else b.Used += booking.Slots;
             _shipments.Add(new(traffic, a.Site.Id, b.Site.Id, booking.Slots * 10, booking.Slots,
-                booking.Via, booking.Days, booking.Fees, alternate || booking.Rerouted, 0, booking.Insurance + booking.Slots * 10 * insurance));
+                booking.Via, days, booking.Fees, rerouted, 0, booking.Insurance + booking.Slots * 10 * insurance)
+            {
+                ArrivedUsd = arrived,
+                Seller = order?.Seller != a.Owner ? order?.Seller : null,
+                Buyer = order?.Buyer != b.Owner ? order?.Buyer : null
+            });
         }
-        if (recordHeld && value - sent > 1e-9) Hold(a, b, traffic, value - sent);
+        if (recordHeld && value - sent > 1e-9) Hold(a, b, traffic, value - sent, order);
         return Math.Min(value, sent);
     }
 
-    private void Hold(Port a, Port b, string traffic, double unsent)
+    private void Hold(Port a, Port b, string traffic, double unsent, CargoOrder? order)
     {
-        a.Waiting += unsent / 10;
-        _shipments.Add(new(traffic, a.Site.Id, b.Site.Id, 0, 0, [], 0, 0, false, unsent));
+        var via = SeaPassages.Corridor(a.Area, b.Area,
+            order == null ? null : new(Point(a), Point(b), traffic));
+        // Keep a request stranded by a passage closure off the construction
+        // backlog of a port which still has free berths.
+        if (a.Used >= a.Capacity - 1e-9) a.Waiting += unsent / 10;
+        else if (Math.Max(b.Reserved, b.Used) >= b.Capacity - 1e-9) b.Waiting += unsent / 10;
+        else if (traffic == "food" && a.FreeFood <= 1e-9) a.Waiting += unsent / 10;
+        _shipments.Add(new(traffic, a.Site.Id, b.Site.Id, 0, 0, via, 0, 0, false, unsent)
+        {
+            Seller = order?.Seller != a.Owner ? order?.Seller : null,
+            Buyer = order?.Buyer != b.Owner ? order?.Buyer : null
+        });
     }
 
     internal MaritimeMonth Finish() => new(_month, _passages.Report(),
-        [.. _ports.Values.Select(p => p.Report(DateTime.DaysInMonth(_month.Year, _month.Month)))], [.. _shipments]);
+        [.. _ports.Values.Select(p => p.Report(DateTime.DaysInMonth(_month.Year, _month.Month)))], FreightManifest.Report(_shipments))
+    { Afloat = _manifest.Close() };
 }

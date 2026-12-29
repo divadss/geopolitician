@@ -10,6 +10,29 @@ public sealed class MaritimeTests
 {
     private static readonly DateOnly Month = new(2000, 1, 1);
 
+    [Theory]
+    [InlineData(55.28, -20.93, "Indian")] // Réunion
+    [InlineData(19.08, 42.08, "Mediterranean")] // Bar
+    [InlineData(5.36, 43.30, "Mediterranean")] // Marseille
+    [InlineData(32.3, 31.27, "Mediterranean")] // Port Said
+    [InlineData(34.95, 29.55, "Red")] // Eilat
+    [InlineData(35, 32.82, "Mediterranean")] // Haifa
+    [InlineData(36.35, 41.3, "Black")] // Samsun
+    [InlineData(10.13, 54.32, "Baltic")] // Kiel
+    [InlineData(9.92, 53.54, "Atlantic")] // Hamburg
+    [InlineData(11.97, 57.7, "Atlantic")] // Gothenburg
+    [InlineData(-79.57, 8.95, "PacificAmerica")] // Balboa
+    [InlineData(-79.92, 9.35, "Atlantic")] // Cristóbal
+    [InlineData(-99.93, 16.85, "PacificAmerica")] // Acapulco
+    [InlineData(-96.13, 19.2, "Atlantic")] // Veracruz
+    [InlineData(-87.17, 12.48, "PacificAmerica")] // Corinto
+    [InlineData(-71.6, 10.63, "Atlantic")] // Maracaibo
+    [InlineData(-149.58, -17.53, "EastAsia")] // Papeete
+    public void PortsKeepTheSameCoastRegardlessOfWhoOperatesThem(double longitude, double latitude, string coast)
+    {
+        Assert.Equal(coast, SeaPassages.Area(longitude, latitude).ToString());
+    }
+
     [Fact]
     public void CommercialPassagesDivertOnlyTheUnservedShareAndKeepFiniteCapacity()
     {
@@ -264,7 +287,8 @@ public sealed class MaritimeTests
         Assert.Contains(report.Shipments, s => s.Traffic == "oil" && s.ValueUsd > 0);
         Assert.Contains(report.Ports, p => p.Yard?.Jobs > 0);
         Assert.Contains(report.Passages, p => p.Used > 0);
-        Assert.Equal(report.Shipments.Sum(s => s.Slots) * 2, report.Ports.Sum(p => p.Handled), 6);
+        Assert.Equal(report.Shipments.Sum(s => s.Slots + (s.ArrivedUsd ?? s.ValueUsd) / 10),
+            report.Ports.Sum(p => p.Handled), 6);
         Assert.Equal(report.Shipments.Sum(s => s.FeesUsd), report.Passages.Sum(p => p.FeesUsd), 6);
         Assert.All(report.Ports, p => Assert.InRange(p.Handled, 0, p.Capacity + 1e-8));
         Assert.All(report.Shipments, s => Assert.True(s.HeldUsd == 0 || s.ValueUsd == 0));

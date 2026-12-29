@@ -56,7 +56,11 @@ public sealed class IndustrialAccountsTests
             Assert.Equal(accounts.Sum(a => a.Production.Industry.ValueAdded), Branches(country.Id).Sum(s => s.ValueAdded), 5);
             Assert.Equal(accounts.Sum(a => a.Production.Gdp), accounts.Sum(a => a.Expenditure.Gdp), 5);
             var contracts = state.EconomyReport.Suppliers;
-            var fill = Math.Min(1, contracts.Sum(c => c.DeliveredUsd) / contracts.Sum(c => c.OrderedUsd));
+            var stock = Assert.IsType<InputStocks>(state.Development!.Stocks);
+            var dispatch = contracts.Sum(c => c.DeliveredUsd + c.ExportDiscountUsd);
+            Assert.Equal(dispatch, stock.ArrivedUsd + stock.InTransitUsd, 7);
+            Assert.Equal(stock.OpeningUsd + stock.ArrivedUsd + stock.AdaptedUsd, stock.UsedUsd + stock.ClosingUsd, 7);
+            var fill = Math.Min(1, (stock.OpeningUsd + dispatch - stock.InTransitUsd) / stock.DemandUsd);
             var mix = IndustrialAccounts.Survey(country.Id)!.Inputs["Vehicles"].Imported;
             var vehicles = state.Progress!.Chains.Single(c => c.Sector == "Vehicles");
             Assert.Equal(1 - mix * (1 - fill), vehicles.SupplierCoverage, 9);

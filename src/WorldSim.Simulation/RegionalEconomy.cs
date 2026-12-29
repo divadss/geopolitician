@@ -68,7 +68,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
         hiringAdjustment += LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0);
-        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock, hiringAdjustment);
+        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock,
+            hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
         var potential = Potential(month) * trend;
         var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
@@ -179,7 +180,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var hiringAdjustment = (authority?.EconomyReport?.Labour.HiringAdjustment ?? 0)
             - .06 * (restrictions?.Households ?? 0) - .075 * localRisk - .03 * (authority?.Society?.Civic?.ReputationLoss ?? 0)
             + LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0);
-        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock + .19 * (restrictions?.Industry ?? 0), hiringAdjustment);
+        var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock + .19 * (restrictions?.Industry ?? 0),
+            hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
 
         var crisis = authority?.EconomyReport?.Crisis;
@@ -660,19 +662,25 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice;
         var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
         var householdConsumption = localHouseholdConsumption + travelSpending + fees;
+        // In-kind transfers pass to the recipient on dispatch. Their value
+        // moves out of transit inventory on arrival without a second import.
         var aidReceipts = foodAid.ReceivedValueUsd * exchangeRate;
+        var aidImports = (foodAid.ReceivedValueUsd + foodAid.TransitChangeUsd) * exchangeRate;
         var aidDispatches = foodAid.SentValueUsd * exchangeRate;
         var donatedConsumptionValue = foodAid.Received > 0 ? aidReceipts * donatedConsumption / foodAid.Received : 0;
         // Record the affected inventory flows and both ends of each gift at a single transaction value.
-        var aidInventoryAdjustment = aidReceipts - donatedConsumptionValue - aidDispatches
+        var aidInventoryAdjustment = aidImports - donatedConsumptionValue - aidDispatches
             - (foodAid.Received - donatedConsumption - foodAid.Sent) * foodTradePrice;
         // Physical write-offs reduce wealth, outside the purchases and sales in GDP.
+        // Title passes at loading. Buying or drawing down cargo in transit
+        // changes inventory and the booked import by the same amount.
+        var foodTransit = staple?.TransitChange ?? 0;
         var inventoryValueChange = (industryInventory - openingInventory) * prices.Industry
-            + (foodStock + storageLoss - old.FoodStock) * foodTradePrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
+            + (foodStock + storageLoss - old.FoodStock + foodTransit) * foodTradePrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
         var expenditure = new ExpenditureAccounts(householdConsumption + donatedConsumptionValue + imputed,
             government + defense.Spending, totalInvestment,
             inventoryValueChange, exports * energyPrice + foodExports * foodTradePrice + visitorReceipts + aidDispatches + operatorReceipts + industrialExports + defense.Exports,
-            imports * energyPrice + foodImports * foodTradePrice + travelSpending + aidReceipts + industrialTrade.ImportCost + defense.Imports, publicInvestment,
+            imports * energyPrice + (foodImports + foodTransit) * foodTradePrice + travelSpending + aidImports + industrialTrade.ImportCost + defense.Imports, publicInvestment,
             capitalServices * prices.Services)
         {
             LocalServices = localServices,
@@ -797,7 +805,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             staple.HasValue || foodAid != default || seasonalHarvestLoss != 0
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent,
                     staple?.Cultivation ?? 1, importedStock, nextFarmIncome, staple?.LastHarvestLoss ?? 0, storageLoss, staple?.IslandReserveMonths ?? 0, foodAccess)
-                { HouseholdStock = Math.Min(Math.Min(.35 * foodDemand, pantry), Math.Max(0, foodStock - importedStock)) }
+                {
+                    HouseholdStock = Math.Min(Math.Min(.35 * foodDemand, pantry), Math.Max(0, foodStock - importedStock)),
+                    InTransit = staple?.InTransit ?? 0
+                }
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],

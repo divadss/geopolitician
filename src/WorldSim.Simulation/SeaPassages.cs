@@ -219,20 +219,38 @@ internal sealed class SeaPassages
         .Where(x => x.l.Capacity > 0).Select(x => new PassageReport(x.l.Name, x.l.Capacity,
             _available[x.i], _used[x.i], _used[x.i] * x.l.Fee, Wait(x.i), 1 - _available[x.i] / x.l.Capacity))];
 
-    internal static Basin Area(string country, double lon, double lat)
+    // Basin boundaries follow the coast and the two canal divides. A change
+    // of sovereignty cannot move the same quay to a different sea. The
+    // Caspian is a separate, explicitly landlocked terminal network.
+    internal static Basin Area(double lon, double lat)
     {
-        if (country is "FIN" or "EST" or "LVA" or "LTU" or "POL" ||
-            country is "SWE" or "DEU" && lon > 11 || country == "RUS" && lon is > 18 and < 32 && lat < 62) return Basin.Baltic;
-        if (country is "UKR" or "BGR" or "ROU" or "GEO" || country is "RUS" or "TUR" && lon is > 29 and < 42 && lat is > 40 and < 48) return Basin.Black;
-        if (country is "KWT" or "IRQ" or "QAT" or "BHR" || country is "SAU" or "IRN" or "ARE" && lon is > 45 and < 56.4) return Basin.Gulf;
-        if (country is "SDN" or "ERI" or "JOR" || country == "SAU" && lon < 43 || country == "EGY" && lat < 30 ||
-            country == "YEM" && lon < 43.5) return Basin.Red;
-        if (country is "ITA" or "GRC" or "HRV" or "SVN" or "ISR" or "LBN" or "SYR" or "TUR" or "CYP" or "MLT" or "EGY" or "TUN" or "DZA" or "LBY" or "ALB" or "BIH" or "MNE" or "PSX" ||
-            country == "ESP" && lon > -5.5 && lat < 42.6 || country == "FRA" && lat < 44 && lon > 2 || country == "MAR" && lon > -5.5) return Basin.Mediterranean;
-        if (country is "PER" or "CHL" or "ECU" or "SLV" || country is "USA" or "CAN" or "MEX" && lon < -102 ||
-            country == "COL" && lat < 8 || country is "PAN" or "CRI" && lat < 9) return Basin.PacificAmerica;
-        if (lon > 100 && (country != "AUS" || lon > 125) || lon < -150) return Basin.EastAsia;
-        if (lon >= 20 && lat < 32 || country is "IRN" or "PAK" or "IND" or "BGD" or "AUS") return Basin.Indian;
+        if (lat is > 53 and < 67 && lon < 32 && lon > (lat < 54.8 ? 10 : lat < 56.1 ? 9.5 : lat < 62 ? 13 : 16))
+            return Basin.Baltic;
+        if (lon is > 26 and < 43 && lat is > 41.1 and < 49) return Basin.Black;
+        if (lon is > 46 and < 56.4 && lat is > 23 and < 32) return Basin.Gulf;
+        if (lon is > 31 and < 43.5 && lat is > 12.5 and < 30.6) return Basin.Red;
+        if (lon is > -5.6 and < 37 && lat is >= 30.6 and < 46.5 && (lon > 1 || lat < 42.6))
+            return Basin.Mediterranean;
+        if (lon is < -65 and > -170)
+        {
+            // Trace the continental divide between the two coasts rather
+            // than classifying an entire isthmus by the latitude of one port.
+            var divide = lat switch
+            {
+                > 68 => -170,
+                > 35 => -106,
+                > 23 => -101,
+                > 18 => -96 - (lat - 18),
+                > 14 => -89 - 1.75 * (lat - 14),
+                > 9.16 => -79.8 - 1.9 * (lat - 9.16),
+                > 7 => -79.8 + (9.16 - lat) * 1.5,
+                > -10 => -75,
+                _ => -68
+            };
+            if (lon < divide && (lon > -140 || lat > 48)) return Basin.PacificAmerica;
+        }
+        if (lon > 100 && (lat > -10 || lon > 125) || lon < -140) return Basin.EastAsia;
+        if (lon >= 20 && lat < 32) return Basin.Indian;
         return Basin.Atlantic;
     }
 }

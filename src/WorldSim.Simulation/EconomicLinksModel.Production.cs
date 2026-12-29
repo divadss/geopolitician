@@ -87,7 +87,10 @@ internal static partial class EconomicLinksModel
             var substitute = Unit((prior?.Substitution ?? 0) * .9 + .1 * absorption *
                 Unit(fx.Shortage + Math.Max(0, fx.LaggedChange) * cost + war.BlackMarket));
             import *= 1 - substitute;
-            var lead = 1 + import * (1 + 4 * fx.Shortage + 3 * war.ShippingPremium);
+            var buffer = c.Development?.Stocks;
+            var strain = buffer?.Pressure ?? 0;
+            var lead = 1 + import * (1 + 4 * fx.Shortage + 3 * war.ShippingPremium +
+                (buffer == null ? 0 : .8 * (1 - buffer.Reliability) + .4 * buffer.Concentration * strain));
             var stock = (prior?.Inputs ?? 0) * priceFactor;
             double orders = 0, delivered = 0, required = 0, payable = 0, foreignInputs = 0;
             for (int j = 0; j < production.Length; j++) required += SectorNetwork.Input(group, j) * value;
@@ -97,7 +100,7 @@ internal static partial class EconomicLinksModel
                 var order = request * Ratio(SectorNetwork.Input(group, j) * value, required);
                 var domestic = production[j] > 0 ? order * (1 - import) * (1 - Unit(Ratio(disruptions[j], production[j]))) : 0;
                 var imported = order * import * Unit((r.External.Other?.InputCoverage ?? 1) *
-                    (1 - cost * fx.Shortage - .25 * war.ShippingPremium));
+                    (1 - cost * fx.Shortage - .25 * war.ShippingPremium - cost * strain));
                 orders += order;
                 delivered += domestic + imported;
                 claims[j] += domestic * .5;

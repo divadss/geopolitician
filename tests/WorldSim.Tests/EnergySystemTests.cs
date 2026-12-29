@@ -10,6 +10,31 @@ public sealed class EnergySystemTests
 {
     private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
 
+    [Fact]
+    public void FuelQueueExcludesSubstitutedOrdersAndSharedStockCannotBeHeldTwice()
+    {
+        var queue = new PowerMarket.FuelQueue();
+        Assert.Equal(0, queue.Claim("a", "s", 80, 0, 100));
+        Assert.Equal(40, queue.Claim("a", "s", 80, 40, 100));
+        Assert.Equal(0, queue.Claim("a", "t", 40, 40, 70));
+        Assert.Equal(60, queue.Claim("b", "s", 80, 80, 100));
+        Assert.Equal(20, queue.Claim("b", "t", 50, 80, 70));
+        Assert.Equal(0, queue.Claim("c", "s", 80, 80, 100));
+    }
+
+    [Fact]
+    public void FuelPrecautionsRespondToImportDependenceSupplierRiskAndAvailableFinance()
+    {
+        var fuel = new FuelBook(20, 0, 40, 0, 100, 60, 0, 0, 0, 0, 0, 50, 20, 40);
+        var risk = PowerMarket.Precaution(fuel, 1, 1);
+        Assert.InRange(risk, 1, 12);
+        Assert.True(PowerMarket.Precaution(fuel, .2, 1) < risk);
+        Assert.Equal(.5 * risk, PowerMarket.Precaution(fuel, 1, .5), 10);
+        Assert.Equal(0, PowerMarket.Precaution(fuel with { Production = 100 }, 1, 1));
+        Assert.Equal(0, PowerMarket.Precaution(fuel with { Used = 100, Released = 0 }, 1, 1));
+        Assert.Equal(0, PowerMarket.Precaution(fuel, 1, 0));
+    }
+
     [Theory]
     [InlineData("BLZ", "MEX")]
     [InlineData("BWA", "ZAF")]
@@ -273,9 +298,9 @@ public sealed class EnergySystemTests
         }
         for (var k = 0; k < 4; k++)
         {
-            var carried = k == 1 ? prior?.Countries.Values.Sum(b => b.AtSea) ?? 0 : 0;
+            var carried = prior?.Countries.Values.Sum(b => b.Fuels[k].InTransit) ?? 0;
             Assert.Equal(books.Sum(b => b.Fuels[k].Exports) + carried,
-                books.Sum(b => b.Fuels[k].Imports + (k == 1 ? b.AtSea : 0)), 6);
+                books.Sum(b => b.Fuels[k].Imports + b.Fuels[k].InTransit), 6);
         }
         Assert.Equal(books.Sum(b => b.Imports), books.Sum(b => b.Exports), 6);
         foreach (var (id, b) in power.Countries)
@@ -307,7 +332,11 @@ public sealed class EnergySystemTests
             Assert.InRange(b.AtSea, 0, b.LngCapacity + 1e-10);
             Assert.InRange(b.LngSent, 0, b.LngCapacity + 1e-10);
             Assert.Equal(b.Used + b.Unserved, b.Demand, 1e-10);
-            Assert.Equal(b.AtSea, b.Purchases.Where(f => f.Mode == "LNG").Sum(f => f.Volume), 7);
+            Assert.Equal(b.AtSea, b.Fuels[1].InTransit, 7);
+            Assert.InRange(b.Purchases.Where(f => f.Mode == "LNG").Sum(f => f.Volume), 0, b.AtSea + 1e-8);
+            for (var k = 0; k < 4; k++)
+                Assert.Equal((old?.Fuels[k].InTransit ?? 0) + b.Purchases.Where(f => f.Carrier == k).Sum(f => f.Volume),
+                    b.Fuels[k].InTransit + b.Fuels[k].Imports, 7);
             var p = b.History[^1];
             Assert.Equal(p.Price, 1 + p.Fuel + p.Weather + p.Currency + p.Grid + p.Regulation, 8);
             Assert.InRange(b.Poverty, 0, 1);
@@ -363,7 +392,7 @@ public sealed class EnergySystemTests
                 Assert.All(power.Prices, x => Assert.InRange(x, .45, 3.5));
                 Assert.All(books, b => Assert.InRange(b.History.Length, 1, 60));
             }
-            world = world with { Power = power };
+            world = world with { Power = power, CivilTransport = new([], [], ships.Finish()) };
         }
         Assert.Equal(4.266, borders[("CZE", "SVK")], 6);
         Assert.Equal(1.272, borders[("SVK", "CZE")], 6);

@@ -102,8 +102,15 @@ public sealed class FoodImportTests
         Assert.True(inbound.Select(f => f.ToRegionId).Distinct().Count() > 1);
         var food = state.Regions.Where(r => owners[r.Id] == "JPN").Select(r => r.Accounts!.Food!).ToArray();
         var outbound = state.FoodMarket.Flows.Where(f => owners[f.FromRegionId] == "JPN" && owners[f.ToRegionId] != "JPN");
+        var bound = state.CivilTransport!.Maritime!.Afloat!.Value
+            .Where(b => b.Order.Traffic == "food" && !b.Order.Relief && b.Order.Buyer == "JPN").ToArray();
+        Assert.NotEmpty(bound);
         Assert.Equal(inbound.Sum(f => f.Delivered) - outbound.Sum(f => f.Delivered),
-            food.Sum(f => f.Imports - f.Exports), 7);
+            food.Sum(f => f.Imports - f.Exports) + bound.Sum(b => b.Quantity), 7);
+        var orders = state.FoodMarket.Flows.ToLookup(f => f.ToRegionId);
+        foreach (var region in state.Regions.Where(r => owners[r.Id] == "JPN"))
+            Assert.Equal(orders[region.Id].Sum(f => f.Delivered),
+                region.Accounts!.Food!.Imports + bound.Where(b => b.Order.Region == region.Id).Sum(b => b.Quantity), 7);
         Assert.All(state.CivilTransport!.Terminals, terminal =>
             Assert.True(terminal.Handled.Food <= terminal.Available.Food + 1e-8));
     }

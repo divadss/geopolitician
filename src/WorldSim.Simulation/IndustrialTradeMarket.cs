@@ -49,6 +49,8 @@ internal sealed class IndustrialTradeMarket(
         }
 
         var wars = WarCoalition.HostilePairs(world.Security);
+        var map = inland?.Land.ForOwners(owners);
+        var roads = map == null || shipping == null ? null : new LandPassages.Month(map, world, transport, wars);
         var terms = new List<CommercialNetwork.Offer>();
         var openRoutes = new List<CapacitatedLink>();
         var candidates = network?.Match(world, offers, changedOwners, customs, transport, waterways) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));
@@ -85,6 +87,7 @@ internal sealed class IndustrialTradeMarket(
             openRoutes[i] = route with { Capacity = route.Capacity * requested[i] };
         }
         var diverted = new double[terms.Count];
+        var replacement = new double[terms.Count];
         var renegotiate = customs != null && world.Countries.Any(c => c.EconomyReport != null);
         if (renegotiate)
         {
@@ -93,18 +96,57 @@ internal sealed class IndustrialTradeMarket(
             foreach (var group in Enumerable.Range(0, terms.Count).GroupBy(i => openRoutes[i].To))
             {
                 var ordered = group.OrderBy(i => terms[i].Tariff + terms[i].Freight).ToArray();
+                var buyer = world.Countries[regionCountries[terms[ordered[0]].Route.To]];
+                var search = InputSecurity.Search(buyer.Development?.Stocks);
+                if (search > 0 && network != null && buyer.EconomyReport is { } report)
+                {
+                    // A broken link can be replaced only through an open,
+                    // unrestricted seller. It competes for the same spare room
+                    // as subsequent tariff changes and cannot spend twice.
+                    var history = report.Suppliers.ToDictionary(c => c.Supplier);
+                    double Reliability(int i)
+                    {
+                        var seller = world.Countries[regionCountries[terms[i].Route.From]].Id;
+                        return InputSecurity.Fulfilment(history.GetValueOrDefault(seller));
+                    }
+                    // Apply the same delivery history on both sides. A switch
+                    // between two equally unreliable sellers cannot fill a gap.
+                    foreach (var i in ordered)
+                    {
+                        var reliability = Reliability(i);
+                        var original = requested[i] - replacement[i];
+                        if (original <= 0) continue;
+                        var remaining = .5 * original;
+                        foreach (var j in ordered)
+                        {
+                            if (j == i || terms[j].Restricted || offers[openRoutes[j].From] <= 0) continue;
+                            var premium = terms[j].Tariff + terms[j].Freight - terms[i].Tariff - terms[i].Freight;
+                            var moved = Math.Min(remaining, InputSecurity.Reassign(original, search, limits[i], reliability,
+                                Math.Min(limits[j], Reliability(j)), spare[j], premium, report.Funding?.Stress ?? 0));
+                            if (moved <= 0) continue;
+                            requested[i] -= moved;
+                            requested[j] += moved;
+                            spare[j] -= moved;
+                            remaining -= moved;
+                            replacement[j] += moved;
+                            openRoutes[i] = openRoutes[i] with { Capacity = limits[i] * requested[i] };
+                            openRoutes[j] = openRoutes[j] with { Capacity = limits[j] * requested[j] };
+                            if (remaining <= 1e-10) break;
+                        }
+                    }
+                }
                 // Suppliers can expand a normal order by 35%, subject to actual available inventory.
                 for (var k = ordered.Length - 1; k >= 0; k--)
                 {
                     var i = ordered[k];
                     if (terms[i].Restricted || limits[i] <= 0) continue;
-                    var original = requested[i] - diverted[i];
+                    var original = requested[i] - diverted[i] - replacement[i];
                     foreach (var j in ordered)
                     {
                         if (j == i) break;
                         var gap = terms[i].Tariff - terms[j].Tariff;
                         if (gap <= 0 || terms[j].Restricted || limits[j] <= 0 || terms[i].Freight + gap <= terms[j].Freight) continue;
-                        var moved = original + diverted[i] - requested[i];
+                        var moved = original + diverted[i] + replacement[i] - requested[i];
                         var transfer = Math.Min(spare[j], original * Math.Min(.6, gap * 1.4) - moved);
                         if (transfer <= 0 || offers[openRoutes[j].From] <= 0) continue;
                         // Reapply existing delivery restrictions after moving orders.
@@ -129,10 +171,14 @@ internal sealed class IndustrialTradeMarket(
             var to = regionCountries[offer.Route.To];
             var barged = delivered[index] > 0 && network != null
                 ? waterways?.Industry(world.Countries[from].Id, world.Countries[to].Id, delivered[index]) ?? 0 : 0;
+            TransitDelivery? overland = null;
             if (shipping != null && delivered[index] > barged)
             {
                 var balance = delivered[index] - barged;
-                var freight = shipping.Industry(world.Countries[from].Id, world.Countries[to].Id, balance);
+                overland = roads?.Book(from, to, balance);
+                var freight = shipping.Industry(world.Countries[from].Id, world.Countries[to].Id, balance,
+                    network is null ? regions[offer.Route.To].Id : null,
+                    map?.Adjacent(from, to) == true, overland?.ValueUsd ?? 0);
                 var held = balance - freight.Delivered;
                 imports[Market(offer.Route.To)] -= held;
                 exports[Market(offer.Route.From)] -= held;
@@ -149,19 +195,35 @@ internal sealed class IndustrialTradeMarket(
             duty[Market(offer.Route.To)] += invoice * offer.Tariff;
             contracts?[to].Add(new(world.Countries[from].Id,
                 requested[index] - concession, invoice, offer.Freight, offer.Tariff, offer.Quota, offer.Historical, offer.ReviewOn,
-                offer.Duties, offer.Agreement, requested[index] > 0 ? invoice * diverted[index] / requested[index] : 0, concession));
+                offer.Duties, offer.Agreement, requested[index] > 0 ? invoice * diverted[index] / requested[index] : 0, concession)
+            {
+                ReplacementUsd = requested[index] > 0 ? invoice * replacement[index] / requested[index] : 0,
+                InlandTransit = overland
+            });
             if (delivered[index] <= 0) continue;
             if (from != to) contacts.Add(new(Math.Min(from, to), Math.Max(from, to)));
         }
+        // Invoices and customs liabilities accrue when title changes hands.
+        // Availability for production changes only when the goods clear the port.
+        var receipts = new double[count];
+        for (var i = 0; i < count; i++)
+        {
+            var consigned = imports[i] + discountsReceived[i];
+            var buyer = network is null ? regions[i].Id : world.Countries[i].Id;
+            receipts[i] = shipping?.Transit("industry", buyer).Landed(consigned) ?? consigned;
+        }
+        // A plant shutdown can cancel this month's orders without cancelling
+        // paid cargo. Credit the receipts to one local warehouse in that case.
         var flows = new IndustrialTradeSettlement[regions.Length];
         for (var i = 0; i < regions.Length; i++)
         {
             var market = LocalMarket(i);
             var sent = offers[market] > 0 ? supply[i] / offers[market] : 0;
-            var received = orders[market] > 0 ? demand[i] / orders[market] : 0;
+            var received = orders[market] > 0 ? demand[i] / orders[market] : receipts[market] > 0 ? 1 : 0;
             flows[i] = new(exports[market] * sent * ExchangeRate(i) / UnitPrice(i),
                 imports[market] * received * ExchangeRate(i), Math.Min(orders[market], contracted[market]) * received,
-                (imports[market] + discountsReceived[market]) * received, duty[market] * received * ExchangeRate(i), discount[market] * sent * ExchangeRate(i));
+                receipts[market] * received, duty[market] * received * ExchangeRate(i), discount[market] * sent * ExchangeRate(i));
+            if (orders[market] <= 0) receipts[market] = 0;
         }
         return flows;
 

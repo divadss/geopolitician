@@ -651,6 +651,11 @@ public sealed partial class WorldEngine
         // Scripted incidents already have calibrated regional production losses.
         if (_scenario.GlobalCalibration)
             seasonalLosses = NuclearAftermath.Harvest(nuclear, _regions.Length, _regionIndex, seasonalLosses);
+        if (terminals?.Shipping?.ReliefArrivals is { Count: > 0 } arrivals)
+        {
+            aid.Regions ??= new FoodAidAllocation[_regions.Length];
+            ReceiveMaritimeAid(state, date, accountingOwners, arrivals, aid.Regions, events);
+        }
         aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
             harvestAdjustments: seasonalLosses, populationChanges: presence, owners: accountingOwners);
@@ -1314,7 +1319,7 @@ public sealed partial class WorldEngine
             {
                 var port = maritime.Ports.First(p => p.TerminalId == group.Key);
                 var held = group.Sum(s => s.HeldUsd);
-                var diverted = group.Sum(s => s.ValueUsd);
+                var diverted = group.Sum(s => s.ValueUsd + s.DivertedUsd);
                 if (held + diverted < .01) continue;
                 events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}/maritime_delay/{group.Key}"),
                     "maritime_delay", date, port.CountryId, _terminals[group.Key].RegionId,
@@ -1339,7 +1344,7 @@ public sealed partial class WorldEngine
         if (!_scenario.GlobalCalibration) return result;
         if (result.PlayerStates != null) result = ServiceTreatyLoans(state, result);
         var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
-        var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles));
+        var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles, contracts));
         timer.Next("development");
         var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state, profiles!) : null;
         var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, out var links);

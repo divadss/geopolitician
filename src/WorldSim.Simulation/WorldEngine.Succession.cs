@@ -68,6 +68,7 @@ public sealed partial class WorldEngine
             var pop = child ? people : observed.Population - people;
             return old with
             {
+                Stocks = old.Stocks?.Portion(f),
                 Observation = observed with
                 {
                     CountryId = child ? state.Id : parent.Id,
@@ -322,10 +323,40 @@ public sealed partial class WorldEngine
         return world with
         {
             Power = power,
+            CivilTransport = DivideFreight(world.CivilTransport, parent.Id, child.Id, ids, share,
+                world.Power?.Countries.GetValueOrDefault(parent.Id)?.AtSea is > 0 and var gas
+                    ? (power?.Countries.GetValueOrDefault(child.Id)?.AtSea ?? 0) / gas : share),
             Security = security,
             Countries = world.Countries.SetItem(index, remaining).Add(child),
             Technology = technology,
             Regions = [.. world.Regions.Where(r => !ids.Contains(r.Id)), .. regions]
         };
+    }
+
+    internal static CivilTransportState? DivideFreight(CivilTransportState? civil, string parent, string child,
+        HashSet<string> regions, double share, double gasShare)
+    {
+        if (civil?.Maritime?.Afloat is not { Length: > 0 } afloat) return civil;
+        var batches = ImmutableArray.CreateBuilder<CargoBatch>(afloat.Length);
+        foreach (var b in afloat)
+        {
+            if (b.Order.Buyer != parent)
+            {
+                batches.Add(b);
+                continue;
+            }
+            // Regional contracts follow the destination. National stock follows
+            // the same share as the corresponding power and industry accounts.
+            var part = b.Order.Region is { } region ? regions.Contains(region) ? 1 : 0 :
+                b.Order.Traffic == "lng" ? Math.Clamp(gasShare, 0, 1) : share;
+            if (part < 1) batches.Add(b with { Quantity = b.Quantity * (1 - part), ValueUsd = b.ValueUsd * (1 - part) });
+            if (part > 0) batches.Add(b with
+            {
+                Order = b.Order with { Buyer = child },
+                Quantity = b.Quantity * part,
+                ValueUsd = b.ValueUsd * part
+            });
+        }
+        return civil with { Maritime = civil.Maritime with { Afloat = batches.ToImmutable() } };
     }
 }

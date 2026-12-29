@@ -46,6 +46,7 @@ import { flagAsset, mapAsset, territoryMarker, territoryPoint, unitIconPath } fr
 import { formatMoney, currencyUnits } from './money'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
+import { coverTheme, type FreightFilter } from './freight-summary'
 import type { PhysicalLayer } from './physical-layers'
 
 const StatePanel = defineAsyncComponent(() => import('./states/StatePanel.vue'))
@@ -176,7 +177,7 @@ const armyJourneys = computed(() => world.value?.journeys.filter(item => item.co
 function followJourney(item: Journey) {
   const point = item.path[item.legIndex]
   if (!point) return
-  showMilitary.value = true
+  unitLayer.value = true
   openArmy(item.countryId, point.id, point.name, { journeyId: item.id, fleet: armyTarget.value?.fleet && item.branch === 'Navy' })
   centerJourney(item)
 }
@@ -235,6 +236,8 @@ const loadedAt = ref(0)
 const cause = shallowRef<WorldEvent>()
 const causeCard = ref<HTMLElement>()
 const terminals = ref(false)
+const showFreight = ref(false)
+const freightFilter = ref<FreightFilter>('all')
 const selectedTerminal = ref('')
 const infrastructure = shallowRef<HistoricalInfrastructure>()
 const showInfrastructure = ref(false)
@@ -249,17 +252,13 @@ const siteReturn = ref<{ site: string; label: string; territory: string; name: s
 const resetMapSettings = mapSettings(scenario, {
   rivers, lakes, graticule, landscapeNames, showPlaces, politicalBorders, politicalNames,
   showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showFrontControl, showStrategic, showAmmunition, showInfrastructure,
-  showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration, showLogistics,
+  showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration, showLogistics, showFreight,
 })
 const visibleCivic = ref(0)
-const stationKinds = [showStations, showMilitaryPorts, showMilitaryAirfields]
-const stationCount = computed(() => stationKinds.filter(kind=>kind.value).length)
-function toggleStations(checked:boolean) {
-  for (const flag of stationKinds) flag.value = checked
-}
 function resetMap() {
   lockScale(false)
   resetMapSettings()
+  resetFreightLayers()
   physicalLayer.value = ''
   basemap.value = 'political'
   level.value = 'auto'
@@ -288,14 +287,6 @@ const loadedTerritory = ref('')
 // While units are moving, let selection styling and the incoming markers
 // share a map pass. The picker, header and network request stay immediate.
 const mapSelection = ref('')
-watch([selected, loadedTerritory, showMilitary], ([id, loaded, military], _, cleanup) => {
-  if (!id || id === loaded || !military || !journeysOnMap.value.length) {
-    mapSelection.value = id
-    return
-  }
-  const fallback = window.setTimeout(() => { mapSelection.value = id }, 100)
-  cleanup(() => clearTimeout(fallback))
-})
 const loadedIndicator = ref('')
 let previousFocus: HTMLElement | undefined
 const historyOpen = ref(false)
@@ -509,6 +500,58 @@ function locateSubject(id: string) {
   })
 }
 const focusLayer = computed(() => !!observer.value || !!recognitionTheme.value)
+const freightActive = computed(() => showFreight.value && !!scenario.value?.hasCivilTransport && !focusLayer.value && !frontReview.value)
+// Put the user's normal map back exactly as it was after inspecting
+// freight. The checkboxes and the requested marker data use the same flags.
+const freightMarkers: (typeof showMilitary)[] = []
+function markerLayer(regular: typeof showMilitary) {
+  const local = ref(false)
+  freightMarkers.push(local)
+  return computed({
+    get: () => freightActive.value ? local.value : regular.value,
+    set: (enabled: boolean) => {
+      if (freightActive.value) local.value = enabled
+      else regular.value = enabled
+    },
+  })
+}
+const battleLayer = markerLayer(showBattles)
+const unitLayer = markerLayer(showMilitary)
+const baseLayer = markerLayer(showStations)
+const navalLayer = markerLayer(showMilitaryPorts)
+const airfieldLayer = markerLayer(showMilitaryAirfields)
+function resetFreightLayers() {
+  freightFilter.value = 'all'
+  for (const marker of freightMarkers) marker.value = false
+}
+watch(() => scenario.value?.id, resetFreightLayers)
+const stationKinds = [baseLayer, navalLayer, airfieldLayer]
+const stationCount = computed(() => stationKinds.filter(kind=>kind.value).length)
+function toggleStations(checked:boolean) {
+  for (const flag of stationKinds) flag.value = checked
+}
+watch([selected, loadedTerritory, unitLayer], ([id, loaded, military], _, cleanup) => {
+  if (!id || id === loaded || !military || !journeysOnMap.value.length) {
+    mapSelection.value = id
+    return
+  }
+  const fallback = window.setTimeout(() => { mapSelection.value = id }, 100)
+  cleanup(() => clearTimeout(fallback))
+})
+const freight = computed(() => freightActive.value
+  ? loadedTerritory.value === selected.value ? world.value?.freight ?? null : null
+  : undefined)
+const freightColors = computed(() => coverTheme(freight.value, freightFilter.value))
+function toggleFreight(enabled: boolean) {
+  showFreight.value = enabled
+  if (enabled) {
+    powerCarrier.value = null
+    if (basemap.value === 'physical') chooseBasemap('combined')
+    if (compactInspector.value && selected.value) sheet.value = 0
+    closeLayers()
+    mapOptions.value = false
+  }
+}
 const observers = computed(() => {
   const states = new Set(world.value?.countries.filter(c => c.isState).map(c => c.id))
   return atlasCountries.value.filter(c => states.has(c.id))
@@ -560,6 +603,7 @@ const coverage = computed(() => {
 const mapPalette = computed(() => metric.value === 'thematic' && theme.value.colors
   ? theme.value.colors : indicatorColors(metric.value, prefs.contrast))
 function setLens(key:Lens) {
+  showFreight.value = false
   powerCarrier.value = null
   lens.value=key
   level.value=key === 'borders' ? 'auto' : 'country'
@@ -568,6 +612,7 @@ function setLens(key:Lens) {
 }
 function chooseIndicator(key:Metric) {
   if (!metricAvailable(key, scenario.value)) return
+  showFreight.value = false
   if (key !== 'none' && basemap.value === 'physical') chooseBasemap('combined')
   if (regionOnly(key)) level.value = 'region'
   metric.value = key
@@ -632,7 +677,7 @@ function endSwipe(e:TouchEvent){
   }
 }
 watch(selected, id => {
-  if (sheet.value === 0) sheet.value = 2
+  if (sheet.value === 0 && !freightActive.value) sheet.value = 2
   if (!id) return
   immersive.value = false
   // Fetch the overview module alongside the selected view. Mount its contents
@@ -648,8 +693,8 @@ const viewLayers = computed(() => observer.value ? 0 :
   (passengers.value || tab.value === 'tourism' ? 2 : 0) |
   (tab.value === 'services' ? 4 : 0) |
   (terminals.value || terminalDetail.value ? 8 : 0) |
-  (showMilitary.value || showStations.value || showMilitaryPorts.value || showMilitaryAirfields.value ||
-    tab.value === 'military' || selectedSea.value ? 16 : 0))
+  (unitLayer.value || stationCount.value || tab.value === 'military' || selectedSea.value ? 16 : 0) |
+  (freightActive.value ? 32 : 0))
 const terminalScope = computed(() => terminals.value || !(viewLayers.value & 8)
   ? '' : selectedInfrastructureId.value ? 'site:' + selectedInfrastructureId.value : 'local')
 const mapZoom = ref(0)
@@ -710,6 +755,7 @@ const cargoVisible = computed(() => terminals.value && world.value?.civilTranspo
 const foodVisible = computed(() => terminals.value && world.value?.civilTransport?.movements
   .some(m => m.traffic === 'food' && m.delivered > 0))
 const powerCarrier = ref<number | null>(null)
+watch(powerCarrier, carrier => { if (carrier !== null) showFreight.value = false })
 watch([selected, tab, date, selectedInfrastructureId, armyTarget], () => { powerCarrier.value = null })
 const powerRoutes = computed(() => {
   const carrier = powerCarrier.value
@@ -927,7 +973,7 @@ async function refresh(force = false, update?: OverviewUpdate) {
     if (result === frame) { error.value = ''; return }
     if (frame?.world.revision !== next.revision || frame.world.branchId !== next.branchId ||
         frame.world.date !== next.date || frame.world.historical !== next.historical) recent.clear()
-    if (result.token && !(layers & 15) && !indicator && (compact || !layers)) {
+    if (result.token && !(layers & 47) && !indicator && (compact || !layers)) {
       recent.delete(url)
       recent.set(url, result)
       if (recent.size > 5) recent.delete(recent.keys().next().value!)
@@ -982,6 +1028,7 @@ function switchScenario(id: string) {
 }
 
 function chooseBasemap(mode: Basemap) {
+  if (mode !== 'political' && freightColors.value) freightFilter.value = 'all'
   basemap.value = mode
   if (mode === 'political') {
     physicalLayer.value = ''
@@ -989,6 +1036,7 @@ function chooseBasemap(mode: Basemap) {
 }
 
 function choosePhysicalLayer(layer: PhysicalLayer | '') {
+  if (layer && freightColors.value) freightFilter.value = 'all'
   physicalLayer.value = layer
   if (layer && basemap.value === 'political') {
     basemap.value = 'physical'
@@ -1072,6 +1120,7 @@ function chooseOverlays(preset: 'trade' | 'military' | 'all' | 'none') {
   const civil = preset === 'trade' || preset === 'all'
   passengers.value = preset === 'all'
   terminals.value = civil
+  showFreight.value = false
   showMilitary.value = preset === 'military' || preset === 'all'
   showBattles.value = showMilitary.value
   showStrategic.value = preset === 'all'
@@ -1100,7 +1149,8 @@ function select(id: string, name: string, focus = false, click?: { x: number }) 
   restoredFilters.value = undefined
   focusedCivicIssue.value = ''
   focusEurope.value = false
-  sheet.value = compactInspector.value && id && !detailsOpen.value ? 1 : 2
+  const mapFirst = compactInspector.value && freightActive.value && !!id && !armyTarget.value
+  sheet.value = mapFirst ? 0 : compactInspector.value && id && !detailsOpen.value ? 1 : 2
   selected.value = id
   siteReturn.value = undefined
   selectedTerminal.value = ''
@@ -1109,7 +1159,8 @@ function select(id: string, name: string, focus = false, click?: { x: number }) 
   cause.value = undefined
   if (!id || tab.value === 'battle') tab.value = 'overview'
   detailsOpen.value = !!id
-  if (focus === true) map.value?.focus(id)
+  if (mapFirst) focusFreightCountry(id)
+  else if (focus === true) map.value?.focus(id)
   else if (id && scenario.value?.map === 'earth') {
     void nextTick(() => {
       if (selected.value !== id || !panelOpen.value || maximized.value) return
@@ -1169,7 +1220,7 @@ function locateStrategic(target: StrategicLocation) {
 function locateFront(id: string) {
   if (!mappedFronts.value.some(front => front.id === id)) return
   exitFrontReview()
-  showBattles.value = true
+  battleLayer.value = true
   showFrontUnits.value = true
   closeLayers()
   mapOptions.value = false
@@ -1303,7 +1354,8 @@ function closeDetails() {
 
 function locateTerritory() {
   const width = modalInspector.value ? 0 : panelClose.value?.closest('aside')?.clientWidth ?? 0
-  map.value?.focus(selected.value, width)
+  if (freightActive.value) focusFreightCountry(selected.value)
+  else map.value?.focus(selected.value, width)
   if (layers.value) layers.value.open = false
   historyOpen.value = false
   if (modalInspector.value) sheet.value = 0
@@ -1412,8 +1464,34 @@ function keyboard(event: KeyboardEvent) {
   void command(world.value.paused ? 'play' : 'pause')
 }
 
+function focusFreightCountry(id: string) {
+  void nextTick(() => {
+    if (!freightActive.value || !id || selected.value !== id) return
+    const panel = document.querySelector('.freight')
+    if (compactInspector.value) {
+      // Allow for the inventory drawer even during the first data fetch.
+      const fraction = panel?.querySelector('.drawer,.detail') ? .54 : panel?.classList.contains('collapsed') ? .21 : .41
+      map.value?.focus(id, 0, window.innerHeight * fraction)
+      return
+    }
+    // Returning from a narrow layout docks the inspector on the right.
+    // Use the area beside the cargo panel or, on a small laptop, above it.
+    if (!panelOpen.value || maximized.value || panel?.querySelector('.detail')) return
+    const width = panelClose.value?.closest('aside')?.clientWidth ?? 0
+    const card = panel?.getBoundingClientRect()
+    const left = card ? card.right + 12 : 64
+    const beside = window.innerWidth - left - width >= 300
+    const bottom = !beside && card ? window.innerHeight - card.top + 16 : 0
+    map.value?.focus(id, width, bottom, { left: beside ? left : 64, top: 96 })
+  })
+}
+
 function updateInspectorLayout(event: MediaQueryListEvent) {
   compactInspector.value = event.matches
+  if (!freightActive.value || !selected.value) return
+  if (event.matches) sheet.value = 0
+  const id = selected.value
+  requestAnimationFrame(() => focusFreightCountry(id))
 }
 
 watch(modalInspector, async open => {
@@ -1625,10 +1703,12 @@ onUnmounted(() => {
           />
           <MapCanvas
             v-if="scenario" :key="scenario.id"
-            ref="map" :recognition="recognitionMap?.stateId" :theme="observer ? chart : recognitionTheme ?? (metric==='thematic' ? theme : undefined)" :rows="observer ? emptyLayer : mapRows" :scenario="scenario"
+            ref="map" v-model:freight-filter="freightFilter" :freight="freight"
+            :freight-loading="freight === null && (!!world?.settledMonth || loadedTerritory !== selected)"
+            :recognition="recognitionMap?.stateId" :theme="observer ? chart : recognitionTheme ?? freightColors ?? (metric==='thematic' ? theme : undefined)" :rows="observer ? emptyLayer : mapRows" :scenario="scenario"
             :countries="world?.countries ?? emptyLayer" :region-values="!focusLayer && loadedIndicator === regionMetric ? world?.regionValues : undefined"
-            :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="focusLayer ? 'political' : basemap" :physical-layer="focusLayer ? '' : physicalLayer"
-            :metric="focusLayer ? 'thematic' : metric" :level="focusLayer ? 'country' : level"
+            :atlas-countries="atlasCountries" :atlas-index="atlasIndex" :basemap="focusLayer || freightColors ? 'political' : basemap" :physical-layer="focusLayer || freightColors ? '' : physicalLayer"
+            :metric="focusLayer || freightColors ? 'thematic' : metric" :level="freightColors?.regional ? 'auto' : focusLayer || freightColors ? 'country' : level"
             :selected="observer ? subject || observer : highlightedReview?.country || mapSelection" :opacity="opacity"
             :power-routes="focusLayer ? emptyLayer : powerRoutes" :passenger-routes="focusLayer ? emptyLayer : world?.passengerRoutes ?? emptyLayer"
             :show-passengers="!focusLayer && passengers" :civil-transport="focusLayer ? null : world?.civilTransport ?? null" :show-terminals="!focusLayer && terminals"
@@ -1637,21 +1717,21 @@ onUnmounted(() => {
             :political-borders="focusLayer || politicalBorders" :political-names="focusLayer || politicalNames"
             :animate-traffic="!focusLayer && !prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="focusLayer ? emptyLayer : civicOnMap" :show-civic="!focusLayer && showCivic"
-            :front-layer="frontLayer" :battle-markers="focusLayer ? emptyLayer : battlesOnMap" :show-battles="!focusLayer && showBattles && !frontReview" :impacts="focusLayer ? emptyLayer : impactStars ?? emptyLayer"
+            :front-layer="frontLayer" :battle-markers="focusLayer || !battleLayer ? emptyLayer : battlesOnMap" :show-battles="!focusLayer && battleLayer && !frontReview" :impacts="focusLayer || !battleLayer ? emptyLayer : impactStars ?? emptyLayer"
             :show-front-units="!focusLayer && showFrontUnits" :show-front-control="!focusLayer && showFrontControl" :front-source="focusLayer ? undefined : frontSource"
             :front-frame="frontFrame" :strategic="focusLayer || frontReview ? null : world?.strategic"
             :show-strategic="!focusLayer && showStrategic && !frontReview" :show-ammunition="!focusLayer && showAmmunition && !frontReview"
             :show-logistics="!focusLayer && showLogistics && !frontReview"
-            :journeys="focusLayer ? emptyLayer : journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="focusLayer ? emptyLayer : militaryOnMap"
-            :show-stations="!focusLayer && showStations && !frontReview" :show-military="!focusLayer && showMilitary && !frontReview"
-            :show-military-ports="!focusLayer && showMilitaryPorts && !frontReview" :show-military-airfields="!focusLayer && showMilitaryAirfields && !frontReview" :show-sea-regions="!focusLayer && showSeaRegions"
+            :journeys="focusLayer || !unitLayer ? emptyLayer : journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="focusLayer || (!unitLayer && !stationCount) ? emptyLayer : militaryOnMap"
+            :show-stations="!focusLayer && baseLayer && !frontReview" :show-military="!focusLayer && unitLayer && !frontReview"
+            :show-military-ports="!focusLayer && navalLayer && !frontReview" :show-military-airfields="!focusLayer && airfieldLayer && !frontReview" :show-sea-regions="!focusLayer && showSeaRegions"
             :show-administration="!focusLayer && administrationVisible" :administration-regions="focusLayer ? emptyLayer : administrationRegions"
             :occupations="!focusLayer && administrationVisible ? world?.occupations ?? emptyLayer : emptyLayer"
             :contested-regions="focusLayer ? emptyLayer : contestedRegions"
             :opposition-regions="!focusLayer && administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
-            :nuclear-reserves="!focusLayer && showMilitary && !frontReview ? reservesOnMap : emptyLayer"
-            @recognition-home="recognitionHome" @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
+            :nuclear-reserves="!focusLayer && unitLayer && !frontReview ? reservesOnMap : emptyLayer"
+            @close-freight="toggleFreight(false)" @recognition-home="recognitionHome" @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
@@ -1675,20 +1755,24 @@ onUnmounted(() => {
             <div class="segmented" aria-label="Map basemap">
               <button
                 v-for="mode in (['political', 'physical', 'combined'] as const)" :key="mode"
-                :aria-pressed="basemap === mode" :disabled="scenario?.map === 'fiction' && mode !== 'political'"
+                :aria-pressed="(freightColors ? 'political' : basemap) === mode" :disabled="scenario?.map === 'fiction' && mode !== 'political'"
                 @click="chooseBasemap(mode)"
               >{{ mode.charAt(0).toUpperCase() + mode.slice(1) }}</button>
             </div>
             <select
-              :value="metric" aria-label="Map indicator" :title="indicatorLabel"
+              :value="freightColors ? 'freight' : metric" aria-label="Map indicator" :title="freightColors?.label ?? indicatorLabel"
               @change="chooseIndicator(($event.target as HTMLSelectElement).value as Metric)"
             >
+              <option v-if="freightColors" value="freight" disabled>{{ freightColors.label }}</option>
               <option
                 v-for="(entry, key) in metrics" v-show="key!=='thematic' || metric==='thematic'" :key="key"
                 :value="key" :disabled="!metricAvailable(key, scenario) || key==='thematic' && metric!=='thematic'"
               >{{ key==='thematic' ? theme.label : t(entry.label) }}</option>
             </select>
-            <select v-model="level" :disabled="regionOnly(metric)" aria-label="Territory level">
+            <select v-if="freightColors" disabled :aria-label="t('Territory level')">
+              <option>{{ t(freightColors.regional && mapZoom >= 4.5 ? 'Regions' : 'Countries') }}</option>
+            </select>
+            <select v-else v-model="level" :disabled="regionOnly(metric)" aria-label="Territory level">
               <option value="auto">Auto level</option><option value="country">Countries</option><option value="region">Regions</option>
             </select>
             <details ref="layers" class="map-layers" @toggle="layers?.open && (historyOpen = false)">
@@ -1774,10 +1858,10 @@ onUnmounted(() => {
                       {{ t(world?.strategic?.logistics ? 'Zoom in for field depots and shipments in transit.' : 'No depot data for this date.') }}
                     </p>
                   </template>
-                  <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles
+                  <label v-if="scenario?.hasSecurity"><input v-model="battleLayer" type="checkbox"> Active battles
                     <span class="event-key"><img :src="eventImage('battle')" alt=""></span>
                   </label>
-                  <template v-if="showBattles && battlesOnMap.some(b => b.battles.some(entry => entry.line))">
+                  <template v-if="battleLayer && battlesOnMap.some(b => b.battles.some(entry => entry.line))">
                     <select v-model="frontLayer" class="infrastructure-picker" :aria-label="t('Front line')">
                       <option value="current">{{ t('Current front lines') }}</option>
                       <option value="week">{{ t('Lines seven days ago') }}</option>
@@ -1799,7 +1883,7 @@ onUnmounted(() => {
                       {{ t('Zoom in to see ground held by the opposing force in its colour. Dots mark ground held by neither side.') }}
                     </p>
                   </template>
-                  <template v-if="showBattles && battlesOnMap.length">
+                  <template v-if="battleLayer && battlesOnMap.length">
                     <label><input v-model="showFrontUnits" type="checkbox"> {{ t('Units at high zoom') }}</label>
                     <template v-if="showFrontUnits && mappedFronts.length">
                       <p v-if="mapZoom < unitZoom" class="map-layer-hint">{{ t('Zoom in on a front to see its units and sectors.') }}</p>
@@ -1810,24 +1894,24 @@ onUnmounted(() => {
                     </template>
                     <p v-else-if="showFrontUnits" class="map-layer-hint">{{ t('Unit positions appear once a front reports its deployment for the day.') }}</p>
                   </template>
-                  <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
-                  <p v-if="showMilitary && world?.journeys.length" class="map-layer-hint">
+                  <label v-if="scenario?.hasSecurity"><input v-model="unitLayer" type="checkbox"> Military</label>
+                  <p v-if="unitLayer && world?.journeys.length" class="map-layer-hint">
                     {{ world.journeys.length }} journeys · Solid lines show travel so far. Dashes show the current route.
                   </p>
-                  <p v-if="showMilitary && scenario?.map === 'earth'" class="map-layer-hint">
+                  <p v-if="unitLayer && scenario?.map === 'earth'" class="map-layer-hint">
                     Crossed rectangles mark armies and ships mark fleets. Numbers show personnel. Zoom in or select a country for details.
                   </p>
                   <label v-if="scenario?.hasSeaRegions"><input v-model="showSeaRegions" type="checkbox"> Sea regions</label>
                   <template v-if="scenario?.hasSecurity">
                     <label><input type="checkbox" :checked="stationCount===3" :indeterminate="stationCount>0 && stationCount<3" @change="toggleStations(($event.target as HTMLInputElement).checked)"> Regional bases</label>
-                    <label><input v-model="showStations" type="checkbox"> Land bases
+                    <label><input v-model="baseLayer" type="checkbox"> Land bases
                       <span class="site-key"><img :src="siteImage('base', 'military')" alt=""></span>
                     </label>
                   </template>
-                  <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryPorts" type="checkbox"> Military ports
+                  <label v-if="scenario?.hasSecurity"><input v-model="navalLayer" type="checkbox"> Military ports
                     <span class="site-key"><img :src="siteImage('port', 'military')" alt=""></span>
                   </label>
-                  <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryAirfields" type="checkbox"> Military airfields
+                  <label v-if="scenario?.hasSecurity"><input v-model="airfieldLayer" type="checkbox"> Military airfields
                     <span class="site-key"><img :src="siteImage('airport', 'military')" alt=""></span>
                   </label>
                   <p v-if="scenario?.hasSecurity && stationCount && mapZoom < 4" class="map-layer-hint">Bases appear at zoom 4.
@@ -1838,6 +1922,10 @@ onUnmounted(() => {
                 <div class="civil-layers">
                   <h3 v-if="scenario?.hasTourism || scenario?.hasCivilTransport || scenario?.hasHistoricalInfrastructure" class="layer-title">Civil infrastructure</h3>
                   <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
+                  <label v-if="scenario?.hasCivilTransport">
+                    <input type="checkbox" :checked="showFreight" @change="toggleFreight(!showFreight)">
+                    {{ t('Supply chains') }}
+                  </label>
                   <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals
                     <span class="site-key"><img :src="siteImage('port', 'civil')" alt=""><img :src="siteImage('airport', 'civil')" alt=""></span>
                   </label>
@@ -1883,7 +1971,7 @@ onUnmounted(() => {
               </svg>
             </button>
           </div>
-          <div v-show="!observer" class="map-footer">
+          <div v-show="!observer && !freightActive" class="map-footer">
             <label v-if="!recognitionTheme && basemap === 'combined'" class="opacity">Overlay opacity
               <input v-model.number="opacity" type="range" min="0.15" max="0.9" step="0.01">
             </label>
@@ -2279,7 +2367,10 @@ onUnmounted(() => {
                   :country="country" :region="region" :countries="world?.countries ?? []" @select="tab = $event" @locate="locateRecovery"
                 />
                 <p v-else-if="tab === 'development'" class="comparison-note">The first report is published after the monthly close.</p>
-                <TransportPanel v-else-if="tab === 'transport'" :key="selected" :region="region" :country="country" />
+                <TransportPanel
+                  v-else-if="tab === 'transport'" :key="selected" :region="region" :country="country"
+                  :freight="scenario?.hasCivilTransport ? freightActive : undefined" @freight="toggleFreight(!showFreight)"
+                />
                 <TerminalPanel
                   v-else-if="tab === 'terminals'" :region="region" :country="country"
                   :transport="world?.civilTransport ?? null" :selected-terminal="selectedTerminal"

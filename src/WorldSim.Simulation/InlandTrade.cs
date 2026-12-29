@@ -8,11 +8,13 @@ internal sealed class InlandTrade
     private readonly Dictionary<string, (string Country, string Id, string Name, double Capacity)[]> ports = [];
     private readonly HashSet<(string, string)> borders = [];
     private readonly TransitRoutes _successors;
+    internal readonly LandPassages Land;
     private readonly (int Index, string From, string To)[] _overseasFood;
 
     internal InlandTrade(Scenario scenario)
     {
         _successors = new(scenario);
+        Land = new(scenario);
         var regions = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id))).ToArray();
         var byId = regions.ToDictionary(r => r.Id, r => r.Country);
         foreach (var (a, b) in Exposure.LandCrossings(scenario))

@@ -153,6 +153,10 @@ internal sealed class CommercialNetwork
             var standing = buyer.Progress?.Review?.Affairs?.Production.Contracts.Where(t => t.Until > world.Date)
                 .DistinctBy(t => t.Supplier).ToDictionary(t => t.Supplier);
             var supplierLimit = links == null ? 4 : EconomicLinksModel.Suppliers(target, freedom, financing, transport?[b] ?? 1);
+            var search = InputSecurity.Search(buyer.Development?.Stocks);
+            var normalShare = 1d / supplierLimit;
+            var fallback = search > .2 && financing > .3;
+            if (fallback) supplierLimit++;
             var portion = 1d / supplierLimit;
             adjustments.Clear();
             foreach (var file in buyer.Society?.Office?.Agenda ?? [])
@@ -253,6 +257,13 @@ internal sealed class CommercialNetwork
                 var score = (1 + size * .2) * Math.Clamp(spare / Math.Max(.000001, target * .25), .05, 1) * (.25 + quality) * (1 + affinity / 250) /
                     (Math.Clamp(price, .6, 2) * (1 + 6 * expectedFreight + 4 * tariff));
                 if (preferred) score *= 1 + 6 * partnerPlan!.ImportShare;
+                if (search > 0)
+                {
+                    var history = InputSecurity.Fulfilment(previous);
+                    // Distance is a cost even for a poor performer. Dividing
+                    // keeps the bid positive on a long and unreliable route.
+                    score *= (1 + search * (history - .5)) / (1 + search * .35 * pair.Distance);
+                }
                 // A verified supply agreement affects the next order, never
                 // the inventory or transport limit used to fill it.
                 if (adjustments.TryGetValue(seller.Id, out var adjustment)) score *= adjustment;
@@ -267,6 +278,8 @@ internal sealed class CommercialNetwork
                     score *= (.6 + .5 * reliability) * (1 + .18 * Math.Min(1, lead / 18d)) /
                         (1 + .05 * pair.Distance + .3 * (seller.EconomyReport?.Links?.Bottleneck ?? 0));
                 }
+                if (fallback)
+                    share = Math.Max(share, InputSecurity.RetainedShare(previous, normalShare, portion));
                 var amount = Math.Min(spare, target * share);
                 // Keep the requested quantity independent of settlement. For new bids,
                 // discount output that has already sold or is reserved for other buyers.
@@ -275,7 +288,7 @@ internal sealed class CommercialNetwork
                 if (previous is null && prior.Length > 0)
                     amount *= .5; // New sources ramp up before the first full contract.
                 // Retain the best bids within the purchasing capacity. Equal scores keep catalog order.
-                var rank = score * (standingOrder?.Reliability > .85 ? 4 : old is null ? 1 : 3);
+                var rank = score * (standingOrder?.Reliability > .85 ? 4 : old is null ? 1 : 3 - 1.5 * search);
                 var position = options.Count;
                 while (position > 0 && rank.CompareTo(options[position - 1].Score) > 0) position--;
                 if (position == supplierLimit) continue;
@@ -288,7 +301,7 @@ internal sealed class CommercialNetwork
             foreach (var selected in options)
             {
                 var contract = selected.Contract;
-                if (links != null)
+                if (links != null || fallback)
                 {
                     if (unfilled <= 0) break;
                     contract = contract with { Route = contract.Route with { Capacity = Math.Min(unfilled, contract.Route.Capacity) } };

@@ -133,7 +133,9 @@ internal sealed partial class PowerMarket
                 var country = child ? Child : Parent;
                 double Portion(double value) => child ? value : 1 - value;
                 var share = Portion(Ports);
-                return Partition(origin, selected, child, Portion(residents)) with
+                var account = Partition(origin, selected, child, Portion(residents));
+                account.Fuels[1] = account.Fuels[1] with { InTransit = origin.Fuels[1].InTransit * share };
+                return account with
                 {
                     Lines = lines.Where(l => l.A == country || l.B == country).ToArray(),
                     Contracts = origin.Contracts?.Select(c => (Deal: c, Share: Portion(Obligation(c, c.Supplier))))

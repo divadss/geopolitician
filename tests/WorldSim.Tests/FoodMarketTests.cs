@@ -115,7 +115,9 @@ public sealed class FoodMarketTests : IDisposable
             var end = scenario.Start.AddMonths(month).AddDays(-1);
             var settled = engine.Advance(opening with { Date = end }, true);
             var foods = settled.Regions.Select(region => region.Accounts!.Food!).ToArray();
-            CloseEnough(foods.Sum(item => item.Imports), foods.Sum(item => item.Exports));
+            var carry = settled.CivilTransport!.Maritime!.Afloat!.Value
+                .Where(b => b.Order.Traffic == "food" && !b.Order.Relief).Sum(b => b.Quantity);
+            CloseEnough(foods.Sum(item => item.Imports) + carry, foods.Sum(item => item.Exports));
             // Annual supply now includes production outside the main harvest.
             foreach (var region in settled.Regions)
                 harvests[region.Id] = harvests.GetValueOrDefault(region.Id) + region.Accounts!.Food!.Harvest;

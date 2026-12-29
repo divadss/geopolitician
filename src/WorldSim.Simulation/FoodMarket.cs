@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct FoodSupply(double Demand, double Harvest, double Imports, double Exports,
     double UnitPriceUsd, double TradePriceUsd, double ReferencePriceUsd, bool ExposedToShortfall, double Cultivation = 1,
-    double LastHarvestLoss = 0, double IslandReserveMonths = 0);
+    double LastHarvestLoss = 0, double IslandReserveMonths = 0, double TransitChange = 0, double InTransit = 0);
 
 internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
 
@@ -223,6 +223,12 @@ internal sealed class FoodMarket
         var offers = new double[count];
         var needs = new double[count];
         var imports = new double[count];
+        var priorReceipts = terminals?.Shipping != null ? new double[count] : null;
+        // Hold extra safety stock where a significant part of local demand
+        // was in transit at the previous settlement. The previous manifest
+        // is known even when a new closure now prevents those arrivals.
+        double ShippingBuffer(string region, double consumption) => consumption > 0 && terminals?.Shipping != null
+            ? Math.Min(.5, terminals.Shipping.Transit("food", region).Opening / consumption) : 0;
         var exports = new double[count];
         var demand = new double[count];
         var islandReserve = new double[count];
@@ -323,7 +329,8 @@ internal sealed class FoodMarket
             demand[index] = people > 0 ? profile.MonthlyDemand * Math.Max(1, people + populationChanges!.GetValueOrDefault(profile.RegionId)) / people
                 : profile.MonthlyDemand;
             offers[index] = ExportOffer(index, profile, available, demand[index], humanitarian.Received);
-            needs[index] = Math.Max(0, demand[index] - available);
+            if (priorReceipts != null) priorReceipts[index] = terminals!.OpeningFood(profile.RegionId);
+            needs[index] = Math.Max(0, demand[index] - available - (priorReceipts?[index] ?? 0));
             totalDemand += demand[index];
         }
 
@@ -338,7 +345,7 @@ internal sealed class FoodMarket
             var normalBalance = world.Regions[_shortfallIndex].FoodStock + normalHarvest +
                 humanitarian.Received - humanitarian.Sent - affectedDemand;
             normalOffers[_shortfallIndex] = ExportOffer(_shortfallIndex, profile, normalBalance + affectedDemand, affectedDemand, humanitarian.Received);
-            normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance);
+            normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance - (priorReceipts?[_shortfallIndex] ?? 0));
             normalImports = new double[count];
             Allocate(routes, normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false, world: world, owners: owners);
         }
@@ -359,6 +366,15 @@ internal sealed class FoodMarket
             }
         }
         var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals, world: world, owners: owners);
+        if (priorReceipts != null)
+            foreach (var (i, profile) in _profiles)
+            {
+                if (imports[i] <= 0) continue;
+                // Urgent inland substitution remains possible while an already
+                // purchased consignment is afloat. Do not send it back to market.
+                var landed = terminals!.FoodReceipts(profile.RegionId, imports[i], recordTerminals);
+                needs[i] += Math.Max(0, imports[i] + priorReceipts[i] - landed);
+            }
         if (_openingPopulation is not null)
         {
             // Reserve purchases use only spare capacity after actual consumption orders.
@@ -389,7 +405,7 @@ internal sealed class FoodMarket
             {
                 var assistance = aid?[index] ?? default;
                 var available = world.Regions[index].FoodStock + harvests[index] + assistance.Received -
-                    assistance.Sent - exports[index] + imports[index];
+                    assistance.Sent - exports[index] + imports[index] + (priorReceipts?[index] ?? 0);
                 var remaining = available - demand[index];
                 var untilHarvest = profile.ContinuousShare > 0 ? 1 : profile.MonthsUntilNext(month.Month);
                 var extra = SeasonalClimate.ExtraReserve(profile.Island, month.Month,
@@ -398,9 +414,11 @@ internal sealed class FoodMarket
                 var target = profile.ContinuousShare > 0 ? reserve + extra : Math.Max(reserve, Math.Min(2, untilHarvest) + extra);
                 if (profile.ContinuousShare is > 0 and < .7 && reserve > 0)
                     target += LeadTimeCover(profile, month.Month, demand[index], cultivation[index], 8);
+                target += ShippingBuffer(profile.RegionId, demand[index]);
                 if (profile.Island != null) islandReserve[index] = target;
                 // Keep the entire remaining season at the origin for discretionary sales.
-                offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(available - assistance.Received,
+                var local = available - assistance.Received - (priorReceipts?[index] ?? 0);
+                offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(local,
                     remaining - demand[index] * (profile.ContinuousShare > 0 ? target : untilHarvest + extra)));
                 if (exports[index] == 0 && needs[index] <= CapacityAllocator.QuantityTolerance)
                 {
@@ -439,6 +457,9 @@ internal sealed class FoodMarket
         if (supplies is null) return (routes, flows, price);
         foreach (var (index, _) in _profiles)
         {
+            var dispatched = imports[index];
+            if (priorReceipts != null)
+                imports[index] = terminals!.FoodReceipts(world.Regions[index].Id, dispatched, recordTerminals);
             var localPrice = price;
             if (_definition.LocalPrices)
             {
@@ -456,7 +477,8 @@ internal sealed class FoodMarket
             supplies[index] = new(demand[index], harvests[index], imports[index], exports[index],
                 localPrice, price, _definition.ReferencePriceUsd,
                 normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance,
-                cultivation[index], losses[index], islandReserve[index]);
+                cultivation[index], losses[index], islandReserve[index], dispatched - imports[index],
+                recordTerminals ? terminals?.Shipping?.Transit("food", world.Regions[index].Id).Closing ?? 0 : 0);
         }
         return (routes, flows, price);
 
@@ -468,6 +490,7 @@ internal sealed class FoodMarket
                 var floor = _reserveMonths.GetValueOrDefault(index);
                 if (floor > 0 && profile.ContinuousShare < .7)
                     floor += LeadTimeCover(profile, month.Month, domesticDemand, cultivation[index], 8);
+                floor += ShippingBuffer(profile.RegionId, domesticDemand);
                 return Math.Max(0, available - domesticDemand * (1 + floor) - humanitarianReceipts);
             }
             var protection = profile.SecondHarvest == 0 ? .72 : 1;

@@ -149,6 +149,28 @@ public sealed class FreightTests
     }
 
     [Fact]
+    public void SuccessionPreservesCargoAndSeparatesNationalContractsFromRegionalSupplies()
+    {
+        CivilTransportState state = new([], [], new(January, [], [], [])
+        {
+            Afloat = [
+                Load,
+                Load with { Order = Load.Order with { Traffic = "lng" } },
+                Load with { Order = Load.Order with { Traffic = "food", Region = "coast" } },
+                Load with { Order = Load.Order with { Traffic = "food", Region = "interior" } }]
+        });
+        var result = WorldEngine.DivideFreight(state, "inland", "new", ["coast"], .25, .75);
+        var all = result!.Maritime!.Afloat!.Value;
+        Assert.Equal(80, all.Sum(b => b.ValueUsd));
+        var successor = all.Where(b => b.Order.Buyer == "new").ToDictionary(b => b.Order.Traffic);
+        Assert.Equal(5, successor["industry"].Quantity);
+        Assert.Equal(15, successor["lng"].Quantity);
+        Assert.Equal(20, successor["food"].Quantity);
+        Assert.Equal("coast", successor["food"].Order.Region);
+        Assert.Equal(4, state.Maritime!.Afloat!.Value.Length);
+    }
+
+    [Fact]
     public void AShortPacificCrossingFollowsTheDateLineAndPriorPassagesAreNeverReversed()
     {
         var east = new FreightCourse.Point(179, 11);

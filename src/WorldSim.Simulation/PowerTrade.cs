@@ -23,6 +23,25 @@ internal sealed partial class PowerMarket
     internal static double EssentialFuel(double deficit, double power, double demand, double available) =>
         Math.Max(0, Math.Min(demand, .85 * power / Conversion[2]) * deficit - available);
 
+    // A failed offer is not an invoice. After all substitutes have traded,
+    // a queue can claim each unit of residual demand and seller stock once.
+    internal sealed class FuelQueue
+    {
+        private readonly Dictionary<string, double> _demand = [];
+        private readonly Dictionary<string, double> _stock = [];
+
+        internal double Claim(string buyer, string seller, double unshipped, double need, double available)
+        {
+            var pending = _demand.GetValueOrDefault(buyer);
+            var held = _stock.GetValueOrDefault(seller);
+            var claim = Math.Min(unshipped, Math.Min(need - pending, available - held));
+            if (claim <= 1e-9) return 0;
+            _demand[buyer] = pending + claim;
+            _stock[seller] = held + claim;
+            return claim;
+        }
+    }
+
     private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
         WorldState world, Dictionary<string, DisputeState> disputes, IReadOnlySet<string> wars, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
     {
@@ -61,7 +80,8 @@ internal sealed partial class PowerMarket
             : s.Available(k);
         double Need(Book b) => k == 4
             ? b.GridDemand - b.GridOutput + b.Exports[k] - b.Imports[k]
-            : b.Need[k] + b.Target[k] - b.Balance(k) - (k == 1 ? b.AtSea : 0);
+            : b.Need[k] + b.Target[k] - b.Balance(k) - b.Afloat[k] +
+                Math.Min(b.Overdue[k], Math.Max(0, b.Need[k] - b.Balance(k)));
 
         // Count each functioning border once. The path atlas may contain
         // many downstream destinations behind the same border.
@@ -193,6 +213,7 @@ internal sealed partial class PowerMarket
             return Math.Max(0, cap);
         }
 
+        List<(Book Buyer, Offer Bid, double Missing)>? delayed = null;
         double Deliver(Book b, Offer offer, double volume, EnergyContract? contract = null)
         {
             var cap = Limit(b, offer);
@@ -202,21 +223,22 @@ internal sealed partial class PowerMarket
             var route = offer.Route;
             if (route.Mode is "LNG" or "freight")
             {
-                var traffic = k switch { 0 => "oil", 1 => "lng", 2 => "coal", _ => "products" };
-                q = shipping!.Fuel(route.OriginPort ?? s.Id, route.Gateway ?? b.Id, traffic, q, UnitPrice[k] * offer.Price);
-                if (q <= 1e-9) return 0;
+                var traffic = CargoType(k);
+                var committed = Math.Min(q, contract?.Minimum ?? 0);
+                q = shipping!.Fuel(route.OriginPort ?? s.Id, route.Gateway ?? b.Id, traffic, q, UnitPrice[k] * offer.Price, s.Id, b.Id);
+                if (committed - q > 1e-9) (delayed ??= []).Add((b, offer, committed - q));
+                if (q <= 0) return 0;
+                var outstanding = shipping.Transit(traffic, b.Id).Closing;
+                b.Imports[k] += Math.Max(0, q - (outstanding - b.Afloat[k]));
+                b.Afloat[k] = outstanding;
+                if (route.Mode == "LNG") s.Sent += q;
             }
             foreach (var i in route.Legs)
             {
                 var leg = network[i]!;
                 leg.Line = leg.Line with { Used = leg.Line.Used + q };
             }
-            if (route.Mode == "LNG")
-            {
-                b.AtSea += q;
-                s.Sent += q;
-            }
-            else b.Imports[k] += q;
+            if (route.Mode is not ("LNG" or "freight")) b.Imports[k] += q;
             s.Exports[k] += q;
             var transit = q * UnitPrice[k] * .025;
             if (offer.TransitRent > 0) transit += q * UnitPrice[k] * offer.TransitRent / route.Via.Length;
@@ -490,6 +512,15 @@ internal sealed partial class PowerMarket
                     .Sum(f => (f.InvoiceUsd + (f.InvoiceUsd - f.TransitUsd) *
                         (customs?.Primary(b.Index, books[f.Supplier].Index, true) ?? 0)) / UnitPrice[k]) / volume;
             }
+        }
+        if (delayed == null) return;
+        var queue = new FuelQueue();
+        foreach (var (b, bid, missing) in delayed)
+        {
+            var s = bid.Seller;
+            var held = queue.Claim(b.Id, s.Id, missing, Need(b), Available(s));
+            if (held > 0) shipping!.HoldFuel(bid.Route.OriginPort ?? s.Id, bid.Route.Gateway ?? b.Id,
+                CargoType(k), held * UnitPrice[k] * bid.Price, s.Id, b.Id);
         }
     }
 }

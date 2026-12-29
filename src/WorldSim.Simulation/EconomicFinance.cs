@@ -565,9 +565,11 @@ internal static class EconomicFinance
         // export earnings are free for further precautionary accumulation.
         if (settled is { Months: 12, Imports: > 0 } && monthsOfCover > 3)
             monthsOfCover -= (monthsOfCover - 3) * integration * (1 - fundingMargin);
+        var freightCover = commonCurrency || euroMember ? 0 :
+            InputSecurity.LiquidityMonths(country.Development?.Stocks, procurement) * fundingMargin;
         var seasonalCover = 2 * seasonal * integration * fundingMargin;
-        monthsOfCover += refinancing + seasonalCover;
-        fundedCover = Math.Min(monthsOfCover, fundedCover + refinancing + seasonalCover);
+        monthsOfCover += refinancing + seasonalCover + freightCover;
+        fundedCover = Math.Min(monthsOfCover, fundedCover + refinancing + seasonalCover + freightCover);
         // After the currency collapse, dollar notes circulating privately
         // cannot be treated as central bank reserves. Only a small operating
         // balance is convertible through the official window.
@@ -784,6 +786,12 @@ internal static class EconomicFinance
             liquidMonths = Math.Max(liquidMonths, targetCover * participation);
         }
         available = Math.Min(available, Math.Max(0, stock - frozen - (account?.Fx.PledgedUsd ?? 0)));
+        // Keep a fraction of routine FX sales in reserve for disrupted
+        // supply. A defended parity, a common currency or a run takes
+        // priority. The balancing entry remains on the financial account.
+        if (flow < 0 && !peg && !band && !commonCurrency && !euroMember && risk < .025 && flight < .35)
+            interventionShare *= 1 - InputSecurity.ImportBuffer(country.Development?.Stocks,
+                previous?.Other?.Inputs ?? 0, procurement);
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;

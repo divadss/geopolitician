@@ -314,6 +314,14 @@ internal static class MaterialMarket
             double Capacity(CountryState c) => c.Progress?.Chains.FirstOrDefault(s => s.Sector == input)?.Capacity ?? 1;
             var cross = ordered <= 0 ? 1 : Math.Min(1, contracts.Sum(p => p.DeliveredUsd *
                 (suppliers.TryGetValue(p.Supplier, out var source) ? Capacity(source) : 0)) / ordered);
+            if (country.Development?.Stocks is { DemandUsd: > 0 } inputs)
+            {
+                // Invoices identify the supplier mix. Physical arrivals and
+                // drawdowns determine how much of that mix can be assembled.
+                var invoiced = contracts.Sum(p => p.DeliveredUsd);
+                var quality = invoiced > 0 ? Math.Min(1, cross * ordered / invoiced) : 1;
+                cross = quality * Math.Min(1, inputs.UsedUsd / inputs.DemandUsd);
+            }
             var benchmark = survey?.Inputs.GetValueOrDefault(sector);
             var imported = benchmark?.Imported ?? (input == null ? 0 : .35);
             // Orders for complementary parts constrain assembly independently

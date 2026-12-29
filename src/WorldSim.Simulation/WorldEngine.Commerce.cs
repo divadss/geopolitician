@@ -238,6 +238,7 @@ public sealed partial class WorldEngine
         var demand = new double[count];
         var components = new double[count];
         var substitutes = new double[count];
+        var requiredParts = new double[count];
         var machinery = new double[count];
         var capacity = new double[count];
         var feeShares = new double[count];
@@ -355,6 +356,20 @@ public sealed partial class WorldEngine
                 components[i] += replacement;
                 orders += replacement;
             }
+            // These are orders for interchangeable parts outside the main
+            // contracts. They use the normal credit, access and seller limits,
+            // and cannot replenish the same stock a second time.
+            var (contingency, shifted) = InputSecurity.SpotOrder(country.Development?.Stocks,
+                components[i] - substitutes[i], funding);
+            orders -= shifted;
+            // Keep the 32% input share on the ordinary basket after shifting.
+            components[i] -= .32 * shifted;
+            // Half of the spot basket is for complementary inputs. Matched
+            // parts beyond this requirement can go to the adaptation line.
+            requiredParts[i] = components[i] + .5 * contingency;
+            substitutes[i] += contingency;
+            components[i] += contingency;
+            orders += contingency;
             machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
             var requestedValue = Math.Max(0, orders + machinery[i]);
@@ -549,11 +564,13 @@ public sealed partial class WorldEngine
         {
             if (capacity[i] <= 0 && components[i] <= 0 && buyers[i] <= 0) continue;
             var other = accounts[i].Other ?? new OtherTrade(0, 0, 0, 0, 0);
+            accounts[i].AdaptingInputsUsd = InputSecurity.Adapt(world.Countries[i].Development?.Stocks,
+                other.Inputs, requiredParts[i], components[i]);
             accounts[i].Other = other with
             {
                 Sales = sellers[i],
                 RealExchangeIndex = priceIndex[i],
-                InputCoverage = components[i] > 0 ? Math.Min(1, other.Inputs / components[i]) : 1,
+                InputCoverage = requiredParts[i] > 0 ? Math.Min(1, other.Inputs / requiredParts[i]) : 1,
                 ExportDemand = supply[i] > 0 ? Math.Min(1, sellers[i] / supply[i]) : 1
             };
         }

@@ -234,8 +234,10 @@ internal static class WarProduction
             // limited engagement can consume stocks before the next council.
             var replacement = ReplacementPressure(f.ActivePersonnel ?? 0, engaged, sorties);
             var supply = AmmunitionLedger.Settle(f.DeploymentSupply, date, expenditure);
+            var government = governments?.GetValueOrDefault(id);
             var book = Produce(f, scenario.Security!, date, old, demand, Math.Max(pressure, replacement),
-                losses, engaged, failed, risk, rounds, governments?.GetValueOrDefault(id)?.EconomyReport?.Links, supply);
+                losses, engaged, failed, risk, rounds, government?.EconomyReport?.Links, supply,
+                government?.Development?.Stocks?.Pressure ?? 0);
             book = CampaignCapacityModel.Close(f, book, pressure, newDeaths, failed, committed, contact, dissent);
             forces[i] = f with { DeploymentSupply = supply, Sustainment = book, AirDistricts = districts };
         }
@@ -247,7 +249,8 @@ internal static class WarProduction
 
     internal static WarReadiness Produce(DefenseState f, SecurityDefinition rules, DateOnly date, WarReadiness old,
         WarStocks demand, double intensity, int lostPlanes, double engaged, double failures, double risk = 0,
-        HeavyRounds? requested = null, EconomicLinks? economy = null, DeploymentSupply? settled = null)
+        HeavyRounds? requested = null, EconomicLinks? economy = null, DeploymentSupply? settled = null,
+        double inputPressure = 0)
     {
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(f.CountryId);
         var tech = EquipmentTechnology.Opening(f.CountryId, estimate?.TechBaseline ?? 40);
@@ -267,6 +270,9 @@ internal static class WarProduction
             foreach (var plant in economy.Producers)
                 if (plant.Name is "Metals" or "Electronics" or "Energy" && plant.Orders > 0)
                     materials *= 1 - .21 * Unit(plant.Backlog / plant.Orders - plant.Priority);
+        // Use the tighter of the sector backlog and the national parts
+        // constraint. The same unsupplied components must not count twice.
+        materials = Math.Min(materials, 1 - .55 * Unit(inputPressure) * (.35 + .65 * Unit(foreign + imports)));
         var scale = materials * funding * labour * supply * (.23 + .77 * conversion);
         var output = scale * (.7 + .3 * old.PartsCoverage) * (.12 + .88 * tech.LandIndustry + .42 * imports * compatibility);
         var quota = old.Target.Scale(1d / 135);

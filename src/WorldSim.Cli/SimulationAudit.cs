@@ -163,6 +163,43 @@ internal static class SimulationAudit
                 Check(eu.Month == world.Date.AddMonths(-1) && eu.Paid <= eu.Ceiling + 1e-8 &&
                     Balanced(eu.Paid, eu.Accounts.Values.Sum(a => a.Contribution)) &&
                     Balanced(eu.Paid, eu.Accounts.Values.Sum(a => a.Received)), "EU", "European budget");
+            if (world.CivilTransport?.Maritime is { Afloat: { } afloat } freight)
+            {
+                var inTransit = (previous.CivilTransport?.Maritime?.Afloat ?? []).ToLookup(b => b.Order.Traffic);
+                var remaining = afloat.ToLookup(b => b.Order.Traffic);
+                var shipped = freight.Shipments.ToLookup(s => s.Traffic);
+                foreach (var traffic in inTransit.Select(g => g.Key).Concat(shipped.Select(g => g.Key))
+                    .Concat(remaining.Select(g => g.Key)).Distinct())
+                {
+                    var sent = shipped[traffic].Sum(s => s.ValueUsd);
+                    var landed = shipped[traffic].Sum(s => s.ArrivedUsd ?? s.ValueUsd);
+                    Check(Balanced(inTransit[traffic].Sum(b => b.ValueUsd) + sent,
+                        landed + remaining[traffic].Sum(b => b.ValueUsd)), "world", $"cargo in transit {traffic}");
+                }
+                // A balanced global total can still conceal deliveries to
+                // the wrong warehouse. Relief is a separate, unpriced flow.
+                var incomingParts = remaining["industry"].ToLookup(b => b.Order.Buyer);
+                foreach (var country in world.Countries)
+                    if (country.Development?.Stocks is { } parts)
+                        Check(Balanced(parts.InTransitUsd, incomingParts[country.Id].Sum(b => b.ValueUsd)),
+                            country.Id, "industrial cargo by consignee");
+                var inbound = remaining["food"].Where(b => !b.Order.Relief).ToLookup(b => b.Order.Region);
+                Check(inbound.All(g => g.Key != null && regionIds.Contains(g.Key)), "world", "food destination");
+                foreach (var r in world.Regions)
+                    Check(Balanced(r.Accounts?.Food?.InTransit ?? 0, inbound[r.Id].Sum(b => b.Quantity)),
+                        r.Id, "commercial food in transit");
+                Check(afloat.All(b => b.Quantity > 0 && b.ValueUsd > 0 && b.Sailed >= 0 && b.Sailed <= b.Days &&
+                    b.WaitDays >= 0 && b.Loaded <= freight.Month && b.Passed >= 0 && b.Passed <= b.Via.Length &&
+                    (b.Turn == null || b.Rerouted && b.Turn.Sailed >= 0 && b.Turn.Sailed <= b.Sailed &&
+                        b.Turn.Passed >= 0 && b.Turn.Passed <= b.Passed && Math.Abs(b.Turn.Longitude) <= 180 &&
+                        Math.Abs(b.Turn.Latitude) <= 90)),
+                    "world", "cargo progress");
+                Check(freight.Ports.All(p => p.Handled >= 0 && p.Handled <= p.Capacity + 1e-8 && p.Waiting >= 0) &&
+                    Balanced(freight.Ports.Sum(p => p.Handled),
+                        freight.Shipments.Sum(s => s.Slots + (s.ArrivedUsd ?? s.ValueUsd) / 10)), "world", "port handling");
+                Check(freight.Passages.All(p => p.Used >= 0 && p.Used <= p.Available + 1e-8) &&
+                    Balanced(freight.Passages.Sum(p => p.FeesUsd), freight.Shipments.Sum(s => s.FeesUsd)), "world", "passage reservations");
+            }
             if (world.Power is { } system)
             {
                 var books = system.Countries;
@@ -176,8 +213,18 @@ internal static class SimulationAudit
                     var sent = invoices.Where(x => x.Flow.Carrier == k).Sum(x => x.Flow.Volume);
                     var received = books.Values.Sum(b => k == 4 ? b.Imports : b.Fuels[k].Imports);
                     var exports = books.Values.Sum(b => k == 4 ? b.Exports : b.Fuels[k].Exports);
-                    if (k == 1) received += books.Values.Sum(b => b.AtSea) -
-                        (previous.Power?.Countries.Values.Sum(b => b.AtSea) ?? 0);
+                    if (k < 4)
+                    {
+                        var outstanding = books.Values.Sum(b => b.Fuels[k].InTransit);
+                        received += outstanding - (previous.Power?.Countries.Values.Sum(b => b.Fuels[k].InTransit) ?? 0);
+                        var cargo = world.CivilTransport?.Maritime?.Afloat ?? [];
+                        var kind = PowerMarket.CargoType(k);
+                        var fuel = cargo.Where(b => b.Order.Traffic == kind).ToLookup(b => b.Order.Buyer);
+                        Check(fuel.All(g => books.ContainsKey(g.Key)), "world", $"unknown consignee for {kind}");
+                        foreach (var (id, book) in books)
+                            Check(Balanced(book.Fuels[k].InTransit, fuel[id].Sum(b => b.Quantity)),
+                                id, $"fuel in transit {kind}");
+                    }
                     Check(Balanced(sent, received) && Balanced(sent, exports), "world", $"physical trade {k}");
                 }
                 foreach (var (id, book) in books)
@@ -186,7 +233,8 @@ internal static class SimulationAudit
                         Balanced(trade.PurchasesUsd, book.Purchases.Sum(f => f.InvoiceUsd)) &&
                         Balanced(trade.SalesUsd, credits[id].Sum(x => x.Flow.InvoiceUsd - x.Flow.TransitUsd)) &&
                         Balanced(trade.TransitUsd, transit[id].Sum(x => x.Fee)), id, "energy invoices");
-                    Check(book.AtSea <= book.LngImportCapacity + 1e-8 && book.LngSent <= book.LngExportCapacity + 1e-8 &&
+                    Check(Balanced(book.AtSea, book.Fuels[1].InTransit) &&
+                        book.Purchases.Where(p => p.Mode == "LNG").Sum(p => p.Volume) <= book.LngImportCapacity + 1e-8 && book.LngSent <= book.LngExportCapacity + 1e-8 &&
                         (book.Lines ?? []).All(l => l.Used >= 0 && l.Used <= l.Capacity + 1e-8) &&
                         book.Purchases.All(f => f.Volume > 0 && f.Volume <= f.Capacity + 1e-8 && f.InvoiceUsd > 0 &&
                             f.Supplier != id && f.TransitUsd >= 0 && f.TransitUsd < f.InvoiceUsd), id, "energy capacity");
@@ -263,7 +311,7 @@ internal static class SimulationAudit
 
             var capacities = foodReport == null ? null : world.FoodMarket?.Flows
                 .GroupBy(f => f.ToRegionId).ToDictionary(g => g.Key, g => g.Sum(f => f.Capacity));
-            double foodDemand = 0, unmet = 0, unaffordable = 0, stock = 0, foodIn = 0, foodOut = 0;
+            double foodDemand = 0, unmet = 0, unaffordable = 0, stock = 0, foodIn = 0, foodOut = 0, aidIn = 0, aidOut = 0;
             for (var index = 0; index < regions.Length; index++)
             {
                 var source = regions[index];
@@ -307,6 +355,8 @@ internal static class SimulationAudit
                     stock += food.ClosingStock;
                     foodIn += food.Imports;
                     foodOut += food.Exports;
+                    aidIn += food.AidReceived;
+                    aidOut += food.AidSent;
                     Check(food.StorageLoss >= 0 && food.StorageLoss <= before.FoodStock + 1e-8 && food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
                         food.FarmIncome >= 0 && double.IsFinite(food.FarmIncome), id, "farm accounts");
                     Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
@@ -330,7 +380,10 @@ internal static class SimulationAudit
             if (world.FoodMarket is { } staples)
             {
                 var shipped = staples.Flows.Sum(f => f.Delivered);
-                Check(Balanced(foodIn, shipped) && Balanced(foodOut, shipped) &&
+                static double FoodCargo(WorldState state, bool relief = false) => (state.CivilTransport?.Maritime?.Afloat ?? [])
+                    .Where(b => b.Order.Traffic == "food" && b.Order.Relief == relief).Sum(b => b.Quantity);
+                Check(Balanced(aidIn + FoodCargo(world, true), aidOut + FoodCargo(previous, true)), "world", "food donations");
+                Check(Balanced(foodIn + FoodCargo(world), shipped + FoodCargo(previous)) && Balanced(foodOut, shipped) &&
                     staples.Flows.All(f => f.Delivered >= -1e-8 && f.Delivered <= f.Capacity + 1e-8),
                     "world", "food shipments");
             }
@@ -364,8 +417,24 @@ internal static class SimulationAudit
             {
                 var country = world.Countries[index];
                 var prior = previous.Countries[index];
+                foreach (var order in country.EconomyReport?.Suppliers ?? [])
+                    if (order.InlandTransit is { } delivery)
+                        Check(delivery.Via != order.Supplier && delivery.Via != country.Id && delivery.ValueUsd > 0 &&
+                            delivery.ValueUsd <= order.DeliveredUsd + order.ExportDiscountUsd + 1e-8, country.Id, "inland transit");
                 if (country.Development is { } d)
                 {
+                    if (d.Stocks is { } inputs)
+                    {
+                        var lastInputs = prior.Development?.Stocks;
+                        Check(Balanced(inputs.OpeningUsd + inputs.ArrivedUsd + inputs.AdaptedUsd, inputs.UsedUsd + inputs.ClosingUsd) &&
+                            Balanced(inputs.AdaptedUsd, lastInputs?.AdaptingUsd ?? 0) &&
+                            inputs.AdaptingUsd >= 0 && inputs.AdaptingUsd <= (country.EconomyReport?.External.Other?.Inputs ?? 0) + 1e-8 &&
+                            (lastInputs == null || Balanced(inputs.OpeningUsd, lastInputs.ClosingUsd)) &&
+                            inputs.ClosingUsd >= 0 && inputs.StrategicUsd >= 0 && inputs.StrategicUsd <= inputs.ClosingUsd &&
+                            inputs.Pressure is >= 0 and <= 1 && inputs.Reliability is >= 0 and <= 1, country.Id, "input stocks");
+                        Check(Balanced((lastInputs?.InTransitUsd ?? 0) + inputs.DispatchedUsd, inputs.ArrivedUsd + inputs.InTransitUsd),
+                            country.Id, "input shipments");
+                    }
                     if (focus.TryGetValue(country.Id, out var record))
                     {
                         if (world.Date.Month == 2) drivers[country.Id] = new();

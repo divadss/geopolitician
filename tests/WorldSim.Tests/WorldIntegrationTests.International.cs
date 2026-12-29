@@ -192,7 +192,16 @@ public sealed partial class WorldIntegrationTests
             var country = importer with
             {
                 Exposure = new(TechnologyGap: .30),
-                Development = importer.Development! with { InputReserve = reserve }
+                Development = importer.Development! with
+                {
+                    InputReserve = reserve,
+                    Stocks = importer.Development.Stocks! with
+                    {
+                        ClosingUsd = reserve * importer.Development.Stocks.DemandUsd,
+                        StrategicUsd = 0,
+                        Days = reserve * 31
+                    }
+                }
             };
             var state = world with { Countries = world.Countries.Replace(importer, country) };
             while (state.Date < world.Date.AddMonths(1)) state = engine.Advance(state, true);

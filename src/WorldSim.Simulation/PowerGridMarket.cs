@@ -237,8 +237,9 @@ internal sealed partial class PowerMarket
             capacity -= retired;
             if (project > 0)
             {
-                b.Investment += project * costs[i] * 110 / duration * Math.Min(1, duration - progress);
-                b.Construction.Plants.Add((b.Id, i, duration));
+                var inputs = world.Countries[b.Index].EconomyReport?.External.Other?.InputCoverage ?? 1;
+                b.Investment += b.Construction.SchedulePlant(b.Id, i, duration, progress,
+                    project * costs[i] * 110 / duration, inputs);
             }
             var backlog = 0d;
             if (i == 0 && capacity > 0 && b.Id is "ZAF" or "ZWE" or "BWA")
