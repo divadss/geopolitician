@@ -64,7 +64,22 @@ public sealed partial class WorldEngine
         var parent = _countryIndex[player.Parent];
         var child = world.Countries[index];
         var original = world.Countries[parent];
-        if (child.Budget is not { } home || original.Budget is not { } previous) return world;
+        var prior = player.PensionSettlement;
+        var order = world.Constitution?.Order;
+        var successor = order?.Status(player.Id);
+        var predecessor = order?.Status(player.Parent);
+        // The last balance survives dissolution for a possible restoration.
+        // There is no longer a second pension system to submit new invoices.
+        var dissolved = successor?.Status == "Dissolved" || predecessor?.Status == "Dissolved";
+        if (dissolved || child.Budget is not { } home || original.Budget is not { } previous)
+        {
+            var paused = new PensionSettlement(world.Date, 0, 0, 0, prior?.Balance ?? 0,
+                prior?.Received ?? 0, prior?.Sent ?? 0)
+            {
+                Hold = dissolved ? "dissolved" : "treasury"
+            };
+            return ReplaceState(world, player with { PensionSettlement = paused });
+        }
         var unit = world.Currencies.First(c => c.Id == record.Currency).UnitsPerDollar;
         var homeRate = world.Currencies[_countryCurrencies[index]].UnitsPerDollar / unit;
         var originRate = world.Currencies[_countryCurrencies[parent]].UnitsPerDollar / unit;
@@ -75,13 +90,13 @@ public sealed partial class WorldEngine
             Math.Min(surviving, (home.Pensions?.Payments ?? 0) / homeRate) : 0;
         var outgoing = rights.RetainedMonthly > 0 ? rights.Outgoing / rights.RetainedMonthly *
             Math.Min(rights.RetainedMonthly * Math.Exp(-elapsed * .06), (previous.Pensions?.Payments ?? 0) / originRate) : 0;
-        var prior = player.PensionSettlement;
         var due = (prior?.Balance ?? 0) + incoming - outgoing;
         var free = due > 0 ? Math.Max(0, previous.Cash - previous.StabilizationFund) / originRate :
             Math.Max(0, home.Cash - home.StabilizationFund) / homeRate;
-        var frozen = world.Security?.Disputes.Any(w => w.Opposes(player.Id, player.Parent)) == true ||
-            child.Institutions?.HasState != true || original.Institutions?.HasState != true;
-        var net = frozen ? 0 : Math.Clamp(due, -free, free);
+        var hold = successor?.Lost == true || predecessor?.Lost == true ? "exile" :
+            world.Security?.Disputes.Any(w => w.Opposes(player.Id, player.Parent)) == true ? "war" :
+            child.Institutions?.HasState != true || original.Institutions?.HasState != true ? "treasury" : null;
+        var net = hold != null ? 0 : Math.Clamp(due, -free, free);
         if (net != 0)
             world = world with
             {
@@ -89,7 +104,10 @@ public sealed partial class WorldEngine
                     .SetItem(parent, TransferCash(original, -net * originRate))
             };
         var closed = new PensionSettlement(world.Date, incoming, outgoing, net, due - net,
-            (prior?.Received ?? 0) + Math.Max(0, net), (prior?.Sent ?? 0) + Math.Max(0, -net));
+            (prior?.Received ?? 0) + Math.Max(0, net), (prior?.Sent ?? 0) + Math.Max(0, -net))
+        {
+            Hold = hold ?? (Math.Abs(due - net) > 1e-6 ? "liquidity" : null)
+        };
         return ReplaceState(world, player with { PensionSettlement = closed });
     }
 }

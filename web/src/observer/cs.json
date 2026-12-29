@@ -1,4 +1,11 @@
 {
+  "Age group": "Věk",
+  "A state has dissolved. The last balance is preserved and no new claims accrue.": "Jeden ze států zanikl. Poslední zůstatek zůstává v evidenci a nové nároky nepřibývají.",
+  "A government is in exile. Claims are recorded, but transfers are on hold.": "Jedna z vlád je v exilu. Nároky se dál evidují, platby jsou pozastavené.",
+  "One treasury is unavailable. The unpaid balance carries forward.": "Jedna z pokladen není dostupná. Neuhrazený zůstatek se převádí do dalšího období.",
+  "War between the two states has suspended transfers. Claims are still recorded.": "Válka mezi oběma státy pozastavila platby. Nároky se dál evidují.",
+  "The paying treasury has insufficient unrestricted cash. The unpaid balance carries forward.": "V pokladně dlužníka chybí volné prostředky. Neuhrazená část se převádí do dalšího období.",
+  "Net transfer": "Čistý převod",
   "Occupied by our forces": "Obsazeno našimi vojsky",
   "Occupied by foreign forces": "Obsazeno cizími vojsky",
   "Could not load this view. Close and reopen the panel.": "Toto zobrazení se nepodařilo načíst. Zavřete panel a znovu ho otevřete.",

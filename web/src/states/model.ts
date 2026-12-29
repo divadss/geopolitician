@@ -74,6 +74,7 @@ export type PensionDivision = {
 }
 export type PensionSettlement = {
   through: string; foreignRights: number; domesticRights: number; transfer: number; balance: number; received: number; sent: number
+  hold?: 'dissolved' | 'exile' | 'treasury' | 'war' | 'liquidity' | null
 }
 export type Partition = {
   pensions?: PensionDivision | null

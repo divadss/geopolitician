@@ -42,7 +42,11 @@ public sealed record PensionDivision(ImmutableArray<PensionCohort> Cohorts, long
 }
 
 public sealed record PensionSettlement(DateOnly Through, double ForeignRights, double DomesticRights, double Transfer,
-    double Balance, double Received, double Sent);
+    double Balance, double Received, double Sent)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Hold { get; init; }
+}
 
 public sealed partial record PlayerState
 {

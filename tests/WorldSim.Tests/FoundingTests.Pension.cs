@@ -70,6 +70,7 @@ public sealed partial class FoundingTests
         var settled = engine.SettlePensionRights(day, updated);
         var payee = settled.PlayerStates!.States[0];
         Assert.Equal(1, payee.PensionSettlement!.Transfer, 7);
+        Assert.Equal("liquidity", payee.PensionSettlement.Hold);
         Assert.True(payee.PensionSettlement.Balance > 0);
         Assert.Equal(51, settled.Countries[^1].Budget!.Cash, 7);
         Assert.Equal(30, settled.Countries.Single(c => c.Id == parent.Id).Budget!.Cash, 7);
@@ -77,6 +78,62 @@ public sealed partial class FoundingTests
         var restored = JsonSerializer.Deserialize<FoundingLedger>(JsonSerializer.Serialize(settled.PlayerStates));
         var reloaded = settled with { PlayerStates = restored };
         Assert.Same(reloaded, engine.SettlePensionRights(reloaded, restored!.States[0]));
+    }
+
+    [Theory]
+    [InlineData(true, "Dissolved", "dissolved")]
+    [InlineData(false, "Dissolved", "dissolved")]
+    [InlineData(true, "In exile", "exile")]
+    [InlineData(false, "In exile", "exile")]
+    public void PensionRightsFreezeOnDissolutionAndResumeWithoutRebillingMissingMonths(
+        bool successor, string status, string reason)
+    {
+        var world = Presidential.Value;
+        var engine = new WorldEngine(Scenario.At(world));
+        var player = world.PlayerStates!.States[0];
+        var rights = player.Partition!.Pensions! with { Incoming = 3, Outgoing = 0 };
+        player = player with
+        {
+            Partition = player.Partition with { Pensions = rights },
+            PensionSettlement = new(world.Date, 0, 0, 0, 7, 2, 1)
+        };
+        var original = world.Countries.Single(c => c.Id == player.Parent);
+        var parent = original with { Budget = original.Budget! with { Cash = 100, StabilizationFund = 10 } };
+        var child = world.Countries[^1] with
+        {
+            Budget = new(0, 0, 0, 0, 0, 0, 50, Pensions: new(rights.Monthly, rights.Recipients))
+        };
+        var legal = world.Constitution!;
+        var order = legal.Order!;
+        var id = successor ? player.Id : player.Parent;
+        var suspended = new PoliticalStatus(id, id, "", status, world.Date, null, null, []);
+        var governments = order.Governments.RemoveAll(g => g.Id == id).Add(suspended);
+        var paused = world with
+        {
+            PlayerStates = new([player]),
+            Countries = world.Countries.Replace(original, parent).SetItem(world.Countries.Length - 1, child),
+            Security = world.Security! with { Disputes = [] },
+            Constitution = legal with { Order = order with { Governments = governments } }
+        };
+        for (var month = 1; month <= 2; month++)
+        {
+            paused = engine.SettlePensionRights(paused with { Date = world.Date.AddMonths(month) }, player);
+            player = paused.PlayerStates!.States[0];
+            var claim = player.PensionSettlement!;
+            Assert.Equal(reason, claim.Hold);
+            Assert.Equal(0, claim.Transfer);
+            Assert.Equal(2, claim.Received);
+            Assert.Equal(1, claim.Sent);
+            Assert.Equal(status == "Dissolved", claim.ForeignRights == 0);
+            Assert.Equal(status == "Dissolved", claim.Balance == 7);
+            Assert.Equal(100, paused.Countries.Single(c => c.Id == parent.Id).Budget!.Cash);
+        }
+        var restored = paused with { Constitution = legal, Date = world.Date.AddMonths(3) };
+        var paid = engine.SettlePensionRights(restored, player).PlayerStates!.States[0].PensionSettlement!;
+        Assert.Null(paid.Hold);
+        Assert.Equal(player.PensionSettlement!.Balance + paid.ForeignRights, paid.Transfer, 7);
+        Assert.Equal(0, paid.Balance);
+        Assert.Equal(2 + paid.Transfer, paid.Received, 7);
     }
 
     [Fact]
