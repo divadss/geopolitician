@@ -102,11 +102,54 @@ def reference_area(row):
     return {**row, **area}
 
 
-def compare(row, previous, first, ref, initial, year):
+def opening_areas():
+    # Match HistoricalWorldLoader. A later separation changes the government
+    # reporting the output but not the footprint used by ReferenceGeography.
+    world = json.loads(SCENARIO.read_text())
+    profile = SCENARIO.parents[1] / "catalogs" / world["historicalCatalog"]
+    territories = json.loads(profile.read_text())["territories"]
+    codes = {c["id"] for c in world["countries"]}
+    parts = {k: territories[k]["sovereign"] for k in codes
+             if territories.get(k, {}).get("status") == "Constituent territory"}
+    areas = {k: [k] for k in codes - parts.keys()}
+    for part, parent in sorted(parts.items()):
+        if parent not in areas:
+            raise ValueError(f"Unknown opening administration {parent} for {part}")
+        areas[parent].append(part)
+    return areas
+
+
+def area_targets(refs, members, year):
+    """Combine only additive observations on a common opening territory."""
+    if len(members) == 1:
+        return {}
+
+    def total(metric, when):
+        values = [refs.get((code, when), {}).get(metric) for code in members]
+        return math.fsum(values) if all(v is not None for v in values) else None
+
+    # Keep the original series when a constituent has no comparable data.
+    # In particular, do not treat missing GDP as zero in the base year.
+    targets = {}
+    for key in ("population", "generation"):
+        value = total(key, year)
+        if value is not None:
+            targets[key] = value
+    initial, current = total("real", 2000), total("real", year)
+    if initial is not None and initial > 0 and current is not None:
+        targets["growth"] = 100 * (current / initial - 1)
+    return targets
+
+
+def compare(row, previous, first, ref, initial, year, targets=None):
     row, previous, first = map(reference_area, (row, previous, first))
     observed = ref.copy()
     observed["quote"] = quote(row["currency"], year, ref.get("quote"))
     observed["growth"] = 100 * (ref["real"] / initial["real"] - 1) if ref.get("real") and initial.get("real") else ref.get("growth")
+    # The per-capita household series below still needs its own denominator.
+    # Do not mutate the source rows or sum rates and sovereign accounts.
+    if targets:
+        observed.update(targets)
     start = previous["statisticalPopulation"] if previous else row["openingStatisticalPopulation"]
     model = dict(debt=100 * row["debtRatio"] if row.get("debtRatio") is not None else None,
                  population=(start + row["statisticalPopulation"]) / 2,
@@ -196,8 +239,8 @@ def validate(report, destination, baseline=None):
             prior = sample
     refs = reference()
     first = {r["id"]: r for r in annual[2000]["focus"]}
-    # The two later administrations are folded into their opening states.
-    expected = {c["id"] for c in json.loads(SCENARIO.read_text())["countries"]} - {"SDS", "MNE"}
+    areas = opening_areas()
+    expected = set(areas)
     if set(first) != expected:
         raise ValueError(f"Check audit-all coverage: {sorted(set(first) ^ expected)}")
     gaps = defaultdict(list)
@@ -231,8 +274,9 @@ def validate(report, destination, baseline=None):
                     for key in ("population", "realRatio"):
                         if prior[key] and not .5 < r[key] / prior[key] < 2:
                             warnings.append([year, code, key, prior[key], r[key]])
+                targets = area_targets(refs, areas[code], year)
                 for key, value, historical, gap in compare(r, prior, first[code], refs.get((code, year), {}),
-                                                           refs.get((code, 2000), {}), year):
+                                                           refs.get((code, 2000), {}), year, targets):
                     out.writerow([code, year, key, value, historical, gap, "pp" if key in POINTS else "%"])
                     if gap is not None:
                         gaps[year, key].append(gap)

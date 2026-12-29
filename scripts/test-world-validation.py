@@ -201,6 +201,49 @@ class WorldValidation(unittest.TestCase):
             self.assertGreater(refs[code, 2000]["population"], 0)
         self.assertIsNone(refs["KOS", 2000]["quote"])
 
+    def test_opening_areas_include_constituents_once_and_keep_other_administrations(self):
+        areas = audit["opening_areas"]()
+        self.assertEqual(["SRB", "MNE"], areas["SRB"])
+        self.assertEqual(["SDN", "SDS"], areas["SDN"])
+        self.assertEqual(["KOS"], areas["KOS"])
+        self.assertEqual(198, len(areas))
+        codes = [row["id"] for row in json.loads(audit["SCENARIO"].read_text())["countries"]]
+        self.assertCountEqual(codes, [member for area in areas.values() for member in area])
+
+    def test_fixed_territory_uses_total_real_output_at_both_dates_and_preserves_rates(self):
+        refs = {("AAA", 2000): dict(population=100, real=300, household=250),
+                ("BBB", 2000): dict(population=50, real=100),
+                ("AAA", 2004): dict(population=110, real=360, generation=10, household=275, debt=40),
+                ("BBB", 2004): dict(population=60, real=80, generation=4, debt=90)}
+        areas = audit["area_targets"]
+        targets = areas(refs, ["AAA", "BBB"], 2004)
+        self.assertEqual(170, targets["population"])
+        self.assertEqual(14, targets["generation"])
+        self.assertAlmostEqual(10, targets["growth"])
+        first = dict(realRatio=1, openingPopulation=150, population=150, annualRealConsumption=300)
+        sample = dict(realRatio=1.1, statisticalPopulation=170, openingStatisticalPopulation=170, population=170,
+                      openingPopulation=170, currency="USD", debtRatio=.5, employment=.9, annualRealConsumption=340,
+                      annualImportsUsd=10, annualExportsUsd=10, annualGenerationTwh=14, annualQuote=1)
+        result = {k: obs for k, _, obs, _ in audit["compare"](
+            sample, None, first, refs["AAA", 2004], refs["AAA", 2000], 2004, targets)}
+        self.assertEqual(170, result["population"])
+        self.assertAlmostEqual(10, result["growth"])
+        self.assertEqual(40, result["debt"])
+        self.assertAlmostEqual(100, result["consumption"])
+        self.assertEqual(110, refs["AAA", 2004]["population"])
+        self.assertEqual({}, areas(refs, ["BBB"], 2004))
+
+    def test_missing_constituent_is_never_zero_or_a_change_of_growth_base(self):
+        refs = {("X", 2000): dict(real=200), ("Y", 2000): dict(real=None),
+                ("X", 2004): dict(real=220, population=55, generation=7),
+                ("Y", 2004): dict(real=50, population=5, generation=None)}
+        targets = audit["area_targets"]
+        self.assertEqual({"population": 60}, targets(refs, ["X", "Y"], 2004))
+        refs["Y", 2000]["real"] = 20
+        refs["Y", 2004].update(real=None, generation=0)
+        self.assertEqual({"population": 60, "generation": 7}, targets(refs, ["X", "Y"], 2004))
+        self.assertEqual({}, targets(refs, ["X", "Y"], 2026))
+
     def test_supplement_does_not_invent_observations(self):
         refs = audit["reference"]()
         self.assertEqual(22_745_431, refs["TWN", 2004]["population"])
