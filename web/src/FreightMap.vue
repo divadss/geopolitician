@@ -19,7 +19,7 @@ const props = defineProps<{
   atlas: ReadonlyMap<string, { country: AtlasCountry; region?: AtlasRegion }>
 }>()
 const filter = defineModel<FreightFilter>({ required: true })
-defineEmits<{ close: []; select: [id: string, name: string] }>()
+const emit = defineEmits<{ close: []; select: [id: string, name: string] }>()
 const panel = ref<HTMLElement>()
 const collapsed = ref(false)
 const alerts = ref(false)
@@ -111,6 +111,24 @@ const laneIndex = computed(() => {
 const lanes = computed(() => inland.value && props.report
   ? neighbors(props.report, filter.value) : ranked(laneIndex.value, filter.value, alerts.value))
 const active = computed(() => lanes.value.find(l => laneId(l) === selected.value))
+// The destination port may be outside the importing country. Read the
+// buyer's stock of this commodity, even in the unfiltered sea view.
+const receiver = computed(() => {
+  const lane = active.value
+  if (!lane) return undefined
+  const stock = props.report?.reserves.find(r => r.country === lane.buyer)
+  const cover = stock && coverFor(stock, lane.traffic)
+  return cover == null ? undefined : { country: lane.buyer, kind: lane.traffic, cover }
+})
+function showReceiver() {
+  const to = receiver.value
+  if (!to) return
+  if (filter.value === 'all') filter.value = to.kind
+  alerts.value = false
+  passage.value = ''
+  switchTab('stocks')
+  if (to.country !== props.report?.country) emit('select', to.country, country(to.country))
+}
 const locations = computed(() => active.value && !active.value.direct ? [ports.value.get(active.value.from), ports.value.get(active.value.to)]
   .filter((p): p is FreightPort => !!p) : [])
 const capacity = computed(() => props.report?.passages.slice().sort((a, b) =>
@@ -429,6 +447,10 @@ onBeforeUnmount(() => {
           <p v-if="active.diverted" class="via">{{ t('Rerouted') }}</p>
           <p v-if="active.held" class="warn">{{ t('Awaiting dispatch') }} · {{ cash(active.held) }}</p>
           <p v-if="active.waiting" class="warn">{{ t('Waiting in transit') }} · {{ cash(active.waiting) }} · {{ days(active.waitDays ?? 0) }}</p>
+          <button v-if="receiver" type="button" class="row receiver" @click="showReceiver">
+            <span>{{ t('Stock at destination') }} · {{ country(receiver.country) }} <span aria-hidden="true">→</span></span>
+            <b class="value" :style="{borderColor:stockColor(receiver.cover,receiver.kind)}">{{ days(receiver.cover) }}</b>
+          </button>
           <FreightPortRow
             v-for="p in locations" :key="p.id" :port="p" :country="country(p.country)" :marked="terminal===p.id"
             @click="locatePort(p)"
@@ -687,6 +709,8 @@ section.freight .drawer .mode {display:block;width:100%;margin:0;text-align:left
 .mode span {float:right}
 section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;width:100%;padding:5px 0;font:inherit;background:transparent}
 .row b {flex:none}
+.freight .detail button.receiver {color:var(--mint);margin-top:5px;min-height:32px}
+.receiver .value {color:var(--text)}
 .row.supplier b {flex:0 1 auto;text-align:right;overflow-wrap:anywhere}
 .balance summary {border-top:1px solid var(--line);padding:7px 0;color:var(--mint);cursor:pointer;font-weight:600}
 .balance[open] {padding-bottom:5px}
