@@ -1564,7 +1564,7 @@ export interface FreightTotals {
 export type PipeKind = 'oilLine' | 'gasLine'
 export interface PipelineDelivery {
   seller: string; buyer: string; via: string[]; valueUsd: number; volume: number
-  peak?: { from: string; to: string; used: number; capacity: number } | null
+  busySections: number[]; peak?: { from: string; to: string; used: number; capacity: number } | null
 }
 export interface PipelineView {
   count: number; valueUsd: number; volume: number; busy: number; deliveries: PipelineDelivery[]

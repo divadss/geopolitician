@@ -58,6 +58,8 @@ public sealed partial class WorldIntegrationTests
         var route = transit.Deliveries[0];
         Assert.Equal(4, route.Volume);
         Assert.Equal(new PipelineSegment("B", "C", 19, 20), route.Peak);
+        Assert.Equal(1, Assert.Single(route.BusySections));
+        Assert.Empty(transit.Deliveries[1].BusySections);
         Assert.Empty(new PipelineAtlas(sample, sample.Month.AddMonths(1)).Select(null, 36));
     }
 }
