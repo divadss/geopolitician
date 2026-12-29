@@ -4,13 +4,9 @@ export type Point = [number, number]
 export type Water = { scale: number; runs: string }
 export type Sailing = { from: Point; to: Point; via: string[] }
 
-export const passages: Record<string, Point> = {
-  Suez: [32.35, 30.6], Panama: [-79.8, 9.16], Malacca: [101.4, 2.45],
-  Hormuz: [56.4, 26.55], 'Bosporus & Dardanelles': [28.2, 40.7],
-  Gibraltar: [-5.6, 35.95], 'Bab-el-Mandeb': [43.3, 12.6], 'Danish straits': [11, 55.35],
-  'Cape of Good Hope': [19, -35.6], 'Cape Horn': [-67, -56.75], Sunda: [105.65, -5.9],
-  Pacific: [179.8, 25],
-}
+import waypoints from '../../data/catalogs/sea-passages.json' with { type: 'json' }
+export const passages: Record<string, Point> = Object.fromEntries(
+  Object.entries(waypoints).map(([name, p]) => [name, [p[0]!, p[1]!] as Point]))
 
 // Narrow channels can disappear between two samples of the atlas.
 const channels: Point[][] = [
@@ -109,12 +105,57 @@ export function shippingCourses({ scale, runs }: Water) {
   const cache = new Map<number, Point[]>()
   let generation = 0
 
+  // Draw long ocean crossings as great-circle arcs when every segment
+  // clears the coast. At high latitudes the shorter track may run over land.
+  function arc(a: Point, b: Point, offshore = false): Point[] {
+    const rad = Math.PI / 180
+    const latA = a[1] * rad, latB = b[1] * rad
+    const x = longitudeChange(a, b) * rad
+    const angle = Math.acos(Math.max(-1, Math.min(1, Math.sin(latA) * Math.sin(latB) +
+      Math.cos(latA) * Math.cos(latB) * Math.cos(x))))
+    if (angle < 8 * rad || angle > 170 * rad) return [b]
+    const count = Math.ceil(angle / (3 * rad))
+    const result: Point[] = []
+    let last = locate(a)
+    for (let i = 1; i <= count; i++) {
+      const t = i / count, u = Math.sin((1 - t) * angle), v = Math.sin(t * angle)
+      const east = v * Math.cos(latB) * Math.sin(x)
+      const forward = u * Math.cos(latA) + v * Math.cos(latB) * Math.cos(x)
+      const north = u * Math.sin(latA) + v * Math.sin(latB)
+      const p: Point = i === count ? b : [(a[0] + Math.atan2(east, forward) / rad + 540) % 360 - 180,
+        Math.atan2(north, Math.hypot(east, forward)) / rad]
+      const current = locate(p)
+      if (p[1] < -62 || p[1] > 78 || !walk(last, current)) {
+        // Leave the harbour along the known clear approach before turning.
+        if (offshore || count < 5) return [b]
+        const along = (t: number): Point => [(a[0] + t * longitudeChange(a, b) + 540) % 360 - 180,
+          a[1] + t * (b[1] - a[1])]
+        const start = along(1 / count), end = along(1 - 1 / count)
+        if (!walk(locate(a), locate(start)) || !walk(locate(end), locate(b))) return [b]
+        const highSeas = arc(start, end, true)
+        return highSeas.length > 1 ? [start, ...highSeas, b] : [b]
+      }
+      result.push(p)
+      last = current
+    }
+    return result
+  }
+
   function leg(start: number, end: number): Point[] {
     if (start < 0 || end < 0 || water[start] !== water[end]) return []
-    if (walk(start, end)) return [point(start), point(end)]
     const id = Math.min(start, end) * size + Math.max(start, end)
     const previous = cache.get(id)
     if (previous) return start < end ? previous : [...previous].reverse()
+    const corners = trace(start, end)
+    const track = corners.length ? [corners[0]!] : []
+    for (let i = 1; i < corners.length; i++) track.push(...arc(corners[i - 1]!, corners[i]!))
+    if (cache.size >= 1600) cache.delete(cache.keys().next().value!)
+    cache.set(id, start < end ? track : [...track].reverse())
+    return track
+  }
+
+  function trace(start: number, end: number): Point[] {
+    if (walk(start, end)) return [point(start), point(end)]
     generation++
     const last = row(end)
     let count = 0
@@ -181,8 +222,6 @@ export function shippingCourses({ scale, runs }: Water) {
       corners.push(point(path[next]!))
       i = next
     }
-    if (cache.size >= 1600) cache.delete(cache.keys().next().value!)
-    cache.set(id, start < end ? corners : [...corners].reverse())
     return corners
   }
 
@@ -190,7 +229,16 @@ export function shippingCourses({ scale, runs }: Water) {
     const { from, to, via } = route
     const points = [from]
     let start = approach(from)
-    const stops = via.map(name => passages[name]).filter((p): p is Point => !!p)
+    // The Pacific is an open ocean, so a trans-Pacific leg which
+    // already crosses it needs no diversion to a fixed latitude.
+    const stops = via.map((name, i) => {
+      if (name === 'Pacific') {
+        const a = i ? passages[via[i - 1]!] ?? from : from
+        const b = i === via.length - 1 ? to : passages[via[i + 1]!] ?? to
+        if (Math.abs(a[0] - b[0]) > 220) return undefined
+      }
+      return passages[name]
+    }).filter((p): p is Point => !!p)
     for (const stop of [...stops, to]) {
       const end = approach(stop)
       const segment = leg(start, end)
