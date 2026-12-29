@@ -1087,7 +1087,7 @@ internal static partial class RegimeCalendar
             return support;
         }
 
-        private void Convention()
+        private void Convention(double organized = 0)
         {
             var a = Axes;
             var royal = g.Monarchy;
@@ -1098,7 +1098,9 @@ internal static partial class RegimeCalendar
             var referendum = mediated || CharterRatification.RequiresElectorate(country) ||
                 CharterRatification.RequiresVote(civic, current, target) ||
                 a.DirectParticipation > 45 || Draw("ratification") < .45;
-            var support = CharterSupport();
+            // Sponsors can organize the campaign, not cast the vote.
+            // Count only capacity beyond the existing civic networks.
+            var support = CharterSupport() + .24 * Math.Max(0, 100 * organized - g.Organization);
             g = g with { LastConvention = date, Cooldown = g.Suspended ? 6 : 12 };
             if (country.Assembly is { Constituent: true } delegates && PoliticalBallots.Occupied(delegates) > 0)
                 support += Math.Clamp((power.Legitimacy - 45) * .12, -4, 5);
@@ -1166,13 +1168,19 @@ internal static partial class RegimeCalendar
             if (g.Programme == null)
             {
                 var royal = g.Monarchy && g.Form != "Elective monarchy";
-                if ((g.LastConvention == null || g.LastConvention < date.AddYears(-6)) &&
-                    (power.CrisisMonths >= 4 || royal && !g.Democracy ||
-                        power.ReformPressure > 55 && (!g.Democracy || g.MobilizedMonths >= 3)) &&
-                    Draw("convention") < (royal ? .0025 : .00065))
+                if (g.LastConvention == null || g.LastConvention < date.AddYears(-6))
                 {
-                    Convention();
-                    return;
+                    var ordinary = power.CrisisMonths >= 4 || royal && !g.Democracy ||
+                        power.ReformPressure > 55 && (!g.Democracy || g.MobilizedMonths >= 3);
+                    var initiative = SecureAccess && g.Level == Closed ?
+                        InstitutionalPressure.CharterInitiative(country, g, power, date) : 0;
+                    var chance = (ordinary ? royal ? .0025 : .00065 : 0) +
+                        parameters.ReformRisk * .022 * initiative;
+                    if (chance > 0 && Draw("convention") < chance)
+                    {
+                        Convention(initiative);
+                        return;
+                    }
                 }
                 // Recently changed, competitive systems are most exposed to counter-reforms.
                 var contested = RegimeContinuity.Contested(g, date);

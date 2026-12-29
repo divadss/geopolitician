@@ -272,7 +272,7 @@ internal static class LinkedElectionCalendar
             c.ElectionCycle is not { EarlyElectionCalledOn: null, ReviewOn: null, RerunOrderedOn: null, SuspendedOn: null } ||
             house.Election > office.LastPoll || on <= office.LastPoll) return false;
         var crisis = life.Power.CrisisMonths;
-        var stalled = g.Legislature?.StalledMonths ?? 0;
+        var stalled = LegislativeConsent.PriorStall(house, g, on);
         var pact = life.PresidentialPact?.President == office.Party ? life.PresidentialPact : null;
         if (crisis < 2 && stalled < 3 && pact?.Crisis != true) return false;
         var pressure = Math.Clamp((48 - c.GovernmentSupport) / 55 +

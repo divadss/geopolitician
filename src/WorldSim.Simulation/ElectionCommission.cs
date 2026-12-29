@@ -8,18 +8,35 @@ namespace WorldSim.Simulation;
 // A low democracy score or a long term in office alone cannot bar anyone.
 internal static class ElectionCommission
 {
+    // A later presidential contest does not settle a complaint about
+    // the sitting chamber. Only a recorded dispute in that chamber's
+    // certification window can count, never one from an earlier term.
+    private static bool Disputed(RegimeState g, DateOnly election, DateOnly on)
+    {
+        if (g.LastFraud is not { } last || last < election || last > on) return false;
+        var end = election.AddMonths(2);
+        if (last <= end) return true;
+        for (var i = g.History.Length - 1; i >= 0; i--)
+        {
+            var entry = g.History[i];
+            if (entry.Date < election) break;
+            if (entry.Date <= end && entry.Reason == "Disputed election") return true;
+        }
+        return false;
+    }
+
     internal static string? Sponsor(CountryState country, RegimeState g, PoliticalAxes axes, DateOnly on)
     {
         if (g.Suspended || g.Military || !g.PermitsElections(country) ||
             g.ElectoralBias < 8 || axes.ExecutiveChecks >= 25 || axes.Competition >= 20 ||
-            axes.CivilLiberties >= 40 || g.LastFraud is not { } dispute || dispute > on ||
+            axes.CivilLiberties >= 40 ||
             country.Politics is not { Power.MediaControl: >= 60 } politics ||
             country.Assembly is not
             {
                 Constituent: false, Provisional: false, Caretaker: false,
                 Pending: null, Ballots.Count: > 0
             } house ||
-            house.Election > dispute || dispute > house.Election.AddMonths(2) ||
+            !Disputed(g, house.Election, on) ||
             country.ElectionCycle is not { SuspendedOn: null, ReviewOn: null, RerunOrderedOn: null } cycle ||
             cycle.LastElection != house.Election || country.NextElection < on ||
             country.NextElection == DateOnly.MaxValue ||

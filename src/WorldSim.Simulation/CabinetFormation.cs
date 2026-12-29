@@ -146,7 +146,7 @@ internal static class CabinetFormation
             };
         var mayCall = LegislativeConsent.AfterRejections(c, on, law);
         var chooses = law.Mandatory || RandomEventCalendar.Sample(seed, on, "investiture/dissolve", c.Id) <
-            Math.Clamp(.40 + .005 * (50 - c.GovernmentSupport) + .06 * (order?.Legislature?.StalledMonths ?? 0), .15, .95);
+            Math.Clamp(.40 + .005 * (50 - c.GovernmentSupport) + .06 * LegislativeConsent.PriorStall(chamber, order, on), .15, .95);
         if (!mayCall || !chooses)
         {
             // A protected presidency or emergency cannot be bypassed by

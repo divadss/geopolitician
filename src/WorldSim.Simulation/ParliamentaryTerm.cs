@@ -24,7 +24,7 @@ internal sealed partial class PoliticalMonth
         if (occupied == 0 || state.Institutions?.Government is not { Charter.Articles.EarlyVote: { } rule } order)
             return null;
         var majority = chamber.StatutoryMajority ? chamber.Majority() : occupied / 2 + 1;
-        var stall = order.Legislature?.StalledMonths ?? 0;
+        var stall = LegislativeConsent.PriorStall(chamber, order, date);
         var crisis = Math.Clamp(.12 * pact.Disputes + .08 * stall +
             (pact.Budget == "Provisional" ? .22 : 0) +
             .012 * Math.Max(0, 40 - state.GovernmentSupport) +

@@ -104,6 +104,53 @@ internal readonly record struct InstitutionalPressure(double Opening, double Con
         return tenure * staffing * shortfall * Unit((double)own / majority);
     }
 
+    // In a closed system a negotiated charter needs a constituency
+    // capable of organizing a ballot. A weak government, by itself,
+    // supplies neither an initiative nor a majority.
+    internal static double CharterInitiative(CountryState country, RegimeState g, PowerBalance power,
+        DateOnly on)
+    {
+        if (g.Level != Closed || g.Military || g.Suspended || g.Cooldown > 0 ||
+            g.StrikeMonths > 0 || g.RivalControl >= 35 || g.Protest >= 50 ||
+            g.LastConvention >= on.AddYears(-6) ||
+            country.Society?.Administration is not >= CivilSettlement.Capacity ||
+            country.Politics is not { } political || RegimeCalendar.ContestedMandate(country, g, on)) return 0;
+        var demand = Unit((power.ReformPressure + .4 * g.Protest - 30) / 30);
+        if (demand <= 0) return 0;
+        // A congress can give reformers a window to negotiate.
+        // Its mandate does not transfer to a replacement committee.
+        var backing = 0d;
+        if (g.Committee is { Seats: > 0, Vacancy: 0 } council &&
+            council.Party == InstitutionalReview.Cabinet(country, g) &&
+            council.Congress <= on && council.Congress > on.AddMonths(-12) &&
+            council.ReformSeats * 2 > council.Seats &&
+            (council.LastPurge == null || council.LastPurge < council.Congress))
+            backing = (double)council.ReformSeats / council.Seats;
+        if (power.CrisisMonths >= 4 && g.Organization >= 10 && !power.Blocs.IsDefaultOrEmpty)
+        {
+            // Only civilian groups outside the executive can broker a
+            // compromise. Measure the share able and willing to defect.
+            var dissent = 0d;
+            foreach (var bloc in power.Blocs)
+            {
+                if (bloc.Name == power.Pillar || bloc.Name is "Senior officers" or "Security services") continue;
+                dissent += bloc.Influence * Unit(bloc.Cohesion / 100) * Unit((55 - bloc.Loyalty) / 30);
+            }
+            backing = Math.Max(backing, Unit((dissent - 5) / 20) * Unit(g.Organization / 25));
+        }
+        if (backing <= 0) return 0;
+        // The sponsor must be able to reach voters on the territory
+        // where the constitution would apply.
+        long voters = 0, accessible = 0;
+        foreach (var region in political.Regions)
+        {
+            if (region.Eligible <= 0) continue;
+            voters += region.Eligible;
+            if (BallotAssistance.Available(region, g)) accessible += region.Eligible;
+        }
+        return accessible > voters / 2 ? demand * backing : 0;
+    }
+
     // Relative opportunities to begin a programme. They change neither
     // the classification nor the ability to enact or reverse the measures.
     internal static InstitutionalPressure Assess(CountryState country, RegimeState g, PowerBalance power,

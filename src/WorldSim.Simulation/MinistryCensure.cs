@@ -18,7 +18,7 @@ internal static partial class PresidentialMinistry
 
     private static double Challenge(CountryState c, PoliticalLife life, DateOnly on)
     {
-        var stagnation = c.Institutions!.Government!.Legislature?.StalledMonths ?? 0;
+        var stagnation = LegislativeConsent.PriorStall(c.Assembly, c.Institutions?.Government, on);
         var rejection = Math.Max(0, 52 - c.GovernmentSupport) / 52;
         var disputes = life.PartiesDetail?.Pact.Disputes ?? 0;
         var exposure = Math.Min(1, .10 * stagnation + .05 * disputes + .09 * life.Power.CrisisMonths);

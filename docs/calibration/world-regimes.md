@@ -373,3 +373,13 @@ Souhlas platí nejvýše rok, po odmítnutí se další návrh může projednáv
 Když stejná strana vede vládu bez přerušení, po dalších volbách si zachová vliv dřívějších jmenování. Po změně vedení nebo přerušení vlády tento vliv začíná znovu od nuly.
 
 V liberální demokracii může dlouhodobá personální převaha usnadnit další soustředění moci až po dvou celých volebních obdobích. Vyžaduje potvrzenou většinu kabinetu bez veta a skutečně slabší dohled soudů oproti jejich zákonným pravomocím. Záleží také na počtu vlastních mandátů vedoucí strany. Po ztrátě většiny nebo obnově soudního dohledu tato výhoda zmizí. K samotné změně režimu je stále potřeba prosadit změny institucí.
+
+### Rozpuštění parlamentu a rozpočtové provizorium
+
+Nová sněmovna dostává vlastní lhůtu na sestavení vlády a vyřešení sporů. Doba patu může odpovídat nejvýše počtu měsíčních kontrol od její volby. Po dohodě se pat ukončí. Neuhrazené závazky, doba bez rozpočtu a ústavní lhůta od posledního rozpuštění přetrvají. Rozpuštění kvůli patu vyžaduje šest měsíců trvajícího sporu, oprávnění podle ústavy a rozhodnutí oprávněného orgánu. Zvláštní pravidla pro ztrátu důvěry nebo nezdařené jmenování vlády platí dál.
+
+Pro posouzení zásahu do registrace kandidátů se kontroluje spor o výsledek právě zasedající sněmovny. Pozdější sporná volba jiné funkce nedokládá spor v této sněmovně a nesmaže ani dříve zaznamenanou námitku z doby potvrzování jejího mandátu.
+
+### Svolání ústavního shromáždění
+
+V uzavřeném režimu může návrh na projednání ústavy získat podporu čerstvě zvolené reformní většiny ve vedení vládnoucí strany. Po čistce nebo změně vedení tento mandát zaniká. Při déletrvající krizi může dohodu podpořit také organizovaná občanská společnost za účasti části dosavadních civilních opor vlády. Potřeba reformy se posuzuje odděleně od schopnosti získat podporu. Podmínkou je funkční správa a přístup k většině oprávněných voličů. Pořadatel může posílit kampaň nad rámec existující občanské organizace. O výsledku dál rozhodují pravidla ratifikace a skutečný průběh hlasování.

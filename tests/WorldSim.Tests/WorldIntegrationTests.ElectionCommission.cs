@@ -45,6 +45,14 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(lead, Sponsor(order));
         Assert.Null(Sponsor(order with { ElectoralBias = 7 }));
         Assert.Null(Sponsor(order with { LastFraud = house.Election.AddDays(-1) }));
+        var disputed = new RegimeChange(house.Election.AddDays(10), "Disputed election",
+            order.Level, order.Form, order.Authority);
+        var later = order with { LastFraud = on.AddMonths(-1), History = [disputed] };
+        Assert.Equal(lead, Sponsor(later));
+        Assert.Null(Sponsor(later with { History = [] }));
+        Assert.Null(Sponsor(later with { History = [disputed with { Date = house.Election.AddDays(-1) }] }));
+        Assert.Null(Sponsor(later with { History = [disputed with { Date = house.Election.AddMonths(3) }] }));
+        Assert.Null(Sponsor(later with { History = [disputed with { Reason = "Political opening" }] }));
         Assert.Null(Sponsor(order with { Authority = RegimeState.Junta }));
         Assert.Null(Sponsor(order, institutions: axes with { ExecutiveChecks = 25 }));
         Assert.Null(Sponsor(order, state with { Assembly = chamber with { Caretaker = true } }));

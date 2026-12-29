@@ -125,6 +125,18 @@ internal static class LegislativeConsent
         return carry != null && months > carry ? "Shutdown" : "Continuing resolution";
     }
 
+    // The treasury can carry an unfunded month across an election.
+    // The newly elected chamber cannot have rejected a bill, or failed
+    // to form a government, for longer than it has actually sat.
+    internal static int PriorStall(AssemblyState? chamber, RegimeState? order, DateOnly on)
+    {
+        if (chamber == null || order?.Legislature is not { StalledMonths: > 0 } previous) return 0;
+        var elected = chamber.Election;
+        var months = (on.Year - elected.Year) * 12 + on.Month - elected.Month;
+        if (on.Day < elected.Day) months--;
+        return Math.Clamp(months, 0, previous.StalledMonths);
+    }
+
     internal static LegislativeCrisis Track(CountryState c, RegimeState g, DateOnly date, double compromise)
     {
         var last = g.Legislature;
@@ -161,12 +173,14 @@ internal static class LegislativeConsent
         }
         else budget = 0;
         funds ??= Appropriations(budget, rules.Procedure.AppropriationMonths);
-        var stalled = last?.StalledMonths ?? 0;
-        var rejection = rejected ? date : last?.LastRejection;
+        var stalled = PriorStall(chamber, g, date);
+        var rejection = rejected ? date : last?.LastRejection >= chamber.Election ? last.LastRejection : null;
         var recent = rejection >= date.AddMonths(-2);
         var deadlock = budget > 0 || veto || !enacted && (pending && (chamber.ConfidenceLostOn != null || chamber.Formation != null) ||
             divided && recent && (rejected || stalled > 0));
-        stalled = deadlock ? stalled + 1 : Math.Max(0, stalled - (enacted ? 3 : 1));
+        // A government that has just resolved the dispute cannot
+        // dissolve the chamber on the strength of the old impasse.
+        stalled = deadlock ? stalled + 1 : 0;
         var dispute = budget > 0 ? "Appropriations" : veto ? "Veto" : stalled > 0 ?
             pending ? "Investiture" : "Legislation" : null;
         return new(stalled, budget, funds, dissolved, rejection, dispute, last?.Case, caretakerUntil);
