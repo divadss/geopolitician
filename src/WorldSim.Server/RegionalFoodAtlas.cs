@@ -17,6 +17,7 @@ internal sealed class RegionalFoodAtlas
     private static readonly ConditionalWeakTable<CivilTransportDefinition, HashSet<(string, string)>> Bindings = new();
     private readonly Dictionary<string, string> _owners;
     private readonly List<FoodTradeFlow> _land = [];
+    private readonly Lazy<Dictionary<string, List<FoodTradeFlow>>> _local;
 
     internal RegionalFoodAtlas(CivilTransportDefinition? network, FoodMarketState market, Dictionary<string, string> owners)
     {
@@ -43,6 +44,27 @@ internal sealed class RegionalFoodAtlas
             if (rank == 0) rank = string.CompareOrdinal(a.FromRegionId, b.FromRegionId);
             return rank != 0 ? rank : string.CompareOrdinal(a.ToRegionId, b.ToRegionId);
         });
+        _local = new(Index);
+    }
+
+    // Navigation between countries reuses one volume-sorted index for the
+    // settlement. The global overview does not need to allocate it.
+    private Dictionary<string, List<FoodTradeFlow>> Index()
+    {
+        var index = new Dictionary<string, List<FoodTradeFlow>>();
+        foreach (var lane in _land)
+        {
+            void Include(string country)
+            {
+                if (!index.TryGetValue(country, out var list)) index.Add(country, list = []);
+                list.Add(lane);
+            }
+            var seller = _owners[lane.FromRegionId];
+            var buyer = _owners[lane.ToRegionId];
+            Include(seller);
+            if (seller != buyer) Include(buyer);
+        }
+        return index;
     }
 
     internal RegionalFoodTrade Select(string? country, int limit)
@@ -53,11 +75,11 @@ internal sealed class RegionalFoodAtlas
         // Reserve one example per direction. A small international delivery
         // should remain selectable alongside large domestic transfers.
         var examples = new List<RegionalFoodDelivery>(3);
-        foreach (var lane in _land)
+        var flows = country == null ? _land : _local.Value.GetValueOrDefault(country) ?? [];
+        foreach (var lane in flows)
         {
             var seller = _owners[lane.FromRegionId];
             var buyer = _owners[lane.ToRegionId];
-            if (country != null && country != seller && country != buyer) continue;
             var first = seller == buyer ? domestic == 0 : buyer == country ? imports == 0 : exports == 0;
             if (seller == buyer) domestic += lane.Delivered;
             else if (country == buyer) imports += lane.Delivered;
