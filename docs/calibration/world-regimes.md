@@ -79,6 +79,15 @@ Skript ověřuje obě tabulky minulosti a nezávislou referenci. Přepínač `--
 
 Příkaz `regime-audit` prochází běžné dny se zapnutými událostmi. Roční řádky obsahují kumulativní počty od začátku běhu. Audit končí chybou při chybějícím úvodním panelu, neočekávané třídě v panelu nebo aktivním volebním kalendáři během pozastavení ústavy. Souhrnný skript odmítne neúplnou časovou řadu.
 
+Pro kontrolu dlouhého běhu lze v příkazu `regime-audit` změnit poslední rok na `2050`. Z téhož souboru se pak dají vypsat dvě oddělené řady.
+
+```bash
+python3 scripts/regime-calibration.py /tmp/regimes.csv /tmp/coups.csv /tmp/regime-audit.jsonl \
+  --periods --extension --through 2050
+```
+
+Řádky `period` končí rokem 2025. Řádky `extension` začínají přechodem z prosince 2025 do prosince 2026 a obsahují pouze vývoj v simulaci. Rozdílně dlouhé běhy vyžadují společný konec zadaný pomocí `--through`. Poslední interval může být kratší než pět let. Pro porovnání četnosti slouží počet změn na sto zemí za rok. Sloupec `changedCountries` počítá každou zemi v intervalu nejvýše jednou. Sloupec `unchanged10Years` počítá země, v nichž se při posledních deseti meziročních porovnáních kategorie ani jednou nezměnila. Čtyři počty režimů představují stav na konci intervalu. První změny, opakování a návraty se sledují nepřetržitě od začátku simulace.
+
 Přepínač `--institutions` kontroluje každý roční výkaz do konce vybraného období. Při různých koncích běhů zvolte společný poslední rok pomocí `--through 2025`. Tak lze i u delšího běhu vyhodnotit stavy institucí k 31. prosinci 2025. Přechody mezi kategoriemi a srovnání s historickými převraty vždy končí v roce 2025. Řádky `months.*` vyjadřují počty zemí za jednotlivé měsíce od první uzávěrky v únoru 2000. Souběžné jevy jako regentství a monarchie se překrývají. `events.*` udává počty událostí. Ústavní volby po změně režimu se vykazují odděleně od řádných parlamentních i prezidentských voleb. `completedDays` zahrnuje i dočasné kabinety. `negotiationDays` počítá pouze doložené vazby řádného kabinetu na volby. Pro srovnání s ParlGov použijte [užší panel](world-cabinets.md). Pomlčka označuje chybějící pozorování.
 
 Délka mimořádné správy počítá měsíce od prvního pozorování do posledního měsíce s danou autoritou. Medián hotových období průměruje obě prostřední hodnoty při sudém počtu. Přerušení pozorování při zániku státní správy (`exceptional.lost`) i neukončená období na konci běhu (`exceptional.unfinished`) jsou uvedena mimo medián. Po návratu se počítá nové období. Výsledky tři roky po revoluci rozlišují demokracii, autokracii, pozastavení řádné správy, chybějící stát a neuplynulou čekací dobu.

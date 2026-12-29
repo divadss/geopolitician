@@ -362,11 +362,11 @@ def check_levels(seed, series, panel_size):
         previous = levels
 
 
-def intervals(levels):
+def intervals(levels, *, through=2025):
     """Annual transitions. An earlier shift is known only after its second December."""
     for code, series in levels.items():
         previous = None
-        for year in range(2001, 2026):
+        for year in range(2001, through + 1):
             if year not in series or year - 1 not in series:
                 raise ValueError(f"Missing observation for {code} in {year}")
             was, now = series[year - 1], series[year]
@@ -406,10 +406,10 @@ PERIOD_FIELDS = ("countryYears", "changes", "openings", "closures", "democratiza
 DURATION_FIELDS = ("countryYears", "changes", "openings", "closures", "returns")
 
 
-def periods(levels, by_age=False):
+def periods(levels, by_age=False, *, through=2025):
     """Group by destination year without resetting a country's history at period boundaries."""
     counts = defaultdict(Counter)
-    for series, year, was, now, previous in intervals(levels):
+    for series, year, was, now, previous in intervals(levels, through=through):
         row = counts[(year - 1) // 5 * 5 + 1]
         row[was, now] += 1
         row["countryYears"] += 1
@@ -463,6 +463,55 @@ def show_periods(panels, by_age=False):
                     print("duration", label, span, age, *cells, rate)
         if len(samples) > 1:
             print("period", "median", span, *(median(column) for column in zip(*samples)))
+
+
+EXTENSION_FIELDS = ("countryYears", "changes", "openings", "closures", "democratizations", "autocratizations",
+                    "firstChanges", "repeatChanges", "oneYearReturns", "changedCountries", "unchanged10Years",
+                    "closed", "restricted", "electoral", "liberal", "changesPer100CountryYears")
+
+
+def extension(levels, through):
+    """Simulation only. Retain the 2025 boundary, earlier tenure and cross-period returns."""
+    if not levels or through <= 2025:
+        raise ValueError("The simulation must include December 2026 or later")
+    counts = periods(levels, through=through)
+    result = {}
+    for start in range(2026, through + 1, 5):
+        end = min(start + 4, through)
+        row = counts[start]
+        stock = Counter()
+        for series in levels.values():
+            stock[series[end]] += 1
+            row["changedCountries"] += any(series[y] != series[y - 1] for y in range(start, end + 1))
+            row["unchanged10Years"] += all(series[y] == series[end] for y in range(end - 10, end))
+        for index, name in enumerate(("closed", "restricted", "electoral", "liberal")):
+            row[name] = stock[index]
+        row["changesPer100CountryYears"] = round(100 * row["changes"] / row["countryYears"], 3)
+        result[start, end] = [row[key] for key in EXTENSION_FIELDS]
+    return result
+
+
+def show_extension(audits, reference, through=None):
+    panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
+    rows = {}
+    for seed, series in read_series(audits, len(panel), yearly=True, through=through):
+        if series[0].get("levels", {}).keys() != panel:
+            raise ValueError(f"December observations required for {seed}. Rerun regime-audit with the current simulator.")
+        levels = {code: {row["year"]: row["levels"][code] for row in series} for code in panel}
+        rows[seed] = extension(levels, series[-1]["year"])
+    if not rows:
+        raise ValueError("An extension requires an audit")
+    spans = next(iter(rows.values())).keys()
+    if any(table.keys() != spans for table in rows.values()):
+        raise ValueError("Use --through for a common final year of the extension")
+    print("extension sample years", *EXTENSION_FIELDS)
+    for start, end in spans:
+        samples = []
+        for seed, table in rows.items():
+            samples.append(table[start, end])
+            print("extension", seed, f"{start}-{end}", *samples[-1])
+        if len(samples) > 1:
+            print("extension median", f"{start}-{end}", *(median(column) for column in zip(*samples)))
 
 
 class CountryProfile(NamedTuple):
@@ -903,11 +952,14 @@ def main():
                         help="Compare attempt rates and, with --periods, regime changes by intervention outcome")
     parser.add_argument("--turnover", action="store_true", help="Compare tenure by category and, with --periods, by five-year interval")
     parser.add_argument("--periods", action="store_true", help="Compare five-year transitions, origin levels and returns")
+    parser.add_argument("--extension", action="store_true", help="Inspect five-year simulated dynamics after 2025 separately from observations")
     parser.add_argument("--by-country", action="store_true", help="Compare years in each category and reversals by country")
     parser.add_argument("--agreement", action="store_true", help="Compare December panels with history and a fixed 2000 reference")
     parser.add_argument("--institutions", action="store_true", help="Check all institutional ledgers and compare end-of-run metrics")
     parser.add_argument("--through", type=int, help="Common last year of the institutional summary (2025 or later)")
     args = parser.parse_args()
+    if args.extension and (not args.audits or args.through is not None and args.through < 2026):
+        parser.error("--extension requires simulation data to December 2026 or later")
     if (args.institutions or args.agreement or args.through is not None) and not args.audits:
         parser.error("--agreement, --institutions and --through require at least one regime-audit file")
     prior, observed = defaultdict(dict), defaultdict(dict)
@@ -934,6 +986,8 @@ def main():
         summarize(args.audits, reference, attempts, args.through)
     if args.institutions:
         show_institutions(args.audits, len(reference.splitlines()) - 1, args.through, args.periods)
+    if args.extension:
+        show_extension(args.audits, reference, args.through)
     if args.turnover or args.by_country or args.agreement or args.periods:
         panels = {}
         for label, levels in comparison_panels(prior, observed, args.audits, reference):

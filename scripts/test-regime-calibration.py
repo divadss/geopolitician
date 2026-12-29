@@ -107,6 +107,49 @@ class RegimeAudit(unittest.TestCase):
         self.assertIn("origin 1 2001-2005 1 5 0 5 0 0 0.0", result.getvalue())
         self.assertIn("origin 1 2021-2025 2 0 0 0 0 0 -", result.getvalue())
 
+    def test_extension_carries_changes_over_2025_and_between_future_periods(self):
+        a = {y: int(y in (2025, 2030)) for y in range(2000, 2032)}
+        b = {y: 2 if y < 2031 else 3 for y in a}
+        levels = {"A": a, "B": b}
+        original = audit.periods(levels)
+        self.assertEqual(list(original), [2001, 2006, 2011, 2016, 2021])
+        periods = audit.extension(levels, 2031)
+        self.assertEqual(list(periods), [(2026, 2030), (2031, 2031)])
+        first, last = (dict(zip(audit.EXTENSION_FIELDS, row)) for row in periods.values())
+        self.assertEqual((10, 2, 0, 2, 1, 1, 1, 20),
+                         tuple(first[k] for k in ("countryYears", "changes", "firstChanges", "repeatChanges",
+                                                  "oneYearReturns", "changedCountries", "unchanged10Years",
+                                                  "changesPer100CountryYears")))
+        self.assertEqual((2, 2, 1, 1, 1, 2, 0, 1, 1),
+                         tuple(last[k] for k in ("countryYears", "changes", "firstChanges", "repeatChanges",
+                                                 "oneYearReturns", "changedCountries", "unchanged10Years",
+                                                 "closed", "liberal")))
+        self.assertEqual(original, audit.periods(levels))
+        for end in (2025, 2032):
+            with self.assertRaises(ValueError):
+                audit.extension(levels, end)
+
+    def test_extension_needs_matching_panels_and_dates_and_never_uses_a_future_reference(self):
+        records = []
+        for seed, n in [(71, 27), (83, 28)]:
+            for i in range(n):
+                y = i + 2000
+                records.append({"seed": seed, "year": y, "levels": {"A": 1}, "changes": 0, "countries": 0,
+                                "openings": 0, "closures": 0, "democratizations": 0, "autocratizations": 0,
+                                "crossingCountries": 0, "institutions": {"on": f"{y}-12-31", "transitions": {},
+                                                                         "ballots": {}, "afterThreeYears": {}, "pending": 0}})
+        self.file.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "common final year"):
+            audit.show_extension([self.file], "country\nA\n")
+        with self.assertRaisesRegex(ValueError, "December observations"):
+            audit.show_extension([self.file], "country\nB\n", 2026)
+        out = StringIO()
+        with redirect_stdout(out):
+            audit.show_extension([self.file], "country\nA\n", 2026)
+        self.assertIn("extension median 2026-2026 1.0 0.0", out.getvalue())
+        self.assertNotIn("reference", out.getvalue())
+        self.assertNotIn("2027", out.getvalue())
+
     def test_country_years_exclude_warmup_and_2026_and_distinguish_movement_from_reversals(self):
         observations = {y: 1 for y in range(2000, 2026)}
         observations.update({1999: 2, 2001: 2, 2003: 0, 2004: 2, 2005: 3, 2026: 0})
