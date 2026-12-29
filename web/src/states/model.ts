@@ -146,7 +146,7 @@ export type Legal = {
 export type Frontier = {
   districts: { region: string; sovereign: string; administrator: string; treasury: string; occupier: string | null;
     contested: boolean; open: boolean; effective: string | null }[]
-  borders: { country: string; legal: boolean; civil: boolean; passage: boolean; across: string[] }[]
+  borders: { country: string; legal: boolean; civil: boolean; passage: boolean; atWar: boolean; across: string[] }[]
 }
 export type Cabinet = {
   balance?: { debtRatio: number | null; employment: number | null; rail: { region: string; quality: number; inProgress: boolean; paidUsd: number; costUsd?: number }[] }

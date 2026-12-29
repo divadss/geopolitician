@@ -10,7 +10,8 @@ public sealed record DistrictAuthority(string Region, string Sovereign, string A
     public bool Open => Sovereign == Administrator && Occupier == null && !Contested;
 }
 
-public sealed record BorderContact(string Country, bool Legal, bool Civil, bool Passage, ImmutableArray<string> Across);
+public sealed record BorderContact(string Country, bool Legal, bool Civil, bool Passage, ImmutableArray<string> Across,
+    bool AtWar);
 
 // Only physical links are permanent. Read the small set of changes, the state's
 // own districts and their immediate neighbourhood, including detached territory.
@@ -87,9 +88,14 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
                 if (here.Open && there.Open) passage.Add(there.Sovereign);
             }
         }
-        return new(districts.DrainToImmutable(), [.. legal.Union(civil).Order(StringComparer.Ordinal)
-            .Select(id => new BorderContact(id, legal.Contains(id), civil.Contains(id), passage.Contains(id),
-                targets.TryGetValue(id, out var scope) ? [.. scope] : []))]);
+        var borders = ImmutableArray.CreateBuilder<BorderContact>();
+        foreach (var id in legal.Union(civil).Order(StringComparer.Ordinal))
+        {
+            var atWar = security.Disputes.Any(w => w.Opposes(country, id));
+            borders.Add(new(id, legal.Contains(id), civil.Contains(id), !atWar && passage.Contains(id),
+                targets.TryGetValue(id, out var scope) ? [.. scope] : [], atWar));
+        }
+        return new(districts.DrainToImmutable(), borders.DrainToImmutable());
     }
 
     public BorderContact? With(string id) => Borders.FirstOrDefault(b => b.Country == id);

@@ -60,7 +60,7 @@ const choices = computed(() => {
   const active = (kind: string) => c.value.state.diplomacy.treaties.some(a => a.partner === x.country && a.kind === kind &&
     !a.ended && (!a.expires || a.expires > c.value.state.date || !!a.credit?.outstanding))
   const ownCrown = !!c.value.model.crown
-  if (x.basis === 'war') return ['sanctions','embargo', ...(active('sanctions') || active('embargo') ? ['lift'] : [])].filter(k => !active(k))
+  if (x.basis === 'war' || border.value?.atWar) return ['sanctions','embargo', ...(active('sanctions') || active('embargo') ? ['lift'] : [])].filter(k => !active(k))
   return [
     (joint.value || x.transit) && (border.value?.passage ?? !c.value.frontier) && !active('embargo') && 'transit',
     (joint.value || x.embassy) && 'embassy', (joint.value || x.settlement) && !active('sanctions') && 'banking',
@@ -110,7 +110,7 @@ const noInput = computed(() => ['tax', 'audit', 'admission', 'resign', 'campaign
   'delegation', 'intelligence'].includes(action.value))
 const disable = computed(() => props.busy || !law.value || !!law.value.obstacle ||
   (mustConfirm.value && !confirm.value) ||
-  (action.value === 'war' && (!target.value || !option.value || selected.value?.basis === 'war')) ||
+  (action.value === 'war' && (!target.value || !option.value || selected.value?.basis === 'war' || border.value?.atWar)) ||
   (action.value === 'peace' && !peaceChoices.value.includes(option.value)) ||
   (action.value === 'minister' && !nominations.value?.some(p => p.id === option.value)) ||
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||

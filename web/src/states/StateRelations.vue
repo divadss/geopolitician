@@ -137,7 +137,8 @@ const finance = computed(() => [
             <th><button type="button" class="state-text" @click="emit('locate', b.country)">{{ place(b.country) }}</button></th>
             <td>{{ b.legal ? 'Yes' : 'No' }}</td>
             <td>{{ b.civil ? 'Yes' : 'No' }}</td>
-            <td>{{ b.passage ? 'Accessible' : 'Blocked' }}</td>
+            <td v-if="b.atWar" class="state-negative">Closed by war</td>
+            <td v-else>{{ b.passage ? 'Accessible' : 'Blocked' }}</td>
           </tr>
         </tbody>
       </table>

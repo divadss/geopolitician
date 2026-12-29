@@ -114,6 +114,38 @@ public sealed partial class WorldEngine
             .SequenceEqual((after.ContestedControl ?? []).Select(o => o.RegionId));
     }
 
+    // Changes in battles, popularity or a partner's willingness to stay in a war
+    // do not change who is fighting whom. Only reopen the files of governments
+    // affected by a declaration, peace, accession or departure.
+    private static HashSet<string>? ChangedBelligerents(SecurityState before, SecurityState after)
+    {
+        if (before.Disputes == after.Disputes) return null;
+        HashSet<string>? changed = null;
+        static DisputeState? ForeignWar(ImmutableArray<DisputeState> disputes, int i) =>
+            i < disputes.Length && disputes[i] is { WarSince: not null, PeaceOn: null, DomesticOpposition: null } war
+                ? war : null;
+        void Include(DisputeState? war)
+        {
+            if (war == null) return;
+            (changed ??= new(StringComparer.Ordinal)).Add(war.SideA);
+            changed.Add(war.SideB);
+            foreach (var partner in war.Members()) changed.Add(partner.CountryId);
+        }
+        for (var i = 0; i < Math.Max(before.Disputes.Length, after.Disputes.Length); i++)
+        {
+            var a = ForeignWar(before.Disputes, i);
+            var b = ForeignWar(after.Disputes, i);
+            if (ReferenceEquals(a, b)) continue;
+            if (a != null && b != null && a.SideA == b.SideA && a.SideB == b.SideB &&
+                (a.Partners == b.Partners && a.Councils == b.Councils ||
+                 a.Members().Select(p => (p.CountryId, p.Ally)).SequenceEqual(b.Members().Select(p => (p.CountryId, p.Ally)))))
+                continue;
+            Include(a);
+            Include(b);
+        }
+        return changed;
+    }
+
     // The defence ledger owns the legal scope and the participating countries.
     // Reconcile both copies of a signed guarantee on a pact change, including
     // old saves which only recorded the two parties and the original district.
@@ -174,7 +206,6 @@ public sealed partial class WorldEngine
         {
             if (!p.Transit && !borders.Contains(p.Country)) continue;
             var open = borders.Contains(p.Country) && !office.Active("sanctions", p.Country, world.Date) &&
-                !world.Security!.Disputes.Any(w => w.Opposes(player.Id, p.Country)) &&
                 AccessModel.Affinity(_scenario, world, p.Country, player.Id) > -55;
             if (p.Transit != open) (changes ??= office.Positions.ToBuilder())[i] = p with { Transit = open };
         }

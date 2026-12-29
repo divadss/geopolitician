@@ -67,7 +67,7 @@ Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starš
 
 Nabídka se objeví v soukromé poště obou vlád po domácím schválení. Druhá strana může návrh přijmout, odmítnout nebo upravit. Změna vyžaduje nové souhlasy a nahrazuje starou verzi. Jedna verze platí 30 dnů a celé jednání má nejvýše šest kol. Hlasování musí skončit před vypršením. Výměna odpovědné vlády zneplatní rozjednaný text. Podepsaná smlouva zůstává mezi státy. Jednání nespotřebovává kredity a nelze je zaplatit za protistranu.
 
-- **Diplomacie → Území** ukazuje právního vlastníka, civilního správce, příjemce daní, okupaci a dostupnost přechodů. Okupace sama nevytvoří novou právní hranici.
+- **Diplomacie → Území** ukazuje právního vlastníka, civilního správce, příjemce daní, okupaci a dostupnost přechodů. Okupace sama nevytvoří novou právní hranici. Válka uzavře přechody mezi protivníky i bez okupace. Po míru se znovu posuzuje skutečná kontrola přechodu a možnost dojednat tranzit.
 - Dohodu o tranzitu, velvyslanectví nebo bankovním spojení lze sjednat na jeden, tři či pět let nebo bez časového omezení. U půjček se při podpisu kontrolují finance obou stran a zachovává se směr úvěru i při protinávrhu věřitele.
 - Záruka pokrývá konkrétní region. Nově získané území vyžaduje další souhlas garanta. Omezení platí i při výběru území na mapě.
 - Při vstupu do války stanovíš politický cíl. Velení řeší operace. Obrana vlastního území, společná obrana a držení domácích pozic se liší v rozsahu automaticky povoleného nasazení.

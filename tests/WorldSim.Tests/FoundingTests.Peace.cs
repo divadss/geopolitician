@@ -19,6 +19,30 @@ public sealed partial class FoundingTests
     private static DisputeState CurrentWar(WorldState world) => Assert.Single(world.Security!.Disputes,
         d => d.Opposes("PS-A", "PS-B"));
 
+    [Fact]
+    public void ADeclarationAndPeaceUpdateBothGovernmentsBeforeTheNextMonthlyClose()
+    {
+        var world = BorderWar.Value;
+        var conflict = CurrentWar(world);
+        var peace = new WorldEngine(Scenario).ReviewPlayerStates(world with
+        {
+            Date = world.Date.AddDays(1),
+            Security = world.Security! with
+            {
+                Disputes = world.Security.Disputes.Replace(conflict, conflict with { PeaceOn = world.Date.AddDays(1) })
+            }
+        }, world);
+        foreach (var (a, b) in new[] { ("PS-A", "PS-B"), ("PS-B", "PS-A") })
+        {
+            var position = world.PlayerStates!.Find(a)!.Diplomacy!.Positions.Single(p => p.Country == b);
+            Assert.Equal("war", position.Basis);
+            Assert.False(position.Transit || position.Recognition || position.Embassy || position.Credit);
+            Assert.False(StateFrontier.Read(Scenario, world, a).With(b)!.Passage);
+            Assert.True(StateFrontier.Read(Scenario, peace, a).With(b) is { Passage: true, AtWar: false });
+            Assert.NotEqual("war", peace.PlayerStates!.Find(a)!.Diplomacy!.Positions.Single(p => p.Country == b).Basis);
+        }
+    }
+
     private static WorldState HeldDistrict()
     {
         var world = BorderWar.Value;

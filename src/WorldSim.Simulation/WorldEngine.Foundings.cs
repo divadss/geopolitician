@@ -10,6 +10,7 @@ public sealed partial class WorldEngine
     internal WorldState ReviewPlayerStates(WorldState world, WorldState? opening = null)
     {
         var countries = (opening ?? world).Countries.Length;
+        var security = (opening ?? world).Security!;
         // A daily review replaces entries in place. Only orders submitted
         // between ticks can append to the ledger. Always read the current
         // entry, since another government may have just changed a treaty.
@@ -52,7 +53,7 @@ public sealed partial class WorldEngine
         }
         var changed = countries != world.Countries.Length;
         var crossings = !changed && opening != null && CrossingsChanged(opening.Security!, world.Security!);
-        var pactsChanged = opening == null || opening.Security?.DefensePacts != world.Security?.DefensePacts;
+        var pactsChanged = opening == null || opening.Security?.DefensePacts != world.Security?.DefensePacts || world.Date.Day == 2;
         for (var i = 0; i < count; i++)
         {
             var player = world.PlayerStates!.States[i];
@@ -100,6 +101,12 @@ public sealed partial class WorldEngine
                         country with { DeploymentMandate = mandate, CabinetPriority = priority, IntelligencePosts = staff })
                 };
         }
+        // A vote near the end of the loop can start a war with a government
+        // already reviewed today. Refresh both sides before publishing the day.
+        if (ChangedBelligerents(security, world.Security!) is { } changedWars)
+            foreach (var player in world.PlayerStates!.States)
+                if (player.Status == "Founded" && player.Diplomacy != null && changedWars.Contains(player.Id))
+                    world = (active ??= For(world)).ReviewRelations(world, player);
         return world.PlayerStates?.Proposals == null ? world : (active ?? For(world)).ExpireTalks(world);
     }
 
