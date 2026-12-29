@@ -88,6 +88,44 @@ public sealed class FreightTests
     }
 
     [Fact]
+    public void CounterfactualReusesBalancesWithoutPublishingAnotherCargoManifest()
+    {
+        var ledger = new FreightManifest(January);
+        ledger.Open(Load);
+        ledger.Keep(Load with { Quantity = 6, ValueUsd = 6 });
+        var copy = new FreightManifest(ledger, January);
+        var order = Load.Order;
+        Assert.Equal(14, copy.For(order.Traffic, order.Buyer).Landed(0));
+        copy.Keep(Load with { Quantity = 4, ValueUsd = 4 });
+        Assert.Equal(10, copy.For(order.Traffic, order.Buyer).Landed(0));
+        Assert.Empty(copy.Close());
+        Assert.Equal(14, ledger.For(order.Traffic, order.Buyer).Landed(0));
+        Assert.Equal(6, Assert.Single(ledger.Close()).Quantity);
+    }
+
+    [Fact]
+    public void InterleavedBookingsKeepFirstEncounterOrderAndSeparateNewReservationsFromReceipts()
+    {
+        var first = new SeaFreight("industry", "a", "b", 20, 2, ["Suez"], 8, .24, false, 0, .03);
+        var other = first with { Buyer = "other", ValueUsd = 5, Slots = .5, ArrivedUsd = 0 };
+        var rerouted = first with { ValueUsd = 0, Slots = 0, Rerouted = true, RebookedFrom = 0, DivertedUsd = 20 };
+        var receipt = rerouted with { RebookedFrom = null, DivertedUsd = 0, ArrivedUsd = 20, FeesUsd = 0, InsuranceUsd = 0 };
+        var rows = FreightManifest.Report([first, other, rerouted, first with { Via = ["Suez"] },
+            other, receipt, first, rerouted, receipt]);
+        Assert.Equal(4, rows.Length);
+        Assert.Equal(60, rows[0].ValueUsd);
+        Assert.Null(rows[0].ArrivedUsd);
+        Assert.Equal("other", rows[1].Buyer);
+        Assert.Equal(10, rows[1].ValueUsd);
+        Assert.Equal(0, rows[1].ArrivedUsd);
+        Assert.Equal(0, rows[2].RebookedFrom);
+        Assert.Equal(40, rows[2].DivertedUsd);
+        Assert.Null(rows[3].RebookedFrom);
+        Assert.Equal(40, rows[3].ArrivedUsd);
+        Assert.Equal(0, rows[3].DivertedUsd + rows[3].Slots + rows[3].FeesUsd);
+    }
+
+    [Fact]
     public void PortReportCombinesRepeatedBookingsAndRetainsArrivalsQueuesAndFees()
     {
         var load = new SeaFreight("industry", "a", "b", 20, 2, ["Suez"], 8, .24, false, 0, .03);

@@ -1,11 +1,12 @@
 using System.Collections.Immutable;
+using System.Runtime.InteropServices;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 // Only carry the part of a booking which did not clear by the end of the month.
 // Rows do not refer to an array index or to the current owner of a transit port.
-internal sealed class FreightManifest(DateOnly month)
+internal sealed class FreightManifest(DateOnly month, int previousSize = 0)
 {
     internal readonly record struct Balance(double Opening, double Closing)
     {
@@ -30,7 +31,10 @@ internal sealed class FreightManifest(DateOnly month)
     private readonly record struct Lane(string Traffic, string From, string To, string? Seller, string? Buyer,
         Path Path, bool Rerouted, bool Held, int? RebookedFrom);
 
-    private readonly Dictionary<Key, CargoBatch> _batches = [];
+    // A little headroom keeps ordinary month-to-month changes from
+    // triggering a second full allocation of the large route keys.
+    private readonly Dictionary<Key, CargoBatch> _batches = new(previousSize + previousSize / 4);
+    private readonly bool _comparison;
     private readonly Dictionary<(string Traffic, string Buyer), Balance> _balances = [];
     internal const int IndustrialWindow = 21;
     internal int Days { get; } = DateTime.DaysInMonth(month.Year, month.Month);
@@ -38,7 +42,8 @@ internal sealed class FreightManifest(DateOnly month)
     // A counterfactual inherits arrivals but publishes no batches.
     internal FreightManifest(FreightManifest source, DateOnly at) : this(at)
     {
-        foreach (var (key, balance) in source._balances) _balances.Add(key, balance);
+        _comparison = true;
+        _balances = new(source._balances);
     }
 
     internal Balance For(string traffic, string buyer) => _balances.GetValueOrDefault((traffic, buyer));
@@ -46,8 +51,8 @@ internal sealed class FreightManifest(DateOnly month)
     private void Account(CargoOrder order, double opening, double closing)
     {
         var key = (order.Relief ? "relief" : order.Traffic, order.Region ?? order.Buyer);
-        var previous = _balances.GetValueOrDefault(key);
-        _balances[key] = new(previous.Opening + opening, previous.Closing + closing);
+        ref var row = ref CollectionsMarshal.GetValueRefOrAddDefault(_balances, key, out _);
+        row = new(row.Opening + opening, row.Closing + closing);
     }
 
     internal void Open(CargoBatch batch) => Account(batch.Order, batch.Quantity, 0);
@@ -102,9 +107,11 @@ internal sealed class FreightManifest(DateOnly month)
             return;
         }
         Account(part.Order, 0, part.Quantity);
+        if (_comparison) return;
         var key = new Key(part.Order, part.Loaded, part.From, part.To, new(part.Via),
             part.Passed, part.Rerouted, part.Sailed >= part.Days, part.Turn);
-        if (_batches.TryGetValue(key, out var other))
+        ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_batches, key, out _);
+        if (entry is { } other)
         {
             var quantity = part.Quantity + other.Quantity;
             double Mean(double a, double b) => a + (b - a) * (other.Quantity / quantity);
@@ -117,7 +124,7 @@ internal sealed class FreightManifest(DateOnly month)
                 WaitDays = Mean(part.WaitDays, other.WaitDays)
             };
         }
-        _batches[key] = part;
+        entry = part;
     }
 
     internal ImmutableArray<CargoBatch> Close() => [.. _batches.Values];
@@ -128,33 +135,67 @@ internal sealed class FreightManifest(DateOnly month)
     internal static ImmutableArray<SeaFreight> Report(List<SeaFreight> orders)
     {
         if (orders.Count < 2) return [.. orders];
-        var index = new Dictionary<Lane, int>(orders.Count / 2);
-        var rows = ImmutableArray.CreateBuilder<SeaFreight>(orders.Count);
-        foreach (var s in orders)
+        var tails = new Dictionary<Lane, int>(orders.Count / 2);
+        // Link matching rows without cloning each intermediate total. Each
+        // link points forward, so zero always marks the end of the chain.
+        var next = new int[orders.Count];
+        for (var i = 0; i < orders.Count; i++)
         {
+            var s = orders[i];
             var key = new Lane(s.Traffic, s.From, s.To, s.Seller, s.Buyer, new(s.Via), s.Rerouted, s.HeldUsd > 0, s.RebookedFrom);
-            if (!index.TryGetValue(key, out var i))
+            ref var tail = ref CollectionsMarshal.GetValueRefOrAddDefault(tails, key, out var exists);
+            if (exists) next[tail] = i;
+            tail = i;
+        }
+        if (tails.Count == orders.Count) return [.. orders];
+        var rows = ImmutableArray.CreateBuilder<SeaFreight>(tails.Count);
+        for (var i = 0; i < orders.Count; i++)
+        {
+            if (next[i] < 0) continue;
+            var first = orders[i];
+            rows.Add(next[i] == 0 ? first : Combine(first, next[i]));
+        }
+        return rows.MoveToImmutable();
+
+        SeaFreight Combine(SeaFreight first, int link)
+        {
+            var sent = first.ValueUsd;
+            var arrived = first.ArrivedUsd ?? sent;
+            var explicitArrivals = first.ArrivedUsd.HasValue;
+            var days = first.Days;
+            var slots = first.Slots;
+            var fees = first.FeesUsd;
+            var insurance = first.InsuranceUsd;
+            var held = first.HeldUsd;
+            var diverted = first.DivertedUsd;
+            while (link > 0)
             {
-                index.Add(key, rows.Count);
-                rows.Add(s);
-                continue;
+                var s = orders[link];
+                var current = link;
+                link = next[current];
+                next[current] = -1;
+                sent += s.ValueUsd;
+                arrived += s.ArrivedUsd ?? s.ValueUsd;
+                explicitArrivals |= s.ArrivedUsd.HasValue;
+                var weight = sent > 0 ? s.ValueUsd / sent : arrived > 0 ? (s.ArrivedUsd ?? 0) / arrived : 0;
+                days += weight * (s.Days - days);
+                slots += s.Slots;
+                fees += s.FeesUsd;
+                insurance += s.InsuranceUsd;
+                held += s.HeldUsd;
+                diverted += s.DivertedUsd;
             }
-            var old = rows[i];
-            var sent = old.ValueUsd + s.ValueUsd;
-            var arrived = (old.ArrivedUsd ?? old.ValueUsd) + (s.ArrivedUsd ?? s.ValueUsd);
-            var weight = sent > 0 ? s.ValueUsd / sent : arrived > 0 ? (s.ArrivedUsd ?? 0) / arrived : 0;
-            rows[i] = old with
+            return first with
             {
                 ValueUsd = sent,
-                ArrivedUsd = old.ArrivedUsd == null && s.ArrivedUsd == null ? null : arrived,
-                Days = old.Days + weight * (s.Days - old.Days),
-                Slots = old.Slots + s.Slots,
-                FeesUsd = old.FeesUsd + s.FeesUsd,
-                InsuranceUsd = old.InsuranceUsd + s.InsuranceUsd,
-                HeldUsd = old.HeldUsd + s.HeldUsd,
-                DivertedUsd = old.DivertedUsd + s.DivertedUsd
+                ArrivedUsd = explicitArrivals ? arrived : null,
+                Days = days,
+                Slots = slots,
+                FeesUsd = fees,
+                InsuranceUsd = insurance,
+                HeldUsd = held,
+                DivertedUsd = diverted
             };
         }
-        return rows.DrainToImmutable();
     }
 }
