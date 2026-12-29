@@ -36,7 +36,9 @@ export function installFreight(view: MapLibreMap) {
     layout: {
       'symbol-placement': 'line', 'symbol-spacing': 175, 'icon-size': .85,
       'icon-image': ['concat', 'travel-', ['get', 'color']], 'icon-rotation-alignment': 'map',
-      'icon-keep-upright': false, 'icon-ignore-placement': true,
+      // Several origins can share the same strait. Let chevrons collide
+      // so opposite flows do not print on top of one another.
+      'icon-keep-upright': false, 'icon-padding': 9,
       'symbol-sort-key': ['-', ['number', ['get', 'rank']]],
     },
   }, before)

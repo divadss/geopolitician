@@ -101,6 +101,12 @@ internal static class InputSecurity
             .45 * Math.Max(0, store.MainShare - .65)));
     }
 
+    // A trade concession reduces the invoice, not the number of parts
+    // received. A new counterparty starts without a proven delivery record.
+    internal static double Fulfilment(SupplyContract? prior) => prior is { OrderedUsd: > 0 }
+        ? Unit((prior.DeliveredUsd + prior.ExportDiscountUsd) / (prior.OrderedUsd + prior.ExportDiscountUsd))
+        : .85;
+
     // Only shift existing orders, at most the supplier's remaining expansion
     // margin. Goods already loaded cannot be transferred to another seller.
     internal static double Reassign(double need, double share, double access, double fulfilled,

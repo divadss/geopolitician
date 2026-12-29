@@ -14,6 +14,17 @@ public sealed class InputSecurityTests
             [Supply("supplier", 100, dispatched)], publicStore, 0);
 
     [Fact]
+    public void AlternativeSourcesMustActuallyImproveFulfilmentAndDiscountsDoNotRemoveParts()
+    {
+        var discounted = Supply("discount", 90, 40) with { ExportDiscountUsd = 10 };
+        var equivalent = Supply("fullPrice", 100, 50);
+        Assert.Equal(.5, InputSecurity.Fulfilment(discounted));
+        var fulfilled = InputSecurity.Fulfilment(equivalent);
+        Assert.Equal(0, InputSecurity.Reassign(100, 1, 1, fulfilled, InputSecurity.Fulfilment(discounted), 40, 0, 0));
+        Assert.True(InputSecurity.Reassign(100, 1, 1, fulfilled, InputSecurity.Fulfilment(null), 40, 0, 0) > 0);
+    }
+
+    [Fact]
     public void PaidGoodsAtSeaDoNotRefillTheStrategicStockUntilDischarge()
     {
         var before = Close(null, 100, 100, 0);

@@ -18,7 +18,7 @@ const props = defineProps<{
   atlas: ReadonlyMap<string, { country: AtlasCountry }>
 }>()
 const filter = defineModel<FreightFilter>({ required: true })
-defineEmits<{ close: [] }>()
+defineEmits<{ close: []; select: [id: string, name: string] }>()
 const panel = ref<HTMLElement>()
 const collapsed = ref(false)
 const alerts = ref(false)
@@ -306,7 +306,13 @@ onBeforeUnmount(() => {
       <p v-if="!report" role="status">{{ loading ? t('Loading data…') : t('Freight is recorded at the first monthly close.') }}</p>
       <template v-else>
         <div class="scope">
-          <b>{{ report.country ? country(report.country) : t('World') }}</b>
+          <button
+            v-if="report.country" type="button" class="scope-back" :title="t('All countries')"
+            :aria-label="t('All countries')" @click="$emit('select','','')"
+          >
+            <span aria-hidden="true">←</span> <b>{{ country(report.country) }}</b>
+          </button>
+          <b v-else>{{ t('World') }}</b>
           <select v-model="filter" :aria-label="t('Cargo type')">
             <option v-for="kind in types" :key="kind" :value="kind">{{ t(cargoNames[kind]) }}</option>
           </select>
@@ -402,13 +408,16 @@ onBeforeUnmount(() => {
           <div v-if="tab==='stocks'" class="drawer">
             <p class="hint">{{ t('Stock on hand at the last rate of use. Cargo at sea is excluded.') }}</p>
             <template v-if="selectedCover">
-              <div v-for="kind in types.filter(key => key !== 'all' && key !== 'energy' && key !== 'direct')" :key="kind" class="row">
+              <button
+                v-for="kind in types.filter(key => key !== 'all' && key !== 'energy' && key !== 'direct')" :key="kind"
+                type="button" class="row commodity" :aria-pressed="filter === kind" @click="filter=kind"
+              >
                 <span>{{ t(kind === 'lng' ? 'Natural gas' : cargoNames[kind]) }}</span>
                 <b v-if="coverFor(selectedCover,kind) != null" class="value" :style="{borderColor:stockColor(coverFor(selectedCover,kind)!, kind)}">
                   {{ days(coverFor(selectedCover,kind)!) }}
                 </b>
                 <b v-else>—</b>
-              </div>
+              </button>
               <template v-if="stocks && stocks.demandUsd">
                 <h3>{{ t('Industrial inputs') }}</h3>
                 <div class="row">{{ t('Stock target') }} <b>{{ days(stocks.targetDays) }}</b></div>
@@ -424,10 +433,13 @@ onBeforeUnmount(() => {
             </template>
             <template v-else>
               <h3>{{ t(filter==='all' || filter==='energy' || filter==='direct' ? 'Industrial inputs' : filter==='lng' ? 'Natural gas' : cargoNames[filter]) }}</h3>
-              <div v-for="stock in reserves" :key="stock.country" class="row">
+              <button
+                v-for="stock in reserves" :key="stock.country" class="row" type="button"
+                @click="$emit('select',stock.country,country(stock.country))"
+              >
                 <span>{{ country(stock.country) }}</span>
                 <b class="value" :style="{borderColor:stockColor(stock.days)}">{{ days(stock.days) }}</b>
-              </div>
+              </button>
             </template>
           </div>
           <div v-if="tab==='passages'" class="drawer">
@@ -477,6 +489,9 @@ section.freight header button.close {font-size:19px;border-left:1px solid #fffff
 }
 .freight .scope {padding:8px 10px 6px}
 .scope b {font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.freight .scope-back {display:flex;align-items:center;gap:4px;padding:3px 0;min-width:0;background:transparent;color:var(--mint);border:0}
+.freight .scope-back:hover b {text-decoration:underline}
+section.freight .drawer .commodity[aria-pressed=true] {color:var(--mint);font-weight:600}
 .scope select {font-size:12px;min-width:45%;max-width:62%;min-height:28px;padding:3px 6px}
 .freight .strip {align-items:stretch;padding:6px 0;margin:0 10px;border-block:1px solid var(--line);gap:0}
 .strip span {flex:1;color:var(--muted);font-size:11px}
@@ -535,7 +550,7 @@ section.freight button.link,section.freight button.back {font-size:12px;font-wei
 @media (max-width:760px), (max-height:690px) {
    .freight {left:8px;width:min(330px,calc(100% - 60px));max-height:min(52dvh,calc(100dvh - var(--panel-top) - var(--lower-height,52px)));font-size:12px}
   .freight .headline {font-size:14px}
-  .freight .scope select,.freight .links button,.freight .row,.freight .link {min-height:35px}
+  .freight .scope select,.freight .scope-back,.freight .links button,.freight .row,.freight .link {min-height:35px}
   section.freight header button.headline,section.freight header button.close {min-height:39px}
   .drawer {max-height:28vh}
 }
