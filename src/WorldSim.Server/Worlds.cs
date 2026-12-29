@@ -725,7 +725,7 @@ internal static class WorldViews
         return new([.. openTerminals.Select(terminal => new CivilTerminalView(terminal,
             activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))],
             [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))],
-            maritime is null ? null : maritime with { Shipments = [] });
+            maritime is null ? null : maritime with { Shipments = [], Afloat = null });
     }
 
     private static CivilTransportView? LocalTransport(Projection projection, WorldState world, string? territory,
@@ -765,6 +765,7 @@ internal static class WorldViews
             }
             maritime = maritime with
             {
+                Afloat = null,
                 Shipments = shipments,
                 Ports = [.. maritime.Ports.Where(p => directory.Contains(p.TerminalId))]
             };
@@ -787,6 +788,7 @@ internal static class WorldViews
         {
             Maritime = maritime with
             {
+                Afloat = null,
                 Shipments = [.. maritime.Shipments.Where(s => inspected.Contains(s.From) || inspected.Contains(s.To))]
             }
         };

@@ -25,6 +25,7 @@ internal sealed class SeaPassages
         new(Basin.EastAsia, Basin.PacificAmerica, "Pacific", 15, 0, 0)
     ];
     private static readonly Dictionary<(Basin, Basin), int[][]> Routes = BuildRoutes();
+    private static readonly Dictionary<string, int> PassageIndex = Links.Index().ToDictionary(p => p.Item.Name, p => p.Index);
     private readonly double[] _available = new double[Links.Length];
     private readonly double[] _used = new double[Links.Length];
 
@@ -107,6 +108,32 @@ internal sealed class SeaPassages
                 slots * path.Sum(i => _premium[i]),
                 path != paths[0], [.. path.Select(i => Links[i].Name)]);
         }
+    }
+
+    // A prior booking already paid for its corridor. Only a new closure ahead
+    // of the cargo can invalidate it. Never send a ship back to its origin.
+    internal (Basin Area, int Passed, bool Blocked) Locate(Basin from, CargoBatch batch)
+    {
+        var at = from;
+        var count = 0;
+        var distance = 0d;
+        foreach (var name in batch.Via) distance += Links[PassageIndex[name]].Days;
+        var reached = distance * Math.Clamp((batch.Sailed - 1) / Math.Max(1, batch.Days - 2), 0, 1);
+        var travelled = 0d;
+        var blocked = false;
+        foreach (var name in batch.Via)
+        {
+            var i = PassageIndex[name];
+            var leg = Links[i];
+            travelled += leg.Days;
+            if (count < batch.Passed || travelled <= reached)
+            {
+                at = leg.A == at ? leg.B : leg.A;
+                count++;
+            }
+            else if (_available[i] <= 0) blocked = true;
+        }
+        return (at, count, blocked);
     }
 
     internal ImmutableArray<PassageReport> Report() => [.. Links.Select((l, i) => (l, i))

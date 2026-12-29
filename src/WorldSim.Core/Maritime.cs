@@ -14,7 +14,11 @@ public sealed record NavyLedger(ImmutableArray<FleetEntry> Fleets, double? AgeCo
 public sealed record Shipyard(string RegionId, int Jobs, double CapacityUsd, double OutputUsd);
 
 public sealed record MaritimeMonth(DateOnly Month, ImmutableArray<PassageReport> Passages,
-    ImmutableArray<PortReport> Ports, ImmutableArray<SeaFreight> Shipments);
+    ImmutableArray<PortReport> Ports, ImmutableArray<SeaFreight> Shipments)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<CargoBatch>? Afloat { get; init; }
+}
 public sealed record PassageReport(string Id, double Capacity, double Available, double Used, double FeesUsd,
     double WaitDays, double RestrictedShare);
 public sealed record PortReport(string TerminalId, string CountryId, double Capacity, double Handled, double Waiting,
