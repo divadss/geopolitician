@@ -1,11 +1,11 @@
-import type { FreightLane, FreightView, PipeKind, PipelineDelivery } from './api'
+import type { FreightLane, FreightView, OverlandJourney, PipeKind, PipelineDelivery } from './api'
 import type { FreightFilter } from './freight-summary'
 
 export function isPipeline(kind: FreightFilter): kind is PipeKind {
   return kind === 'gasLine' || kind === 'oilLine'
 }
 
-export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean; pipe?: PipelineDelivery }
+export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean; pipe?: PipelineDelivery; journey?: OverlandJourney }
 
 export function stressed(lane: DisplayLane) {
   return !!lane.pipe?.busySections.length
@@ -36,8 +36,8 @@ export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): 
     traffic: mode === 'oilLine' ? 'oil' : 'lng', direct: true, pipe,
     sent: pipe.valueUsd, arrived: pipe.valueUsd, afloat: 0,
   }))
-  return report.direct.deliveries.map(({ seller, buyer, valueUsd, via }) => ({
-    from: seller, to: buyer, seller, buyer, via: via ? [via] : [], traffic: 'industry', direct: true,
+  return report.direct.deliveries.map(({ seller, buyer, valueUsd, via, journey }) => ({
+    from: seller, to: buyer, seller, buyer, via: via ? [via] : [], journey, traffic: 'industry', direct: true,
     sent: valueUsd, arrived: valueUsd, afloat: 0,
   }))
 }

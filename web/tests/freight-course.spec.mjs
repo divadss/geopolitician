@@ -60,12 +60,13 @@ test('pipelines merge only shared directions and highlight just the busy section
 
 test('overland industry flows retain their transit country and booked value', () => {
   const deliveries = [
-    { seller: 'A', buyer: 'C', via: 'B', valueUsd: 12 },
+    { seller: 'A', buyer: 'C', via: 'B', valueUsd: 12, journey: { regions: ['a1', 'b1', 'b2', 'c1'], distanceKm: 650, days: 4 } },
     { seller: 'A', buyer: 'C', via: 'D', valueUsd: 8 },
     { seller: 'B', buyer: 'C', valueUsd: 2 },
   ]
   const rows = neighbors({ direct: { deliveries } })
   expect(rows.map(l => [l.via, l.sent, l.arrived])).toEqual([[['B'], 12, 12], [['D'], 8, 8], [[], 2, 2]])
+  expect(rows[0].journey.regions).toEqual(['a1', 'b1', 'b2', 'c1'])
   expect(new Set(rows.map(laneId)).size).toBe(3)
 })
 

@@ -1571,18 +1571,20 @@ export interface PipelineView {
   count: number; valueUsd: number; volume: number; busy: number; deliveries: PipelineDelivery[]
   local?: { imports: number; exports: number; transit: number } | null
 }
+export interface OverlandJourney { regions: string[]; distanceKm: number; days: number }
 export interface FreightView {
   pipelines?: Partial<Record<PipeKind, PipelineView>>
   month: string; country: string | null
   totals: FreightTotals[]; through: Record<string, FreightTotals[]>
   lanes: FreightLane[]; ports: FreightPort[]; passages: MaritimeMonth['passages']
   direct: {
-    count: number; valueUsd: number; deliveries: { seller: string; buyer: string; via?: string; valueUsd: number }[]
+    count: number; valueUsd: number; deliveries: { seller: string; buyer: string; via?: string; valueUsd: number; journey?: OverlandJourney }[]
     local?: { imports: number; exports: number; transit: number }
   }
   reserves: StockCover[]
   inputs: { openingUsd: number; dispatchedUsd: number; arrivedUsd: number; inTransitUsd: number
     demandUsd: number; usedUsd: number; closingUsd: number; strategicUsd: number; releasedUsd: number
+    adaptingUsd?: number; adaptedUsd?: number
     days: number; targetDays: number; dependence: number; reliability: number; concentration: number
     mainSupplier: string | null; mainShare: number; pressure: number; shortMonths: number; replacementUsd: number } | null
 }

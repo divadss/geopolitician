@@ -137,10 +137,11 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
       kind: lane.direct ? 'land' : blocked ? 'held' : 'route' }
     data.features.push({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: part } })
     if (lane.direct && active) {
-      for (const p of [path[0], ...lane.via.map(anchor), path.at(-1)]) {
+      const middle = lane.journey?.regions.slice(1, -1) ?? lane.via
+      for (const p of [path[0], ...middle.map(anchor), path.at(-1)]) {
         if (!p) continue
         data.features.push({ type: 'Feature', properties: {
-          id, kind: 'ports', color, radius: 5.5, opacity: 1,
+          id, kind: 'ports', color, radius: p === path[0] || p === path.at(-1) ? 5.5 : 3.2, opacity: 1,
         }, geometry: { type: 'Point', coordinates: p } })
       }
     }

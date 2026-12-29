@@ -13,7 +13,8 @@ internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] 
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BorderValues? Local);
 internal sealed record BorderValues(double Imports, double Exports, double Transit);
 internal sealed record BorderDelivery(string Seller, string Buyer, double ValueUsd,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Via = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Via = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlandJourney? Journey = null);
 internal sealed record FreightPort(string Id, string Country, string Name, double Longitude, double Latitude,
     double Load, double WaitingUsd, double WaitDays, int CongestedMonths,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Closed,
@@ -176,6 +177,7 @@ internal sealed class FreightAtlas
             adjacent.Add((to, from));
         }
         var values = new Dictionary<(string Seller, string Buyer, string? Via), double>();
+        var paths = new Dictionary<(string Seller, string Buyer, string? Via), OverlandJourney>();
         foreach (var buyer in world.Countries)
         {
             if (buyer.EconomyReport is not { } economy || economy.Month != _month.Month) continue;
@@ -184,6 +186,7 @@ internal sealed class FreightAtlas
                 var transit = order.InlandTransit;
                 if (transit == null && !adjacent.Contains((order.Supplier, buyer.Id))) continue;
                 var key = (order.Supplier, buyer.Id, transit?.Via);
+                if (transit?.Journey != null) paths.TryAdd(key, transit.Journey);
                 values[key] = values.GetValueOrDefault(key) +
                     (transit?.ValueUsd ?? (order.DeliveredUsd + order.ExportDiscountUsd));
             }
@@ -195,7 +198,8 @@ internal sealed class FreightAtlas
                 values[key] = value - lane.Sent;
         }
         return [.. values.Where(p => p.Value > 1e-8).OrderByDescending(p => p.Value)
-            .Select(p => new BorderDelivery(p.Key.Seller, p.Key.Buyer, p.Value, p.Key.Via))];
+            .Select(p => new BorderDelivery(p.Key.Seller, p.Key.Buyer, p.Value, p.Key.Via,
+                p.Key.Via == null ? null : paths.GetValueOrDefault(p.Key)))];
     }
 
     private FreightView Select(string? country, List<FreightLane> lanes)

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import type { AtlasCountry, FreightPort, FreightView } from './api'
+import type { AtlasCountry, AtlasRegion, FreightPort, FreightView } from './api'
 import { durationLabel, numberFormat, periodLabel } from './format'
 import { shortMoney } from './money'
 import { t } from './observer/locale'
@@ -16,7 +16,7 @@ import { isPipeline, laneId, neighbors, ranked, sampleLanes, stressed, type Disp
 
 const props = defineProps<{
   map: MapLibreMap; report: FreightView | null; loading?: boolean
-  atlas: ReadonlyMap<string, { country: AtlasCountry }>
+  atlas: ReadonlyMap<string, { country: AtlasCountry; region?: AtlasRegion }>
 }>()
 const filter = defineModel<FreightFilter>({ required: true })
 defineEmits<{ close: []; select: [id: string, name: string] }>()
@@ -106,6 +106,7 @@ function nearby(l: DisplayLane) {
   const box = bounds.value
   if (!box) return false
   const contains = (p?: Point) => !!p && box.contains(p)
+  if (l.journey?.regions.length) return l.journey.regions.some(id => contains(anchor(id)))
   if (l.direct) return contains(anchor(l.seller)) || contains(anchor(l.buyer)) || l.via.some(id => contains(anchor(id)))
   const a = ports.value.get(l.from), b = ports.value.get(l.to)
   return contains(a && point(a)) || contains(b && point(b)) || l.via.some(id => contains(passages[id]))
@@ -128,7 +129,8 @@ let revision = 0
 let mounted = false
 let requestedFocus = ''
 function anchor(id: string): Point | undefined {
-  const c = props.atlas.get(id)?.country
+  const entry = props.atlas.get(id)
+  const c = entry?.region ?? entry?.country
   return c && [c.longitude, c.latitude]
 }
 function render() {
@@ -145,7 +147,8 @@ function prepare() {
   for (const lane of visible.value) {
     const id = laneId(lane)
     if (lane.direct) {
-      const stops = [lane.seller, ...lane.via, lane.buyer].map(anchor)
+      let stops = lane.journey?.regions.map(anchor)
+      if (!stops?.length || stops.some(p => !p)) stops = [lane.seller, ...lane.via, lane.buyer].map(anchor)
       if (stops.every(p => p !== undefined)) {
         const path = [stops[0]!]
         for (let i = 1; i < stops.length; i++) path.push(...borderLink(stops[i - 1]!, stops[i]!).slice(1))
@@ -362,6 +365,9 @@ onBeforeUnmount(() => {
           </template>
           <template v-else-if="active.direct">
             <p>{{ t('Industrial inputs') }} · <b>{{ cash(active.sent) }}</b></p>
+            <p v-if="active.journey" class="duration">
+              {{ t('Journey') }} · {{ n(Math.round(active.journey.distanceKm)) }} km · {{ days(active.journey.days) }}
+            </p>
             <p v-if="active.via.length" class="via">{{ t('Transit') }} · {{ active.via.map(country).join(' → ') }}</p>
           </template>
           <p v-else>{{ country(active.seller) }} → {{ country(active.buyer) }} · {{ t(cargoNames[active.traffic]) }}</p>
@@ -495,10 +501,12 @@ onBeforeUnmount(() => {
                   <summary>{{ t('Stock movements') }}</summary>
                   <div class="row">{{ t('Opening stock') }} <b>{{ cash(stocks.openingUsd) }}</b></div>
                   <div class="row">{{ t('Received this month') }} <b>+ {{ cash(stocks.arrivedUsd) }}</b></div>
+                  <div v-if="stocks.adaptedUsd" class="row">{{ t('Adapted parts received') }} <b>+ {{ cash(stocks.adaptedUsd) }}</b></div>
                   <div class="row">{{ t('Used in production') }} <b>− {{ cash(stocks.usedUsd) }}</b></div>
                   <div class="row">{{ t('Closing stock') }} <b>{{ cash(stocks.closingUsd) }}</b></div>
                   <p class="hint">{{ t('Inbound cargo is counted only after delivery.') }}</p>
                   <div class="row">{{ t('In transit') }} <b>{{ cash(stocks.inTransitUsd) }}</b></div>
+                  <div v-if="stocks.adaptingUsd" class="row">{{ t('Parts being adapted') }} <b>{{ cash(stocks.adaptingUsd) }}</b></div>
                   <div class="row">{{ t('Monthly requirement') }} <b>{{ cash(stocks.demandUsd) }}</b></div>
                   <div v-if="stocks.demandUsd - stocks.usedUsd > 1e-8" class="row warn">
                     {{ t('Unmet demand') }} <b>{{ cash(stocks.demandUsd - stocks.usedUsd) }}</b>

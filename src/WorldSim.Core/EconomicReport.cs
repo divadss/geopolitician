@@ -206,7 +206,9 @@ public sealed record SupplyContract(string Supplier, double OrderedUsd, double D
     public TransitDelivery? InlandTransit { get; init; }
 }
 // A subset of the delivery before the tariff discount, not an extra sale.
-public sealed record TransitDelivery(string Via, double ValueUsd);
+public sealed record TransitDelivery(string Via, double ValueUsd,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverlandJourney? Journey = null);
+public sealed record OverlandJourney(ImmutableArray<string> Regions, double DistanceKm, double Days);
 public sealed record ResourceIndex(string Name, double Price, double Supply, double Demand, double Stock);
 public sealed record CommodityExchange(ImmutableArray<ResourceIndex> Markets, double EnergyCost, double MaterialCost);
 
