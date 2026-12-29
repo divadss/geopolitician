@@ -12,6 +12,8 @@ internal sealed record FreightView(DateOnly Month, string? Country, FreightTotal
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, StockMovement>? Movements { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RegionalFoodTrade? FoodLand { get; init; }
 }
 internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BorderValues? Local);
@@ -60,6 +62,7 @@ internal sealed class FreightAtlas
     private readonly ConcurrentDictionary<string, FreightView> _selections = new();
     private readonly BorderDelivery[] _border;
     private readonly PipelineAtlas _pipelines;
+    private readonly RegionalFoodAtlas? _foodLand;
     private readonly MaritimeMonth _month;
     private readonly StockCover[] _reserves;
     private readonly FreightView _global;
@@ -180,6 +183,8 @@ internal sealed class FreightAtlas
         }
         _border = DirectTrade(scenario, world, lanes);
         _pipelines = new(world.Power, month.Month);
+        if (world.FoodMarket is { } staples)
+            _foodLand = new(scenario.CivilTransport, staples, _owners);
         _global = Select(null, lanes);
     }
 
@@ -316,7 +321,8 @@ internal sealed class FreightAtlas
             new(border.Length, border.Sum(b => b.ValueUsd), [.. border.Take(limit)], local),
             through.ToDictionary(e => e.Key, e => e.Value.ToArray()), _pipelines.Select(country, limit))
         {
-            Movements = stocks?.Movements()
+            Movements = stocks?.Movements(),
+            FoodLand = _foodLand?.Select(country, limit)
         };
     }
 

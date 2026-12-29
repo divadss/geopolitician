@@ -5,7 +5,7 @@ import type { AtlasCountry, AtlasRegion, FreightDirection, FreightLane, FreightP
 import { durationLabel, numberFormat, periodLabel } from './format'
 import { shortMoney } from './money'
 import { t } from './observer/locale'
-import { localPlace } from './observer/place-names'
+import { localPlace, localTerritory } from './observer/place-names'
 import { displayCountry, prefs } from './observer/preferences'
 import { portPoint } from './port-points'
 import FreightPortRow from './FreightPortRow.vue'
@@ -45,21 +45,22 @@ const terminals = computed(() => [...ports.value.values()].sort((a, b) =>
   Number(!!b.closed) - Number(!!a.closed) || b.waitingUsd - a.waitingUsd ||
   b.congestedMonths - a.congestedMonths || b.load - a.load))
 const port = (id: string) => localPlace(ports.value.get(id)?.name ?? id)
-const inland = computed(() => filter.value === 'direct' || isPipeline(filter.value))
+const foodLand = computed(() => filter.value === 'foodLand' ? props.report?.foodLand : undefined)
+const inland = computed(() => filter.value === 'direct' || filter.value === 'foodLand' || isPipeline(filter.value))
 const pipeline = computed(() => isPipeline(filter.value) ? props.report?.pipelines?.[filter.value] : undefined)
 const energy = (volume: number) => (volume > 0 && volume < .05 ? '< ' + n(.1) : n(volume)) + ' TWh'
 const selectedCover = computed(() => props.report?.reserves.find(r => r.country === props.report?.country))
 const types = computed(() => (Object.keys(cargoNames) as FreightFilter[])
   .filter(key => isPipeline(key) ? !!props.report?.pipelines?.[key]
-    : key !== 'energy' || props.report?.totals.some(row => row.traffic === key)))
+    : key === 'foodLand' ? !!props.report?.foodLand : key !== 'energy' || props.report?.totals.some(row => row.traffic === key)))
 const otherMode = computed(() => {
   const view = props.report
   if (!view || passage.value) return undefined
-  const swap = { industry: 'direct', oil: 'oilLine', lng: 'gasLine' } as const
+  const swap = { industry: 'direct', food: 'foodLand', oil: 'oilLine', lng: 'gasLine' } as const
   const product = reserveKind(filter.value)
-  if (product !== 'industry' && product !== 'oil' && product !== 'lng') return undefined
+  if (product !== 'industry' && product !== 'food' && product !== 'oil' && product !== 'lng') return undefined
   const kind = inland.value ? product : swap[product]
-  const count = kind === 'direct' ? view.direct.count : isPipeline(kind) ? view.pipelines?.[kind]?.count
+  const count = kind === 'foodLand' ? view.foodLand?.count : kind === 'direct' ? view.direct.count : isPipeline(kind) ? view.pipelines?.[kind]?.count
     : view.totals.find(t => t.traffic === kind)?.count
   return count ? { kind, count, text: inland.value ? 'By sea' : cargoNames[kind] } : undefined
 })
@@ -89,7 +90,8 @@ function matches(l: FreightLane) {
 }
 const total = computed(() => {
   if (inland.value && props.report) {
-    const { count, valueUsd } = pipeline.value ?? props.report.direct
+    const { count, valueUsd } = foodLand.value ? { count: foodLand.value.count, valueUsd: 0 }
+      : pipeline.value ?? props.report.direct
     return { count, sent: valueUsd, arrived: valueUsd, afloat: 0, waiting: 0, held: 0, diverted: 0 }
   }
   const side = direction.value
@@ -147,10 +149,10 @@ const quantity = numberFormat({ maximumFractionDigits: 2 }).format
 const units = (amount: number) => amount > 0 && amount < .005 ? '< ' + quantity(.01) : quantity(amount)
 const reserveLabels = computed(() => coverLabels(filter.value))
 const stockColor = (value: number, kind = filter.value) => reserveColors[coverBounds(kind).filter(b => value >= b - 1e-10).length]
-const corridor = (l: DisplayLane) => l.direct ? country(l.seller) + ' → ' + country(l.buyer) :
+const corridor = (l: DisplayLane) => l.regional ? localTerritory(l.from) + ' → ' + localTerritory(l.to) : l.direct ? country(l.seller) + ' → ' + country(l.buyer) :
   port(l.from) + ' → ' + port(l.to)
 const note = (l: DisplayLane) => corridor(l) + ' · ' + t(cargoNames[l.pipe ? filter.value : l.traffic]) + ' · ' +
-  (l.pipe ? energy(l.pipe.volume) : l.direct ? cash(l.sent) : l.waiting ? t('Waiting in transit') + ' ' + cash(l.waiting) : l.held ? t('Awaiting dispatch') + ' ' + cash(l.held) :
+  (l.regional ? t('Food units') + ' ' + units(l.regional.units) : l.pipe ? energy(l.pipe.volume) : l.direct ? cash(l.sent) : l.waiting ? t('Waiting in transit') + ' ' + cash(l.waiting) : l.held ? t('Awaiting dispatch') + ' ' + cash(l.held) :
     l.afloat ? t('In transit') + ' ' + cash(l.afloat) : t('Discharged') + ' ' + cash(l.arrived))
 
 const tier = () => props.map.getZoom() < 2.8 ? 0 : props.map.getZoom() < 4.5 ? 1 : 2
@@ -164,6 +166,7 @@ function nearby(l: DisplayLane) {
   const box = bounds.value
   if (!box) return false
   const contains = (p?: Point) => !!p && box.contains(p)
+  if (l.regional) return contains(anchor(l.from)) || contains(anchor(l.to))
   if (l.journey?.regions.length) return l.journey.regions.some(id => contains(anchor(id)))
   if (l.direct) return contains(anchor(l.seller)) || contains(anchor(l.buyer)) || l.via.some(id => contains(anchor(id)))
   const a = ports.value.get(l.from), b = ports.value.get(l.to)
@@ -205,7 +208,7 @@ function prepare() {
   for (const lane of visible.value) {
     const id = laneId(lane)
     if (lane.direct) {
-      let stops = lane.journey?.regions.map(anchor)
+      let stops = lane.regional ? [anchor(lane.from), anchor(lane.to)] : lane.journey?.regions.map(anchor)
       if (!stops?.length || stops.some(p => !p)) stops = [lane.seller, ...lane.via, lane.buyer].map(anchor)
       if (stops.every(p => p !== undefined)) {
         const path = [stops[0]!]
@@ -341,6 +344,10 @@ function select(lane: DisplayLane) {
   tab.value = ''
 }
 defineExpose({ hit, selectAt })
+function openRoutes() {
+  if (tab.value !== 'routes' && total.value.count === 0 && otherMode.value) switchMode()
+  switchTab('routes')
+}
 function switchTab(name: typeof tab.value) {
   selected.value = ''
   requestedFocus = ''
@@ -425,6 +432,15 @@ onBeforeUnmount(() => {
               <p class="hint">{{ t('Section use includes all suppliers and both directions.') }}</p>
             </template>
           </template>
+          <template v-else-if="active.regional">
+            <p>{{ active.seller === active.buyer ? country(active.seller) : country(active.seller) + ' → ' + country(active.buyer) }}</p>
+            <div class="row">{{ t('Food units') }} <b>{{ units(active.regional.units) }}</b></div>
+            <div v-if="active.regional.capacity" class="row">
+              {{ t('Route capacity used') }}
+              <b>{{ percent(active.regional.units / active.regional.capacity) }}</b>
+            </div>
+            <p class="hint">{{ t('Schematic routes between regions.') }}</p>
+          </template>
           <template v-else-if="active.direct">
             <p>{{ t('Industrial inputs') }} · <b>{{ cash(active.sent) }}</b></p>
             <p v-if="active.journey" class="duration">
@@ -483,6 +499,14 @@ onBeforeUnmount(() => {
                 <span>{{ t('Busy routes') }}<b>{{ pipeline.busy }} / {{ pipeline.count }}</b></span>
               </div>
             </template>
+            <div v-else-if="foodLand" class="strip">
+              <template v-if="report.country">
+                <span>{{ t('Imports') }}<b>{{ units(foodLand.imports ?? 0) }}</b></span>
+                <span>{{ t('Exports') }}<b>{{ units(foodLand.exports ?? 0) }}</b></span>
+              </template>
+              <span v-else>{{ t('Cross-border') }}<b>{{ units(foodLand.units - foodLand.domestic) }}</b></span>
+              <span>{{ t('Domestic') }}<b>{{ units(foodLand.domestic) }}</b></span>
+            </div>
             <template v-else-if="inland">
               <div v-if="report.direct.local" class="strip">
                 <span>{{ t('Imports') }}<b>{{ cash(report.direct.local.imports) }}</b></span>
@@ -509,6 +533,7 @@ onBeforeUnmount(() => {
                 <span><i class="delay pipe" />{{ t('Section at 85% or more') }}</span>
                 <span>{{ t('Schematic routes') }}</span>
               </template>
+              <span v-else-if="foodLand">{{ t('Food units') }} · {{ units(foodLand.units) }}</span>
               <template v-else-if="!inland">
                 <span><i class="lane" />{{ t(seaLabel) }}</span>
                 <span><i class="load" />{{ t('Cargo') }}</span>
@@ -527,8 +552,8 @@ onBeforeUnmount(() => {
             <button type="button" class="link" :aria-label="t('Clear passage filter')" @click="passage=''">×</button>
           </div>
           <div class="links">
-            <button type="button" :aria-pressed="tab==='routes'" @click="switchTab('routes')">
-              {{ t('Routes') }} <b>{{ total.count }}</b>
+            <button type="button" :aria-pressed="tab==='routes'" @click="openRoutes">
+              {{ t('Routes') }} <b>{{ tab !== 'routes' && !total.count && otherMode ? otherMode.count : total.count }}</b>
             </button>
             <button type="button" :aria-pressed="tab==='stocks'" @click="switchTab('stocks')">{{ t('Reserves') }}</button>
             <button type="button" :aria-pressed="tab==='passages'" @click="switchTab('passages')">{{ t('Sea passages') }}</button>
@@ -539,17 +564,18 @@ onBeforeUnmount(() => {
               {{ t(otherMode.text) }} · {{ t('Routes') }} {{ otherMode.count }} <span aria-hidden="true">→</span>
             </button>
             <label v-if="!inland"><input v-model="alerts" type="checkbox"> {{ t('Only delays and detours') }}</label>
-            <p class="hint">{{ t(pipeline ? 'Main routes by delivered energy' : 'Main routes by cargo value') }} · {{ lanes.length }} / {{ total.count }}</p>
+            <p class="hint">{{ t(foodLand ? 'Main routes by food units' : pipeline ? 'Main routes by delivered energy' : 'Main routes by cargo value') }} · {{ lanes.length }} / {{ total.count }}</p>
             <button v-for="l in lanes" :key="laneId(l)" class="row" :title="note(l)" @click="select(l)">
               <span>
                 {{ corridor(l) }}
                 <small v-if="l.pipe?.peak">
                   {{ t('Busiest section') }} · <strong :class="{warn:stressed(l)}">{{ percent(l.pipe.peak.used/l.pipe.peak.capacity) }}</strong>
                 </small>
+                <small v-else-if="l.regional">{{ l.seller === l.buyer ? country(l.seller) : country(l.seller) + ' → ' + country(l.buyer) }}</small>
                 <small v-else-if="l.direct && l.via.length">{{ t('Transit') }} · {{ l.via.map(country).join(' → ') }}</small>
                 <small v-else-if="!l.direct">{{ t(cargoNames[l.traffic]) }} · {{ l.waiting ? t('Waiting in transit') : l.held ? t('Awaiting dispatch') : l.slowed ? t('Delay') : l.diverted ? t('Rerouted') : l.afloat ? t('In transit') : t('Discharged') }}</small>
               </span>
-              <b>{{ l.pipe ? energy(l.pipe.volume) : cash(l.waiting || l.held || l.afloat || l.arrived) }}</b>
+              <b>{{ l.regional ? units(l.regional.units) : l.pipe ? energy(l.pipe.volume) : cash(l.waiting || l.held || l.afloat || l.arrived) }}</b>
             </button>
             <p v-if="!lanes.length">{{ t('No matching routes this month.') }}</p>
           </div>
@@ -557,7 +583,7 @@ onBeforeUnmount(() => {
             <p class="hint">{{ t('Stock on hand at the last rate of use. Cargo at sea is excluded.') }}</p>
             <template v-if="selectedCover">
               <button
-                v-for="kind in types.filter(key => key !== 'all' && key !== 'energy' && key !== 'direct' && !isPipeline(key))" :key="kind"
+                v-for="kind in types.filter(key => key !== 'all' && key !== 'energy' && key !== 'direct' && key !== 'foodLand' && !isPipeline(key))" :key="kind"
                 type="button" class="row commodity" :aria-pressed="reserveKind(filter) === kind" @click="filter=kind"
               >
                 <span>{{ t(kind === 'lng' ? 'Natural gas' : cargoNames[kind]) }}</span>
@@ -574,7 +600,7 @@ onBeforeUnmount(() => {
                 <div class="row">{{ t('In transit') }} <b>{{ units(movement.inTransit) }}</b></div>
                 <div v-if="movement.aidInTransit" class="row">{{ t('Aid in transit') }} <b>{{ units(movement.aidInTransit) }}</b></div>
                 <details :key="commodity" class="balance physical">
-                  <summary>{{ t('Stock movements') }}</summary>
+                  <summary>{{ t('Stock movements') }} · {{ commodity === 'food' ? t('Food units') : 'TWh' }}</summary>
                   <div v-for="row in physicalLedger(movement,commodity === 'food')" :key="row.label" class="row">
                     {{ t(row.label) }} <b>{{ row.sign }} {{ units(row.amount) }}</b>
                   </div>
@@ -646,7 +672,10 @@ onBeforeUnmount(() => {
           <p v-if="!inland && alerts && !tab" class="hint">
             {{ t('Only delays and detours') }} <button class="link" @click="alerts=false">{{ t('Show all') }}</button>
           </p>
-          <p v-else-if="!total.count && !tab" class="hint">{{ t('No matching routes this month.') }}</p>
+          <p v-else-if="!total.count && !tab" class="hint">
+            {{ t('No matching routes this month.') }}
+            <button v-if="otherMode" type="button" class="link" @click="openRoutes">{{ t(otherMode.text) }} →</button>
+          </p>
         </template>
         <p v-if="failed" class="warn">
           {{ t('Route drawing failed.') }}

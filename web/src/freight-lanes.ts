@@ -1,11 +1,11 @@
-import type { FreightLane, FreightView, OverlandJourney, PipeKind, PipelineDelivery } from './api'
+import type { FreightLane, FreightView, OverlandJourney, PipeKind, PipelineDelivery, RegionalFoodDelivery } from './api'
 import type { FreightFilter } from './freight-summary'
 
 export function isPipeline(kind: FreightFilter): kind is PipeKind {
   return kind === 'gasLine' || kind === 'oilLine'
 }
 
-export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean; pipe?: PipelineDelivery; journey?: OverlandJourney }
+export type DisplayLane = FreightLane & { direct?: boolean; slowed?: boolean; pipe?: PipelineDelivery; journey?: OverlandJourney; regional?: RegionalFoodDelivery }
 
 export function stressed(lane: DisplayLane) {
   return !!lane.pipe?.busySections.length
@@ -31,6 +31,10 @@ export function pipeSections(lanes: DisplayLane[], selected: string) {
 }
 
 export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): DisplayLane[] {
+  if (mode === 'foodLand') return (report.foodLand?.deliveries ?? []).map(regional => ({
+    from: regional.from, to: regional.to, seller: regional.seller, buyer: regional.buyer, via: [],
+    traffic: 'food', direct: true, regional, sent: 0, arrived: 0, afloat: 0,
+  }))
   if (isPipeline(mode)) return (report.pipelines?.[mode]?.deliveries ?? []).map(pipe => ({
     from: pipe.seller, to: pipe.buyer, seller: pipe.seller, buyer: pipe.buyer, via: pipe.via,
     traffic: mode === 'oilLine' ? 'oil' : 'lng', direct: true, pipe,
@@ -43,11 +47,11 @@ export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): 
 }
 
 export function laneId(l: DisplayLane) {
-  const id = [l.pipe ? 'pipe-' + l.traffic : l.direct ? 'direct' : l.traffic, l.from, l.to, l.seller, l.buyer, ...l.via].join('|')
+  const id = [l.pipe ? 'pipe-' + l.traffic : l.regional ? 'foodLand' : l.direct ? 'direct' : l.traffic, l.from, l.to, l.seller, l.buyer, ...l.via].join('|')
   return l.turn ? id + '|' + [l.turn.passed, l.turn.longitude, l.turn.latitude].join(',') : id
 }
 export const delayed = (l: DisplayLane) => !!(l.held || l.waiting || l.slowed)
-export const volume = (l: DisplayLane) => l.pipe?.volume ?? Math.max(l.sent, l.arrived, l.afloat) + (l.held ?? 0)
+export const volume = (l: DisplayLane) => l.regional?.units ?? l.pipe?.volume ?? Math.max(l.sent, l.arrived, l.afloat) + (l.held ?? 0)
 export function ranked(lanes: DisplayLane[], kind: FreightFilter, alerts: boolean): DisplayLane[] {
   return lanes.filter(l => (kind === 'all' || l.traffic === kind) && (!alerts || delayed(l) || l.diverted))
     .sort((a, b) => volume(b) - volume(a))

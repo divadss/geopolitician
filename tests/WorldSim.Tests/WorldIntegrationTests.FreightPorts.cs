@@ -5,6 +5,39 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void FreightLayerKeepsRegionalFoodSeparateFromBothKindsOfSeaBooking()
+    {
+        var network = new CivilTransportDefinition([
+            new("p", "West", "port", "a", 0, 0, new(0, 0, 100)),
+            new("q", "East", "port", "b", 0, 0, new(0, 0, 100))
+        ], [new("food", "p", "q")], null);
+        var book = new FoodMarketState(2, [
+            new("a", "b", 100, 91), new("b", "c", 100, 93, new("q", "p")),
+            new("a", "d", 100, 0), new("b", "a", 100, 4), new("c", "a", 10, 5),
+            new("a", "c", 100, 20), new("c", "d", 20, 1)
+        ]);
+        var atlas = new RegionalFoodAtlas(network, book, new() { ["a"] = "A", ["b"] = "B", ["c"] = "A", ["d"] = "D" });
+        var global = atlas.Select(null, 36);
+        Assert.Equal(4, global.Count);
+        Assert.Equal(30, global.Units);
+        Assert.Equal(25, global.Domestic);
+        Assert.Null(global.Imports);
+        Assert.Null(global.Exports);
+        var local = atlas.Select("A", 3);
+        Assert.Equal(4, local.Count);
+        Assert.Equal(30, local.Units);
+        Assert.Equal(4, local.Imports);
+        Assert.Equal(1, local.Exports);
+        Assert.Equal(25, local.Domestic);
+        Assert.Equal(new double[] { 20, 4, 1 }, local.Deliveries.Select(d => d.Units));
+        Assert.Equal(4, atlas.Select("B", 64).Exports);
+        var other = Assert.Single(atlas.Select("D", 64).Deliveries);
+        Assert.Equal("A", other.Seller);
+        Assert.Equal("D", other.Buyer);
+        Assert.Equal(20, other.Capacity);
+    }
+
     [Theory]
     [InlineData("CZE")]
     [InlineData("JPN")]

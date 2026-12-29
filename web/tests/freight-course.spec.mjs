@@ -94,6 +94,18 @@ test('overland industry flows retain their transit country and booked value', ()
   expect(new Set(rows.map(laneId)).size).toBe(3)
 })
 
+test('overland food links keep the two regions and show physical quantities at either border', () => {
+  const local = { from: 'a', to: 'b', seller: 'AC', buyer: 'AC', units: 7, capacity: 9 }
+  const exportFlow = { from: 'a', to: 'c', seller: 'AC', buyer: 'D', units: 1, capacity: 3 }
+  const rows = neighbors({ foodLand: { deliveries: [local, exportFlow] } }, 'foodLand')
+  expect(rows.map(l => [l.traffic, l.from, l.to, l.regional.units, l.sent])).toEqual([
+    ['food', 'a', 'b', 7, 0], ['food', 'a', 'c', 1, 0],
+  ])
+  expect(sampleLanes(rows, 5)).toHaveLength(2)
+  expect(laneId(rows[0])).not.toEqual(laneId(rows[1]))
+  expect(neighbors({}, 'foodLand')).toEqual([])
+})
+
 test('opposing inland deliveries stay separable and their endpoints do not move', () => {
   const a = [10, 52], b = [15, 52]
   const outgoing = borderLink(a, b), incoming = borderLink(b, a)

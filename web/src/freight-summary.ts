@@ -3,8 +3,9 @@ import type { Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { numberFormat } from './format'
 
-export type FreightFilter = FreightKind | 'all' | 'direct' | PipeKind
+export type FreightFilter = FreightKind | 'all' | 'direct' | 'foodLand' | PipeKind
 export function reserveKind(kind: FreightFilter) {
+  if (kind === 'foodLand') return 'food'
   if (kind === 'gasLine') return 'lng'
   if (kind === 'oilLine') return 'oil'
   return kind === 'direct' ? 'industry' : kind
@@ -16,7 +17,7 @@ export function reserveLabel(kind: FreightFilter) {
   return cargoNames[product]
 }
 export const cargoNames: Record<FreightFilter, string> = {
-  all: 'All sea cargo', industry: 'Industrial inputs', direct: 'Inland deliveries', food: 'Food',
+  all: 'All sea cargo', industry: 'Industrial inputs', direct: 'Inland deliveries', food: 'Food', foodLand: 'Food by land',
   oil: 'Crude oil', oilLine: 'Oil pipelines', lng: 'LNG', gasLine: 'Gas pipelines', coal: 'Coal', products: 'Refined products', energy: 'Energy',
 }
 export const reserveColors = ['#aa4334', '#d68544', '#e3c782', '#8ebba6', '#40877e']
