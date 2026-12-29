@@ -14,6 +14,7 @@ from statistics import median, quantiles
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / 'docs/calibration/cabinet-benchmark.csv'
+ALTERNATION = REFERENCE.with_name('cabinet-alternation.csv')
 FIRST, LAST = 2000, 2022
 SHORT_TERM = 913
 FIELDS = ('country', 'poll', 'start', 'parties', 'seats', 'total', 'caretaker')
@@ -62,6 +63,67 @@ def extract(elections, cabinets, target):
                 writer.writerow((*poll, *term))
 
 
+def extract_alternation(cabinets, countries, target):
+    """Compare the last regular premier's party at consecutive year ends, discarding identifiers."""
+    offices = defaultdict(dict)
+    for row in rows(cabinets):
+        code = row['country_name_short']
+        if code not in countries or row['caretaker'] != '0' or row['prime_minister'] != '1':
+            continue
+        day = date.fromisoformat(row['start_date'])
+        if day.year > LAST:
+            continue
+        if row['cabinet_party'] != '1' or not row['party_id'] or day in offices[code]:
+            raise ValueError(f'No unique regular premier in {code} on {day}')
+        offices[code][day] = row['party_id']
+    output = []
+    for code in sorted(countries):
+        previous = None
+        changes = []
+        for year in range(FIRST, LAST + 1):
+            current = max((d for d in offices[code] if d.year <= year), default=None)
+            if current is None:
+                raise ValueError(f'Missing opening government in {code}')
+            party = offices[code][current]
+            if previous is not None:
+                changes.append(int(previous != party))
+            previous = party
+        output.append([code, *changes])
+    with target.open('w', encoding='utf-8', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(['country', *range(FIRST + 1, LAST + 1)])
+        writer.writerows(output)
+
+
+def alternation_reference(path, countries, until):
+    changes = {}
+    seen = set()
+    for row in rows(path):
+        code = row['country']
+        if code in seen or code not in countries:
+            raise ValueError(f'Unexpected country in alternation panel: {code}')
+        seen.add(code)
+        for year in range(FIRST + 1, until + 1):
+            if row.get(str(year)) not in ('0', '1'):
+                raise ValueError(f'Missing alternation in {code} in {year}')
+            changes[code, year] = row[str(year)] == '1'
+    if seen != countries:
+        raise ValueError('Incomplete country panel for alternation')
+    return changes
+
+
+def alternation_summary(reference, model, until):
+    # Unknown or suspended mandates cannot be counted as stability.
+    for year in (None, *range(FIRST + 1, until + 1, 5)):
+        last = min(year + 4, until) if year else until
+        start = year or FIRST + 1
+        window = {k for k in reference if start <= k[1] <= last}
+        paired = window.intersection(model)
+        yield ('all' if year is None else f'{start}-{last}', len(paired), len(window),
+               sum(reference[k] for k in paired), sum(model[k] for k in paired),
+               len({k[0] for k in paired if reference[k]}), len({k[0] for k in paired if model[k]}))
+
+
 def observed(path):
     panel = defaultdict(list)
     for row in rows(path):
@@ -102,7 +164,7 @@ def continuations(panel, provisional, until):
         terms.sort()
 
 
-def simulated(paths, countries, until):
+def simulated(paths, countries, until, *, alternation=None):
     by_seed = {}
     pending = defaultdict(list)
     for path in paths:
@@ -121,6 +183,13 @@ def simulated(paths, countries, until):
             if obj['institutions'].get('on', f'{year}-12-31') != f'{year}-12-31':
                 raise ValueError(f'Incomplete year {year} for seed {seed} in {path}')
             series = obj['institutions']['cabinetYear']
+            if alternation is not None:
+                switches = series.get('leaderChanges')
+                if not isinstance(switches, dict) or any(type(v) is not bool for v in switches.values()) or (
+                        year == FIRST and switches):
+                    raise ValueError(f'Missing or invalid leaderChanges in {path} for seed {seed} in {year}')
+                alternation.setdefault(seed, {}).update({(c, year): changed for c, changed in switches.items()
+                                                         if c in countries})
             for row in series['polls']:
                 c, day = row['Country'], date.fromisoformat(row['Date'])
                 if c not in countries:
@@ -234,6 +303,9 @@ def main():
     parser.add_argument('--extract', type=Path, nargs=2, metavar=('ELECTIONS', 'CABINETS'))
     parser.add_argument('--reference', type=Path, default=REFERENCE)
     parser.add_argument('--until', type=int, default=LAST)
+    parser.add_argument('--alternation', action='store_true',
+                        help='Compare annual changes in the party leading a regular government')
+    parser.add_argument('--alternation-reference', type=Path, default=ALTERNATION)
     parser.add_argument('--by-country', action='store_true',
                         help='Include elections, consecutive short terms and cabinets for every country and seed')
     args = parser.parse_args()
@@ -247,7 +319,8 @@ def main():
     print('sample', *summary)
     print('ParlGov', *summary.values())
     samples = []
-    panels = simulated(args.paths, countries, args.until)
+    switches = {} if args.alternation else None
+    panels = simulated(args.paths, countries, args.until, alternation=switches)
     for seed, panel in panels.items():
         result = summarize(panel, args.until)
         samples.append(result)
@@ -255,6 +328,14 @@ def main():
     if samples:
         print('median', *(median(sorted(s[k] for s in samples)) if all(s[k] is not None for s in samples)
                           else None for k in summary))
+    if args.alternation:
+        if args.extract:
+            extract_alternation(args.extract[1], countries, args.alternation_reference)
+        benchmark = alternation_reference(args.alternation_reference, countries, args.until)
+        print('alternation seed period paired possible observed simulated observedCountries simulatedCountries')
+        for seed, changes in switches.items():
+            for values in alternation_summary(benchmark, changes, args.until):
+                print('alternation', seed, *values)
     if args.by_country:
         breakdown({'ParlGov': reference, **panels}, countries, args.until)
 

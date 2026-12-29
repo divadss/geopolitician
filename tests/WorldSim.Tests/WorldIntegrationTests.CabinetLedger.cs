@@ -189,6 +189,54 @@ public sealed partial class WorldIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("LSO")]
+    public void CabinetLedgerPairsRegularLeadershipWithoutDisclosureOrCaretakerTurnover(string id)
+    {
+        var world = February.Value;
+        var ledger = new CabinetLedger();
+        var c = world.Countries.Single(x => x.Id == id);
+        var poll = new DateOnly(2054, 10, 12);
+        var house = new AssemblyState(poll, new Dictionary<string, int>
+        {
+            ["major"] = 43,
+            ["other"] = 44,
+            ["ally"] = 13
+        }, ["major", "ally"]);
+        JsonElement Close(int year, AssemblyState chamber, bool suspended = false, int month = 12)
+        {
+            var order = c.Institutions!.Government!;
+            ledger.Observe(world with
+            {
+                Date = new(year, month, month == 12 ? 31 : 1),
+                Countries = [c with
+                {
+                    Assembly = chamber,
+                    Institutions = c.Institutions with
+                    {
+                        Government = suspended ? order with { Authority = RegimeState.Junta } : order
+                    }
+                }],
+                Events = []
+            });
+            return JsonSerializer.SerializeToElement(ledger.Report()).GetProperty("leaderChanges");
+        }
+
+        Assert.Empty(Close(2054, house).EnumerateObject());
+        Assert.False(Close(2055, house with { Cabinet = ["major"] }).GetProperty(id).GetBoolean());
+        var transfer = house with { Cabinet = ["other", "ally"] };
+        Assert.False(Close(2056, transfer with { Caretaker = true }).GetProperty(id).GetBoolean());
+        Close(2057, transfer, month: 8);
+        var changed = Close(2057, house with { Caretaker = true });
+        Assert.True(changed.GetProperty(id).GetBoolean());
+        Assert.DoesNotContain("other", changed.GetRawText());
+        Assert.False(Close(2058, house with { Provisional = true }).GetProperty(id).GetBoolean());
+        Assert.Empty(Close(2059, house, suspended: true).EnumerateObject());
+        Assert.Empty(Close(2060, house).EnumerateObject());
+        Assert.True(Close(2061, transfer).GetProperty(id).GetBoolean());
+    }
+
     [Fact]
     public void CabinetLedgerCountsPartnersButNotExternalSupportAndWaitsForFinalResults()
     {

@@ -26,6 +26,51 @@ class CabinetCalibration(unittest.TestCase):
         self.file.write_text("\n".join(map(json.dumps, self.series)), encoding="utf-8")
         return audit.summarize(audit.simulated([self.file] * copies, {"XYZ"}, 2001)[21], 2001)
 
+    def test_alternation_requires_paired_regular_governments(self):
+        series = [obj["institutions"]["cabinetYear"] for obj in self.series]
+        self.summarize()
+        with self.assertRaisesRegex(ValueError, "leaderChanges"):
+            audit.simulated([self.file], {"XYZ"}, 2001, alternation={})
+        series[0]["leaderChanges"] = {}
+        series[1]["leaderChanges"] = {"XYZ": True, "ZZZ": False}
+        self.summarize()
+        output = {}
+        audit.simulated([self.file], {"XYZ"}, 2001, alternation=output)
+        self.assertEqual(output, {21: {("XYZ", 2001): True}})
+        expected = {("XYZ", 2001): False, ("NOP", 2001): True}
+        rows = list(audit.alternation_summary(expected, output[21], 2001))
+        self.assertEqual(rows, [("all", 1, 2, 0, 1, 0, 1), ("2001-2001", 1, 2, 0, 1, 0, 1)])
+        series[1]["leaderChanges"]["XYZ"] = "false"
+        self.summarize()
+        with self.assertRaisesRegex(ValueError, "leaderChanges"):
+            audit.simulated([self.file], {"XYZ"}, 2001, alternation={})
+
+    def test_alternation_extract_uses_pre_panel_incumbent_without_names_or_interim_offices(self):
+        raw = self.file.with_suffix(".csv")
+        result = self.file.with_name("switches.csv")
+        raw.write_text("country_name_short,start_date,caretaker,prime_minister,cabinet_party,party_id\n"
+                       "XYZ,1998-06-07,0,1,1,first\n"
+                       "XYZ,2001-01-03,0,0,1,partner\n"
+                       "XYZ,2001-08-03,1,1,1,temporary\n"
+                       "XYZ,2002-03-05,0,1,1,second\n"
+                       "XYZ,2003-01-22,0,1,1,first\n"
+                       "XYZ,2003-12-31,0,1,1,second\n", encoding="utf-8")
+        audit.extract_alternation(raw, {"XYZ"}, result)
+        self.assertNotIn("second", result.read_text(encoding="utf-8"))
+        self.assertEqual(audit.alternation_reference(result, {"XYZ"}, 2003),
+                         {("XYZ", 2001): False, ("XYZ", 2002): True, ("XYZ", 2003): False})
+        with self.assertRaisesRegex(ValueError, "Incomplete country"):
+            audit.alternation_reference(result, {"XYZ", "NOP"}, 2003)
+        with self.assertRaisesRegex(ValueError, "opening government"):
+            audit.extract_alternation(raw, {"NOP"}, result)
+
+    def test_alternation_controls_match_the_same_fixed_panel(self):
+        countries = {key[0] for key in audit.observed(audit.REFERENCE)}
+        changes = audit.alternation_reference(audit.ALTERNATION, countries, 2022)
+        self.assertEqual((len(changes), sum(changes.values())), (770, 125))
+        self.assertEqual([row[3] for row in audit.alternation_summary(changes, changes, 2022)],
+                         [125, 30, 29, 31, 23, 12])
+
     def test_prolonged_outgoing_cabinet_counted_only_after_three_calendar_months(self):
         outgoing = dict(self.cabinet, Start=self.poll["Date"], Caretaker=True, Continuation=True)
         self.series[0]["institutions"]["cabinetYear"]["appointments"] = [outgoing]

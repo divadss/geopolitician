@@ -1,8 +1,9 @@
 using WorldSim.Core;
+using WorldSim.Simulation;
 
 namespace WorldSim.Cli;
 
-// Anonymous dates and seat counts only. There is deliberately no list of
+// Only anonymous dates, counts and changes leave the audit. There is no list of
 // comparison countries or expected outcomes in the simulation.
 internal sealed class CabinetLedger
 {
@@ -17,6 +18,36 @@ internal sealed class CabinetLedger
     private readonly List<Term> appointments = [];
     internal IReadOnlyList<Term> Appointments => appointments;
 
+    private readonly Dictionary<string, string> lastRegular = [];
+    private readonly Dictionary<string, string> preceding = [];
+    private readonly Dictionary<string, bool> changes = [];
+
+    private void ObserveLeader(CountryState c)
+    {
+        if (c.Institutions is not { HasState: true, Government: { Suspended: false } g })
+        {
+            lastRegular.Remove(c.Id);
+            return;
+        }
+        // The last regular cabinet remains the comparator through a negotiation
+        // or caretaker interval. A coalition reshuffle alone is not alternation.
+        if (c.Assembly is { Caretaker: true } or { Provisional: true } or { IndependentCaretaker: true }) return;
+        if (InstitutionalReview.Cabinet(c, g) is { } party) lastRegular[c.Id] = party;
+    }
+
+    private void CloseYear(WorldState world)
+    {
+        changes.Clear();
+        foreach (var c in world.Countries)
+        {
+            if (!lastRegular.TryGetValue(c.Id, out var party)) continue;
+            if (preceding.TryGetValue(c.Id, out var prior)) changes[c.Id] = party != prior;
+        }
+        preceding.Clear();
+        foreach (var c in world.Countries)
+            if (lastRegular.TryGetValue(c.Id, out var party)) preceding[c.Id] = party;
+    }
+
     public void Observe(WorldState world)
     {
         if (world.Date is { Month: 1, Day: 1 })
@@ -24,6 +55,9 @@ internal sealed class CabinetLedger
             polls.Clear();
             appointments.Clear();
         }
+        var closing = world.Date is { Month: 12, Day: 31 };
+        if (world.Date.Day == 1 || closing)
+            foreach (var c in world.Countries) ObserveLeader(c);
         foreach (var e in world.Events)
         {
             var changed = e is { Type: "political_change", Title: "Coalition exit" or "National unity" };
@@ -50,6 +84,7 @@ internal sealed class CabinetLedger
             // day. There is only one incoming cabinet in the closing snapshot.
             if (appointments.Count > 0 && appointments[^1].Start == e.Date &&
                 appointments.Any(x => x.Country == e.CountryId && x.Start == e.Date)) continue;
+            if (government != null) ObserveLeader(government);
             appointments.Add(new(e.CountryId, house.Election, e.Date, house.Cabinet?.Count ?? 0,
                 seats, house.Seats.Values.Sum(), house.Caretaker)
             {
@@ -60,11 +95,13 @@ internal sealed class CabinetLedger
                     house.ConfidenceLostOn != e.Date)
             });
         }
+        if (closing) CloseYear(world);
     }
 
     public object Report() => new
     {
         polls = polls.Select(e => new { e.Country, e.Date }).ToArray(),
-        appointments = appointments.ToArray()
+        appointments = appointments.ToArray(),
+        leaderChanges = new Dictionary<string, bool>(changes)
     };
 }

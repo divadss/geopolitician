@@ -14,6 +14,14 @@ Země musí mít ve výchozím roce 2000 výkonnou moc závislou na důvěře pa
 
 Volba `--by-country` přidá výpis za každou zemi v panelu. Sloupec `longestRun` uvádí nejdelší sled intervalů mezi dvěma volbami kratších než 913 dní. Běh přeruší interval dlouhý alespoň 913 dní. Počítají se i volby bez sestavené vlády. V historickém panelu byly nejdelší čtyři takové intervaly za sebou v Izraeli a tři v Bulharsku. Tato kontrola odhalí i soustředění většiny krátkých období do jedné země při zdánlivě správném součtu.
 
+## Střídání stran v čele vlády
+
+Volba `--alternation` porovná stranu vedoucí poslední řádnou vládu na konci dvou sousedních roků. [Kontrolní tabulka](cabinet-alternation.csv) vychází ze stejného vydání ParlGov. Má 35 řádků a v každém roce jedinou hodnotu za zemi. Jednička znamená jinou stranu než loni. Ze 770 dvojic z let 2001 až 2022 vychází 125 změn. V prvních čtyřech pětiletích jich bylo postupně 30, 29, 31 a 23, v posledních dvou letech 12.
+
+Pro konec roku 2000 se bere i řádný kabinet ustavený dříve. Dočasná vláda sama o sobě poslední řádnou stranu nenahrazuje. Přeskupení juniorních partnerů a návrat původní strany ještě před koncem roku nezvyšují počet změn. Pozastavení vlády ukončí návaznost. Sloupec `paired` udává počet dvojic, kde hra vedoucí stranu zná v obou letech, a `possible` velikost celého panelu. Historický i simulovaný součet se počítá pouze pro společné dvojice. Změny vlád a změny kategorií režimu se vyhodnocují odděleně.
+
+Pro přepočet reference použij `python3 scripts/cabinet-calibration.py --extract election.csv cabinet.csv --alternation`. Ze vstupu se vyberou řádné vlády podle `caretaker`, `cabinet_party` a `prime_minister`. Identifikátor strany se využije jen pro porovnání. Při měření stačí `python3 scripts/cabinet-calibration.py --alternation beh.jsonl`. Starší záznamy bez položky `leaderChanges` lze dál vyhodnocovat bez této volby.
+
 ## Výsledky pěti běhů
 
 Ve všech případech se počítá tentýž panel 35 zemí v letech 2000–2022. První měření při zavedení evidence vlád obsahovalo pouze semeno 2000. Pro srovnání uvádíme běh se stejným semenem v závěrečné verzi `e819a72` samostatně. Poslední sloupec shrnuje všech pět [běhů World 2000](world-regimes.md#pět-plných-běhů-od-roku-2000) včetně semene 2000. Obsahuje medián a v závorce rozpětí. U dob jde o medián hodnot vypočítaných za jednotlivé běhy.
