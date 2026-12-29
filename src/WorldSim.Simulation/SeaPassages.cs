@@ -26,12 +26,22 @@ internal sealed class SeaPassages
     ];
     // Geography is immutable. Reuse the ordered passage names and
     // unimpeded cost instead of rebuilding them for each cargo.
-    private sealed class Route(int[] path)
+    private sealed class Route
     {
-        public readonly int[] Path = path;
-        public readonly ImmutableArray<string> Via = [.. path.Select(i => Links[i].Name)];
-        public readonly double Days = 2 + path.Sum(i => Links[i].Days);
-        public readonly double Fee = path.Sum(i => Links[i].Fee);
+        public readonly int[] Path;
+        public readonly ImmutableArray<string> Via;
+        public readonly FreightCourse.Track Track;
+        public readonly double Days;
+        public readonly double Fee;
+
+        internal Route(int[] path)
+        {
+            Path = path;
+            Via = [.. path.Select(i => Links[i].Name)];
+            Track = new(Via);
+            Days = 2 + path.Sum(i => Links[i].Days);
+            Fee = path.Sum(i => Links[i].Fee);
+        }
     }
 
     private static readonly Dictionary<(Basin, Basin), Route[]> Routes = BuildRoutes();
@@ -99,10 +109,29 @@ internal sealed class SeaPassages
         return routes;
     }
 
-    // An order still at its origin has no booking. Its normal corridor
-    // identifies the affected passage without consuming throughput.
-    internal static ImmutableArray<string> Corridor(Basin from, Basin to) =>
-        Routes[(from, to)] is [var first, ..] ? first.Via : [];
+    // A ship's normal route depends on the ports, cargo and speed. Compare
+    // routes before reserving any capacity, so an unavailable shortcut cannot
+    // consume traffic or fees just because it had the shortest sailing time.
+    internal readonly record struct Voyage(FreightCourse.Point From, FreightCourse.Point To, string Traffic);
+
+    private static double Travel(Route route, Voyage? trip) => trip is { } voyage
+        ? FreightCourse.Days(voyage.From, voyage.To, route.Days, route.Track, voyage.Traffic)
+        : route.Days;
+
+    internal static ImmutableArray<string> Corridor(Basin from, Basin to, Voyage? trip = null)
+    {
+        var routes = Routes[(from, to)];
+        if (routes.Length == 0) return [];
+        if (routes.Length == 1 || trip == null) return routes[0].Via;
+        var lowest = double.PositiveInfinity;
+        var normal = routes[0];
+        foreach (var route in routes)
+        {
+            var cost = Travel(route, trip) + 10 * route.Fee;
+            if (cost < lowest) (lowest, normal) = (cost, route);
+        }
+        return normal.Via;
+    }
 
     private double Wait(int i)
     {
@@ -112,40 +141,54 @@ internal sealed class SeaPassages
     }
 
     internal readonly record struct Booking(double Slots, double Days, double Fees, double Insurance, bool Rerouted, ImmutableArray<string> Via, double Delay);
-    internal IEnumerable<Booking> Book(Basin from, Basin to, double requested)
+    internal IEnumerable<Booking> Book(Basin from, Basin to, double requested, Voyage? trip = null)
     {
         if (requested <= 1e-12) yield break;
         var paths = Routes[(from, to)];
+        if (paths.Length == 0) yield break;
         if (from == to)
         {
-            yield return new(requested, 2, 0, 0, false, [], 0);
+            yield return new(requested, Travel(paths[0], trip), 0, 0, false, [], 0);
             yield break;
         }
-        // The current load can change the best route for the next order.
-        // Preserve the original ordering for equal costs.
-        foreach (var route in paths.OrderBy(Cost))
+        // Each split exhausts a passage or finishes the load. A single scan
+        // avoids sorting the alternatives and updates the cost of shared legs
+        // after a partial booking. Equal prices preserve catalogue order.
+        while (requested > 1e-12)
         {
-            if (requested <= 1e-12) yield break;
-            var slots = requested;
-            foreach (var i in route.Path) slots = Math.Min(slots, _available[i] - _used[i]);
-            if (slots <= 1e-12) continue;
+            var basePrice = double.PositiveInfinity;
+            var best = double.PositiveInfinity;
+            Route? normal = null, selected = null;
+            double slots = 0, days = 0, insurance = 0;
+            foreach (var route in paths)
+            {
+                var duration = Travel(route, trip);
+                var price = duration + 10 * route.Fee;
+                if (price < basePrice) (basePrice, normal) = (price, route);
+                if (price >= best) continue;
+                var space = requested;
+                var risk = 0d;
+                foreach (var i in route.Path)
+                {
+                    space = Math.Min(space, _available[i] - _used[i]);
+                    if (space <= 1e-12) break;
+                    risk += _premium[i];
+                    price += Wait(i);
+                }
+                price += 10 * risk;
+                if (space <= 1e-12 || price >= best) continue;
+                (best, selected, slots, days, insurance) = (price, route, space, duration, risk);
+            }
+            if (selected == null) yield break;
             requested -= slots;
-            double delay = 0, insurance = 0;
-            foreach (var i in route.Path)
+            var delay = 0d;
+            foreach (var i in selected.Path)
             {
                 _used[i] += slots;
                 delay += Wait(i);
-                insurance += _premium[i];
             }
-            yield return new(slots, route.Days + delay, slots * route.Fee, slots * insurance,
-                route != paths[0], route.Via, delay);
-        }
-
-        double Cost(Route route)
-        {
-            var price = 0d;
-            foreach (var i in route.Path) price += Links[i].Days + Wait(i) + 10 * (Links[i].Fee + _premium[i]);
-            return price;
+            yield return new(slots, days + delay, slots * selected.Fee, slots * insurance,
+                selected != normal, selected.Via, delay);
         }
     }
 

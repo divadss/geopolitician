@@ -32,20 +32,38 @@ internal static class FreightCourse
         via[i] == "Pacific" &&
         Math.Abs(from.Longitude - (i + 1 == via.Length ? end : Waypoints[via[i + 1]]).Longitude) > 220;
 
-    internal static double Days(Point from, Point end, double booked, SeaPassages.Booking? booking, string? traffic)
+    // The points between two named passages do not change with the
+    // cargo or the departure port. Keep those distances on the route.
+    internal sealed class Track(ImmutableArray<string> via)
     {
-        var distance = 0d;
-        if (booking is { } route)
-            for (var i = 0; i < route.Via.Length; i++)
+        private readonly Point[] _points = [.. via.Select(name => Waypoints[name])];
+        private readonly double[] _legs = [.. via.Zip(via.Skip(1),
+            (a, b) => Distance(Waypoints[a], Waypoints[b]))];
+
+        internal double Length(Point from, Point end)
+        {
+            var distance = 0d;
+            var adjacent = false;
+            for (var i = 0; i < _points.Length; i++)
             {
-                if (OpenOcean(route.Via, i, from, end)) continue;
-                var point = Waypoints[route.Via[i]];
-                distance += Distance(from, point);
-                from = point;
+                if (OpenOcean(via, i, from, end))
+                {
+                    adjacent = false;
+                    continue;
+                }
+                distance += adjacent ? _legs[i - 1] : Distance(from, _points[i]);
+                from = _points[i];
+                adjacent = true;
             }
-        distance += Distance(from, end);
+            return distance + Distance(from, end);
+        }
+    }
+
+    internal static double Days(Point from, Point end, double minimum, Track? track, string traffic)
+    {
+        var distance = track?.Length(from, end) ?? Distance(from, end);
         var knots = traffic switch { "industry" => 19, "lng" => 18, "food" => 17, "coal" => 14, _ => 15 };
-        return Math.Max(booked, 2 + (booking?.Delay ?? 0) + distance / (knots * 1.852 * 24));
+        return Math.Max(minimum, 2 + distance / (knots * 1.852 * 24));
     }
 
     // Only needed if a booked passage shuts. Locate the ship on the
