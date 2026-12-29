@@ -11,7 +11,33 @@ namespace WorldSim.Data;
 // expensive historical scenario is cached. Development and CLI loads stay fresh.
 public static class PreparedScenarios
 {
-    private sealed record Catalog(Scenario Model, IReadOnlyList<EventDefinition>? Events,
+    // These are derived by the loader and intentionally omitted from the
+    // scenario JSON. Store only link indices, not a second copy of the routes.
+    private sealed record FoodInputs(int[] Flexible, ImmutableArray<MaritimeFoodGrant> Grants,
+        ImmutableArray<FoodReliefProgramme> Programmes)
+    {
+        public static FoodInputs? Capture(FoodMarketDefinition? market) => market is null ? null :
+            new([.. Enumerable.Range(0, market.Links.Length).Where(i => market.Links[i].FlexibleImport)],
+                market.MaritimeGrants, market.ReliefProgrammes);
+
+        public FoodMarketDefinition Restore(FoodMarketDefinition market)
+        {
+            var links = market.Links;
+            if (Flexible.Length > 0)
+            {
+                var restored = links.ToBuilder();
+                foreach (var i in Flexible)
+                {
+                    if ((uint)i >= (uint)links.Length) throw new JsonException("Unknown cached food route.");
+                    restored[i] = links[i] with { FlexibleImport = true };
+                }
+                links = restored.MoveToImmutable();
+            }
+            return market with { Links = links, MaritimeGrants = Grants, ReliefProgrammes = Programmes };
+        }
+    }
+
+    private sealed record Catalog(Scenario Model, CivilCalibration? Civil, FoodInputs? Food, IReadOnlyList<EventDefinition>? Events,
         IReadOnlyDictionary<string, RegionalOpeningEvidence>? Evidence, IReadOnlyDictionary<string, double>? Original,
         int? RouteCount, IReadOnlyDictionary<string, OpeningTariffs> Tariffs,
         IReadOnlyDictionary<string, EnergyOrigin> Energy, IReadOnlyList<IndustrialTradeLink> Trade,
@@ -21,6 +47,8 @@ public static class PreparedScenarios
     {
         public Scenario Restore() => Model with
         {
+            Civil = Civil,
+            FoodMarket = Model.FoodMarket is { } market && Food is not null ? Food.Restore(market) : Model.FoodMarket,
             RandomEvents = Events,
             OpeningEvidence = Evidence,
             OriginalRegionalOutput = Original,
@@ -80,8 +108,8 @@ public static class PreparedScenarios
         try
         {
             Directory.CreateDirectory(directory);
-            var data = JsonSerializer.SerializeToUtf8Bytes(new Catalog(s, s.RandomEvents, s.OpeningEvidence,
-                s.OriginalRegionalOutput, s.OriginalEnergyRouteCount, s.Tariffs, s.EnergyOrigins, s.IndustrialTrade,
+            var data = JsonSerializer.SerializeToUtf8Bytes(new Catalog(s, s.Civil, FoodInputs.Capture(s.FoodMarket),
+                s.RandomEvents, s.OpeningEvidence, s.OriginalRegionalOutput, s.OriginalEnergyRouteCount, s.Tariffs, s.EnergyOrigins, s.IndustrialTrade,
                 s.SeismicRegions?.ToHashSet(), s.VolcanicRegions?.ToHashSet(), s.Security.EquipmentEstimates,
                 s.Security.OpeningRelationships), ScenarioLoader.JsonOptions);
             using (var stream = File.Open(temp, FileMode.CreateNew, FileAccess.Write))

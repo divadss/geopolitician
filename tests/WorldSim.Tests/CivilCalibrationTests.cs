@@ -7,6 +7,52 @@ namespace WorldSim.Tests;
 public sealed class CivilCalibrationTests
 {
     [Fact]
+    public void PreparedWorldRetainsCivilAndFoodInputsAcrossServerRestarts()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json");
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var fresh = PreparedScenarios.Load(path, directory.FullName);
+            var file = Assert.Single(directory.GetFiles("*.bin"));
+            // A rebuild on the second load would hide a failed round trip.
+            file.LastWriteTimeUtc = new DateTime(2000, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var cached = PreparedScenarios.Load(path, directory.FullName);
+            file.Refresh();
+            Assert.Equal(2000, file.LastWriteTimeUtc.Year);
+
+            var food = Assert.IsType<FoodMarketDefinition>(fresh.FoodMarket);
+            var market = Assert.IsType<FoodMarketDefinition>(cached.FoodMarket);
+            Assert.Contains(food.Links, link => link.FlexibleImport);
+            Assert.Equal(food.Links, market.Links);
+            Assert.Equivalent(food.MaritimeGrants, market.MaritimeGrants, strict: true);
+            Assert.Equivalent(food.ReliefProgrammes, market.ReliefProgrammes, strict: true);
+
+            var original = Assert.IsType<CivilCalibration>(fresh.Civil);
+            var restored = Assert.IsType<CivilCalibration>(cached.Civil);
+            Assert.Equal(original.Permits, restored.Permits);
+            Assert.Equal(original.Registered, restored.Registered);
+            Assert.Equal(original.Japan, restored.Japan);
+            Assert.Equal(original.WaterServices, restored.WaterServices);
+            Assert.Equal(original.Homes, restored.Homes);
+            Assert.Equal(original.Satisfaction, restored.Satisfaction);
+            foreach (var (region, transit) in original.Transit)
+                Assert.Equal(transit, restored.Transit[region]);
+            foreach (var (country, rows) in original.VitalProfiles)
+                foreach (var row in rows)
+                {
+                    var profile = Assert.IsType<VitalProfile>(restored.Profile(country, row.Year));
+                    Assert.Equal(row.Exposure, profile.Exposure);
+                    Assert.Equal(row.Mortality, profile.Mortality);
+                }
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void OpeningSurveysAndLocalServicesFeedTheJanuaryClose()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
