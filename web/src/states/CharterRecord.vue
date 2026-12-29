@@ -8,7 +8,7 @@ defineProps<{ charter: Charter; form: string }>()
 const names: Record<string, string> = {
   unitary: 'Unitary state', federal: 'Federation', confederation: 'Confederation',
   central: 'Central administration', municipal: 'Municipal powers', regional: 'Regional autonomy',
-  formal: 'Formal assent', return: 'Return a bill', court: 'Constitutional review',
+  formal: 'Formal assent', return: 'Return a bill', qualified: 'Veto with a two-thirds override', court: 'Constitutional review',
   equal: 'Equal primogeniture', malePreference: 'Male preference', maleLine: 'Male line',
   family: 'Family council', elective: 'Elective crown', rotation: 'Rotating crown',
   consultative: 'Advisory', binding: 'Binding', none: 'None',

@@ -20,6 +20,7 @@ const tabs = { desk: 'Inbox', actions: 'Decisions', politics: 'Political situati
   diplomacy: 'Diplomacy', intelligence: 'Intelligence', history: 'Record' }
 const page = ref<HTMLElement>()
 const refuse = ref('')
+const reviewing = ref('')
 const reason = ref('unfunded')
 const requested = ref('')
 const partner = ref('')
@@ -39,7 +40,7 @@ const budget = computed(() => props.cabinet.finances)
 const active = computed(() => leader.value.status === 'office')
 const messages = computed(() => [...office.value.agenda].sort((a,b) => a.review.localeCompare(b.review)))
 const proposals = computed(() => [...props.cabinet.proposals ?? []].sort((a, b) => a.expires.localeCompare(b.expires)))
-const pending = computed(() => messages.value.filter(m => m.stage === 'request').length +
+const pending = computed(() => messages.value.filter(m => m.stage === 'request' || m.stage === 'assent').length +
   proposals.value.filter(p => p.recipient.country === props.cabinet.state.id &&
     !messages.value.some(m => m.talks?.offer === p.id)).length)
 const notes = computed(() => office.value.minutes.slice().reverse())
@@ -67,6 +68,7 @@ function navigate(id: string) {
   requested.value = ''
   partner.value = ''
   refuse.value = ''
+  reviewing.value = ''
   tab.value = id
   void nextTick(() => page.value?.scrollTo(0, 0))
 }
@@ -74,6 +76,11 @@ function decide(id: string, country = '') {
   navigate('actions')
   requested.value = id
   partner.value = country
+}
+function reviewBill(target: string, option: 'sign' | 'return') {
+  if (props.busy || target !== reviewing.value) return
+  reviewing.value = ''
+  emit('submit', { action: 'assent', target, option, confirm: true })
 }
 function refusal(action: string) {
   emit('submit', { action: 'answer', target: action, option: reason.value })
@@ -141,6 +148,10 @@ watch(() => leader.value.mandate, () => navigate('desk'))
             </div>
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
               {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
+            <small v-if="m.action === 'tax'">{{ t('Income tax') }} · {{ m.value }} %</small>
+            <small v-if="m.action === 'budget' && m.target && m.option">
+              {{ chapter(m.option) }} → {{ chapter(m.target) }} · {{ m.value }} %
+            </small>
             <small v-if="m.plan && m.option">
               {{ chapter(m.option) }} · {{ m.value }} % · {{ m.plan.months }} {{ 'months' }}
               <template v-if="m.region"> · {{ place(m.region) }}</template>
@@ -149,6 +160,21 @@ watch(() => leader.value.mandate, () => navigate('desk'))
               {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
               <template v-if="m.talks?.years"> · {{ m.talks.years }} {{ 'years' }}</template>
             </small>
+            <template v-if="m.stage === 'assent' || m.stage === 'reconsider'">
+              <small v-if="cabinet.state.charter.assent === 'qualified'">An override requires two thirds of each chamber.</small>
+              <small v-else>A second vote requires an absolute majority in each chamber.</small>
+              <template v-if="m.stage === 'assent'">
+                <p>The bill takes effect on the date shown unless you return it. Signing brings it into force the next day.</p>
+                <div v-if="active && cabinet.powers.some(p => p.id === m.action && p.mayReturn)" class="state-actions">
+                  <button v-if="reviewing !== m.id" type="button" :disabled="busy" @click="reviewing = m.id">Review bill</button>
+                  <template v-else>
+                    <button type="button" class="primary" :disabled="busy" @click="reviewBill(m.id, 'sign')">Sign bill</button>
+                    <button type="button" :disabled="busy" @click="reviewBill(m.id, 'return')">Return to parliament</button>
+                    <button type="button" :disabled="busy" @click="reviewing = ''">Cancel</button>
+                  </template>
+                </div>
+              </template>
+            </template>
             <template v-if="m.stage === 'request' && active">
               <p>{{ defaultAction(cabinet, m) }}</p>
               <small v-if="procedure(cabinet,m)?.obstacle">{{ explain(procedure(cabinet,m)?.obstacle) }}</small>

@@ -31,7 +31,8 @@ export type Form = {
   id: string; name: string; role: string; executive: string; head: string; competition: number; checks: number; liberties: number
   headPower: number; crown: string; authority: string; limit: string; mandate: string; powers: Record<string, Power>
 }
-export type Government = { model: Form; defaults: Charter; premium: number; distance: number; obstacle: string | null }
+export type Article = { field: keyof Charter; value: string; effect: string; premium: number }
+export type Government = { articles?: Article[]; model: Form; defaults: Charter; premium: number; distance: number; obstacle: string | null }
 export type Route = {
   id: string; name: string; premium: number; risk: number; summary: string; requirement: string; effect: string
   obstacle: string | null; partner: string | null
@@ -53,7 +54,7 @@ export type Draft = {
 }
 export type Order = { id: string; branch: string; draft: Draft; credits: number; version: number; effective: string; settlement: string; flexibleDate?: boolean }
 export type Quote = Omit<Order, 'id' | 'branch'> & {
-  basePrice: number; routePrice: number; charterPrice: number; role: string; risk: number; partner: string | null; compensation: number
+  basePrice: number; articlePrice?: number; routePrice: number; charterPrice: number; role: string; risk: number; partner: string | null; compensation: number
 }
 export type Confirmation = { branchId: string; paused: boolean; enabled: boolean; date: string; quote: Quote; offer: Offer }
 export type Claim = {
@@ -136,7 +137,7 @@ export type Office = {
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
 }
 export type Legal = {
-  id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; obstacle: string | null
+  id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; mayReturn?: boolean; obstacle: string | null
   approval?: { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null } | null
 }
 export type Frontier = {

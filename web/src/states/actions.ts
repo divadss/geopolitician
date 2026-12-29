@@ -43,6 +43,7 @@ const labels: Record<string, string> = {
   claim: 'Territorial claim', agreement: 'Signed agreement', control: 'Territorial control', response: 'Response',
   pressure: 'Diplomatic pressure', stability: 'Stability', legitimacy: 'Legitimacy', war: 'At war',
   intervention: 'Military intervention', blockade: 'Blockade', accepted: 'Accepted', negotiations: 'Negotiations',
+  assent: 'Awaiting assent', reconsider: 'Returned for a new vote', signed: 'Signed into law',
   request: 'Awaiting your decision', filed: 'Submitted', enacted: 'Passed, awaiting effect', rejected: 'Rejected',
   offered: 'Offer sent', countered: 'Counterproposal sent', lending: 'Loan granted', provider: 'Guarantee provided',
   expired: 'Expired', implemented: 'Implemented', cancelled: 'Cancelled', delegated: 'Submitted by cabinet',

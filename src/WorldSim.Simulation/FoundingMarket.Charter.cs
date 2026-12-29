@@ -24,7 +24,8 @@ public sealed partial class FoundingMarket
     {
         if (charter.Structure is not ("unitary" or "federal" or "confederation") ||
             charter.Chambers is < 0 or > 2 || charter.Years is < 4 or > 6 || charter.Terms is < 0 or > 2 ||
-            charter.Assent is not ("formal" or "return" or "court") ||
+            charter.Assent is not ("formal" or "return" or "qualified" or "court") ||
+            charter.Assent == "qualified" && !HoldsVeto(model) ||
             charter.Autonomy is not ("central" or "municipal" or "regional") ||
             charter.Ballots is not ("consultative" or "binding" or "none") ||
             charter.Economy is not ("market" or "social" or "mixed" or "state" or "planned") ||
@@ -75,6 +76,7 @@ public sealed partial class FoundingMarket
         var assent = charter.Assent switch
         {
             "return" => AssentRule.Return,
+            "qualified" => AssentRule.TwoThirds,
             "court" => AssentRule.Judicial,
             _ => AssentRule.Formal
         };
@@ -123,10 +125,12 @@ public sealed partial class FoundingMarket
         var risk = Math.Clamp(route.Risk + (form.Distance >= 55 && route.Risk > 0 ? 1 : 0), 0, 4);
         var partner = charter.Structure == "unitary" ? null : _federalPartner;
         var compensation = route.Id == "buyout" ? _compensation : 0;
-        var key = FormattableString.Invariant($"{Offer.Settlement}/{route.Id}/{form.Model.Id}/{risk}/{route.Partner}/{partner}/{Offer.Currency}/{compensation:R}");
-        return new(draft with { Name = name, Flag = flag, Charter = charter }, _price.Credits, route.Premium, form.Premium,
-            checked(_price.Credits + route.Premium + form.Premium), Offer.Effective, key, form.Model.Role, risk, route.Partner,
-            compensation, version);
+        var key = FormattableString.Invariant($"{Offer.Settlement}/{route.Id}/{form.Model.Id}/{risk}/{route.Partner}/{partner}/{Offer.Currency}/{compensation:R}/{ArticlesKey(charter)}");
+        var extra = form.Articles.Sum(a => a.Applies(charter) ? a.Premium : 0);
+        var total = checked(form.Premium + extra);
+        return new(draft with { Name = name, Flag = flag, Charter = charter }, _price.Credits, route.Premium, total,
+            checked(_price.Credits + route.Premium + total), Offer.Effective, key, form.Model.Role, risk, route.Partner,
+            compensation, version, extra);
     }
 
     public WorldState Reserve(FoundingOrder order, string id, IEnumerable<string>? aliases = null)

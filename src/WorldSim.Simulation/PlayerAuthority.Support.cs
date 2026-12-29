@@ -124,14 +124,15 @@ public static partial class PlayerAuthority
                 return votes;
             }
             var yes = Count(chamber.Seats);
-            var need = Threshold(motion.Action, chamber.Seats.Values.Sum());
+            var majority = motion.Stage == "reconsider" && state.Charter.Assent == "qualified" ? "reform" : motion.Action;
+            var need = Threshold(majority, chamber.Seats.Values.Sum());
             if (yes < need) return new(false, "chamber", yes, need);
             if (state.Charter.Chambers == 2 && NeedsUpperHouse(motion.Action))
             {
                 if (life.Senate is not { Count: > 0 } senate || !senate.Values.Any(n => n > 0))
                     return new(false, "upper");
                 var upper = Count(senate);
-                var threshold = Threshold(motion.Action, senate.Values.Sum());
+                var threshold = Threshold(majority, senate.Values.Sum());
                 if (upper < threshold) return new(false, "upper", upper, threshold);
             }
             if (model.Executive == ExecutiveModel.Dual && motion.Action is "war" or "treaty" &&

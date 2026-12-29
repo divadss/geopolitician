@@ -21,6 +21,7 @@ public sealed partial class WorldEngine
         var legal = PlayerAuthority.Powers(world, player, country);
         var before = world.Date;
         if (order.Talks?.Response is "withdraw" or "decline") return RefuseTalks(world, player, order);
+        if (order.Action == "assent") return ReviewBill(world, player, order, legal);
         if (order.Action == "acknowledge")
         {
             if (order.Target != null || order.Value != 0 || order.Policy != null || order.Option != null || order.Lobby)
@@ -80,6 +81,30 @@ public sealed partial class WorldEngine
             new(before, order.Action, "filed", rule.Power.ToString(), rule.Authority, rule.Sponsor, order.Target, motion.Cost));
         var proposed = ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office });
         return (proposed, new(order.Id, player.Id, order.Action, before, "filed", rule.Authority, order.Mandate, motion.Review));
+    }
+
+    private static (WorldState World, StateReceipt Receipt) ReviewBill(WorldState world, PlayerState player,
+        PlayerOrder order, ImmutableArray<LegalAction> powers)
+    {
+        var office = player.Office!;
+        if (!order.Confirm || !player.InOffice || order.Option is not ("sign" or "return") ||
+            order.Policy != null || order.Lobby || order.Value != 0 || !Guid.TryParseExact(order.Target, "D", out var id) ||
+            office.Agenda.FirstOrDefault(b => b.Id == id && b.Stage == "assent") is not { } bill ||
+            bill.Mandate != order.Mandate || world.Date >= bill.Review ||
+            !powers.Any(a => a.Id == bill.Action && a.Authority == bill.Authority && a.MayReturn))
+            throw new InvalidOperationException("Tento zákon už nelze podepsat ani vrátit.");
+        var sign = order.Option == "sign";
+        var next = bill with
+        {
+            Stage = sign ? "enacted" : "reconsider",
+            Review = LimitDate(world.Date, sign ? PlayerAuthority.EnactmentDelay(bill.Action) : 7),
+            Lobby = false
+        };
+        var reason = sign ? "signed" : "veto";
+        office = Minuted(office with { Agenda = office.Agenda.Replace(bill, next) },
+            new(world.Date, bill.Action, next.Stage, reason, "executive", bill.Sponsor, bill.Target));
+        return (ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office }),
+            new(order.Id, player.Id, order.Action, world.Date, next.Stage, reason, order.Mandate, next.Review));
     }
 
     private static double MotionCost(CountryState country, string action, int value)
@@ -165,7 +190,13 @@ public sealed partial class WorldEngine
                 world = ResolveDefault(world, state, request);
                 continue;
             }
-            var enacted = request.Stage == "enacted";
+            var enacted = request.Stage is "enacted" or "assent";
+            if (request.Stage is "assent" or "reconsider" && (office.Leader.Mandate != request.Mandate ||
+                !PlayerAuthority.Powers(world, state, country).Any(a => a.Id == request.Action && a.MayReturn)))
+            {
+                world = Minute(world, state, request, "cancelled", "mandate");
+                continue;
+            }
             var authority = enacted ? null : PlayerAuthority.Powers(world, state, country).FirstOrDefault(a => a.Id == request.Action);
             if (!enacted && (office.Leader.Mandate != request.Mandate || authority == null ||
                 authority.Obstacle != null || authority.Authority != request.Authority))
@@ -191,7 +222,8 @@ public sealed partial class WorldEngine
                 world = Minute(world, state, request, "rejected", ballot.Reason, ballot);
                 continue;
             }
-            var enactmentDays = PlayerAuthority.EnactmentDelay(request.Action);
+            var awaitingSignature = request.Stage == "filed" && authority?.MayReturn == true;
+            var enactmentDays = awaitingSignature ? authority!.EnactmentDays : PlayerAuthority.EnactmentDelay(request.Action);
             if (!enacted && !bypass && enactmentDays > 0)
             {
                 if (request.Action == "reform" && !Ratifiable(state, country, request, out var objection))
@@ -199,9 +231,13 @@ public sealed partial class WorldEngine
                     world = Minute(world, state, request, "rejected", objection, ballot);
                     continue;
                 }
-                var resolution = request with { Stage = "enacted", Review = LimitDate(world.Date, enactmentDays) };
+                var resolution = request with
+                {
+                    Stage = awaitingSignature ? "assent" : "enacted",
+                    Review = LimitDate(world.Date, enactmentDays)
+                };
                 state = state with { Office = office with { Agenda = office.Agenda.Add(resolution) } };
-                world = Minute(world, state, request, "enacted", ballot.Reason, ballot);
+                world = Minute(world, state, request, resolution.Stage, ballot.Reason, ballot);
                 continue;
             }
             world = For(world).ImplementMotion(world, state, request, ballot);

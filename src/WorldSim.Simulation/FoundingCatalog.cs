@@ -37,7 +37,7 @@ public static class FoundingCatalog
 {
     // Do not change the tariff in an outstanding confirmation. A changed
     // policy, parent or constitutional settlement requires a new quote.
-    public const int Version = 1;
+    public const int Version = 2;
 
     public static DateOnly EffectiveOn(DateOnly confirmation)
     {

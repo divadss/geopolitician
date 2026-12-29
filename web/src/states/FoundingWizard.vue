@@ -13,6 +13,7 @@ import FlagEditor from './FlagEditor.vue'
 import StateFlag from './StateFlag.vue'
 import PolicyEditor from './PolicyEditor.vue'
 import CharterEditor from './CharterEditor.vue'
+import CharterChanges from './CharterChanges.vue'
 import CharterRecord from './CharterRecord.vue'
 
 const props = defineProps<{ world: string; initial: string; country: string; today: string; mine: Mine; paused: boolean }>()
@@ -43,7 +44,13 @@ const compare = computed(() => current.value?.forms.find(f => f.model.id === pin
 const path = computed(() => current.value?.routes.find(r => r.id === route.value))
 const noRoute = computed(() => current.value && !current.value.obstacle && current.value.routes.every(r => !!r.obstacle))
 const government = computed(() => variant.value?.model)
-const price = computed(() => (current.value?.price.credits ?? 0) + (path.value?.premium ?? 0) + (variant.value?.premium ?? 0))
+const changes = computed(() => {
+  const values = signature.value?.quote.draft.charter ?? charter.value
+  return variant.value?.articles?.filter(a => String(values?.[a.field]) === a.value) ?? []
+})
+const articles = computed(() => changes.value.reduce((sum, a) => sum + a.premium, 0))
+const price = computed(() => signature.value?.quote.credits ??
+  (current.value?.price.credits ?? 0) + (path.value?.premium ?? 0) + (variant.value?.premium ?? 0) + articles.value)
 const gap = computed(() => price.value - props.mine.credits)
 // Keep the signed calendar on the server. A date for a quoted day is
 // informative only while that same day is on screen.
@@ -313,7 +320,8 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
         </div>
         <details>
           <summary>Constitution, economy and administration</summary>
-          <CharterEditor v-model="charter" :model="government" :cities="terms.cities" :federal-partner="current.federalPartner" :currency="current.currency" />
+          <CharterEditor v-model="charter" :model="government" :articles="variant?.articles" :cities="terms.cities" :federal-partner="current.federalPartner" :currency="current.currency" />
+          <CharterChanges :articles="changes" />
           <button type="button" class="state-text" @click="resetCharter">Restore charter defaults</button>
         </details>
         <details>
@@ -343,6 +351,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <span v-for="r in risks" :key="r.label">{{ r.label }}<b :class="{ 'state-negative': r.score > 1 }">{{ r.level }}</b></span>
           </div>
           <small>Difficulty is separate from the price.</small>
+          <CharterChanges :articles="changes" />
           <details>
             <summary>Founding charter</summary>
             <CharterRecord :charter="signature.quote.draft.charter" :form="form" />
@@ -353,7 +362,8 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
           <dl class="state-facts">
             <div><dt>Region</dt><dd>{{ amount(signature.quote.basePrice) }}</dd></div>
             <div><dt>Path to independence</dt><dd>+{{ amount(signature.quote.routePrice) }}</dd></div>
-            <div><dt>Change of government</dt><dd>+{{ amount(signature.quote.charterPrice) }}</dd></div>
+            <div><dt>Change of government</dt><dd>+{{ amount(signature.quote.charterPrice - (signature.quote.articlePrice ?? 0)) }}</dd></div>
+            <div v-if="signature.quote.articlePrice"><dt>Optional articles</dt><dd>+{{ amount(signature.quote.articlePrice) }}</dd></div>
             <div><dt>Total</dt><dd><strong>{{ amount(price) }} {{ creditUnit(price) }}</strong></dd></div>
             <div><dt>Available after reservation</dt><dd>{{ amount(Math.max(0, -gap)) }}</dd></div>
           </dl>
@@ -381,7 +391,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
         <small v-if="noRoute">Base price</small>
         <small v-else-if="date">{{ dated(date) }} · {{ days(current.date, date) }} {{ 'game days' }}</small>
         <small v-else>8–38 game days</small>
-        <small v-if="step < 4 && !noRoute">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}</small>
+        <small v-if="step < 4 && !noRoute">{{ amount(current.price.credits) }} + {{ amount(path?.premium ?? 0) }} + {{ amount(variant?.premium ?? 0) }}<template v-if="articles"> + {{ amount(articles) }}</template></small>
       </div>
       <div class="state-actions">
         <button v-if="step" type="button" :disabled="busy" @click="back(step - 1)">Back</button>

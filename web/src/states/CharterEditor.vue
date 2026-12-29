@@ -2,9 +2,9 @@
 import { computed } from 'vue'
 import { localPlace } from '../observer/place-names'
 import { place } from './catalog'
-import type { Form, Charter } from './model'
+import type { Article, Form, Charter } from './model'
 
-const props = defineProps<{ model: Form; cities: string[]; federalPartner?: string | null; currency: string }>()
+const props = defineProps<{ model: Form; articles?: Article[]; cities: string[]; federalPartner?: string | null; currency: string }>()
 const charter = defineModel<Charter>({ required: true })
 const appointed = computed(() => ['personal', 'absolute', 'junta'].includes(props.model.id))
 const veto = computed(() => !appointed.value && !(props.model.crown && props.model.executive === 'Parliamentary') &&
@@ -48,6 +48,7 @@ const veto = computed(() => !appointed.value && !(props.model.crown && props.mod
       <select v-model="charter.assent">
         <option value="formal">Formal assent</option>
         <option value="return">Return a bill</option>
+        <option v-if="articles?.some(a => a.effect === 'qualified')" value="qualified">Veto with a two-thirds override</option>
         <option value="court">Constitutional review</option>
       </select>
     </label>

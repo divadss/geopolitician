@@ -6,7 +6,8 @@ namespace WorldSim.Simulation;
 public sealed record LegalAction(string Id, Power Power, string Authority, string Sponsor, int Days, string? Obstacle)
 {
     public ApprovalRule? Approval { get; init; }
-    public int EnactmentDays => PlayerAuthority.EnactmentDelay(Id);
+    public int EnactmentDays { get; init; } = PlayerAuthority.EnactmentDelay(Id);
+    public bool MayReturn { get; init; }
 }
 
 public sealed record ApprovalRule(string Body, int Members, int Required, int? UpperMembers, int? UpperRequired);
@@ -97,7 +98,14 @@ public static partial class PlayerAuthority
             }
             if (office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
             if (office.Agenda.Length >= 12) reason ??= "Nejprve vyřiďte otevřené záležitosti.";
-            list.Add(new(id, power, authority, actor, delay, reason) { Approval = approval });
+            var mayReturn = authority == "chamber" && id is "budget" or "tax" or "plan" &&
+                state.Charter.Assent is "return" or "qualified" && FoundingMarket.HoldsVeto(model);
+            list.Add(new(id, power, authority, actor, delay, reason)
+            {
+                Approval = approval,
+                MayReturn = mayReturn,
+                EnactmentDays = mayReturn ? 7 : EnactmentDelay(id)
+            });
         }
 
         if (succession)

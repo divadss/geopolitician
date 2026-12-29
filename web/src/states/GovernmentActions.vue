@@ -240,7 +240,8 @@ function submit() {
       <h3>{{ topic(action) }}</h3>
       <div class="state-row">
         <small>{{ term(law.authority) }} · {{ 'Days to review' }} {{ law.days }}</small>
-        <small v-if="law.enactmentDays && !bypass">{{ 'Days from approval to effect' }} {{ law.enactmentDays }}</small>
+        <small v-if="law.mayReturn">{{ t('Days to sign or return a bill') }} {{ law.enactmentDays }}</small>
+        <small v-else-if="law.enactmentDays && !bypass">{{ 'Days from approval to effect' }} {{ law.enactmentDays }}</small>
       </div>
       <div v-if="approval?.members" class="state-row" data-testid="approval">
         <small>{{ 'Votes required' }}</small>

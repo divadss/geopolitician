@@ -5,13 +5,14 @@ namespace WorldSim.Simulation;
 
 public sealed record RouteOffer(string Id, string Name, int Premium, int Risk, string Summary, string Requirement,
     string Effect, string? Obstacle, string? Partner);
-public sealed record CharterOffer(GovernmentForm Model, StateCharter Defaults, int Premium, double Distance, string? Obstacle);
+public sealed record CharterOffer(GovernmentForm Model, StateCharter Defaults, int Premium, double Distance, string? Obstacle,
+    ImmutableArray<CharterArticle> Articles);
 public sealed record FoundingOptions(string Parent, string Country, string Region, string RegionName, DateOnly Date,
     DateOnly Effective, string Settlement, string? Obstacle, RegionPrice Price, string Currency, double Share,
     double OutputShare, double Support, double Turnout, int Garrison, bool Capital, bool Isolated,
     string? FederalPartner, ImmutableArray<RouteOffer> Routes, ImmutableArray<CharterOffer> Forms);
 public sealed record StateQuote(StateDraft Draft, int BasePrice, int RoutePrice, int CharterPrice, int Credits,
-    DateOnly Effective, string Settlement, string Role, int Risk, string? Partner, double Compensation, int Version);
+    DateOnly Effective, string Settlement, string Role, int Risk, string? Partner, double Compensation, int Version, int ArticlePrice = 0);
 
 public sealed partial class FoundingMarket
 {
@@ -131,9 +132,10 @@ public sealed partial class FoundingMarket
         var forms = FoundingCatalog.Forms.Select(f =>
         {
             var model = f.Id == _current.Id ? _current : f;
-            return new CharterOffer(model, DefaultCharter(model), model.Premium(price.Credits, _current),
+            var defaults = DefaultCharter(model);
+            return new CharterOffer(model, defaults, model.Premium(price.Credits, _current),
                 model.Distance(_current), model.Id == "rotating" && !CanRotate() ?
-                    "Rotace koruny vyžaduje dohodu s další monarchií." : null);
+                    "Rotace koruny vyžaduje dohodu s další monarchií." : null, Articles(model, defaults));
         }).ToImmutableArray();
         var stamp = FormattableString.Invariant($"{FoundingCatalog.Version}/{_parent.Id}/{_current.Id}/{_rules.Executive}/{_rules.Head}/{_current.Crown}/{_rules.HeadPower}/{capital}/{isolated}");
         Offer = new(_parent.Id, _parent.Name, price.Id, _region.Name, world.Date, FoundingCatalog.EffectiveOn(world.Date), stamp,

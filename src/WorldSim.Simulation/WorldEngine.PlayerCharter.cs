@@ -55,7 +55,7 @@ public sealed partial class WorldEngine
             _ when rules.Crown != null => "Constitutional monarchy",
             _ => level
         };
-        var parliament = charter.Chambers > 0 && form is not ("party" or "absolute" or "personal" or "junta" or "clerics" or "councilCrown");
+        var parliament = charter.Chambers > 0 && FoundingMarket.ElectedChamber(form);
         var size = Math.Clamp((int)Math.Round(Math.Cbrt(country.Development!.Observation.Population)), 15, 500);
         var elections = !parliament ? null : new ElectionSettlement(charter.Years, charter.Years, charter.Terms,
             new("D’Hondt", size, 3, Upper: charter.Chambers == 2 ? Math.Clamp(size / 3, 5, 30) : 0));
