@@ -43,10 +43,16 @@ internal sealed class FreightAtlas
     private readonly StockCover[] _reserves;
     private readonly FreightView _global;
 
-    private readonly record struct Key(string From, string To, string Seller, string Buyer, string Traffic, string Path);
-    private sealed class Flow(ImmutableArray<string> via)
+    // A saved game can contain many separate arrays for the same path.
+    // Compare the passages directly without joining their names per cargo.
+    private readonly record struct Key(string From, string To, string Seller, string Buyer, string Traffic, ImmutableArray<string> Via)
     {
-        public readonly ImmutableArray<string> Via = via;
+        public bool Equals(Key other) => From == other.From && To == other.To && Seller == other.Seller &&
+            Buyer == other.Buyer && Traffic == other.Traffic && Via.AsSpan().SequenceEqual(other.Via.AsSpan());
+        public override int GetHashCode() => HashCode.Combine(From, To, Seller, Buyer, Traffic, Via.Length);
+    }
+    private sealed class Flow
+    {
         public double Sent, Arrived, Afloat, Held, Waiting, WaitDays, Progress, SailingDays;
         public bool Diverted;
     }
@@ -82,12 +88,12 @@ internal sealed class FreightAtlas
             _ports[terminal.Id] = new(terminal.Id, p.CountryId, terminal.Name, terminal.Longitude, terminal.Latitude,
                 p.Capacity > 0 ? p.Handled / p.Capacity : 0, p.Waiting * 10, p.WaitDays, p.CongestedMonths);
         }
-        var groups = new Dictionary<Key, Flow>();
+        var groups = new Dictionary<Key, Flow>(month.Shipments.Length);
         Flow? Route(string from, string to, string? seller, string? buyer, string traffic, ImmutableArray<string> via)
         {
             if (!_ports.TryGetValue(from, out var a) || !_ports.TryGetValue(to, out var b)) return null;
-            var key = new Key(from, to, seller ?? a.Country, buyer ?? b.Country, traffic, string.Join('/', via));
-            if (!groups.TryGetValue(key, out var row)) groups.Add(key, row = new(via));
+            var key = new Key(from, to, seller ?? a.Country, buyer ?? b.Country, traffic, via);
+            if (!groups.TryGetValue(key, out var row)) groups.Add(key, row = new());
             return row;
         }
         foreach (var s in month.Shipments)
@@ -115,7 +121,7 @@ internal sealed class FreightAtlas
         foreach (var (k, g) in groups)
         {
             if (g.Sent + g.Arrived + g.Afloat + g.Held <= 0) continue;
-            var lane = new FreightLane(k.From, k.To, k.Seller, k.Buyer, k.Traffic, g.Via,
+            var lane = new FreightLane(k.From, k.To, k.Seller, k.Buyer, k.Traffic, k.Via,
                 g.Sent, g.Arrived, g.Afloat, g.Afloat > 0 ? g.Progress / g.Afloat : 0,
                 g.Held, g.Waiting, g.WaitDays, g.Afloat > 0 ? g.SailingDays / g.Afloat : 0, g.Diverted);
             lanes.Add(lane);
@@ -218,7 +224,13 @@ internal sealed class FreightAtlas
                 .OrderByDescending(l => l.Waiting + l.Held + .1 * l.Afloat).Take(limit / 3);
             visible.AddRange(examples.Concat(problems).Concat(busy).Distinct().Take(limit));
         }
-        var ports = visible.SelectMany(l => new[] { l.From, l.To }).Distinct().Select(id => _ports[id]);
+        var seen = new HashSet<string>();
+        var ports = new List<FreightPort>();
+        foreach (var lane in visible)
+        {
+            if (seen.Add(lane.From)) ports.Add(_ports[lane.From]);
+            if (seen.Add(lane.To)) ports.Add(_ports[lane.To]);
+        }
         var border = country == null ? _border : _border.Where(b => b.Seller == country || b.Buyer == country).ToArray();
         return new(_month.Month, country, [.. totals], [.. visible], [.. ports], _month.Passages,
             _reserves, country == null ? null : _inputs.GetValueOrDefault(country),
