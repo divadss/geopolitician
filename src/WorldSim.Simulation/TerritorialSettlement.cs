@@ -212,7 +212,15 @@ internal static class TerritorialSettlement
             Countries = countries.ToImmutable(),
             Events = events.ToImmutable(),
             Security = security,
-            Constitution = world.Constitution with { Order = new([.. status.Values], movements.ToImmutable(), [.. zones.Values]) }
+            Constitution = world.Constitution with
+            {
+                Order = order with
+                {
+                    Governments = [.. status.Values],
+                    Movements = movements.ToImmutable(),
+                    Zones = [.. zones.Values]
+                }
+            }
         };
 
         void Zone(string region, string legal, string controller, double share, string stage, string? civil,

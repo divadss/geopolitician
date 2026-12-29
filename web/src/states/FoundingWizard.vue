@@ -294,6 +294,9 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
             <button type="button" class="state-text" @click="pinned = pinned ? '' : form">{{ pinned ? 'Clear comparison' : 'Pin for comparison' }}</button>
           </div>
           <h3>{{ role(government) }}</h3>
+          <p v-if="variant.defaults.structure === 'federal' && current.federalPartner">
+            {{ 'Federal partner' }} · <b>{{ place(current.federalPartner) }}</b>
+          </p>
           <p v-for="line in powersOf(government)" :key="line">{{ line }}</p>
           <small v-if="pinned && !compare">Select a second government to compare powers.</small>
           <table>
@@ -358,6 +361,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
           </template>
           <p v-else class="state-note">Choose how this government comes to power.</p>
           <dl class="state-facts">
+            <div v-if="charter?.structure === 'federal' && current.federalPartner"><dt>Federal partner</dt><dd>{{ place(current.federalPartner) }}</dd></div>
             <div><dt>Domestic garrison</dt><dd>{{ amount(current.garrison) }}</dd></div>
             <div><dt>Support for independence</dt><dd>{{ decimal(current.support) }} %</dd></div>
             <div><dt>Turnout</dt><dd>{{ decimal(current.turnout) }} %</dd></div>

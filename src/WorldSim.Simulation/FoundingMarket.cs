@@ -53,8 +53,9 @@ public sealed partial class FoundingMarket
         _rules = institutions.Government?.Charter ?? _parent.Charter!;
         var order = world.Constitution?.Order;
         var regionTitle = _scenario.History?.Territories.GetValueOrDefault(price.Id);
-        var dependent = regionTitle is { Sovereign: not null } && regionTitle.Sovereign == _parent.Id &&
-            regionTitle.Status != "Sovereign government";
+        // A province normally has a sovereign too. Only an actual dependency
+        // can end dependent administration. A federal exit is a separate case.
+        var dependent = regionTitle is { Status: "Dependent or autonomous territory" } && regionTitle.Sovereign == _parent.Id;
         var eligibility = new FoundingEligibility(_scenario, world);
         var people = eligibility.People(_region);
         var population = eligibility.Total(_parent, _country);
@@ -64,12 +65,13 @@ public sealed partial class FoundingMarket
         var isolated = price.ExternalNeighbours == 0 && price.Port is not ("ocean" or "landing");
         var atWar = security.Disputes.Any(d => (d.SideA == _parent.Id || d.SideB == _parent.Id)
             && d.WarSince != null && d.PeaceOn == null);
-        var denied = eligibility.ParentObstacle(_parent) ?? eligibility.Obstacle(_parent.Id, price.Id, people, population);
+        StatusBallot? mandate = null;
+        var denied = eligibility.ParentObstacle(_parent) ?? eligibility.Obstacle(_parent.Id, price.Id, people, population, out mandate);
 
         var local = _country.Politics?.Regions.FirstOrDefault(r => r.Id == price.Id);
         var axes = institutions.Practice.Axes;
         var movement = order?.Movements.FirstOrDefault(m => m.Region == price.Id && m.Parent == _parent.Id);
-        var vote = order?.Ballots?.FirstOrDefault(b => b.Region == price.Id && b.Stage == "Ratified" && b.Recipient == null)?.Vote;
+        var vote = mandate?.Vote;
         // A paid independence campaign supplies an organized local initiative.
         // Never overwrite a real ballot. Absent polling, model an electoral
         // mandate from representation, turnout, fiscal stakes and local strain.
@@ -100,23 +102,29 @@ public sealed partial class FoundingMarket
         var sponsor = partners.FirstOrDefault(p => p.Relations > -55 && p.Country.GovernmentSupport >= 45 &&
             security.Defense.Any(d => d.CountryId == p.Country.Id && d.ActivePersonnel >= Math.Max(1000, garrison) &&
                 d.Readiness >= 35)).Country?.Id;
-        var peace = order?.Ballots?.Any(b => b.Region == price.Id && b.PeaceSettlement && b.Stage == "Ratified") == true;
+        var peace = mandate?.PeaceSettlement == true;
         var fragmentation = institutions.Government?.Authority == RegimeState.Collapse ||
             _country.PublicAccounts is { MonthsLate: >= 2 } fiscal && fiscal.WageDelay(BudgetChapter.Administration) > .5;
         var treaty = vote != null || support >= 56 && !atWar &&
             .36 * support + .32 * axes.Competition + .16 * axes.Decentralization + .16 * (100 - _country.GovernmentSupport)
             - 50 * outputShare - (capital ? 14 : 0) >= 48;
+        bool Applies(FoundingRoute route) => route.Id switch
+        {
+            "decolonization" => dependent,
+            "federation" => !dependent && _rules.Structure == StateStructure.Federal,
+            _ => true
+        };
         string? Obstacle(string id) => id switch
         {
             "vote" when support < 55 || turnout < 50 => "Chybí podpora 55 % hlasujících nebo účast 50 %.",
             "unilateral" when support <= 50 || local?.Council == null && axes.Decentralization < 35 =>
                 "Místní správa zatím nemá většinu nebo dost pravomocí.",
             "treaty" when !treaty => "Ústřední vláda dosud nesouhlasí s rozdělením území.",
-            "federation" when _rules.Structure != StateStructure.Federal || !treaty || vote == null =>
+            "federation" when !treaty || vote == null =>
                 "Je třeba ratifikovaný odchod členské země federace.",
             "buyout" when !treaty || funds < _compensation * .2 || _compensation <= 0 =>
                 "Chybí dohoda nebo volné peníze na první splátku vyrovnání.",
-            "decolonization" when !dependent || !treaty => "Vyžaduje souhlas se vznikem státu na závislém území.",
+            "decolonization" when !treaty => "Vyžaduje souhlas se vznikem státu na závislém území.",
             "mediation" when mediation == null || !treaty => "Chybí schválená dohoda s neutrálním prostředníkem.",
             "guarantee" when sponsor == null || support < 50 => "Žádná dostupná mocnost nepřijala podmínky ochrany.",
             "peace" when !peace => "Chybí ratifikovaná mírová dohoda o nezávislosti.",
@@ -127,7 +135,7 @@ public sealed partial class FoundingMarket
                 "Ústřední moc stále funguje nebo místní úřady nevybírají daně.",
             _ => null
         };
-        var routes = FoundingCatalog.Routes.Select(r => new RouteOffer(r.Id, r.Name, r.Premium(price.Credits),
+        var routes = FoundingCatalog.Routes.Where(Applies).Select(r => new RouteOffer(r.Id, r.Name, r.Premium(price.Credits),
             Math.Clamp(r.Risk + (atWar && !r.Consensual ? 1 : 0), 0, 4), r.Summary, r.Requirement, r.Effect,
             Obstacle(r.Id), r.Id switch { "guarantee" => sponsor, "mediation" => mediation, _ => null }, r.InitialCapital, r.Seizure)).ToImmutableArray();
         var byId = routes.ToDictionary(r => r.Id, StringComparer.Ordinal);
@@ -140,13 +148,14 @@ public sealed partial class FoundingMarket
             var paths = ImmutableArray.CreateBuilder<FoundingPath>(transition.Routes.Length);
             foreach (var id in transition.Routes)
             {
-                var risk = byId[id].Risk;
+                if (!byId.TryGetValue(id, out var route)) continue;
+                var risk = route.Risk;
                 paths.Add(new(id, distance >= 55 && risk > 0 ? Math.Min(4, risk + 1) : risk));
             }
             return new CharterOffer(model, defaults, model.Premium(price.Credits, _current),
                 distance, model.Id == "rotating" && !CanRotate() ?
                     "Rotace koruny vyžaduje dohodu s další monarchií." : null, Articles(model, defaults),
-                transition.Appointment, paths.MoveToImmutable());
+                transition.Appointment, paths.DrainToImmutable());
         }).ToImmutableArray();
         var stamp = FormattableString.Invariant($"{FoundingCatalog.Version}/{_parent.Id}/{_current.Id}/{_rules.Executive}/{_rules.Head}/{_current.Crown}/{_rules.HeadPower}/{capital}/{isolated}");
         Offer = new(_parent.Id, _parent.Name, price.Id, _region.Name, world.Date, FoundingCatalog.EffectiveOn(world.Date), stamp,

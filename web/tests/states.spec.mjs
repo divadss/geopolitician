@@ -117,6 +117,7 @@ test('founding, exclusive territory, office and public recognition share a singl
     await expect(next).toBeDisabled()
     await expect(panel.getByTestId('withdrawal-rule')).toHaveCount(0)
     await expect(panel.locator('[data-route=coup], [data-locked=coup]')).toHaveCount(0)
+    await expect(panel.locator('[data-locked=decolonization], [data-locked=federation]')).toHaveCount(0)
     await expect(panel.locator('[data-route=convention]')).toBeEnabled()
     await expect(panel.locator('[data-route=civicStrike]')).toBeEnabled()
     await panel.locator('[data-route=vote]').click()

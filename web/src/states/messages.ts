@@ -38,6 +38,7 @@ const english: Record<string, string> = {
     'A religious council assumes supreme authority, elects its chair and reviews legislation.',
   'Tato událost nevede ke zvolené formě vlády. Vyberte jinou událost.':
     'This event cannot lead to the selected government. Choose another event.',
+  'Pro vybrané území není tato událost dostupná.': 'This event is unavailable for the selected territory.',
   'Neznámá forma vlády.': 'Unknown form of government.',
   'Obyvatelé předali místním úřadům žádost o zveřejnění pravidel předání správy.':
     'Residents asked the local offices to publish the rules for the handover.',
@@ -111,6 +112,7 @@ const english: Record<string, string> = {
   'Region je pod jinou správou nebo má sporný právní status.': 'This region has a different administration or a disputed legal status.',
   'V regionu probíhají boje nebo se o něj vede spor.': 'This region is contested or under attack.',
   'Právě se rozhoduje o postavení tohoto regionu.': 'The legal status of this region is under review.',
+  'V tomto regionu už bylo schváleno připojení k jiné zemi.': 'This region has already approved joining another country.',
   'Chybí podpora 55 % hlasujících nebo účast 50 %.': 'Requires 55% support with at least 50% turnout.',
   'Ústřední vláda dosud nesouhlasí s rozdělením území.': 'The central government has not agreed to the separation.',
   'Je třeba ratifikovaný odchod členské země federace.': 'Requires a ratified withdrawal from a federation.',

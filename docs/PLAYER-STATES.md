@@ -35,6 +35,8 @@ Model využívá 45 vstupů. Rozlišuje pobřeží a skutečně dostupný přís
 
 ## Cesty a pravomoci
 
+Dekolonizace je dostupná jen na závislém nebo autonomním území se souhlasem spravujícího státu. Odchod z federace vyžaduje členské území federace a ratifikované hlasování o nezávislosti. Mírová dohoda musí platit pro právě toto území a jeho současný stát. Dokud je hlasování přerušené nebo čeká na provedení schválené připojení k jiné zemi, region nelze rezervovat. U regionů, kterých se tyto možnosti netýkají, se nezobrazují ani mezi podmíněnými událostmi.
+
 Hra rozlišuje 27 událostí. Každá dostupná forma vlády má nejméně dvě místní cesty. Další závisejí na podmínkách v regionu. Nabídka, přepočet ceny i rezervace používají stejná pravidla. Už potvrzené rezervace z dřívější verze dokončí rozdělení podle původních podmínek.
 
 | Zvolená vláda | Příklady vzniku |

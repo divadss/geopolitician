@@ -82,6 +82,130 @@ public sealed partial class FoundingTests
         Assert.Equal(error.Message, rejected.Message);
     }
 
+    [Theory]
+    [InlineData("BMU")]
+    [InlineData("CYM")]
+    public void ADependencyCanNegotiateDecolonizationOnlyWhileItHasDependentStatus(string region)
+    {
+        var world = Start.Value;
+        var market = Market(world, region);
+        var draft = Prague with { Parent = market.Offer.Parent, Region = region, Route = "decolonization" };
+        var quote = market.Quote(draft, 1);
+        Assert.DoesNotContain(market.Offer.Routes, r => r.Id == "federation");
+        var history = Scenario.History!;
+        var titles = history.Territories.ToDictionary();
+        titles[region] = titles[region] with { Status = "First-level region" };
+        var revised = Scenario with { History = history with { Territories = titles } };
+        var regular = new FoundingMarket(revised, world, Prices.Value[region], []);
+        Assert.DoesNotContain(regular.Offer.Routes, r => r.Id == "decolonization");
+        Assert.All(regular.Offer.Forms, form => Assert.DoesNotContain(form.Paths, p => p.Id == "decolonization"));
+        var order = new FoundingOrder(Guid.NewGuid(), Guid.NewGuid(), quote.Draft, quote.Credits, quote.Version,
+            quote.Effective, quote.Settlement);
+        var rejected = Assert.Throws<InvalidOperationException>(() => regular.Reserve(order, "PS-NEW"));
+        Assert.Contains("území", rejected.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AProvincialTreatyDoesNotCreateDependentStatusOrAFederalMandate()
+    {
+        var province = Market(Start.Value, "ID-KI");
+        Assert.Null(province.Offer.Routes.Single(r => r.Id == "treaty").Obstacle);
+        Assert.DoesNotContain(province.Offer.Routes, r => r.Id is "federation" or "decolonization");
+        var federal = Market(Start.Value, "DE-HH");
+        Assert.NotNull(federal.Offer.Routes.Single(r => r.Id == "federation").Obstacle);
+        Assert.DoesNotContain(federal.Offer.Routes, r => r.Id == "decolonization");
+        var dependency = Market(Start.Value, "PRI");
+        Assert.NotNull(dependency.Offer.Routes.Single(r => r.Id == "decolonization").Obstacle);
+        Assert.DoesNotContain(dependency.Offer.Routes, r => r.Id == "federation");
+    }
+
+    [Theory]
+    [InlineData("CZE", "CZ-10", "SVK", "peace")]
+    [InlineData("DEU", "DE-HH", "DNK", "federation")]
+    public void AReservationCannotRewriteAnAccessionOrFreezeAnInterruptedBallot(
+        string parent, string region, string recipient, string route)
+    {
+        var world = Start.Value;
+        var date = world.Date;
+        var vote = new TerritorialVote(date, 100000, 0, 0, 45000, 25000, 0);
+        var ballot = new StatusBallot(region, parent, "Region", "local", null, date, date,
+            "Ratified", null, route == "peace", [], [], vote);
+        WorldState WithBallot(StatusBallot item) => world with
+        {
+            Constitution = new([], [], []) { Order = TerritorialOrder.Empty with { Ballots = [item] } }
+        };
+
+        var valid = WithBallot(ballot);
+        var quote = Market(valid, region).Quote(Prague with { Parent = parent, Region = region, Route = route }, 1);
+        var order = new FoundingOrder(Guid.NewGuid(), Guid.NewGuid(), quote.Draft, quote.Credits,
+            quote.Version, quote.Effective, quote.Settlement);
+        Assert.Contains(FoundingMarket.Candidates(Scenario, valid, Prices.Value), r => r.Id == region);
+        var signed = Market(valid, region).Reserve(order, "PS-NEW");
+        var founded = Until(new(Scenario), signed, quote.Effective);
+        var enacted = Assert.Single(founded.Constitution!.Order!.Ballots!.Value, b => b.Region == region);
+        Assert.Equal(ballot with { Stage = "Enacted", Changed = quote.Effective }, enacted);
+        Assert.Equal("Founded", founded.PlayerStates!.States.Single().Status);
+        foreach (var other in new[]
+        {
+            ballot with { Recipient = recipient, PeaceSettlement = false },
+            ballot with { Interrupted = date },
+            ballot with { Parent = recipient },
+            ballot with { Opened = date.AddYears(-4) },
+            ballot with { Changed = date.AddDays(1) },
+            ballot with { Vote = null },
+            ballot with { Vote = vote with { Yes = 10000, No = 5000 } },
+            ballot with { Vote = vote with { Yes = 25000, No = 45000 } }
+        })
+        {
+            var changed = TerritorialSettlement.Close(Scenario, WithBallot(other));
+            Assert.Equal(other, Assert.Single(changed.Constitution!.Order!.Ballots!.Value));
+            var market = Market(changed, region);
+            Assert.DoesNotContain(FoundingMarket.Candidates(Scenario, changed, Prices.Value), r => r.Id == region);
+            Assert.NotNull(market.Offer.Routes.Single(r => r.Id == route).Obstacle);
+            if (other.Recipient != null) Assert.Contains("připojení", market.Offer.Obstacle!, StringComparison.Ordinal);
+            Assert.Throws<InvalidOperationException>(() => market.Quote(quote.Draft with { Route = "convention" }, 1));
+            Assert.Throws<InvalidOperationException>(() => market.Reserve(order, "PS-NEW"));
+        }
+
+        var ordinary = Market(WithBallot(ballot with { PeaceSettlement = false }), region);
+        Assert.Throws<InvalidOperationException>(() => ordinary.Quote(quote.Draft with { Route = "peace" }, 1));
+        Assert.NotNull(ordinary.Quote(quote.Draft with { Route = "convention" }, 1));
+    }
+
+    [Theory]
+    [InlineData("CZE", "CZ-10")]
+    [InlineData("DEU", "DE-HH")]
+    public void InsurgentsNeedControlAndAReplacementAdministrationNeedsLocalRevenue(string parent, string region)
+    {
+        var world = February.Value;
+        var movement = new RegionalMovement("local", parent, region, "Region", .7, .8, .7, .6, .5,
+            85, .05, 50, 5, "Insurgency", null, 0, 0, 0);
+        FoundingMarket Support(RegionalMovement campaign) => Market(world with
+        {
+            Constitution = new([], [], []) { Order = TerritorialOrder.Empty with { Movements = [campaign] } }
+        }, region);
+        var uprising = Prague with { Parent = parent, Region = region, Route = "uprising", Form = "party" };
+        Assert.NotNull(Support(movement).Quote(uprising, 1));
+        Assert.Throws<InvalidOperationException>(() => Support(movement with { Control = 49 }).Quote(uprising, 1));
+        Assert.Throws<InvalidOperationException>(() => Support(movement with { Phase = "Frozen" }).Quote(uprising, 1));
+
+        var home = world.Countries.First(c => c.Id == parent);
+        var area = world.Regions.First(r => r.Id == region);
+        var crisis = home with
+        {
+            Institutions = home.Institutions! with { Government = home.Institutions.Government! with { Authority = RegimeState.Collapse } }
+        };
+        FoundingMarket Authority(CountryState government, double receipts) => Market(world with
+        {
+            Countries = world.Countries.Replace(home, government),
+            Regions = world.Regions.Replace(area, area with { Community = area.Community! with { LocalReceipts = receipts } })
+        }, region);
+        var collapse = uprising with { Route = "collapse" };
+        Assert.NotNull(Authority(crisis, 100).Quote(collapse, 1));
+        Assert.Throws<InvalidOperationException>(() => Authority(crisis, 0).Quote(collapse, 1));
+        Assert.Throws<InvalidOperationException>(() => Authority(home, 100).Quote(collapse, 1));
+    }
+
     [Fact]
     public void FoundingCheckoutRejectsAnEditedRegimeWithoutSpendingOrHoldingTheRegion()
     {

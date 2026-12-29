@@ -100,9 +100,10 @@ public sealed partial class FoundingMarket
         var form = Offer.Forms.FirstOrDefault(f => f.Model.Id == draft.Form) ??
             throw new InvalidOperationException("Neznámá forma vlády.");
         if (form.Obstacle != null) throw new InvalidOperationException(form.Obstacle);
+        var route = Offer.Routes.FirstOrDefault(r => r.Id == draft.Route) ??
+            throw new InvalidOperationException("Pro vybrané území není tato událost dostupná.");
         var path = form.Paths.FirstOrDefault(p => p.Id == draft.Route) ??
             throw new InvalidOperationException("Tato událost nevede ke zvolené formě vlády. Vyberte jinou událost.");
-        var route = Offer.Routes.First(r => r.Id == path.Id);
         if (route.Obstacle != null) throw new InvalidOperationException(route.Obstacle);
 
         var names = _scenario.Countries.SelectMany(c => new[] { c.Id, c.Name })
