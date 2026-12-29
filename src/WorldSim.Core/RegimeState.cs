@@ -77,6 +77,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public CollectivePresidency? College { get; init; }
     public CandidateReview? Vetting { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CandidateReview? Registration { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? FoundingApproval { get; init; }
     public ExecutiveCouncil? Committee { get; init; }
     public CrownState? Crown { get; init; }
@@ -102,6 +104,8 @@ public sealed record RegimeState(DateOnly Reviewed, DateOnly Since, string Level
     public int MobilizedMonths { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProvisionalTerm? TransitionTerm { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BallotAssistance? Polling { get; init; }
     public int CalmMonths { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int NegotiationMonths { get; init; }

@@ -344,6 +344,7 @@ internal static partial class RegimeCalendar
                 Legislature = null,
                 College = null,
                 Vetting = null,
+                Registration = null,
                 Programme = null,
                 PendingReform = null,
                 ReformMonths = 0,

@@ -47,7 +47,8 @@ public static class CivilSettlement
     internal static CivilBarrier? Barrier(CountryState country, RegimeState government)
     {
         if (government.RivalControl >= 65) return CivilBarrier.Territory;
-        if ((country.Society?.Administration ?? 50) < Capacity) return CivilBarrier.Administration;
+        if ((country.Society?.Administration ?? 50) < Capacity &&
+            government.Polling?.Supports(country, government) != true) return CivilBarrier.Administration;
         if (country.Politics == null || !country.Politics.Regions.Any(r => r.Eligible > 0))
             return CivilBarrier.Electorate;
         return null;

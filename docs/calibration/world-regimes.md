@@ -355,3 +355,21 @@ Dohodu musí přijmout více než polovina regionů s oprávněnými voliči. Ra
 Průzkum odděluje stáří koaliční smlouvy od souvislé doby, po kterou stejná strana vede kabinet. Po třech letech začíná růst volební nevýhoda dlouhého vládnutí. Plné váhy dosáhne po dvanácti letech. Její velikost závisí na schválení vlády, koaličních sporech, protestech a přístupu soupeřů k voličům. Používají se pouze uzavřené a právě probíhající mandáty v historii země. Obměna menšího partnera účinek nemaže, výměna vedoucí strany jej ukončí. Bez připuštěné opozice a při pozastavení civilní vlády tento volební vliv nepůsobí.
 
 Dlouhodobá převaha jediné strany zvyšuje příležitost oslabit dohled nad výkonnou mocí. Protiváhu poskytují demokratické cíle kabinetu a jeho partneři. Organizovaná opozice, spory o volební pravidla a zkušenosti s nedávnými změnami zvyšují šanci vyjednat otevření. Tyto podmínky upravují zahájení reforem. Jejich průběh, možnost veta, minimální trvání změny a hranice klasifikace se vyhodnocují samostatně.
+
+### Výměna většiny a přístup ke kandidatuře
+
+Po potvrzeném převzetí sněmovny opozicí může nová většina obnovit práva, i když strany již měly přístup na hlasovací lístky. Rozhodují skutečné hlasy, mandáty, složení kabinetu a jeho program. Výměna členů společné kandidátky tuto možnost nevytvoří. Vliv mandátu se v druhé polovině prvních 18 měsíců snižuje a zaniká i při ztrátě většiny. K uskutečnění změny je stále třeba dokončit jednotlivé kroky reformy.
+
+Pokud po sporných volbách drží jediná vládní strana většinu mandátů, může zneužít volební komisi k vyřazení soupeřů. Vyžaduje to současně podjatost komise, ovládnutí médií, oslabené soudy, svobody i soutěž. Rozhodnutí se týká konkrétních kandidátek a nadcházejících voleb. Po ztrátě podmínek komise přestane omezovat další hlasování. Vyloučené strany mohou doložit registraci i po volbách, kterých se nesměly účastnit. Nezískají tím hlasy, mandáty ani potvrzení, že v těchto volbách proběhla soutěž.
+
+### Místní pomoc při hlasování
+
+Po nejméně roce přechodné správy a šesti klidných měsících se regiony mohou dohodnout, že pomohou uspořádat hlasování. Ústřední úřady musí mít alespoň polovinu běžně vyžadované kapacity. Počítá se dostupnost okrsků, místní správa, účast a výplata mezd úředníků. K dohodě se musí přihlásit většina regionů zastupující zároveň většinu oprávněných voličů. Překročení obou hranic se ověřuje i po přesunech obyvatel a změnách kontroly nad územím.
+
+Souhlas platí nejvýše rok, po odmítnutí se další návrh může projednávat po půl roce. Ztráta bezpečného přístupu nebo obnova řádné správy pomoc ukončí. Dohoda řeší pouze organizaci hlasování. O ústavě a složení orgánů dál rozhoduje příslušný postup.
+
+### Opakovaný mandát a soudní dohled
+
+Když stejná strana vede vládu bez přerušení, po dalších volbách si zachová vliv dřívějších jmenování. Po změně vedení nebo přerušení vlády tento vliv začíná znovu od nuly.
+
+V liberální demokracii může dlouhodobá personální převaha usnadnit další soustředění moci až po dvou celých volebních obdobích. Vyžaduje potvrzenou většinu kabinetu bez veta a skutečně slabší dohled soudů oproti jejich zákonným pravomocím. Záleží také na počtu vlastních mandátů vedoucí strany. Po ztrátě většiny nebo obnově soudního dohledu tato výhoda zmizí. K samotné změně režimu je stále potřeba prosadit změny institucí.

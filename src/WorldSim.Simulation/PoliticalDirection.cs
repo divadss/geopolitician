@@ -130,7 +130,11 @@ internal static class PoliticalDirection
                 oversight.Actual.Regions * oversight.Trust.Regions) / 2600);
             pressure *= 1 - .30 * resistanceToCapture;
         }
-        var appointments = Move(change ? 0 : old!.Appointments, power, .025 + .065 * pressure);
+        // A renewed mandate restarts the legislative calendar. People
+        // appointed under an uninterrupted governing party remain in post.
+        var retained = old != null && old.Party == lead.Id &&
+            (!change || Incumbency.Months(c, lead.Id, date) > 0) ? old.Appointments : 0;
+        var appointments = Move(retained, power, .025 + .065 * pressure);
         var inherited = old?.Capture ?? 0;
         var recovery = Unit((intent.Democracy - .49) / .35) * power * Unit(inherited * 8);
         var capture = Unit(inherited + (1 - inherited) * pressure * (.025 + .032 * appointments) - recovery * .042);

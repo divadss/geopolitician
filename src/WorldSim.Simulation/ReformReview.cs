@@ -67,7 +67,8 @@ internal static class ReformReview
         var minority = 0;
         foreach (var party in politics.Parties)
         {
-            if (party.Id == sponsor || house.Cabinet?.Contains(party.Id) == true ||
+            if (ElectionField.Alliance(g.Charter, party.Id) == ElectionField.Alliance(g.Charter, sponsor) ||
+                InstitutionalPressure.InBloc(g, house.Cabinet, party.Id) ||
                 !party.Admitted || party.Id == politics.System.Act?.ReservedParty ||
                 !house.Seats.TryGetValue(party.Id, out var seats) || seats <= 0 ||
                 !ElectionField.Permitted(g, g.Charter, party.Id, on, out _) ||
@@ -97,9 +98,10 @@ internal static class ReformReview
     {
         if (g.Suspended || g.Military || g.PendingReform is not { Sponsor: { } sponsor } changes ||
             c.Politics?.Direction is not { Power: >= .35 } cabinet || cabinet.Term != c.GovernmentTerm ||
-            cabinet.Party == sponsor || InstitutionalReview.Cabinet(c, g) != cabinet.Party ||
+            ElectionField.Alliance(g.Charter, cabinet.Party) == ElectionField.Alliance(g.Charter, sponsor) ||
+            InstitutionalReview.Cabinet(c, g) != cabinet.Party ||
             c.Assembly is not { Caretaker: false, Constituent: false, Provisional: false, Pending: null } chamber ||
-            chamber.Cabinet?.Contains(sponsor) == true) return false;
+            InstitutionalPressure.InBloc(g, chamber.Cabinet, sponsor)) return false;
         // A reshuffle or a new partner with a compatible mandate is not a veto.
         return changes.Opening ? cabinet.Pressure > .08 :
             cabinet.Intent.Democracy > .55 && cabinet.Pressure == 0;

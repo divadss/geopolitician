@@ -630,6 +630,7 @@ internal static partial class RegimeCalendar
                 Committee = null,
                 College = null,
                 Vetting = null,
+                Registration = null,
                 Indirect = null,
                 Legislature = null,
                 SecurityLoyalty = junta ? 69 : 48,
@@ -641,6 +642,7 @@ internal static partial class RegimeCalendar
                 RivalControl = vacant ? g.RivalControl : g.Rival == null ? 0 : Math.Min(42, 100 - g.RivalControl),
                 Recognition = exile || g.Exile != null ? 100 - g.Recognition : 0,
                 TransitionTerm = null,
+                Polling = null,
                 CalmMonths = 0,
                 NegotiationMonths = 0,
                 Protest = g.Protest * .55,
@@ -718,9 +720,11 @@ internal static partial class RegimeCalendar
                 Elections = firstMandate ? settlement with { FoundingCharter = date } : settlement,
                 Petition = null,
                 TransitionTerm = null,
+                Polling = null,
                 Committee = null,
                 College = null,
                 Vetting = null,
+                Registration = null,
                 Presidency = null,
                 Indirect = null,
                 Legislature = null,
@@ -1016,6 +1020,7 @@ internal static partial class RegimeCalendar
                 CalmMonths = Quiet && !contested ? g.CalmMonths + 1 : 0,
                 NegotiationMonths = access ? Math.Min(CivilSettlement.AccessMonths, g.NegotiationMonths + 1) : 0
             };
+            if (g.Polling != null || g.Authority == Interim && g.EmergencyMonths >= 12) PollingAccess();
             if (g.Authority == Collapse)
             {
                 RebuildAdministration();
@@ -1217,7 +1222,13 @@ internal static partial class RegimeCalendar
                     open *= Math.Clamp(1 + .65 * committee.Agenda - .0025 * committee.Concentration, .28, 1.65);
                     erosion *= Math.Clamp(1 - .45 * committee.Agenda, .55, 1.45);
                 }
-                if (openingRate == 0 || Axes.Competition >= 95) open = 0;
+                // A new majority can restore courts and freedoms even
+                // where candidates already have full access to the ballot.
+                var renewal = InstitutionalPressure.ReformMandate(country, g, date);
+                open += parameters.ReformRisk * .032 * renewal;
+                erosion *= 1 - .75 * renewal;
+                if (openingRate == 0 ||
+                    Axes is { Competition: >= 95, CivilLiberties: >= 95, ExecutiveChecks: >= 95 }) open = 0;
                 if (erosionRate == 0) erosion = 0;
                 var roll = Draw("constitutional programme");
                 if (roll < open)

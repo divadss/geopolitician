@@ -337,7 +337,7 @@ internal static class ExecutiveCalendar
             var government = state.Institutions?.Government;
             if (government?.UnlimitedTerms == true)
                 rules = rules with { MaximumTerms = int.MaxValue, LifetimeLimit = false };
-            var review = (government?.Charter ?? definition.Charter)?.Procedure.GuardianReview == true ? government?.Vetting : null;
+            var review = ElectionField.Review(government, government?.Charter ?? definition.Charter);
             var holder = cycle.Officeholder;
             var governing = PowerSharing.Alliance(government?.Charter ?? definition.Charter,
                 holder.PartyId != null && state.Assembly?.OpeningExecutive?.Ticket == holder.PartyId

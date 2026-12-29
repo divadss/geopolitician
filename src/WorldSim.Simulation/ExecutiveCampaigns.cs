@@ -10,7 +10,8 @@ internal static class ExecutiveCampaigns
     {
         if (state.Politics is not { } life || life.Parties.Any(p => p.Admitted) ||
             state.Institutions?.Government is { } g &&
-            (g.SuppressedParty != null || g.Suspended || g.Charter?.Procedure.GuardianReview == true)) return false;
+            (g.SuppressedParty != null || g.Suspended || g.Charter?.Procedure.GuardianReview == true ||
+                ElectionField.Review(g, g.Charter) != null)) return false;
         return state.Assembly is { } house && PoliticalBallots.Occupied(house) > 0 &&
             house.Seats.All(s => s.Value == 0 || AssemblyState.Vacant(s.Key) ||
                 country.Assembly?.Parties.GetValueOrDefault(s.Key)?.Unaffiliated == true);
@@ -66,7 +67,7 @@ internal static class ExecutiveCampaigns
         var cycle = c.ExecutiveCycle!;
         var holder = cycle.Officeholder;
         var order = c.Institutions?.Government;
-        var guardian = (order?.Charter ?? country.Charter)?.Procedure.GuardianReview == true ? order?.Vetting : null;
+        var guardian = ElectionField.Review(order, order?.Charter ?? country.Charter);
         var seats = c.Assembly;
         var recent = c.Politics == null ? EarlyReturns(seats, survey, poll) : null;
         var size = seats == null || c.Politics != null || recent != null ? 0 : PoliticalBallots.Occupied(seats);

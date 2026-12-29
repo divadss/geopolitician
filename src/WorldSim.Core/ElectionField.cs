@@ -23,10 +23,19 @@ public static class ElectionField
         return true;
     }
 
+    internal static CandidateReview? Review(RegimeState? order, ConstitutionalRules? law)
+    {
+        if (order?.Vetting is not { } review || order.Suspended) return null;
+        if (review.CommissionParty != null)
+            return order.ElectoralBias >= 8 && order.SuppressedParty != review.CommissionParty &&
+                law?.Procedure.GuardianReview == false ? review : null;
+        return law?.Procedure.GuardianReview == true ? review : null;
+    }
+
     internal static bool Permitted(RegimeState? order, ConstitutionalRules? law, string ticket, DateOnly on,
         out string? list)
     {
-        var review = order?.Vetting is { } vetting && law?.Procedure.GuardianReview == true ? vetting : null;
+        var review = Review(order, law);
         list = Alliance(law, ticket);
         return (order?.SuppressedParty is not { } blocked || blocked != ticket && blocked != list) &&
             review?.Bars(ticket, on) != true && (ticket == list || review?.Bars(list, on) != true);
@@ -57,6 +66,9 @@ public static class ElectionField
             state.NextElection == DateOnly.MaxValue || state.NextElection < on ||
             state.Politics?.System.Act?.ReservedParty == party || party is "civic-bloc" or "civic-forum" ||
             !Permitted(order, order.Charter, party, on, out _)) return false;
+        // A temporary refusal to certify candidates cannot also cancel
+        // their list's standing for the following election.
+        if (order.Registration?.Bars(party, chamber.Election) == true) return true;
         // Opening chambers may only have a seat count. Where votes are
         // recorded, they also protect parties without any surviving seats.
         return chamber.Ballots is { Count: > 0 } ballots
@@ -69,7 +81,7 @@ public static class ElectionField
         DateOnly on)
     {
         var law = order?.Charter ?? charter;
-        if (order?.SuppressedParty == null && (order?.Vetting == null || law?.Procedure.GuardianReview != true))
+        if (order?.SuppressedParty == null && Review(order, law) == null)
             return life;
         System.Collections.Immutable.ImmutableArray<PoliticalParty>.Builder? changes = null;
         for (var i = 0; i < life.Parties.Length; i++)

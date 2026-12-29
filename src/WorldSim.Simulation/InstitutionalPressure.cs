@@ -7,6 +7,103 @@ internal readonly record struct InstitutionalPressure(double Opening, double Con
 {
     private static double Unit(double x) => Math.Clamp(x, 0, 1);
 
+    // A mandate to reverse restrictions requires an election that actually
+    // displaced the incumbent, not a reshuffle inside the same joint list.
+    // Its effect ends with the government or the early part of its term.
+    internal static double ReformMandate(CountryState country, RegimeState g, DateOnly on)
+    {
+        if (g.Suspended || g.Military || g.Level == Liberal ||
+            country.Politics is not
+            {
+                Direction: { Pressure: 0, Power: > 0, Intent.Democracy: > .55 } cabinet,
+                PartiesDetail.Cabinets: { Count: >= 2 } cabinets
+            } life ||
+            cabinet.Term != country.GovernmentTerm || cabinet.Since > on ||
+            country.Assembly is not
+            {
+                Caretaker: false, Constituent: false, Provisional: false, Pending: null,
+                Ballots.Count: > 0, Cabinet.Count: > 0
+            } house ||
+            house.Election > cabinet.Since || house.Election > on || on >= house.Election.AddMonths(18) ||
+            house.Cabinet[0] != cabinet.Party || InstitutionalReview.Cabinet(country, g) != cabinet.Party ||
+            !RegimeCalendar.ContestedMandate(country, g, on)) return 0;
+
+        var prior = cabinets.Count - 1;
+        while (prior >= 0 && cabinets[prior].Since >= house.Election)
+        {
+            // A caretaker has no partisan mandate. An intervening elected
+            // cabinet, even a short one, has already used this opportunity.
+            if (cabinets[prior].Since > on ||
+                cabinets[prior].Parties is { Count: > 0 } members && members[0] != cabinet.Party) return 0;
+            prior--;
+        }
+        if (prior < 0 || prior == cabinets.Count - 1 || cabinets[prior].Parties is not { Count: > 0 } outgoing ||
+            InBloc(g, outgoing, cabinet.Party) || InBloc(g, house.Cabinet, outgoing[0])) return 0;
+
+        var seats = 0;
+        var elected = false;
+        foreach (var party in life.Parties)
+        {
+            if (!party.Admitted || party.Id == life.System.Act?.ReservedParty ||
+                !house.Seats.TryGetValue(party.Id, out var held) || held <= 0 ||
+                !house.Cabinet.Contains(party.Id) ||
+                !ElectionField.Permitted(g, g.Charter, party.Id, on, out _) ||
+                !ElectionField.ReceivedVotes(house.Ballots, party.Id)) continue;
+            seats += held;
+            elected |= party.Id == cabinet.Party;
+        }
+        if (!elected || seats < house.Majority()) return 0;
+        var age = 12 * (on.Year - house.Election.Year) + on.Month - house.Election.Month;
+        return Unit((cabinet.Intent.Democracy - .55) * 4) * Unit(cabinet.Power) * Unit((18 - age) / 9d);
+    }
+
+    internal static bool InBloc(RegimeState g, IReadOnlyList<string>? members, string party)
+    {
+        if (members == null) return false;
+        var ticket = ElectionField.Alliance(g.Charter, party);
+        for (var i = 0; i < members.Count; i++)
+            if (ElectionField.Alliance(g.Charter, members[i]) == ticket) return true;
+        return false;
+    }
+
+    // A long spell in power alone says little about checks on the
+    // executive. Repeated appointments confer leverage only when the
+    // cabinet can pass legislation and the courts already exercise
+    // less of the authority granted to them.
+    internal static double AppointmentLeverage(CountryState country, RegimeState g, string? leader, int months)
+    {
+        if (leader == null || g.Suspended || g.Military ||
+            g.Influence is not
+            {
+                Relationship: ExecutiveRelationship.Unified or ExecutiveRelationship.Coalition,
+                Legal.Courts: > 0
+            } offices || offices.CabinetParty != leader ||
+            country.Politics?.Direction is not { Veto: false, Appointments: > 0 } cabinet ||
+            cabinet.Party != leader || cabinet.Term != country.GovernmentTerm ||
+            country.Assembly is not
+            {
+                Caretaker: false, Provisional: false, Constituent: false,
+                Pending: null, Cabinet: { Count: > 0 } partners
+            } house ||
+            !house.Seats.TryGetValue(leader, out var own) || own <= 0) return 0;
+        var years = country.ElectionCycle?.TermYears ?? g.Elections?.TermYears ?? 0;
+        if (years <= 0 || months <= 24 * years) return 0;
+        var seats = 0;
+        var inOffice = false;
+        foreach (var party in partners)
+        {
+            inOffice |= party == leader;
+            seats += house.Seats.GetValueOrDefault(party);
+        }
+        var majority = house.Majority();
+        if (!inOffice || majority <= 0 || seats < majority) return 0;
+
+        var tenure = Unit((months - 24 * years) / (30d * years));
+        var staffing = Unit(cabinet.Appointments / .65);
+        var shortfall = Unit(3 * (1 - offices.Actual.Courts / offices.Legal.Courts));
+        return tenure * staffing * shortfall * Unit((double)own / majority);
+    }
+
     // Relative opportunities to begin a programme. They change neither
     // the classification nor the ability to enact or reverse the measures.
     internal static InstitutionalPressure Assess(CountryState country, RegimeState g, PowerBalance power,
@@ -19,7 +116,8 @@ internal readonly record struct InstitutionalPressure(double Opening, double Con
         var dispute = Unit(g.ElectoralBias / 14);
         var organization = Unit((g.Organization + power.ReformPressure - 35) / 40);
         var backlash = Unit((contested - .83) / .64);
-        var tenure = Unit((Incumbency.Months(country, leader?.Id, on) - 48) / 120d);
+        var months = Incumbency.Months(country, leader?.Id, on);
+        var tenure = Unit((months - 48) / 120d);
         var dominance = Unit(((leader?.Support ?? 0) - 28) / 42);
         // Legal opposition can survive an institutional setback. The
         // capacity to mobilise over captured rules is not the same as
@@ -43,7 +141,7 @@ internal readonly record struct InstitutionalPressure(double Opening, double Con
         var leverage = tenure * (.50 + .45 * dominance + .45 * (agenda?.Power ?? 0));
         var erosion = 1 - .46 * restraint + .36 * crisis + (g.Level switch
         {
-            Liberal => 1.6 * leverage,
+            Liberal => .72 * leverage + 10 * AppointmentLeverage(country, g, leader?.Id, months),
             Electoral => .88 * leverage + .26 * backlash * dispute,
             _ => 0
         });

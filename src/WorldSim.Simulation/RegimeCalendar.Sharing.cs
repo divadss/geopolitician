@@ -32,25 +32,37 @@ internal static partial class RegimeCalendar
                 }
             }
 
-            // Review a single slate before a contest. A later year, a new
-            // election and a repeal must not inherit a permanent blacklist.
-            if (g.Suspended || charter?.Procedure.GuardianReview != true)
+            // Preserve registration across a temporary exclusion, but only
+            // for the ballot to which the decision actually applied.
+            if (g.Vetting != null || g.Registration != null)
+            {
+                var standing = ElectionCommission.Standing(result, g);
+                if (standing != g.Registration) g = g with { Registration = standing };
+            }
+            if (g.Suspended || charter == null)
             {
                 if (g.Vetting != null) g = g with { Vetting = null };
                 return;
             }
-            var expiry = g.Vetting?.Expires;
-            if (expiry > date) return;
+            var guardian = charter.Procedure.GuardianReview;
             var legislative = result.NextElection;
             var presidential = result.ExecutiveCycle?.NextElection ?? g.Presidency?.Next ?? DateOnly.MaxValue;
             var election = legislative < presidential ? legislative : presidential;
-            if (election < date || election > date.AddMonths(3))
+            var upcoming = election >= date && election <= date.AddMonths(guardian ? 3 : 1);
+            var prior = g.Vetting;
+            if (!guardian && !upcoming && prior == null) return;
+            var sponsor = guardian ? null : ElectionCommission.Sponsor(result, g, Axes, date);
+            if (prior != null && prior.Expires > date && prior.CommissionParty == sponsor &&
+                (guardian || sponsor != null)) return;
+            if (!upcoming || !guardian && sponsor == null)
             {
-                if (g.Vetting != null) g = g with { Vetting = null };
+                if (prior != null) g = g with { Vetting = null };
                 return;
             }
             var life = result.Politics!;
-            var review = PowerSharing.Screen(life.Parties, date, election, Axes, life.Power, Draw);
+            var review = sponsor == null
+                ? PowerSharing.Screen(life.Parties, date, election, Axes, life.Power, Draw)
+                : ElectionCommission.Screen(life, g, sponsor, date, election, Draw);
             g = g with { Vetting = review };
             if (review.Excluded.IsEmpty) return;
             var parties = life.Parties.ToBuilder();
@@ -69,7 +81,8 @@ internal static partial class RegimeCalendar
                         parties[i] = parties[i] with { Official = 100 * parties[i].Official / total };
             result = result with { Politics = life with { Parties = parties.ToImmutable() } };
             g = g with { Protest = Clamp(g.Protest + 2.5 * review.Excluded.Length / Math.Max(1, parties.Count)) };
-            Record("Candidates excluded by constitutional council", "candidate_review");
+            Record(sponsor == null ? "Candidates excluded by constitutional council" :
+                "Electoral commission rejected opposition lists", "candidate_review");
         }
     }
 }

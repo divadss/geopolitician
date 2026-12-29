@@ -59,6 +59,9 @@ public sealed record CivicRules(int? Petition = null, int? Initiative = null, in
 
 public sealed record CandidateReview(DateOnly On, DateOnly Expires, ImmutableArray<string> Excluded)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? CommissionParty { get; init; }
+
     public bool Bars(string? list, DateOnly date) => On <= date && date < Expires &&
         list != null && !Excluded.IsDefaultOrEmpty && Excluded.Contains(list);
 }
