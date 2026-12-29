@@ -9,8 +9,11 @@ namespace WorldSim.Server;
 internal sealed record FreightView(DateOnly Month, string? Country, FreightTotals[] Totals, FreightLane[] Lanes,
     FreightPort[] Ports, ImmutableArray<PassageReport> Passages, StockCover[] Reserves, InputStocks? Inputs,
     BorderTrade Direct, Dictionary<string, FreightTotals[]> Through, Dictionary<string, PipelineView> Pipelines);
-internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries);
-internal sealed record BorderDelivery(string Seller, string Buyer, double ValueUsd);
+internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BorderValues? Local);
+internal sealed record BorderValues(double Imports, double Exports, double Transit);
+internal sealed record BorderDelivery(string Seller, string Buyer, double ValueUsd,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Via = null);
 internal sealed record FreightPort(string Id, string Country, string Name, double Longitude, double Latitude,
     double Load, double WaitingUsd, double WaitDays, int CongestedMonths,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Closed,
@@ -160,8 +163,8 @@ internal sealed class FreightAtlas
     }
 
     // Contracts are settled at the loading price before tariff concessions.
-    // Subtract the port leg once. The rest of a neighbouring partner's
-    // deliveries includes inland waterways. No particular road is assumed.
+    // A transit booking already excludes sea freight. For neighbours
+    // subtract the port leg once and include any inland waterways.
     private BorderDelivery[] DirectTrade(Scenario scenario, WorldState world, List<FreightLane> lanes)
     {
         if (_month.Afloat == null) return [];
@@ -172,25 +175,27 @@ internal sealed class FreightAtlas
             adjacent.Add((from, to));
             adjacent.Add((to, from));
         }
-        var values = new Dictionary<(string Seller, string Buyer), double>();
+        var values = new Dictionary<(string Seller, string Buyer, string? Via), double>();
         foreach (var buyer in world.Countries)
         {
             if (buyer.EconomyReport is not { } economy || economy.Month != _month.Month) continue;
             foreach (var order in economy.Suppliers)
             {
-                var key = (order.Supplier, buyer.Id);
-                if (!adjacent.Contains(key)) continue;
-                values[key] = values.GetValueOrDefault(key) + order.DeliveredUsd + order.ExportDiscountUsd;
+                var transit = order.InlandTransit;
+                if (transit == null && !adjacent.Contains((order.Supplier, buyer.Id))) continue;
+                var key = (order.Supplier, buyer.Id, transit?.Via);
+                values[key] = values.GetValueOrDefault(key) +
+                    (transit?.ValueUsd ?? (order.DeliveredUsd + order.ExportDiscountUsd));
             }
         }
         foreach (var lane in lanes)
         {
-            var key = (lane.Seller, lane.Buyer);
+            var key = (lane.Seller, lane.Buyer, (string?)null);
             if (lane.Traffic == "industry" && lane.Sent > 0 && values.TryGetValue(key, out var value))
                 values[key] = value - lane.Sent;
         }
         return [.. values.Where(p => p.Value > 1e-8).OrderByDescending(p => p.Value)
-            .Select(p => new BorderDelivery(p.Key.Seller, p.Key.Buyer, p.Value))];
+            .Select(p => new BorderDelivery(p.Key.Seller, p.Key.Buyer, p.Value, p.Key.Via))];
     }
 
     private FreightView Select(string? country, List<FreightLane> lanes)
@@ -255,10 +260,15 @@ internal sealed class FreightAtlas
             ports.Add(port);
             if (++added == 24 && country == null) break;
         }
-        var border = country == null ? _border : _border.Where(b => b.Seller == country || b.Buyer == country).ToArray();
+        var border = country == null ? _border : _border
+            .Where(b => b.Seller == country || b.Buyer == country || b.Via == country).ToArray();
+        var local = country == null ? null : new BorderValues(
+            border.Where(b => b.Buyer == country).Sum(b => b.ValueUsd),
+            border.Where(b => b.Seller == country).Sum(b => b.ValueUsd),
+            border.Where(b => b.Via == country).Sum(b => b.ValueUsd));
         return new(_month.Month, country, [.. totals], [.. visible], [.. ports], _month.Passages,
             _reserves, country == null ? null : _inputs.GetValueOrDefault(country),
-            new(border.Length, border.Sum(b => b.ValueUsd), [.. border.Take(limit)]),
+            new(border.Length, border.Sum(b => b.ValueUsd), [.. border.Take(limit)], local),
             through.ToDictionary(e => e.Key, e => e.Value.ToArray()), _pipelines.Select(country, limit));
     }
 

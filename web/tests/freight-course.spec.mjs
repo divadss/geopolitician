@@ -58,6 +58,17 @@ test('pipelines merge only shared directions and highlight just the busy section
   expect(separate.filter(p => p.busy)).toHaveLength(1)
 })
 
+test('overland industry flows retain their transit country and booked value', () => {
+  const deliveries = [
+    { seller: 'A', buyer: 'C', via: 'B', valueUsd: 12 },
+    { seller: 'A', buyer: 'C', via: 'D', valueUsd: 8 },
+    { seller: 'B', buyer: 'C', valueUsd: 2 },
+  ]
+  const rows = neighbors({ direct: { deliveries } })
+  expect(rows.map(l => [l.via, l.sent, l.arrived])).toEqual([[['B'], 12, 12], [['D'], 8, 8], [[], 2, 2]])
+  expect(new Set(rows.map(laneId)).size).toBe(3)
+})
+
 test('opposing inland deliveries stay separable and their endpoints do not move', () => {
   const a = [10, 52], b = [15, 52]
   const outgoing = borderLink(a, b), incoming = borderLink(b, a)

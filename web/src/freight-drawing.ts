@@ -137,7 +137,8 @@ export function drawFreight(view: MapLibreMap, lanes: DisplayLane[], courses: Ma
       kind: lane.direct ? 'land' : blocked ? 'held' : 'route' }
     data.features.push({ type: 'Feature', properties, geometry: { type: 'MultiLineString', coordinates: part } })
     if (lane.direct && active) {
-      for (const p of [path[0]!, path.at(-1)!]) {
+      for (const p of [path[0], ...lane.via.map(anchor), path.at(-1)]) {
+        if (!p) continue
         data.features.push({ type: 'Feature', properties: {
           id, kind: 'ports', color, radius: 5.5, opacity: 1,
         }, geometry: { type: 'Point', coordinates: p } })

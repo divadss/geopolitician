@@ -36,8 +36,8 @@ export function neighbors(report: FreightView, mode: FreightFilter = 'direct'): 
     traffic: mode === 'oilLine' ? 'oil' : 'lng', direct: true, pipe,
     sent: pipe.valueUsd, arrived: pipe.valueUsd, afloat: 0,
   }))
-  return report.direct.deliveries.map(({ seller, buyer, valueUsd }) => ({
-    from: seller, to: buyer, seller, buyer, via: [], traffic: 'industry', direct: true,
+  return report.direct.deliveries.map(({ seller, buyer, valueUsd, via }) => ({
+    from: seller, to: buyer, seller, buyer, via: via ? [via] : [], traffic: 'industry', direct: true,
     sent: valueUsd, arrived: valueUsd, afloat: 0,
   }))
 }
