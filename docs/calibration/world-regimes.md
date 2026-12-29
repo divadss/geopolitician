@@ -231,6 +231,22 @@ U nových souborů přidává `--recurrence` řádek `paired` pro každé semeno
 
 Část `interventionYear` ukládá za každý stát dvanáctibitovou masku měsíců, ve kterých proběhlo pozorování vlády. Nejméně významný bit patří lednu. Čítače pokusů a převzetí moci jsou za daný rok. Skript ověřuje, že se po započtení všech zemí shodují v každém roce s kumulativními hodnotami. Starší soubory bez měsíční evidence srovnání `paired` neposkytují.
 
+### Kolik změn připadá na roky bez pokusu o převrat
+
+Kombinace `--periods --recurrence` přidá pro každé semeno řádky `intervention`. Stejně jako u `period` patří změna mezi dvěma prosinci k roku druhého prosince. Výchozí rok 2000 nemá ve hře předchozí prosinec. Roční počty proto pokrývají období 2001–2025. Pro historické výsledky a pro hru platí stejné pozorované měsíce, každá strana má ale své vlastní události a výchozí režim.
+
+Každý stát v daném roce patří právě do jedné skupiny. Při neúplném pozorování má přednost `partial`. U úplného roku znamená `transfer` aspoň jedno převzetí moci, `failed` pouze neúspěšné pokusy a `none` žádný zaznamenaný pokus. Více zásahů zvyšuje počet událostí, ale příslušná změna kategorie se započítá jen jednou. Prázdné skupiny mají nulové počty i při průměrování přes více semen. Souběh ve stejném roce sám o sobě nedokazuje příčinu ani pořadí událostí.
+
+Na výchozí revizi `0e4fc17` bylo v letech 2021–2025 ve společném panelu 850 dvojic stát–rok. Následující hodnoty používají aritmetický průměr pěti běhů se semeny 2000, 2001, 42, 2026 a 2025.
+
+| Pokus v daném roce | Historické dvojice | Dvojice ve hře | Historické změny | Změny ve hře |
+| --- | ---: | ---: | ---: | ---: |
+| Žádný | 833 | 835,6 | 59 | 28,8 |
+| Jen neúspěšný | 6 | 6,8 | 1 | 0,2 |
+| Převzetí moci | 11 | 7,6 | 7 | 1,8 |
+
+Největší rozdíl je tedy v běžném politickém vývoji. Bez pokusu o převrat se režim v historii otevřel ve 24 případech, ve hře v průměru v 9,8. V těchto letech je potřeba sledovat i skutečnou soutěž ve volbách, funkčnost soudů a provádění ústavních změn.
+
 ### Bezpečnostní složky a nestandardní převzetí moci
 
 Definice [Powella a Thyna](https://www.uky.edu/~clthyn2/powell-thyne-JPR-2010.pdf) zahrnuje i pokus jiných složek státního aparátu o odstranění nejvyššího představitele. Důležitý je cíl převzít výkonnou moc. Stávka policie, běžné nástupnictví, potlačení protestu ani vzpoura proti vlastnímu veliteli samy nestačí.

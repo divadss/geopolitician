@@ -165,6 +165,54 @@ class RegimeAudit(unittest.TestCase):
             "interventions": {"months": {"none": 3}, "attempts": {"none": 2}, "transfers": {"none": 1}},
             "exposures": {"total": 3}}}
 
+    def test_intervention_periods_count_multiple_events_once_and_do_not_infer_a_transfer_from_a_change(self):
+        periods = audit.defaultdict(audit.Counter)
+        audit.intervention_period(periods, "model", 2005, 2, 0, 4095, 3, 2)
+        audit.intervention_period(periods, "model", 2005, 0, 0, 4095, 1, 1)
+        audit.intervention_period(periods, "model", 2006, 0, 1, 4095, 0, 0)
+        audit.intervention_period(periods, "model", 2006, 1, 2, 4095, 1, 0)
+        first = periods[2001, "model", "transfer"]
+        self.assertEqual((first["countryYears"], first["months"], first["attempts"], first["transfers"]),
+                         (2, 24, 4, 3))
+        self.assertEqual((first["changes"], first["closures"], first["toClosed"], first["autocratizations"]),
+                         (1, 1, 1, 1))
+        self.assertEqual(periods[2006, "model", "none"]["fromClosed"], 1)
+        later = periods[2006, "model", "failed"]
+        self.assertEqual((later["openings"], later["democratizations"], later["transfers"]), (1, 1, 0))
+
+    def test_joint_panel_uses_separate_outcomes_and_previous_decembers(self):
+        first = self.interventions()
+        last = self.interventions()
+        last["year"] = 2001
+        last["levels"] = {"X": 0}
+        report = last["institutions"]
+        report["interventionYear"] = {"year": 2001, "months": {"X": 4095, "Y": 256},
+                                      "attempts": {"X": 2, "Y": 1}, "transfers": {"Y": 1}}
+        report["interventions"] = {"months": {"none": 16}, "attempts": {"none": 5}, "transfers": {"none": 2}}
+        report["exposures"]["total"] = 16
+        periods = audit.defaultdict(audit.Counter)
+        audit.paired_interventions([first, last], {"X"}, {"X": {24012: [True, False]}},
+                                   observed={"X": {2000: 0, 2001: 1}}, breakdown=periods)
+        self.assertEqual(set(periods), {(2001, "model", "failed"), (2001, "reference", "transfer")})
+        self.assertEqual(periods[2001, "model", "failed"]["toClosed"], 1)
+        actual = periods[2001, "reference", "transfer"]
+        self.assertEqual((actual["attempts"], actual["transfers"], actual["fromClosed"]), (2, 1, 1))
+
+    def test_partial_exposure_never_appears_as_a_full_year_without_an_attempt(self):
+        first, last = self.interventions(), self.interventions()
+        last["year"] = last["institutions"]["interventionYear"]["year"] = 2001
+        last["institutions"]["interventions"] = {"months": {"none": 6}, "attempts": {"none": 4},
+                                                  "transfers": {"none": 2}}
+        last["institutions"]["exposures"]["total"] = 6
+        periods = audit.defaultdict(audit.Counter)
+        audit.paired_interventions([first, last], {"X"}, {"X": {24012: [True], 24013: [False]}},
+                                   observed={"X": {2000: 1, 2001: 1}}, breakdown=periods)
+        self.assertEqual(set(periods), {(2001, "reference", "partial"), (2001, "model", "partial")})
+        actual = periods[2001, "reference", "partial"]
+        self.assertEqual((actual["months"], actual["attempts"], actual["transfers"]), (2, 1, 0))
+        with self.assertRaisesRegex(ValueError, "Missing comparison interval"):
+            audit.paired_interventions([last], {"X"}, {}, observed={}, breakdown=periods)
+
     def test_paired_events_exclude_partial_years_and_unmatched_countries_only_where_unobserved(self):
         observed = {"X": {24000: [True], 24001: [False, True], 24005: [True], 24011: [False], 24313: [False]},
                     "Y": {24008: [True]}}

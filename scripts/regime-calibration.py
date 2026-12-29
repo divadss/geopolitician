@@ -189,11 +189,33 @@ def check_origins(report, total, successful):
     return [(actor, attempts[actor], transfers[actor]) for actor in actors]
 
 
-def paired_interventions(series, panel, records):
+INTERVENTION_FIELDS = ("countryYears", "months", "attempts", "transfers", "changes", "openings",
+                       "closures", "toClosed", "fromClosed", "democratizations", "autocratizations")
+
+
+def intervention_period(counts, sample, year, was, now, mask, attempts, transfers):
+    """Classify a December interval once, even with repeated attempts or several takeovers."""
+    kind = ("partial" if mask != 4095 else "transfer" if transfers else "failed" if attempts else "none")
+    row = counts[(year - 1) // 5 * 5 + 1, sample, kind]
+    row["countryYears"] += 1
+    row["months"] += mask.bit_count()
+    row["attempts"] += attempts
+    row["transfers"] += transfers
+    if was != now:
+        row["changes"] += 1
+        row["openings" if was < now else "closures"] += 1
+        row["toClosed"] += now == 0
+        row["fromClosed"] += was == 0
+        row["democratizations"] += was < 2 <= now
+        row["autocratizations"] += now < 2 <= was
+
+
+def paired_interventions(series, panel, records, *, observed=None, breakdown=None):
     """Compare only shared country-months. Bit zero denotes January."""
     totals = [0, 0, 0]
     months = model = taken = actual = successful = 0
     affected, witnessed = set(), set()
+    previous = None
     for row in series:
         year = row["year"]
         report = row["institutions"]
@@ -221,18 +243,30 @@ def paired_interventions(series, panel, records):
             if n:
                 affected.add(code)
             events = records.get(code, {})
+            attempts_seen = transfers_seen = 0
             for m in range(12):
                 if mask & (1 << m) and (outcomes := events.get(year * 12 + m)):
-                    actual += len(outcomes)
-                    successful += sum(outcomes)
-                    witnessed.add(code)
+                    attempts_seen += len(outcomes)
+                    transfers_seen += sum(outcomes)
+            if attempts_seen:
+                actual += attempts_seen
+                successful += transfers_seen
+                witnessed.add(code)
+            if breakdown is not None and year > 2000:
+                if previous is None or previous["year"] != year - 1 or observed is None:
+                    raise ValueError(f"Missing comparison interval for {year}")
+                intervention_period(breakdown, "model", year, previous["levels"][code],
+                                    row["levels"][code], mask, n, won)
+                intervention_period(breakdown, "reference", year, observed[code][year - 1],
+                                    observed[code][year], mask, attempts_seen, transfers_seen)
+        previous = row
         check_recurrence(report["interventions"], tuple(totals))
         if totals[0] != report["exposures"]["total"]:
             raise ValueError(f"Unmatched monthly exposure in {year}")
     return len(panel), months, model, taken, actual, successful, len(affected), len(witnessed)
 
 
-def show_recurrence(path, prior, observed, audits, panel):
+def show_recurrence(path, prior, observed, audits, panel, by_period=False):
     ids = identifiers()
     coverage = {code: set(prior.get(code, {})) | set(observed.get(code, {})) for code in set(ids.values())}
     records = defaultdict(lambda: defaultdict(list))
@@ -255,7 +289,7 @@ def show_recurrence(path, prior, observed, audits, panel):
         events = recurrence(records, coverage, start, end, by_count=True)
         for data in check_recurrence(events, groups=PRIOR_ATTEMPTS):
             print(f"{start}-{end}", *data)
-    paired = []
+    paired, periods_by_seed = [], {}
     for seed, series in read_series(audits, len(panel), yearly=True):
         row = series[25]
         report = row.get("institutions", {})
@@ -274,12 +308,25 @@ def show_recurrence(path, prior, observed, audits, panel):
             for actor, attempts, transfers in check_origins(report["byOrigin"], success + failed, success):
                 print(seed, actor, "-", attempts, transfers, "-")
         if any("interventionYear" in r.get("institutions", {}) for r in series):
-            paired.append((seed, *paired_interventions(series, panel, records)))
+            breakdown = defaultdict(Counter) if by_period else None
+            paired.append((seed, *paired_interventions(series, panel, records, observed=observed, breakdown=breakdown)))
+            if breakdown is not None:
+                periods_by_seed[seed] = breakdown
     if paired:
         print("paired seed countries months modelAttempts modelSuccessful observedAttempts observedSuccessful "
               "modelAffected observedAffected")
         for data in paired:
             print("paired", *data)
+    if periods_by_seed:
+        print("intervention seed period sample outcome", *INTERVENTION_FIELDS)
+        for seed, breakdown in periods_by_seed.items():
+            for start in range(2001, 2026, 5):
+                for sample in ("model", "reference"):
+                    # Empty cells must contribute zero to cross-seed means.
+                    for outcome in ("none", "failed", "transfer", "partial"):
+                        row = breakdown[start, sample, outcome]
+                        print("intervention", seed, f"{start}-{start + 4}", sample, outcome,
+                              *(row[key] for key in INTERVENTION_FIELDS))
 
 
 def check_levels(seed, series, panel_size):
@@ -852,7 +899,8 @@ def main():
     parser.add_argument("coups", type=Path)
     parser.add_argument("audits", type=Path, nargs="*")
     parser.add_argument("--write", action="store_true")
-    parser.add_argument("--recurrence", action="store_true", help="Compare attempt rates by previous exposure")
+    parser.add_argument("--recurrence", action="store_true",
+                        help="Compare attempt rates and, with --periods, regime changes by intervention outcome")
     parser.add_argument("--turnover", action="store_true", help="Compare tenure by category and, with --periods, by five-year interval")
     parser.add_argument("--periods", action="store_true", help="Compare five-year transitions, origin levels and returns")
     parser.add_argument("--by-country", action="store_true", help="Compare years in each category and reversals by country")
@@ -901,7 +949,7 @@ def main():
             show_periods(panels, args.turnover)
     if args.recurrence:
         panel = {r["country"] for r in csv.DictReader(io.StringIO(reference))}
-        show_recurrence(args.coups, prior, observed, args.audits, panel)
+        show_recurrence(args.coups, prior, observed, args.audits, panel, args.periods)
 
 
 if __name__ == "__main__":
