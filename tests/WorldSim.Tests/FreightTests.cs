@@ -54,6 +54,40 @@ public sealed class FreightTests
     }
 
     [Fact]
+    public void AnotherClosureAndAReloadKeepTheLastOffshoreTurnAndPreviousTolls()
+    {
+        var changed = Load with
+        {
+            Via = ["Gibraltar", "Cape of Good Hope", "Malacca"],
+            Rerouted = true,
+            Passed = 1,
+            Days = 44,
+            Sailed = 9,
+            Turn = new(-18, 30, 1, 9)
+        };
+        var manifest = new FreightManifest(January);
+        manifest.Keep(changed);
+        manifest.Keep(changed with { Turn = new(-19, 30, 1, 9) });
+        manifest.Keep(changed with { Turn = new(-18, 30, 1, 9) });
+        var batches = JsonSerializer.Deserialize<CargoBatch[]>(JsonSerializer.Serialize(manifest.Close()))!;
+        Assert.Equal(2, batches.Length);
+        var saved = Assert.Single(batches, b => b.Quantity == 40);
+        var start = new FreightCourse.Point(4.1, 51.95);
+        var end = new FreightCourse.Point(121.55, 31.32);
+        var (at, passed) = FreightCourse.Locate(start, end, saved);
+        Assert.Equal(1, passed);
+        Assert.InRange(FreightCourse.Distance(new(-18, 30), at), 0, .001);
+        var midway = saved with { Sailed = 26 };
+        Assert.Equal(.5, midway.SailingProgress(), 8);
+        var sailing = FreightCourse.Locate(start, end, midway);
+        Assert.Equal(sailing, FreightCourse.Locate(new(-74, 40), end, midway));
+        Assert.True(sailing.Position.Latitude < 0);
+        Assert.InRange(sailing.Passed, 1, 2);
+        Assert.Equal((end, 3), FreightCourse.Locate(start, end, saved with { Sailed = 44 }));
+        Assert.DoesNotContain("Turn", JsonSerializer.Serialize(Load));
+    }
+
+    [Fact]
     public void PortReportCombinesRepeatedBookingsAndRetainsArrivalsQueuesAndFees()
     {
         var load = new SeaFreight("industry", "a", "b", 20, 2, ["Suez"], 8, .24, false, 0, .03);

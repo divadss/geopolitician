@@ -26,7 +26,7 @@ internal sealed class FreightManifest(DateOnly month)
     }
 
     private readonly record struct Key(CargoOrder Order, DateOnly Loaded, string From, string To,
-        Path Path, int Passed, bool Rerouted, bool AtBerth);
+        Path Path, int Passed, bool Rerouted, bool AtBerth, CargoTurn? Turn);
     private readonly record struct Lane(string Traffic, string From, string To, string? Seller, string? Buyer,
         Path Path, bool Rerouted, bool Held, int? RebookedFrom);
 
@@ -103,7 +103,7 @@ internal sealed class FreightManifest(DateOnly month)
         }
         Account(part.Order, 0, part.Quantity);
         var key = new Key(part.Order, part.Loaded, part.From, part.To, new(part.Via),
-            part.Passed, part.Rerouted, part.Sailed >= part.Days);
+            part.Passed, part.Rerouted, part.Sailed >= part.Days, part.Turn);
         if (_batches.TryGetValue(key, out var other))
         {
             var quantity = part.Quantity + other.Quantity;

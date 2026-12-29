@@ -13,4 +13,20 @@ public readonly record struct CargoOrder(string Traffic, string Seller, string B
 // exchange rates or commodity prices change during the voyage.
 public sealed record CargoBatch(CargoOrder Order, DateOnly Loaded, string From, string To,
     ImmutableArray<string> Via, double Quantity, double ValueUsd, double Days, double Sailed,
-    double WaitDays, bool Rerouted, int Passed = 0);
+    double WaitDays, bool Rerouted, int Passed = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CargoTurn? Turn { get; init; }
+
+    // One day each for loading and discharge. A ship changing course on
+    // the open sea has already loaded, so only the discharge remains.
+    public double SailingProgress()
+    {
+        var departure = Turn?.Sailed ?? 1;
+        return Math.Clamp((Sailed - departure) / Math.Max(1, Days - departure - 1), 0, 1);
+    }
+}
+
+// The most recent diversion at sea. Earlier passages remain in the path for
+// tolls and port reports. Only the remaining journey starts at this fix.
+public sealed record CargoTurn(double Longitude, double Latitude, int Passed, double Sailed);

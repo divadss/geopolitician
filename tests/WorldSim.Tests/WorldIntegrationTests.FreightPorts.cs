@@ -5,6 +5,31 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void FreightLayerKeepsDiversionProgressSeparateFromTheWholeJourney()
+    {
+        var world = February.Value;
+        var current = world.CivilTransport!.Maritime!;
+        var source = current.Ports.First(p => p.CountryId == "CHN");
+        var target = current.Ports.First(p => p.CountryId == "DEU");
+        var cargo = new CargoBatch(new("oil", "CHN", "DEU"), current.Month,
+            source.TerminalId, target.TerminalId, ["Malacca", "Cape of Good Hope"], 2, 10, 41, 25, 0, true, 1)
+        { Turn = new(80, 5, 1, 10) };
+        FreightLane Lane(CargoBatch second)
+        {
+            var month = current with { Afloat = [cargo, second], Shipments = [] };
+            var state = world with { CivilTransport = world.CivilTransport with { Maritime = month } };
+            return Assert.Single(FreightAtlas.View(Scenario, state, "DEU")!.Lanes);
+        }
+        var same = Lane(cargo with { Sailed = 19, ValueUsd = 30 });
+        Assert.Equal(40, same.Afloat);
+        Assert.Equal(20.5 / 41, same.Progress, 8);
+        Assert.Equal(.35, same.Turn!.Progress, 8);
+        Assert.Equal(1, same.Turn.Passed);
+        Assert.Null(Lane(cargo with { Turn = null }).Turn);
+        Assert.Null(Lane(cargo with { Turn = new(82, 6, 1, 11) }).Turn);
+    }
+
     [Theory]
     [InlineData("DEU")]
     [InlineData("CHN")]

@@ -82,28 +82,31 @@ internal static class FreightCourse
     internal static (Point Position, int Passed) Locate(Point start, Point end, CargoBatch batch)
     {
         var via = batch.Via;
-        Span<Point> points = via.Length <= 16 ? stackalloc Point[via.Length + 2] : new Point[via.Length + 2];
-        points[0] = start;
+        var first = batch.Turn?.Passed ?? 0;
+        var count = via.Length - first;
+        Span<Point> points = count <= 16 ? stackalloc Point[count + 2] : new Point[count + 2];
+        points[0] = batch.Turn is { } turn ? new(turn.Longitude, turn.Latitude) : start;
         points[^1] = end;
-        for (var i = 0; i < via.Length; i++)
+        for (var i = 0; i < count; i++)
         {
-            if (OpenOcean(via, i, points[i], end))
+            var gate = first + i;
+            if (OpenOcean(via, gate, points[i], end))
             {
-                var to = i + 1 == via.Length ? end : Waypoints[via[i + 1]];
+                var to = gate + 1 == via.Length ? end : Waypoints[via[gate + 1]];
                 points[i + 1] = FreightChart.Sail(points[i], to).Position(points[i], to, .5);
             }
-            else points[i + 1] = Waypoints[via[i]];
+            else points[i + 1] = Waypoints[via[gate]];
         }
         var distance = 0d;
         for (var i = 1; i < points.Length; i++) distance += FreightChart.Sail(points[i - 1], points[i]).Km;
-        var left = distance * Math.Clamp((batch.Sailed - 1) / Math.Max(1, batch.Days - 2), 0, 1);
+        var left = distance * batch.SailingProgress();
         for (var i = 0; i + 1 < points.Length; i++)
         {
             var leg = FreightChart.Sail(points[i], points[i + 1]);
             if (left < leg.Km)
             {
-                if (i < batch.Passed) return (points[batch.Passed], batch.Passed);
-                return (leg.Position(points[i], points[i + 1], left / leg.Km), i);
+                if (first + i < batch.Passed) return (points[batch.Passed - first], batch.Passed);
+                return (leg.Position(points[i], points[i + 1], left / leg.Km), first + i);
             }
             left -= leg.Km;
         }

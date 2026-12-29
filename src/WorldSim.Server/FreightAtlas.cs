@@ -35,7 +35,12 @@ internal sealed record FreightLane(string From, string To, string Seller, string
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Waiting,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double WaitDays,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double SailingDays,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Diverted);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Diverted)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FreightTurn? Turn { get; init; }
+}
+internal sealed record FreightTurn(double Longitude, double Latitude, int Passed, double Progress);
 
 // The open manifest is simulation state. Publish a bounded set of directional
 // lanes, with exact totals before sampling. Share one index across daily frames,
@@ -67,6 +72,8 @@ internal sealed class FreightAtlas
     {
         public double Sent, Arrived, Afloat, Held, Waiting, WaitDays, Progress, SailingDays;
         public bool Diverted;
+        public CargoTurn? Turn;
+        public double FromTurn;
     }
 
     private FreightAtlas(Scenario scenario, WorldState world, MaritimeMonth month)
@@ -134,6 +141,11 @@ internal sealed class FreightAtlas
         {
             var flow = Route(b.From, b.To, b.Order.Seller, b.Order.Buyer, b.Order.Traffic, b.Via);
             if (flow == null) continue;
+            // A marker can follow a diversion only when all outstanding
+            // consignments on this lane share the same turning point.
+            if (flow.Afloat == 0) flow.Turn = b.Turn;
+            else if (flow.Turn != b.Turn) flow.Turn = null;
+            if (flow.Turn != null) flow.FromTurn += b.ValueUsd * b.SailingProgress();
             flow.Afloat += b.ValueUsd;
             flow.SailingDays += b.Sailed * b.ValueUsd;
             flow.Progress += b.ValueUsd * Math.Clamp(b.Sailed / Math.Max(.01, b.Days), 0, 1);
@@ -148,7 +160,12 @@ internal sealed class FreightAtlas
             if (g.Sent + g.Arrived + g.Afloat + g.Held <= 0) continue;
             var lane = new FreightLane(k.From, k.To, k.Seller, k.Buyer, k.Traffic, k.Via,
                 g.Sent, g.Arrived, g.Afloat, g.Afloat > 0 ? g.Progress / g.Afloat : 0,
-                g.Held, g.Waiting, g.WaitDays, g.Afloat > 0 ? g.SailingDays / g.Afloat : 0, g.Diverted);
+                g.Held, g.Waiting, g.WaitDays, g.Afloat > 0 ? g.SailingDays / g.Afloat : 0, g.Diverted)
+            {
+                Turn = g.Turn is { } at && g.Afloat > 0
+                    ? new(at.Longitude, at.Latitude, at.Passed, g.FromTurn / g.Afloat)
+                    : null
+            };
             lanes.Add(lane);
             void Include(string country)
             {
