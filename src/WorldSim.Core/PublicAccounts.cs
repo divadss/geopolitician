@@ -37,6 +37,8 @@ public sealed record OpeningTreasury(int FirstMonth, double Revenue, double Spen
 {
     public EarningsScale? PersonalScale { get; init; }
     public OpeningIssues? Issues { get; init; }
+    public bool HasCapitalLine { get; init; }
+    public bool HasPayrollLine { get; init; }
     public OpeningConcession? Concession { get; init; }
     public ImmutableArray<OilRight>? SharedOil { get; init; }
     public BudgetCompact? Compact { get; init; }

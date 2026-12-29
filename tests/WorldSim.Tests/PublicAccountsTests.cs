@@ -504,6 +504,89 @@ public sealed partial class WorldIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData("BTN", 4424.273)]
+    [InlineData("KIR", 25.5)]
+    [InlineData("STP", 159298)]
+    [InlineData("TCD", 103300)]
+    public void MatchedInvestmentLinesSurviveTheFirstMonthlyClose(string id, double voted)
+    {
+        var c = February.Value.Countries.Single(x => x.Id == id);
+        var law = c.PublicAccounts!.Law;
+        var source = Scenario.Countries.Single(x => x.Id == id).Fiscal!.Treasury!;
+        Assert.True(source.HasCapitalLine);
+        Assert.Equal(voted, law.Original.Amount(Construction), 4);
+        Assert.Equal(source.Spending * law.ReferenceOutput, law.Original.Spending, 4);
+        Assert.True(law.Original.Amount(Maintenance) > 0);
+        Assert.True(BudgetProcess.Civil(law.Original) > 0);
+        Assert.All(law.Original.Chapters, chapter => Assert.True(chapter.Total >= 0));
+    }
+
+    [Theory]
+    [InlineData("ARM")]
+    [InlineData("CZE")]
+    public void ReportedInvestmentStillLeavesRoomForPayAndCurrentServices(string id)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var definition = Scenario.Countries.Single(c => c.Id == id);
+        var fiscal = definition.Fiscal!;
+        var plan = fiscal.Treasury! with
+        {
+            Spending = .4,
+            Interest = 0,
+            PublicPay = .3,
+            Protection = .3,
+            PensionShare = null,
+            HasPayrollLine = true,
+            Capital = .35
+        };
+        Appropriation Enact(bool explicitLine) => BudgetProcess.Open(definition with
+        {
+            Fiscal = fiscal with { Treasury = plan with { HasCapitalLine = explicitLine } }
+        }, country, Scenario.Start, 1000, 0, 0, 0).Law.Original;
+
+        var budget = Enact(true);
+        Assert.Equal(400, budget.Spending, 8);
+        Assert.Equal(120, budget.Chapters.Sum(c => c.Wages), 8);
+        Assert.True(BudgetProcess.Civil(budget) >= 120 / .85 - 1e-8);
+        Assert.Equal(120, Enact(false).Amount(Construction), 8);
+        // The protected civil account covers payroll at most 85% of
+        // operating costs, before 3.5% transfers and 4.5% maintenance.
+        Assert.Equal(400 - 120 / .85 / .92, budget.Amount(Construction), 8);
+        Assert.True(budget.Amount(Benefits) > 0);
+        Assert.True(budget.Amount(Maintenance) > 0);
+    }
+
+    [Theory]
+    [InlineData("UGA")]
+    [InlineData("CZE")]
+    public void RolloverCoverUsesOnlyRecordedDollarPrincipalDueWithinAYear(string id)
+    {
+        var treasury = February.Value.Countries.Single(c => c.Id == id).EconomyReport!.Treasury with
+        {
+            ShortBonds = 200,
+            MediumBonds = 300,
+            LongBonds = 500,
+            ExternalPrincipal = new("USD", 400, 0, 2, 0)
+        };
+        var schedule = new BondMaturities(
+            [.. Enumerable.Range(1, 12).Select(i => i == 3 ? 200d : 0)],
+            [.. Enumerable.Range(1, 60).Select(i => i == 12 ? 300d : 0)],
+            [.. Enumerable.Range(1, 180).Select(i => i == 13 ? 500d : 0)]);
+        // Half of the outstanding 400 dollars falls due this year.
+        double Cover(bool completeYear, double access, double imports = 100) =>
+            EconomicFinance.RedemptionCover(treasury, schedule, imports, completeYear, access);
+
+        Assert.Equal(0, Cover(false, 0));
+        Assert.Equal(.6, Cover(true, 0), 8);
+        Assert.Equal(1.3, Cover(true, .5), 8);
+        Assert.Equal(2, Cover(true, 1), 8);
+        Assert.Equal(2, Cover(false, 1), 8);
+        Assert.Equal(3, Cover(true, 1, 20));
+        Assert.Equal(0, Cover(true, 1, 0));
+        Assert.Equal(0, EconomicFinance.RedemptionCover(treasury with { ExternalPrincipal = null }, schedule, 100, true, 1));
+    }
+
     [Fact]
     public void FundingShortfallsCannotConsumeEarmarkedReserveCover()
     {

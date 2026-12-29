@@ -439,6 +439,19 @@ internal static class EconomicFinance
         return position.Principal * Math.Clamp(due / debt, 0, 1);
     }
 
+    // Use the short-term debt component of the IMF reserve adequacy
+    // metric on the recorded dollar exposure. Once annual turnover is
+    // available, aim to cover 30% even with limited market integration.
+    // Limit the eligible exposure to a quarter of normal purchases.
+    internal static double RedemptionCover(TreasuryReport? treasury, BondMaturities? maturities,
+        double monthlyImports, bool hasTradeYear, double integration)
+    {
+        var share = hasTradeYear ? .30 + .70 * integration : integration;
+        if (share <= 0 || monthlyImports <= 0) return 0;
+        var due = AnnualDollarRedemptions(treasury, maturities);
+        return share * Math.Min(3, due / monthlyImports);
+    }
+
     // A liquidity target is not a source of funds. During a trade deficit
     // ring-fence the operating, seasonal and refinancing needs. Banks can
     // offer only the funded share of the remaining purchases for conversion.
@@ -531,8 +544,9 @@ internal static class EconomicFinance
             monthsOfCover -= integration * Math.Max(0, monthsOfCover - 5);
         // Keep some liquid assets for maturing dollar debt as access to
         // external financing develops. This changes targets, never receipts.
-        var refinancing = integration > 0 && !commonCurrency && !euroMember && procurement > 0
-            ? integration * Math.Min(3, AnnualDollarRedemptions(country.EconomyReport?.Treasury, country.Maturities) / procurement)
+        var refinancing = !commonCurrency && !euroMember && procurement > 0
+            ? RedemptionCover(country.EconomyReport?.Treasury, country.Maturities, procurement,
+                settled is { Months: 12, Imports: > 0 }, integration)
             : 0;
         // Seasonal export earnings must also finance imports between
         // harvests. Use recorded farm employment as the exposure.

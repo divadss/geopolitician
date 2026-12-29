@@ -113,11 +113,15 @@ class OpeningFinance(unittest.TestCase):
     def test_central_statements_preserve_local_amounts_and_exclude_net_lending(self):
         for code, revenue, operating, capital, wages, interest, duty in [
                 ('ARM', 170015, 180444, 39719, 32863, 17320, 8672),
+                ('DOM', 51692, 58466 - 13760, 13760, 18133, 2741, 17211),
+                ('TCD', 135400, 99900, 103300, 40000, 10300, 21800),
+                ('STP', 171934, 92856, 159298, 27088, 33935 + 1143, 20676),
                 # Rounded expenditure lines in the report differ by one million.
                 ('VUT', 6996, 9323 - 2567, 2567, 3757, 239, 2406)]:
             with self.subTest(country=code):
                 plan = self.plans[code]
-                output = sum(r['monthlyOutputMillions'] for r in m.NATIONS[code]['regions']) * 12
+                # Convert to the settlement currency at the opening parity.
+                output = 100 / m.local(code, 1, 0)[2]
                 spending = operating + capital
                 self.assertAlmostEqual(plan['revenue'] * output, revenue, places=5)
                 self.assertAlmostEqual(plan['spending'] * output, spending, places=5)
@@ -127,6 +131,36 @@ class OpeningFinance(unittest.TestCase):
                 self.assertAlmostEqual(plan['income']['customs'], duty / revenue, places=7)
         self.assertAlmostEqual(self.plans['ARM']['income']['profits'], 20320 / 170015, places=7)
         self.assertEqual(self.plans['ARM']['income']['insurance'], 0)
+
+    def test_authority_uses_the_voted_net_budget_and_a_single_income_tax_total(self):
+        plan = self.plans['PSX']
+        revenue, spending = m.local('PSX', 4068, 3968 + 100)[2:]
+        self.assertAlmostEqual(plan['revenue'], revenue / 100, places=10)
+        self.assertAlmostEqual(plan['spending'], spending / 100, places=10)
+        self.assertAlmostEqual(plan['publicPay'], 2371 / 4068, places=6)
+        self.assertEqual(0, plan['income']['grants'])
+        self.assertGreater(plan['income']['profits'], 0)
+        self.assertAlmostEqual(plan['income']['profits'] + plan['income']['earnings'], (310 + 26) / 4093, places=6)
+        self.assertAlmostEqual(plan['income']['insurance'], 83 / 4093, places=7)
+        self.assertAlmostEqual(plan['income']['customs'], 150 / 4093, places=7)
+
+    def test_public_consumption_keeps_staff_costs_and_the_consolidated_perimeter(self):
+        for key, amount in [('STP', 27088 + 10540), ('FSM', 119.7)]:
+            self.assertAlmostEqual(self.plans[key]['civil'], m.local(key, amount, 0)[2]/100, places=6)
+        for key, share in [('DOM', .08720351), ('TCD', .07718263)]:
+            self.assertAlmostEqual(self.plans[key]['civil'], share, places=6)
+
+    def test_identified_capital_lines_survive_the_limit_for_sector_estimates(self):
+        for key, amount in [('KIR', 25.5), ('BTN', 4424.273), ('STP', 159298)]:
+            plan = self.plans[key]
+            self.assertTrue(plan['hasCapitalLine'])
+            self.assertGreater(plan['capital'], .15)
+            self.assertAlmostEqual(plan['capital'], m.local(key, 0, amount)[3]/100, places=10)
+        self.assertNotIn('hasCapitalLine', self.plans['SDN'])
+        self.assertLessEqual(self.plans['SDN']['capital'], .15)
+        self.assertEqual(0, self.plans['TUV']['capital'])
+        self.assertAlmostEqual(96657 / 171934, self.plans['STP']['income']['grants'])
+        self.assertAlmostEqual(4889 / 171934, self.plans['STP']['concession']['share'])
 
     def test_federal_accounts_do_not_collect_member_state_grants(self):
         for code, revenue, outlays, grants in [('FSM', 39.7,51.3,18.8),('MHL',74.1,65.1,49.7),('PLW',61.1,79.6,32.1)]:
@@ -154,6 +188,13 @@ class OpeningFinance(unittest.TestCase):
         self.assertEqual(3, len(self.plans['TUV']['concession']['fleets']))
 
     def test_federal_contributions_are_included_once_and_not_imputed_to_ordinary_taxes(self):
+        federal = self.plans['ARG']
+        revenue, spending = m.local('ARG', 55813, 53130 + 9656)[2:]
+        self.assertAlmostEqual(federal['revenue'], revenue / 100, places=10)
+        self.assertAlmostEqual(federal['spending'], spending / 100, places=10)
+        self.assertAlmostEqual(federal['income']['insurance'], 10684 / 55813, places=7)
+        self.assertAlmostEqual(federal['interest'], 9656 / 62786, places=6)
+        self.assertAlmostEqual(federal['localRoom'], m.local('ARG', 32535 - 18041, 0)[2]/100, places=6)
         plan = self.plans['BRA']
         self.assertAlmostEqual(plan['income']['insurance'], 55717 / 236516, places=7)
         self.assertAlmostEqual(plan['income']['nonTax'], 19864 / 236516, places=7)
@@ -225,6 +266,21 @@ class OpeningFinance(unittest.TestCase):
         self.assertNotIn('reserve', self.plans['PLW'])
         for key in ('QAT', 'IRN', 'RUS', 'KAZ', 'BHR'):
             self.assertNotIn('reserve', self.plans[key])
+
+    def test_mineral_proceeds_and_reserved_surplus_are_not_an_additional_purchase(self):
+        plan = self.plans['BHR']
+        revenue, spending = m.local('BHR', 1047.3, 664.1 + 122.9)[2:]
+        self.assertAlmostEqual(plan['revenue'], revenue / 100, places=10)
+        self.assertAlmostEqual(plan['spending'], spending / 100, places=10)
+        self.assertAlmostEqual(plan['publicPay'], 396.4 / 787, places=6)
+        self.assertAlmostEqual(plan['capital'], m.local('BHR', 0, 122.9)[3] / 100, places=9)
+        self.assertAlmostEqual(plan['resourceShare'], 764.6 / 1047.3, places=6)
+        self.assertAlmostEqual(plan['income']['nonTax'], (764.6 + 95.4 + 40.3 + .3 + 13.2 + 56.9) / 1047.3, places=6)
+        self.assertAlmostEqual(plan['income']['customs'], 55.8 / 1047.3, places=6)
+        self.assertAlmostEqual(plan['income']['sales'], 2 / 1047.3, places=6)
+        self.assertEqual(0, plan['income']['profits'])
+        self.assertAlmostEqual(plan['income']['grants'], 18.8 / 1047.3, places=6)
+        self.assertEqual(0, plan['income']['earnings'])
 
     def test_partial_roll_replaces_overlapping_estimates_and_protects_recorded_payments(self):
         plan = self.plans['BHR']

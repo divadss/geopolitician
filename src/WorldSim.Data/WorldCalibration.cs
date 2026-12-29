@@ -154,6 +154,7 @@ internal sealed partial class WorldCalibration
                 p.InsuredHealth + p.IndependentPensions * (p.PensionShare ?? 0) > p.LocalRoom + .000001 ||
                 p.LocalRoom is < 0 or > .3 || p.BroadMoney is < 0 or > 4 || p.Inflation is < -.1 or > .4 ||
                 p.Civil is < 0 or > 2 || p.PublicResearchShare is < 0 or > 1 ||
+                p.HasCapitalLine && p.Capital > p.Spending + .000001 ||
                 new[] { p.Visitors, p.Excise, p.Education, p.Health, p.Security, p.Protection,
                     p.Capital, p.Interest, p.PublicPay, m.Earnings, m.Insurance, m.Sales, m.Profits, m.Property,
                     m.Customs, m.NonTax, m.Grants }.Any(x => x is < 0 or > 1 || !double.IsFinite(x)) ||

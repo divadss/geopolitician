@@ -370,7 +370,7 @@ def extract(folder):
     # reported totals on the same perimeter where available.
     energy = dict(AGO=90, GNQ=88, OMN=85, NGA=82, SAU=79, QAT=78, DZA=77,
                   COG=77, YEM=76, KWT=100*48.3/(71.0-19.9), LBY=67, GAB=100*814.7/1207.6,
-                  IRN=67, BHR=64, ARE=100*59978/89691, VEN=58, AZE=100*7.5/21.2,
+                  IRN=67, BHR=100*764.6/1047.3, ARE=100*59978/89691, VEN=58, AZE=100*7.5/21.2,
                   ECU=36, MEX=31, CMR=30, RUS=30, NOR=29, SYR=28, TTO=26,
                   KAZ=100*3.3/21.85, BRN=100*(5084-858)/5084)
     # WoRLD identifies non-tax resource receipts separately. In the following
@@ -425,8 +425,10 @@ def extract(folder):
                 record(code, 2000, field, str(100*values[source]/spending))
         if 'capital' in values:
             record(code, 2000, 'netCapital', str(local(code, values['capital'], 0)[2]))
-        if 'goodsAndServices' in values:
-            record(code, 2000, 'consumption', local(code, values['goodsAndServices'], 0)[2])
+        # Consumption includes staff costs. A procurement line on its
+        # own cannot replace consolidated government final consumption.
+        if 'publicConsumption' in values:
+            record(code, 2000, 'consumption', local(code, values['publicConsumption'], 0)[2])
     for history in observations.values():
         for period in history.values():
             if 'tourism' in period and period.get('gdpUsd'):
@@ -538,11 +540,8 @@ def local(code, amount, outlays):
 DIRECT = {
     'CZE': local('CZE',592156,627336), 'SVK': local('SVK',183808.761,201808.761),
     'POL': local('POL',140909.815,156309.815), 'USA': local('USA',2025060,1788441),
-    'BTN': local('BTN',3869.791+800+1430.249+1386.333,3570.150+4424.273),
-    'PSX': ('authority',1999,20.8,26.2),
     'TLS': ('transitional',1999,100*107/366.92,100*107/366.92),
     'PRK': ('plan',2000,57.1,57.1),
-    'STP': ('programme',2000,46.5,68.1),
     'AGO': ('central',2000,50.2,58.6),
     'SMR': ('central',2000,26.9,29.7),
     'KWT': ('central',2000,71.0-19.9,40.8),
@@ -567,7 +566,16 @@ def central_statements():
             cash = unit.get('cash') or [unit['historicalCode']]
             if code in rows or code in DIRECT or record.pop('currency') != cash[0]:
                 raise ValueError(f'Invalid fiscal statement for {code}')
+            # 'combined' means the income line covers both personal
+            # and corporate taxes. A dash alone gives no such assurance.
+            combined = record['profits'] == 'combined'
+            if combined:
+                record.pop('profits')
             v = {field: float(value) for field, value in record.items() if value != '-'}
+            if combined:
+                if not v.get('income'):
+                    raise ValueError(f'No income to split for {code}')
+                v['combinedIncome'] = True
             total = sum(v.get(k, 0) for k in ('income','turnover','customs','grants','nontax','profits','insurance'))
             total += v.get('minerals', 0) + v.get('property', 0)
             if min(v.values()) < 0 or total > v['revenue']+.01:
@@ -1080,15 +1088,20 @@ def profile(row, public_research, pensions):
     fixed = {}
     if row.get('budgetInsurance','-') != '-':
         fixed[1] = value('budgetInsurance', 0)/100
-    if row.get('budgetOther','-') != '-':
+    cash = STATEMENTS.get(row['id'], {})
+    if 'nontax' in cash:
+        # Domestic cash statements have a separate resource line. The
+        # broad G14 perimeter below can include oil and mining royalties.
+        fixed[6] = cash['nontax']/cash['revenue']
+    elif row.get('budgetOther','-') != '-':
         fixed[6] = max(0, value('budgetOther', 0)/100 - mineral - min(resource, rents))
-    if (cash := STATEMENTS.get(row['id'])) and 'income' in cash:
+    if 'income' in cash:
         # Nominal line items outrank a percentage mix for the broader sector.
         # Turnover and remaining transaction taxes share the goods tax base.
         # A combined non-mineral income line covers households and companies.
         # Preserve its total and use the domestic mix for the unobserved split.
         fixed[0] = cash['income']/cash['revenue']
-        fixed[3] = fixed[0]*(1-share) if cash.get('minerals') else 0
+        fixed[3] = fixed[0]*(1-share) if cash.get('combinedIncome') else 0
         fixed[0] -= fixed[3]
         fixed[3] += cash.get('profits', 0)/cash['revenue']
         fixed[4] = cash.get('property', 0)/cash['revenue']
@@ -1117,14 +1130,20 @@ def profile(row, public_research, pensions):
         if not (pay>0 and bands[0]['floor']==0 and all(a['floor']<b['floor'] for a,b in zip(bands,bands[1:]))):
             raise ValueError(f'Invalid tax scale: {row["id"]}')
         scale = dict(pay=pay, exemption=allowance, credit=credit, bands=bands)
+    # Only an appropriation measured on the very same account can
+    # override the ceiling for broader investment estimates.
+    capital = (round(spending * cash['capital'] / cash['spending'] / 100, 12) if 'capital' in cash else
+               round(clamp(value("netCapital", 1.7), 0, 15) / 100, 6))
     return dict(firstMonth=int(row['start']), revenue=round(income/100,12), spending=round(spending/100,12),
+                **({'hasCapitalLine': True} if 'capital' in cash else {}),
+                **({'hasPayrollLine': True} if 'wages' in cash else {}),
                 **({'issues': ISSUES[row['id']]} if row['id'] in ISSUES else {}),
                 **({'concession': CONCESSIONS[row['id']]} if row['id'] in CONCESSIONS else {}),
                 **({'sharedOil': SHARED_OIL[row['id']]} if row['id'] in SHARED_OIL else {}),
                 income=dict(zip(['earnings','insurance','sales','profits','property','customs','nonTax','grants'], mix)),
                 excise=round(excise,6), education=round(schools/100,6), health=round(health/100,6),
                 security=round(policing/100,6), civil=round(civil/100,6),
-                protection=round(max(0,transfers)/100,6), capital=round(clamp(value("netCapital", 1.7),0,15)/100,6),
+                protection=round(max(0,transfers)/100,6), capital=capital,
                 interest=round(clamp(value("interestPct",value("netInterestPct",7)),0,70)/100,6),
                 publicPay=round(clamp(value("payPct",19), 0, 85)/100,6),
                 imports=round(clamp(value("importsPct",35),5,270)/100,6),

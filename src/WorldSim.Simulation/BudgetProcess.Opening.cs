@@ -81,11 +81,26 @@ internal static partial class BudgetProcess
         var retirement = (pensions - outside) * scale;
         var military = defense * scale;
         var rest = flexible - retirement - military;
-        var capital = Math.Min(.30 * rest, output * p.Capital);
-        var assistance = Math.Clamp(.70 * (p.Protection * output - retirement - outside), .035 * rest, .34 * rest);
-        var maintenance = Math.Min(.045 * rest, .1 * capital + .001 * output);
+        // On a matched account an explicit investment appropriation can
+        // exceed the usual share of discretionary spending. Protect a
+        // minimum operating bill and the recorded pay of civil servants.
+        var pay = Math.Max(0, spending * p.PublicPay - .42 * military);
+        // A known payroll may use more of the operating budget than
+        // the general estimate. Leave 15% for non-pay purchases.
+        var maxPay = p.HasPayrollLine ? .85 : .75;
+        var servicesFloor = p.HasPayrollLine ? Math.Clamp(pay / maxPay, .15 * rest, .62 * rest) : .15 * rest;
+        // Maintenance cannot use 4.5% of the entire appropriation when
+        // most of it pays for new projects. Protect it against the current
+        // account instead, alongside a minimum transfer budget.
+        var capitalLimit = p.HasCapitalLine ? rest - servicesFloor / .92 : .30 * rest;
+        var capital = Math.Min(capitalLimit, output * p.Capital);
+        var operating = p.HasCapitalLine ? rest - capital : rest;
+        var assistance = Math.Clamp(.70 * (p.Protection * output - retirement - outside), .035 * operating, .34 * operating);
+        var maintenance = Math.Min(.045 * operating, .1 * capital + .001 * output);
+        if (p.HasCapitalLine)
+            assistance = Math.Min(assistance, rest - capital - maintenance - servicesFloor);
         var civil = rest - capital - assistance - maintenance;
-        var wages = Math.Clamp((spending * p.PublicPay - .42 * military) / Math.Max(1e-10, civil), .25, .75);
+        var wages = Math.Clamp(pay / Math.Max(1e-10, civil), p.HasPayrollLine ? 0 : .25, maxPay);
         // Reserve the observed public share within the envelope, including
         // a real zero. A narrow central budget can only cover part of it.
         var target = Math.Clamp((country.ResearchOutputShare ?? .005) * PublicResearchShare(country), 0, .05);
