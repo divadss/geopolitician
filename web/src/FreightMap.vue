@@ -467,8 +467,24 @@ onBeforeUnmount(() => {
                 <div v-if="stocks.releasedUsd" class="row">{{ t('Reserve released') }} <b>{{ cash(stocks.releasedUsd) }}</b></div>
                 <div class="row">{{ t('Demand covered') }} <b>{{ percent(Math.min(1, stocks.usedUsd / stocks.demandUsd)) }}</b></div>
                 <div v-if="stocks.shortMonths" class="row warn">{{ t('Consecutive months with shortages') }} <b>{{ stocks.shortMonths }}</b></div>
+                <details class="balance">
+                  <summary>{{ t('Stock movements') }}</summary>
+                  <div class="row">{{ t('Opening stock') }} <b>{{ cash(stocks.openingUsd) }}</b></div>
+                  <div class="row">{{ t('Received this month') }} <b>+ {{ cash(stocks.arrivedUsd) }}</b></div>
+                  <div class="row">{{ t('Used in production') }} <b>− {{ cash(stocks.usedUsd) }}</b></div>
+                  <div class="row">{{ t('Closing stock') }} <b>{{ cash(stocks.closingUsd) }}</b></div>
+                  <p class="hint">{{ t('Inbound cargo is counted only after delivery.') }}</p>
+                  <div class="row">{{ t('In transit') }} <b>{{ cash(stocks.inTransitUsd) }}</b></div>
+                  <div class="row">{{ t('Monthly requirement') }} <b>{{ cash(stocks.demandUsd) }}</b></div>
+                  <div v-if="stocks.demandUsd - stocks.usedUsd > 1e-8" class="row warn">
+                    {{ t('Unmet demand') }} <b>{{ cash(stocks.demandUsd - stocks.usedUsd) }}</b>
+                  </div>
+                </details>
                 <div class="row">{{ t('Delivery reliability') }} <b>{{ percent(stocks.reliability) }}</b></div>
-                <div v-if="stocks.mainSupplier" class="row">{{ t('Main supplier') }} <b>{{ country(stocks.mainSupplier) }} · {{ percent(stocks.mainShare) }}</b></div>
+                <div v-if="stocks.mainSupplier" class="row supplier">
+                  <span>{{ t('Main supplier') }}</span>
+                  <b>{{ country(stocks.mainSupplier) }} · {{ percent(stocks.mainShare) }}</b>
+                </div>
                 <div v-if="stocks.replacementUsd" class="row">{{ t('Replacement purchases') }} <b>{{ cash(stocks.replacementUsd) }}</b></div>
               </template>
             </template>
@@ -571,6 +587,9 @@ section.freight .links button {flex:1;min-height:33px;padding:4px 2px;font:inher
 .drawer label {display:flex;align-items:center;gap:6px;min-height:28px}
 section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;width:100%;padding:5px 0;font:inherit;background:transparent}
 .row b {flex:none}
+.row.supplier b {flex:0 1 auto;text-align:right;overflow-wrap:anywhere}
+.balance summary {border-top:1px solid var(--line);padding:7px 0;color:var(--mint);cursor:pointer;font-weight:600}
+.balance[open] {padding-bottom:5px}
 .row small,.hint,.via {color:var(--muted);font-size:11px}
 .row small {display:block}
 .row .value {padding-right:7px;border-right:6px solid}

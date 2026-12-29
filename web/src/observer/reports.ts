@@ -55,6 +55,12 @@ export function reportText(text: string) {
     }
   }
   if (prefs.language !== 'cs') return text
+  const disruption = /^Alternative routes carried USD ([\d.,]+) million\. USD ([\d.,]+) million remained unshipped\.$/.exec(text)
+  if (disruption) return 'Po náhradních trasách se přepravilo zboží za ' + decimal(disruption[1]!) +
+    ' mil. USD. Na odeslání čeká zboží za ' + decimal(disruption[2]!) + ' mil. USD.'
+  const relief = /^([\w-]+) delivered ([\d.,]+) food units by sea to ([\w-]+)\.$/.exec(text)
+  if (relief) return localTerritory(relief[1]!) + ' → ' + localTerritory(relief[3]!) +
+    ' · Po moři dorazilo ' + decimal(relief[2]!) + ' jednotek potravinové pomoci.'
   const label = t(text)
   if (label !== text) return label
 
