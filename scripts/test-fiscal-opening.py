@@ -300,7 +300,7 @@ class OpeningFinance(unittest.TestCase):
                 m.pension_registers(bad)
 
     def test_existing_pension_schemes_use_normal_age_without_scheduling_future_reforms(self):
-        for codes, ages in [('BHR OMN', (60, 55)), ('GEO', (65, 60)), ('KWT', (50, 50)),
+        for codes, ages in [('BHR JOR OMN', (60, 55)), ('GEO', (65, 60)), ('KWT', (50, 50)),
                             ('MHL', (55, 55)), ('FSM PLW PHL', (60, 60)), ('TKM', (62, 57))]:
             for code in codes.split():
                 with self.subTest(code=code):

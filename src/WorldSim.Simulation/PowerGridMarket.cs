@@ -67,7 +67,40 @@ internal sealed partial class PowerMarket
         return Math.Max(0, target * Math.Min(.084, rate + .20 * shortage) - committed);
     }
 
-    private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world, double gridPlanning)
+    // A firm supply contract can defer some domestic construction.
+    // Spot deals, interrupted service and the uncontracted share of
+    // a line cannot provide the same assurance as a paid reservation.
+    internal static double FirmCapacity(string buyer, IReadOnlyList<EnergyContract> deals, EnergyLine[]? lines,
+        IReadOnlySet<string> wars, DateOnly month, double target, double outageRisk, bool opening)
+    {
+        double reserved = 0;
+        for (var i = 0; i < deals.Count; i++)
+        {
+            var c = deals[i];
+            if (c.Carrier != 4 || c.Mode != "grid" || c.Minimum <= 0 ||
+                c.Months <= (opening ? 0 : 1) ||
+                wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(buyer, c.Supplier))) continue;
+            var available = opening ? c.Minimum : 0;
+            if (!opening && lines != null)
+            {
+                foreach (var line in lines)
+                    if (line.Carrier == 4 && (line.A == buyer && line.B == c.Supplier || line.B == buyer && line.A == c.Supplier))
+                        available += line.Capacity;
+                // Two contracts can survive a territorial transfer on
+                // the same line. Earlier tranches already used this room.
+                for (var j = 0; j < i && available > 0; j++)
+                    if (deals[j] is { Carrier: 4, Mode: "grid", Months: > 1, Minimum: > 0 } earlier &&
+                        earlier.Supplier == c.Supplier)
+                        available -= earlier.Minimum;
+            }
+            if (available <= 0) continue;
+            reserved += Math.Min(c.Minimum, available) * TradeAccess.Fraction(c.Supplier, buyer, month, TradeSector.Energy);
+        }
+        return Math.Min(.48 * target, reserved) * Math.Clamp(1 - 4 * outageRisk, 0, 1);
+    }
+
+    private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world,
+        IReadOnlySet<string> wars, double gridPlanning)
     {
         var old = b.Old;
         var years = Math.Max(0, month.Year - _scenario.Start.Year);
@@ -86,15 +119,12 @@ internal sealed partial class PowerMarket
         if (years > 5 && _scenario.GlobalCalibration && old is { History.Length: >= 24 })
             fastGrid |= DemandForecast(old.History, 24) > 1.065 || outageRisk > .065;
         if (fastGrid) target *= 1.16;
-        // The small importing grids plan domestic additions against their
-        // contracted supply. Persistent shortages still trigger new projects.
-        if (b.Id is "BWA" or "NAM" or "SWZ" or "LSO" && old?.Contracts is { } deals)
-        {
-            var reserved = deals.Where(c => c.Carrier == 4 && c.Months > 1).Sum(c => c.Minimum);
-            target -= Math.Min(.48 * target, reserved) * (1 - 4 * outageRisk);
-        }
+        IReadOnlyList<EnergyContract> deals = old?.Contracts is { } prior ? prior : b.Contracts;
+        var reserved = FirmCapacity(b.Id, deals, old?.Lines, wars, month, target, outageRisk, old == null);
+        // Power supplied under joint ownership may already be part of a
+        // firm purchase. Do not count the same import twice.
         var entitlement = Itaipu(b, world);
-        target = Math.Max(0, target - entitlement);
+        target = Math.Max(0, target - Math.Max(reserved, entitlement));
         // Undeveloped deposits alone cannot fuel a power station.
         var localGas = old is null ? b.Origin.Extraction[1] > 0 : old.Fuels[1] is { Deposit: > 0, Capacity: > 0 };
         var gasAccess = localGas ||

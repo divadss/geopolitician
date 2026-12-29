@@ -10,6 +10,35 @@ public sealed class EnergySystemTests
 {
     private static Scenario Load() => ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
 
+    [Theory]
+    [InlineData("BLZ", "MEX")]
+    [InlineData("BWA", "ZAF")]
+    [InlineData("TMP", "NEXT")]
+    public void OnlyAccessibleFirmPowerCanDeferNewDomesticCapacity(string buyer, string seller)
+    {
+        var month = new DateOnly(2000, 1, 1);
+        var order = new EnergyContract(4, seller, "grid", 24, .3, .78);
+        var line = new EnergyLine(4, buyer, seller, .2, 0);
+        var wars = new HashSet<string>();
+        double Credit(EnergyContract deal, EnergyLine[] lines, double risk = 0) =>
+            PowerMarket.FirmCapacity(buyer, [deal], lines, wars, month, 1, risk, false);
+
+        Assert.Equal(.2, Credit(order, [line]), 10);
+        Assert.Equal(.1, Credit(order, [line], .125), 10);
+        Assert.Equal(.2, PowerMarket.FirmCapacity(buyer, [order with { Minimum = .1 }, order], [line], wars, month, 1, 0, false), 10);
+        Assert.Equal(0, Credit(order, [line], .25));
+        Assert.Equal(0, Credit(order, []));
+        Assert.Equal(0, Credit(order with { Months = 1 }, [line]));
+        Assert.Equal(0, Credit(order with { Minimum = 0 }, [line]));
+        Assert.Equal(0, Credit(order with { Carrier = 1 }, [line]));
+        Assert.Equal(.48, PowerMarket.FirmCapacity(buyer, [order with { Minimum = 1 }], null, wars, month, 1, 0, true));
+        wars.Add(BilateralDiplomacy.Key(buyer, seller));
+        Assert.Equal(0, Credit(order, [line]));
+        Assert.Equal(0, PowerMarket.FirmCapacity(buyer, [order], null, wars, month, 1, 0, true));
+        wars.Clear();
+        Assert.Equal(.2, Credit(order, [line]), 10);
+    }
+
     [Fact]
     public void PipelineIntermediariesLoseTheirMarginWhenTheProducerCanDivertItsSurplus()
     {
@@ -61,6 +90,12 @@ public sealed class EnergySystemTests
     {
         var energy = Load().EnergyOrigins;
         Assert.Equal(10, energy.Values.Count(e => e.EstimatedFuels));
+        var belize = energy["BLZ"];
+        Assert.Equal(.060134, belize.Generation[2], 9);
+        Assert.Equal(.067809, belize.Generation[4], 9);
+        Assert.Equal(.0185, belize.Generation[7], 9);
+        // Net use plus distribution losses, less local supply, equals imports.
+        Assert.Equal(.107039, belize.Demand + .234982 * .113 - belize.Generation.Sum(), 9);
         Assert.Equal(.085884, energy["AND"].Generation[4], 9);
         Assert.Equal(.01061, energy["MCO"].Generation[7], 9);
         Assert.Equal(.289031, energy["MCO"].Use[0], 9);

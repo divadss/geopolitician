@@ -167,6 +167,21 @@ def island_oil(code):
     return sum(s["oil.imports." + k] * s["oil.mj-per-litre." + k] for k in products) / 3.6e9
 
 
+# Reconciled supplier statements. Keep captive generation on both sides
+# of the balance. Simulated losses apply only once on delivery.
+supplier_balances = {}
+with (root/'data/research/grid-supply-2000.tsv').open(encoding='utf-8') as file:
+    for row in csv.DictReader(file, delimiter='\t'):
+        key = row['id']
+        diesel, hydro, imports, sent, biomass = (
+            int(row[f]) for f in ('dieselMWh','hydroMWh','importsMWh','sentOutMWh','captiveBiomassMWh'))
+        loss = float(row['lossPct']) / 100
+        if (key in supplier_balances or key not in rows or min(diesel, hydro, imports, biomass) < 0
+                or sent != diesel + hydro + imports or sent <= 0 or not 0 <= loss < 1):
+            raise ValueError(f"{key}: inconsistent electricity supply")
+        generation = [0, 0, diesel/1e6, 0, hydro/1e6, 0, 0, biomass/1e6]
+        supplier_balances[key] = (row['source'], generation, (sent*(1-loss) + biomass)/1e6)
+
 catalog = {}
 for country in atlas:
     code = country["id"]
@@ -195,6 +210,9 @@ for country in atlas:
         # All three grids report zero coal and gas use. Allocate fossil output to liquids.
         reconcile(code, data["consumption.coal"] + data["consumption.dry-natural-gas"], 0)
         generation = [0, 0, gross, 0, 0, 0, 0, 0]
+    elif code in supplier_balances:
+        source_name, generation, demand = supplier_balances[code]
+        gross = sum(generation)
     elif code == "LIE":
         source_name = "AVW"
         gross = lie["electricity.generation"]

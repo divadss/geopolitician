@@ -27,7 +27,7 @@ def lines(carrier, text, *, direct=False):
         atlas['lines'].append(line)
 
 lines(4, """
-CAN-USA:110 USA-MEX:8 GTM-SLV:2 SLV-HND:2 HND-NIC:2 NIC-CRI:2 CRI-PAN:2
+CAN-USA:110 USA-MEX:8 MEX-BLZ:0.219 GTM-SLV:2 SLV-HND:2 HND-NIC:2 NIC-CRI:2 CRI-PAN:2
 PRY-BRA:65 PRY-ARG:18 ARG-BRA:10 ARG-URY:12 BRA-URY:2 ARG-CHL:5 COL-VEN:4
 COL-ECU:3:2003 MEX-GTM:2:2010 ECU-PER:1:2005
 NOR-SWE:35 NOR-FIN:3 NOR-DNK:12 SWE-FIN:20 SWE-DNK:18 FIN-RUS:13 NOR-RUS:1
@@ -46,12 +46,23 @@ RUS-KAZ:35 KAZ-KGZ:10 KAZ-UZB:12 KGZ-UZB:10 TJK-UZB:10 TKM-UZB:5
 CHN-MNG:1 RUS-MNG:3 RUS-CHN:4 BTN-IND:6 NPL-IND:2 LAO-THA:8 MYS-SGP:4 MYS-THA:3
 DZA-MAR:5 DZA-TUN:4 EGY-LBY:2 EGY-JOR:4 SYR-LBN:3 ISR-PSX:6
 ZAF-MOZ:22 ZAF-NAM:6 ZAF-BWA:5 ZAF-SWZ:4 ZAF-LSO:2 ZAF-ZWE:7 ZMB-ZWE:6
-ZMB-COD:4 ZMB-NAM:2:2010 KEN-UGA:2 GHA-CIV:3 GHA-TGO:2 BEN-TGO:2 NGA-NER:2
+ZMB-COD:4 COD-COG:0.438 ZMB-NAM:2:2010 KEN-UGA:2 GHA-CIV:3 GHA-TGO:2 BEN-TGO:2 NGA-NER:2
 NOR-NLD:6:2008 GBR-NLD:8:2011 GBR-BEL:8:2019 GBR-NOR:12:2021 DEU-NOR:12:2021
 """)
 # Isolated supply areas. Do not connect a national trunk network to
 # another national network via separate local delivery points.
 lines(4, "COD-RWA:0.11 COD-BDI:0.06 TKM-AFG:0.013", direct=True)
+# Fixed power purchases already in force. Fractional shares stay with
+# the physical corridor when ownership of the grid is divided.
+for supplier, buyer, annual, months in [
+        ("MOZ", "ZAF", 5.8, 180), ("ZAF", "NAM", .70, 180),
+        ("ZAF", "BWA", .96, 180), ("ZAF", "SWZ", .62, 180),
+        ("ZAF", "LSO", .12, 180), ("ZAF", "ZWE", 1.6, 180),
+        ("ZMB", "ZWE", 1.2, 180), ("MEX", "BLZ", .219, 80)]:
+    line, = [l for l in atlas['lines'] if l['carrier'] == 4 and {l['a'], l['b']} == {supplier, buyer}]
+    assert 0 < annual <= line['annual'] and 'purchase' not in line and line['year'] <= 2000
+    line['purchase'] = dict(toB=buyer == line['b'], share=annual/line['annual'], months=months)
+
 lines(1, """
 CAN-USA:1250 USA-MEX:200 BOL-BRA:120 BOL-ARG:65 ARG-CHL:160 ARG-URY:15
 RUS-UKR:1450 RUS-BLR:520 BLR-POL:335 POL-DEU:335 UKR-SVK:910 SVK-CZE:520

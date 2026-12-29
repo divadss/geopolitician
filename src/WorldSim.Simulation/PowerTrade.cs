@@ -256,22 +256,6 @@ internal sealed partial class PowerMarket
         {
             // Reserve a firm tranche before spot bids. The normal route checks
             // still enforce generation, transmission, transit and embargo limits.
-            if (month == _scenario.Start)
-            {
-                void Firm(string buyer, string supplier, double annual)
-                {
-                    if (books.TryGetValue(buyer, out var importer) && books.ContainsKey(supplier) &&
-                        _paths[(4, buyer)].Any(p => p.Supplier == supplier))
-                        importer.Contracts.Add(new(4, supplier, "grid", 180, annual / 12, .78));
-                }
-                Firm("ZAF", "MOZ", 5.8);
-                Firm("NAM", "ZAF", .70);
-                Firm("BWA", "ZAF", .96);
-                Firm("SWZ", "ZAF", .62);
-                Firm("LSO", "ZAF", .12);
-                Firm("ZWE", "ZAF", 1.6);
-                Firm("ZWE", "ZMB", 1.2);
-            }
             if (books.TryGetValue("BRA", out var brazil) && books.ContainsKey("PRY") &&
                 _paths[(4, "BRA")].Any(p => p.Supplier == "PRY" && p.Legs.Length == 1) &&
                 !brazil.Contracts.Any(c => c.Carrier == 4 && c.Supplier == "PRY" && c.Minimum > 0) &&

@@ -15,6 +15,18 @@
       "year": 2000
     },
     {
+      "a": "MEX",
+      "b": "BLZ",
+      "carrier": 4,
+      "annual": 0.219,
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 1.0,
+        "months": 80
+      }
+    },
+    {
       "a": "GTM",
       "b": "SLV",
       "carrier": 4,
@@ -831,55 +843,97 @@
       "b": "MOZ",
       "carrier": 4,
       "annual": 22.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": false,
+        "share": 0.2636363636363636,
+        "months": 180
+      }
     },
     {
       "a": "ZAF",
       "b": "NAM",
       "carrier": 4,
       "annual": 6.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 0.11666666666666665,
+        "months": 180
+      }
     },
     {
       "a": "ZAF",
       "b": "BWA",
       "carrier": 4,
       "annual": 5.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 0.192,
+        "months": 180
+      }
     },
     {
       "a": "ZAF",
       "b": "SWZ",
       "carrier": 4,
       "annual": 4.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 0.155,
+        "months": 180
+      }
     },
     {
       "a": "ZAF",
       "b": "LSO",
       "carrier": 4,
       "annual": 2.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 0.06,
+        "months": 180
+      }
     },
     {
       "a": "ZAF",
       "b": "ZWE",
       "carrier": 4,
       "annual": 7.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 0.2285714285714286,
+        "months": 180
+      }
     },
     {
       "a": "ZMB",
       "b": "ZWE",
       "carrier": 4,
       "annual": 6.0,
-      "year": 2000
+      "year": 2000,
+      "purchase": {
+        "toB": true,
+        "share": 0.19999999999999998,
+        "months": 180
+      }
     },
     {
       "a": "ZMB",
       "b": "COD",
       "carrier": 4,
       "annual": 4.0,
+      "year": 2000
+    },
+    {
+      "a": "COD",
+      "b": "COG",
+      "carrier": 4,
+      "annual": 0.438,
       "year": 2000
     },
     {

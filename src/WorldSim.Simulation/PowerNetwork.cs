@@ -5,7 +5,9 @@ namespace WorldSim.Simulation;
 
 internal sealed partial class PowerMarket
 {
-    private sealed record Corridor(int Carrier, string A, string B, double Annual, int Year, bool DirectOnly = false);
+    private sealed record GridPurchase(bool ToB, double Share, int Months);
+    private sealed record Corridor(int Carrier, string A, string B, double Annual, int Year, bool DirectOnly = false,
+        GridPurchase? Purchase = null);
     private sealed record Terminal(string Country, bool Export, double Annual, int Year);
     private sealed record Exchange(string A, string B, int Month, double Volume);
     private sealed record RegionalPower(Dictionary<string, double[]> Mix, Dictionary<string, double>? Demand, string[]? Sites,
@@ -35,7 +37,9 @@ internal sealed partial class PowerMarket
             using var file = typeof(PowerMarket).Assembly.GetManifestResourceStream("energy-network-2000.json");
             var data = JsonSerializer.Deserialize<EnergyAtlas>(file!, JsonSerializerOptions.Web)!;
             if (data.Lines.Any(l => l.A == l.B || !double.IsFinite(l.Annual) || l.Annual <= 0 ||
-                    l.Carrier is not (0 or 1 or 4) || l.DirectOnly && l.Carrier != 4) ||
+                    l.Carrier is not (0 or 1 or 4) || l.DirectOnly && l.Carrier != 4 ||
+                    l.Purchase is { } p && (l.Carrier != 4 || p.Months <= 0 ||
+                        !double.IsFinite(p.Share) || p.Share <= 0 || p.Share > 1)) ||
                 data.Exchanges.Any(e => e.Month is < 1 or > 12 || e.Volume < 0) || data.Regional.Values.Any(p => !p.Valid()))
                 throw new InvalidDataException("Invalid energy network.");
             return data;
@@ -43,6 +47,20 @@ internal sealed partial class PowerMarket
     }
 
     private sealed record Route(string Supplier, string[] Via, int[] Legs, string Mode, string? Gateway = null, string? OriginPort = null);
+    private Dictionary<string, List<EnergyContract>> OpeningPurchases(DateOnly month)
+    {
+        var contracts = new Dictionary<string, List<EnergyContract>>(StringComparer.Ordinal);
+        foreach (var line in Atlas.Lines)
+        {
+            if (line.Purchase is not { } deal || line.Year > month.Year) continue;
+            var (buyer, seller) = deal.ToB ? (line.B, line.A) : (line.A, line.B);
+            if (!_scenario.EnergyOrigins.ContainsKey(buyer) || !_scenario.EnergyOrigins.ContainsKey(seller)) continue;
+            if (!contracts.TryGetValue(buyer, out var orders)) contracts[buyer] = orders = [];
+            orders.Add(new(4, seller, "grid", deal.Months, line.Annual * deal.Share / 12, .78));
+        }
+        return contracts;
+    }
+
     private sealed class Link(EnergyLine line)
     {
         public EnergyLine Line = line;

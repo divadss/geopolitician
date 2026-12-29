@@ -557,19 +557,19 @@
     ]
   },
   "BLZ": {
-    "source": "OWID",
+    "source": "BEL + BSI",
     "estimatedFuels": false,
     "generation": [
       0.0,
       0.0,
-      0.04,
+      0.060134,
       0.0,
-      0.09,
+      0.067809,
       0.0,
       0.0,
-      0.0
+      0.0185
     ],
-    "demand": 0.13,
+    "demand": 0.226929034,
     "extraction": [
       0.0,
       0.0,

@@ -8,6 +8,34 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("BLZ", "MEX", 80, .219)]
+    [InlineData("ZAF", "MOZ", 180, 5.8)]
+    [InlineData("BWA", "ZAF", 180, .96)]
+    public void WorldImportsStartWithTheFirmReservationOnlyOnce(string buyer, string seller, int months, double annual)
+    {
+        var grid = February.Value.Power!;
+        var order = Assert.Single(grid.Countries[buyer].Contracts!, c => c.Carrier == 4 && c.Supplier == seller);
+        Assert.Equal(months, order.Months);
+        Assert.Equal(annual / 12, order.Minimum, 10);
+        Assert.Equal("grid", order.Mode);
+        Assert.DoesNotContain(grid.Countries[seller].Contracts!, c => c.Carrier == 4 && c.Supplier == buyer && c.Minimum > 0);
+    }
+
+    [Theory]
+    [InlineData("MEX", "BLZ", 25)]
+    [InlineData("COD", "COG", 50)]
+    public void CommercialImportCapacityLimitsBothEndsOfTheSameLine(string seller, string buyer, double megawatts)
+    {
+        var grid = February.Value.Power!;
+        var lines = grid.Countries[buyer].Lines!;
+        var line = Assert.Single(lines, l => l.A == seller && l.B == buyer && l.Carrier == 4);
+        Assert.Equal(megawatts * 8760 / 1e6 / 12, line.Capacity, 10);
+        Assert.Equal(line, Assert.Single(grid.Countries[seller].Lines!, l => l.A == seller && l.B == buyer && l.Carrier == 4));
+        Assert.InRange(line.Used, 0, line.Capacity + 1e-10);
+        Assert.Equal(line.Used, grid.Countries[buyer].Imports + grid.Countries[buyer].Exports, 9);
+    }
+
+    [Theory]
     [InlineData("COD", "RWA", .11)]
     [InlineData("COD", "BDI", .06)]
     [InlineData("TKM", "AFG", .013)]

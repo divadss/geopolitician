@@ -189,16 +189,18 @@ internal sealed partial class PowerMarket
         var proposals = world.Countries.Where(c => producers.Contains(c.Id)).Select(c =>
             .90 + .16 * (before[0] - 1) + .04 * (c.EconomyReport?.Funding?.Stress ?? 0)
             - .02 * (1 - (c.GovernmentSupport / 100))).Order().ToArray();
+        var wars = WarCoalition.HostilePairs(world.Security);
+        var opening = month == _scenario.Start ? OpeningPurchases(month) : null;
         var quota = proposals.Length < 2 ? 0 : Math.Clamp(proposals[proposals.Length / 2], .72, 1);
         foreach (var (index, country) in _scenario.Countries.Index())
         {
             if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
             var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction);
-            Prepare(b, world, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default, parameters ?? CalibrationParameters.Default);
+            if (b.Old == null && opening?.GetValueOrDefault(b.Id) is { } contracts) b.Contracts.AddRange(contracts);
+            Prepare(b, world, wars, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default, parameters ?? CalibrationParameters.Default);
             books.Add(b.Id, b);
         }
         var network = OpenNetwork(books, month);
-        var wars = WarCoalition.HostilePairs(world.Security);
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
         var prices = new double[5];
         for (var k = 0; k < 5; k++)
@@ -245,7 +247,7 @@ internal sealed partial class PowerMarket
         return (temperature, Math.Clamp(.72 * (old?.Runoff ?? 1) + .28 * (.55 + .9 * rain) - .012 * temperature, .45, 1.4));
     }
 
-    private void Prepare(Book b, WorldState world, CountryState state, DateOnly month, double[] prices, double quota,
+    private void Prepare(Book b, WorldState world, IReadOnlySet<string> wars, CountryState state, DateOnly month, double[] prices, double quota,
         ImmutableArray<WorldEvent>.Builder events, TransportFuel transport, CalibrationParameters parameters)
     {
         var d = b.Country;
@@ -399,7 +401,7 @@ internal sealed partial class PowerMarket
             b.Reservoir = reserve + store - release;
             b.Runoff = (inflow + release - store) / normal;
         }
-        Invest(b, month, prices, winter, wind, world, parameters.GridPlanning);
+        Invest(b, month, prices, winter, wind, world, wars, parameters.GridPlanning);
         // Split primary demand into power station fuel and direct end uses, then refine crude once.
         var fuel = new[] { 2, 1, 0 };
         for (var k = 0; k < 3; k++)
