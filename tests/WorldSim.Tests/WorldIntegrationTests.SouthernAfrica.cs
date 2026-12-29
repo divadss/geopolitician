@@ -59,11 +59,19 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain("ZWE", pool.Keys);
         var quotes = world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         while (world.Date.Month == 3) world = engine.Advance(world, true);
-        foreach (var (id, amount) in pool)
+        Assert.True(pool.Values.Count(amount => amount > 0) >= 2);
+        foreach (var id in pool.Keys.Append("ZWE"))
         {
             var currency = Scenario.Countries.Single(c => c.Id == id).CurrencyId;
-            var budget = world.Countries.Single(c => c.Id == id).Budget!;
-            Assert.Equal(amount * quotes[currency], budget.CustomsSettlement, 6);
+            var state = world.Countries.Single(c => c.Id == id);
+            var budget = state.Budget!;
+            Assert.Equal(pool.GetValueOrDefault(id) * quotes[currency], budget.CustomsSettlement, 6);
+            var receipts = state.PublicAccounts!.Months[^1].Charges.Revenue;
+            var duties = state.EconomyReport!.Treasury.Receipts.Customs;
+            var shared = Math.Max(0, budget.CustomsSettlement);
+            Assert.Equal(duties + shared, receipts.Customs, 6);
+            Assert.Equal(Math.Max(0, budget.DevelopmentAid) + budget.EuropeanGrants +
+                budget.CompactGrants + budget.CompactProjects, receipts.Grants, 6);
         }
     }
 

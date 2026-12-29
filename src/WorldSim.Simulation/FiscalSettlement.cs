@@ -47,10 +47,15 @@ internal struct FiscalEntries
     {
         var insurance = s.Social + s.Health;
         var medical = insurance > 0 ? b.PayrollContributions * s.Health / insurance : 0;
-        var grants = Math.Max(0, b.DevelopmentAid) + b.EuropeanGrants + b.CompactGrants + b.CompactProjects + Math.Max(0, b.CustomsSettlement);
+        // Shared import duties are tax revenue. Including them in the aid
+        // envelope would turn each settlement into a fresh claim on donors
+        // when next year's grant forecast uses the actual receipts. Only
+        // domestic collections enter the next pool, via TreasuryReport.
+        var customs = _customs + Math.Max(0, b.CustomsSettlement);
+        var grants = Math.Max(0, b.DevelopmentAid) + b.EuropeanGrants + b.CompactGrants + b.CompactProjects;
         return new(c.IncomeTaxCollected - _recovered.Households, b.PayrollContributions - medical,
             medical, Math.Max(0, c.SalesTaxCollected - _reduced - _excise), _reduced, _excise,
-            _company, _property, _customs, _extraction + b.SharedRoyalties, _dividends, _fees, grants, _recovered.Total, _production);
+            _company, _property, customs, _extraction + b.SharedRoyalties, _dividends, _fees, grants, _recovered.Total, _production);
     }
 
     private readonly ImmutableArray<Ministry> Costs(BudgetAccounts b, FiscalMandate law, double emergency)
