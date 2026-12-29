@@ -23,9 +23,12 @@ internal sealed class FreightStores(InputStocks? inputs, FuelBook[]? fuels)
         _storageLoss, _inTransit, _aidInTransit;
     private bool _hasFood;
 
-    internal void Include(FoodAccounts food)
+    internal Dictionary<string, double>? FoodDays { get; private set; }
+
+    internal void Include(string region, FoodAccounts food, int days)
     {
         _hasFood = true;
+        if (food.Demand > 0) (FoodDays ??= [])[region] = days * food.ClosingStock / food.Demand;
         _demand += food.Demand;
         _closing += food.ClosingStock;
         _harvest += food.Harvest;

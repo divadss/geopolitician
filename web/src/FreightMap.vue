@@ -113,6 +113,10 @@ const laneIndex = computed(() => {
 const lanes = computed(() => inland.value && props.report
   ? neighbors(props.report, filter.value) : ranked(laneIndex.value, filter.value, alerts.value))
 const active = computed(() => lanes.value.find(l => laneId(l) === selected.value))
+const localCover = computed(() => {
+  const end = active.value?.regional
+  return end && (end.destinationDays ?? props.report?.foodDays?.[end.to])
+})
 // The destination port may be outside the importing country. Read the
 // buyer's stock of this commodity, even in the unfiltered sea view.
 const receiver = computed(() => {
@@ -145,6 +149,8 @@ const reserves = computed(() => {
 const stocks = computed(() => props.report?.inputs)
 const commodity = computed(() => reserveKind(filter.value))
 const movement = computed(() => commodity.value === 'all' ? undefined : props.report?.movements?.[commodity.value])
+const warehouses = computed(() => commodity.value === 'food' && props.report?.foodDays
+  ? Object.entries(props.report.foodDays).sort((a, b) => a[1] - b[1]) : [])
 const quantity = numberFormat({ maximumFractionDigits: 2 }).format
 const units = (amount: number) => amount > 0 && amount < .005 ? '< ' + quantity(.01) : quantity(amount)
 const reserveLabels = computed(() => coverLabels(filter.value))
@@ -419,6 +425,9 @@ onBeforeUnmount(() => {
           <span>{{ t('Days of cover') }}<b v-if="selectedCover"> · {{ coverFor(selectedCover,filter) == null ? '—' : n(coverFor(selectedCover,filter)!) }}</b></span>
           <span v-for="(label,i) in reserveLabels" :key="label" :style="{ borderColor: reserveColors[i] }">{{ label }}</span>
         </div>
+        <p v-if="report.country && warehouses.length && detail >= 2" class="local-key">
+          {{ t('Regional stocks') }} · {{ country(report.country) }}
+        </p>
         <div v-if="active" class="detail">
           <button type="button" class="back" @click="switchTab('routes')">← {{ t('Routes') }}</button>
           <h3>{{ corridor(active) }}</h3>
@@ -442,6 +451,10 @@ onBeforeUnmount(() => {
             <div v-if="active.regional.capacity" class="row">
               {{ t('Route capacity used') }}
               <b>{{ percent(active.regional.units / active.regional.capacity) }}</b>
+            </div>
+            <div v-if="localCover != null" class="row local-cover">
+              <span>{{ t('Food stock') }} · {{ localTerritory(active.to) }}</span>
+              <b class="value" :style="{borderColor:stockColor(localCover,'food')}">{{ days(localCover) }}</b>
             </div>
             <p class="hint">{{ t('Schematic routes between regions.') }}</p>
           </template>
@@ -615,6 +628,16 @@ onBeforeUnmount(() => {
                     {{ t('Unmet demand') }} <b>{{ units(movement.demand - movement.used) }}</b>
                   </div>
                 </details>
+                <details v-if="warehouses.length" class="balance-regions">
+                  <summary>{{ t('Regional stocks') }} · {{ warehouses.length }}</summary>
+                  <button
+                    v-for="[id, cover] in warehouses" :key="id" class="row" type="button"
+                    :title="t('Show on map')" @click="locate(anchor(id),6)"
+                  >
+                    <span>{{ localTerritory(id) }}</span>
+                    <b class="value" :style="{borderColor:stockColor(cover,'food')}">{{ days(cover) }}</b>
+                  </button>
+                </details>
               </template>
               <template v-else-if="stocks && stocks.demandUsd && (commodity === 'industry' || commodity === 'all' || commodity === 'energy')">
                 <h3>{{ t('Industrial inputs') }}</h3>
@@ -769,9 +792,10 @@ section.freight .drawer .row,.freight .detail .row {border:0;border-top:1px soli
 .freight .detail button.receiver {color:var(--mint);margin-top:5px;min-height:32px}
 .receiver .value {color:var(--text)}
 .row.supplier b {flex:0 1 auto;text-align:right;overflow-wrap:anywhere}
-.balance summary {border-top:1px solid var(--line);padding:7px 0;color:var(--mint);cursor:pointer;font-weight:600}
+.balance summary,.balance-regions summary {border-top:1px solid var(--line);padding:7px 0;color:var(--mint);cursor:pointer;font-weight:600}
 .balance[open] {padding-bottom:5px}
-.row small,.hint,.via {color:var(--muted);font-size:11px}
+.local-key {margin:0 10px 5px;text-align:right}
+.row small,.hint,.via,.local-key {color:var(--muted);font-size:11px}
 .row small {display:block}
 .row .value {padding-right:7px;border-right:6px solid}
 .freight p {margin:8px 10px;overflow-wrap:anywhere}

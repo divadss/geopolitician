@@ -14,6 +14,8 @@ internal sealed record FreightView(DateOnly Month, string? Country, FreightTotal
     public Dictionary<string, StockMovement>? Movements { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RegionalFoodTrade? FoodLand { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, double>? FoodDays { get; init; }
 }
 internal sealed record BorderTrade(int Count, double ValueUsd, BorderDelivery[] Deliveries,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] BorderValues? Local);
@@ -100,7 +102,7 @@ internal sealed class FreightAtlas
                 works[region.Id] = region.Transport;
             if (region.Accounts is { Food: { } food } accounts && accounts.Month == month.Month &&
                 _owners.TryGetValue(region.Id, out var owner) && _stores.TryGetValue(owner, out var stores))
-                stores.Include(food);
+                stores.Include(region.Id, food, days);
         }
         _reserves = [.. world.Countries.Select(c => _stores[c.Id].Cover(c.Id, days))];
         var reports = month.Ports.ToDictionary(p => p.TerminalId);
@@ -322,7 +324,8 @@ internal sealed class FreightAtlas
             through.ToDictionary(e => e.Key, e => e.Value.ToArray()), _pipelines.Select(country, limit))
         {
             Movements = stocks?.Movements(),
-            FoodLand = _foodLand?.Select(country, limit)
+            FoodLand = _foodLand?.Select(country, limit, _stores),
+            FoodDays = stocks?.FoodDays
         };
     }
 

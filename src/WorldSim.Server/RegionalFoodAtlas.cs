@@ -4,7 +4,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Server;
 
-internal sealed record RegionalFoodDelivery(string From, string To, string Seller, string Buyer, double Units, double Capacity);
+internal sealed record RegionalFoodDelivery(string From, string To, string Seller, string Buyer, double Units, double Capacity,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? DestinationDays);
 internal sealed record RegionalFoodTrade(int Count, double Units, double Domestic, RegionalFoodDelivery[] Deliveries,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Imports,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? Exports);
@@ -67,7 +68,7 @@ internal sealed class RegionalFoodAtlas
         return index;
     }
 
-    internal RegionalFoodTrade Select(string? country, int limit)
+    internal RegionalFoodTrade Select(string? country, int limit, Dictionary<string, FreightStores>? stores = null)
     {
         double units = 0, imports = 0, exports = 0, domestic = 0;
         var count = 0;
@@ -87,8 +88,11 @@ internal sealed class RegionalFoodAtlas
             units += lane.Delivered;
             count++;
             if (count > limit && !first) continue;
+            // The inspected state already includes all local warehouses.
+            // Exports and the world view need only the receiving endpoint.
+            var stock = country != buyer ? stores?.GetValueOrDefault(buyer)?.FoodDays : null;
             var entry = new RegionalFoodDelivery(lane.FromRegionId, lane.ToRegionId, seller, buyer,
-                lane.Delivered, lane.Capacity);
+                lane.Delivered, lane.Capacity, stock != null && stock.TryGetValue(lane.ToRegionId, out var days) ? days : null);
             if (first) examples.Add(entry);
             else deliveries.Add(entry);
         }

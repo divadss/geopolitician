@@ -1,6 +1,7 @@
 import type { FreightKind, FreightView, PipeKind, StockCover, StockMovement } from './api'
 import type { Theme } from './observer/atlas'
 import { t } from './observer/locale'
+import { localTerritory } from './observer/place-names'
 import { numberFormat } from './format'
 
 export type FreightFilter = FreightKind | 'all' | 'direct' | 'foodLand' | PipeKind
@@ -69,5 +70,16 @@ export function coverTheme(report: FreightView | null | undefined, kind: Freight
     values.set(r.country, days)
     display.set(r.country, format.format(days))
   }
-  return { label, legend: coverLabels(kind), bounds: coverBounds(kind), colors: reserveColors, values, display }
+  const theme: Theme = { label, legend: coverLabels(kind), bounds: coverBounds(kind), colors: reserveColors, values, display }
+  if (report.country && report.foodDays && reserveKind(kind) === 'food') {
+    // At regional scale only the inspected country's warehouses override
+    // the national shade. Outside it the tooltip keeps the national figure.
+    const regional = { values: new Map(values), display: new Map(display) }
+    for (const [region, days] of Object.entries(report.foodDays)) {
+      regional.values.set(region, days)
+      regional.display.set(region, localTerritory(region) + ' · ' + format.format(days))
+    }
+    theme.regional = regional
+  }
+  return theme
 }

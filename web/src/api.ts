@@ -1576,7 +1576,7 @@ export interface PipelineView {
 }
 export interface OverlandJourney { regions: string[]; distanceKm: number; days: number }
 export interface RegionalFoodDelivery {
-  from: string; to: string; seller: string; buyer: string; units: number; capacity: number
+  from: string; to: string; seller: string; buyer: string; units: number; capacity: number; destinationDays?: number
 }
 export interface StockMovement {
   opening: number; production: number; arrived: number; sent: number; demand: number
@@ -1584,6 +1584,7 @@ export interface StockMovement {
   aidInTransit?: number; loss?: number; target?: number; released?: number
 }
 export interface FreightView {
+  foodDays?: Record<string, number>
   foodLand?: {
     count: number; units: number; domestic: number; imports?: number; exports?: number
     deliveries: RegionalFoodDelivery[]

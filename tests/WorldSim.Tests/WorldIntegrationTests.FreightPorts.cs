@@ -18,7 +18,11 @@ public sealed partial class WorldIntegrationTests
             new("a", "c", 100, 20), new("c", "d", 20, 1)
         ]);
         var atlas = new RegionalFoodAtlas(network, book, new() { ["a"] = "A", ["b"] = "B", ["c"] = "A", ["d"] = "D" });
-        var global = atlas.Select(null, 36);
+        var stores = new Dictionary<string, FreightStores> { ["D"] = new(null, null) };
+        stores["D"].Include("d", new(10, 0, 0, 0, 8, 0, 1, null), 31);
+        var global = atlas.Select(null, 36, stores);
+        Assert.Equal(0d, Assert.Single(global.Deliveries, row => row.To == "d").DestinationDays);
+        Assert.Null(Assert.Single(atlas.Select("D", 10, stores).Deliveries).DestinationDays);
         Assert.Equal(4, global.Count);
         Assert.Equal(30, global.Units);
         Assert.Equal(25, global.Domestic);
@@ -46,9 +50,18 @@ public sealed partial class WorldIntegrationTests
         var world = February.Value;
         var freight = FreightAtlas.View(Scenario, world, null)!;
         Assert.Null(freight.Movements);
+        Assert.Null(freight.FoodDays);
         var local = FreightAtlas.View(Scenario, world, country)!;
         var cover = Assert.Single(local.Reserves, c => c.Country == country);
         var days = DateTime.DaysInMonth(local.Month.Year, local.Month.Month);
+        var regions = Scenario.Countries.Single(c => c.Id == country).Regions.Select(r => r.Id).ToHashSet();
+        var diet = world.Regions.Where(r => regions.Contains(r.Id) && r.Accounts?.Food?.Demand > 0)
+            .ToDictionary(r => r.Id, r => r.Accounts!.Food!);
+        Assert.NotEmpty(diet);
+        Assert.Equal(diet.Count, local.FoodDays!.Count);
+        foreach (var (id, foodAccount) in diet)
+            Assert.Equal(days * foodAccount.ClosingStock / foodAccount.Demand, local.FoodDays[id], 8);
+        Assert.Same(local, FreightAtlas.View(Scenario, world, diet.Keys.First()));
         var expected = new[] { cover.Oil, cover.Gas, cover.Coal, cover.Products };
         var fuels = world.Power!.Countries[country].Fuels;
         var movements = local.Movements!;
@@ -79,8 +92,11 @@ public sealed partial class WorldIntegrationTests
     {
         var stores = new FreightStores(null, null);
         Assert.Null(stores.Movements());
-        stores.Include(new(10, 5, 6, 2, 8, 41, 1, null, AidReceived: 2, StorageLoss: 2));
-        stores.Include(new(20, 12, 2, 6, 20, 28, 1, null, AidSent: 1));
+        stores.Include("B1", new(10, 5, 6, 2, 8, 41, 1, null, AidReceived: 2, StorageLoss: 2), 29);
+        stores.Include("B2", new(20, 12, 2, 6, 20, 28, 1, null, AidSent: 1), 29);
+        stores.Include("B3", new(0, 0, 0, 0, 0, 0, 1, null), 29);
+        Assert.Equal(2, stores.FoodDays!.Count);
+        Assert.Equal(29 * 4.1, stores.FoodDays["B1"], 8);
         var shipment = new CargoBatch(new("food", "A", "B", "B1"), new(2000, 1, 1),
             "port-a", "port-b", [], 7, 42, 30, 12, 0, false);
         stores.OnWater(shipment);
