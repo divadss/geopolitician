@@ -212,6 +212,7 @@ test('founding, exclusive territory, office and public recognition share a singl
     const links = mine.cabinet.frontier.crossings
     expect(links).toHaveLength(1)
     expect(links[0]).toMatchObject({ from: 'CZ-10', to: 'CZ-20', country: 'CZE' })
+    await expect(border.getByTestId('open-crossings')).toContainText(links[0].obstacle ? '0 / 1' : '1 / 1')
     await expect(border.locator('svg .local')).toBeVisible()
     await expect(road).toHaveAttribute('aria-pressed', 'false')
     if (links[0].obstacle === 'war') await expect(road).toContainText('Uzavřeno kvůli válce')

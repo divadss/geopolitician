@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { t } from '../observer/locale'
 import { place } from './catalog'
 import type { Frontier } from './model'
@@ -18,13 +18,29 @@ const districts = computed(() => new Map(props.frontier.districts.map(d => [d.re
 const region = computed(() => districts.value.has(chosen.value) ? chosen.value : props.frontier.districts[0]!.region)
 const connections = computed(() => (props.frontier.crossings ?? []).filter(c => c.from === region.value)
   .sort((a,b) => place(a.to).localeCompare(place(b.to))))
+const openCount = computed(() => connections.value.reduce((sum, c) => sum + Number(!c.obstacle), 0))
+const list = useTemplateRef<HTMLDivElement>('crossingList')
 const adjacent = computed(() => new Map(connections.value.map(c => [c.to, c])))
 const neighbour = computed(() => adjacent.value.get(focus.value))
 const crossing = {
   war: 'Closed by war', occupation: 'Closed by occupation', contested: 'Contested control',
   administration: 'Separate civil administration',
 }
-watch(region, () => { focus.value = '' })
+watch(region, () => {
+  focus.value = ''
+  if (list.value) list.value.scrollTop = 0
+})
+// Selecting a neighbour on the map should reveal its crossing without
+// scrolling the government office or moving the map out of view.
+watch(focus, id => {
+  const box = list.value
+  const row = id && box?.querySelector('button[aria-pressed=true]')
+  if (!row || !box || box.scrollHeight <= box.clientHeight) return
+  const item = row.getBoundingClientRect()
+  const bounds = box.getBoundingClientRect()
+  if (item.top < bounds.top) box.scrollTop += item.top - bounds.top
+  else if (item.bottom > bounds.bottom) box.scrollTop += item.bottom - bounds.bottom
+}, { flush: 'post' })
 function select(id: string) {
   if (adjacent.value.has(id)) focus.value = focus.value === id ? '' : id
   else if (districts.value.has(id)) { chosen.value = id; focus.value = '' }
@@ -115,8 +131,8 @@ const chart = computed(() => {
       <small v-if="districts.get(region)?.occupier" class="state-negative">{{ 'Occupation' }} · {{ place(districts.get(region)?.occupier) }}</small>
       <small v-else-if="districts.get(region)?.contested" class="state-negative">Contested control</small>
       <template v-if="connections.length">
-        <small>Land connections</small>
-        <div class="connections">
+        <small data-testid="open-crossings">{{ 'Open land connections' }} · {{ openCount }} / {{ connections.length }}</small>
+        <div ref="crossingList" class="connections">
           <button
             v-for="c in connections" :key="c.to" type="button" :aria-pressed="neighbour?.to === c.to"
             :disabled="!chart" @click="select(c.to)"
