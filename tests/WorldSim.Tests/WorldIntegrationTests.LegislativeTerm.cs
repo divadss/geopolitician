@@ -24,13 +24,17 @@ public sealed partial class WorldIntegrationTests
         };
         var first = c.Assembly! with
         {
-            Election = elected, Caretaker = true, ConfidenceLostOn = null,
-            Pending = null, Formation = null
+            Election = elected,
+            Caretaker = true,
+            ConfidenceLostOn = null,
+            Pending = null,
+            Formation = null
         };
         var current = c with
         {
             Politics = c.Politics! with { Congress = null, PartiesDetail = null, Bills = [] },
-            ElectionCycle = null, Assembly = first
+            ElectionCycle = null,
+            Assembly = first
         };
         Assert.Equal(0, LegislativeConsent.PriorStall(first, g, on));
         Assert.Equal(18, LegislativeConsent.PriorStall(first with { Election = on.AddYears(-2) }, g, on));
@@ -52,7 +56,8 @@ public sealed partial class WorldIntegrationTests
             .First(s => RandomEventCalendar.Sample(s, on, "constitution/dissolution", id) < .05);
         CountryState Chamber(DateOnly poll) => WithOrder(current with
         {
-            ElectionCycle = new(poll, 4), NextElection = on.AddYears(2),
+            ElectionCycle = new(poll, 4),
+            NextElection = on.AddYears(2),
             Assembly = first with { Election = poll, Premier = null, Nomination = null }
         }, g with { Charter = rules, Cooldown = 3 });
         var fresh = Chamber(elected);

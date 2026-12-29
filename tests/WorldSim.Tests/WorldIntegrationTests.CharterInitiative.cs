@@ -15,17 +15,25 @@ public sealed partial class WorldIntegrationTests
         var party = life.Parties[0].Id;
         var power = life.Power with { ReformPressure = 60, CrisisMonths = 0, Blocs = [] };
         var congress = ExecutiveCommittee.Opening(ExecutiveCommittee.Collective, party, on.AddYears(-8),
-            on, power, 55) with { Seats = 11, ReformSeats = 7, Congress = on.AddMonths(-2) };
+            on, power, 55) with
+        { Seats = 11, ReformSeats = 7, Congress = on.AddMonths(-2) };
         var g = order with
         {
-            Level = RegimeState.Closed, Authority = RegimeState.Civil, GoverningParty = null,
+            Level = RegimeState.Closed,
+            Authority = RegimeState.Civil,
+            GoverningParty = null,
             Charter = new(ExecutiveModel.Party, HeadSelection.PartyCongress, 60),
-            Committee = congress, Cooldown = 0, LastConvention = null,
-            Organization = 30, RivalControl = 0, StrikeMonths = 0
+            Committee = congress,
+            Cooldown = 0,
+            LastConvention = null,
+            Organization = 30,
+            RivalControl = 0,
+            StrikeMonths = 0
         };
         return WithOrder(c, g) with
         {
-            Society = c.Society! with { Administration = 55 }, Assembly = null,
+            Society = c.Society! with { Administration = 55 },
+            Assembly = null,
             Politics = life with { Power = power }
         };
     }
