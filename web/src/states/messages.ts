@@ -4,6 +4,16 @@ import { t } from '../observer/locale'
 // The simulation returns the reason attached to the live condition. Keep
 // unfamiliar messages readable if a newer server adds another condition.
 const english: Record<string, string> = {
+  'Potvrďte vyhlášení války a jeho následky.': 'Confirm the declaration of war and its consequences.',
+  'Vyberte jiný existující stát.': 'Choose another existing country.',
+  'S touto zemí už probíhá válka.': 'You are already at war with this country.',
+  'Nelze vyhlásit válku členu vlastní federace.': 'You cannot declare war on another member of your federation.',
+  'Region lze vybrat jen pro územní cíl.': 'Only a territorial objective can specify a region.',
+  'Vyberte platný válečný cíl.': 'Choose a valid war aim.',
+  'Vyberte cílový pohraniční region.': 'Choose the target border region.',
+  'Vybraný region neleží na společné pozemní hranici.': 'The selected region is not on the shared land border.',
+  'K vybranému regionu nevede volný přechod. Ověřte okupaci, správu a sporná území na obou stranách hranice.':
+    'No crossing to this region is available. Check occupation, administration and contested territory on both sides.',
   'Sněmovna pověří sestavením vlády premiéra. Kabinet bude potřebovat její důvěru.':
     'The assembly appoints a prime minister. The cabinet needs its confidence.',
   'Výkonná moc připadne prezidentovi. O dalším mandátu rozhodnou voliči přímo.':

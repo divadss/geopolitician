@@ -10,6 +10,7 @@ import vue from '@vitejs/plugin-vue'
 import { buildFlags } from './flags.mjs'
 import { buildTiles } from './tiles.mjs'
 import { buildInsets, regionSheets } from './region-insets.mjs'
+import { regionGeometry } from './region-geometry.mjs'
 import { inlandExits, portAnchors } from './port-anchors.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
 import { shippingWater } from './freight-water.mjs'
@@ -26,6 +27,8 @@ for (const directory of ['maps', 'flags']) {
 const countries: FeatureCollection<Geometry, { id: string; color: string }> =
   JSON.parse(readFileSync(new URL('./public/maps/countries.geojson', import.meta.url), 'utf8'))
 const colors = Object.fromEntries(countries.features.map(({ properties }) => [properties.id, properties.color]))
+const regions = regionGeometry(JSON.parse(readFileSync(new URL('./public/maps/regions.geojson', import.meta.url), 'utf8')))
+const regionData = JSON.stringify(regions)
 export default defineConfig(({command})=>({
   build: {
     rolldownOptions: {
@@ -39,9 +42,14 @@ export default defineConfig(({command})=>({
   plugins: [localize, vue(), { name: 'region-sheets', apply: 'serve', configureServer(server) {
     let sheets: Map<string, string> | undefined
     server.middlewares.use((req, res, next) => {
+      if (req.url?.split('?')[0] === '/maps/regions.geojson') {
+        res.setHeader('Content-Type', 'application/geo+json')
+        res.end(regionData)
+        return
+      }
       const code = /^\/maps\/insets\/([\w-]+)\.json(?:\?|$)/.exec(req.url ?? '')?.[1]
       if (!code) return next()
-      sheets ??= regionSheets(join(server.config.publicDir, 'maps'))
+      sheets ??= regionSheets(regions)
       const data = sheets.get(code)
       if (!data) return next()
       res.setHeader('Content-Type', 'application/json')
@@ -58,6 +66,7 @@ export default defineConfig(({command})=>({
     }
   } }, {name:'atlas-vector-tiles', apply:'build', writeBundle(options){
     buildFlags(join(options.dir!, 'flags'))
+    writeFileSync(join(options.dir!, 'maps', 'regions.geojson'), regionData)
     buildInsets(join(options.dir!, 'maps'))
     buildTiles(join(options.dir!, 'maps'))
   }}],
@@ -66,8 +75,8 @@ export default defineConfig(({command})=>({
     __SHIPPING_WATER__: JSON.stringify(shippingWater([...countries.features,
       ...JSON.parse(readFileSync(new URL('./public/maps/neutral.geojson', import.meta.url), 'utf8')).features])),
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
-    __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors()),
-    __ATLAS_REVISION__: JSON.stringify(atlas.update('tiles-v6-insets-v2').digest('hex').slice(0, 16)),
+    __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors(regions)),
+    __ATLAS_REVISION__: JSON.stringify(atlas.update(regionData).update('tiles-v6-insets-v2').digest('hex').slice(0, 16)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

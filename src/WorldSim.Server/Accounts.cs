@@ -170,6 +170,7 @@ internal sealed class Accounts
         var directory = api.MapGroup("/admin/accounts").RequireAuthorization(AdminPolicy);
         directory.MapGet("", ListAccounts);
         directory.MapGet("/{accountId:guid}/spending", Spending);
+        directory.MapPost("/{accountId:guid}/credits", SetCredits).AddEndpointFilter(ValidateCsrf);
     }
 
     private bool IsLocalDevelopment(HttpContext http) =>
@@ -219,6 +220,21 @@ internal sealed class Accounts
             Accounts = page.Take(pageSize),
             NextOffset = page.Count > pageSize ? (int?)(start + pageSize) : null
         });
+    }
+
+    private sealed record CreditUpdate(long? ExpectedCredits, long? Credits);
+
+    private static IResult SetCredits(Guid accountId, CreditUpdate update, ClaimsPrincipal user,
+        SqliteAccountStore store, TimeProvider clock)
+    {
+        if (!Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var administrator))
+            return Results.Unauthorized();
+        if (update.ExpectedCredits is not long expected || expected < 0 ||
+            update.Credits is not long credits || credits is < 0 or > SqliteAccountStore.MaxSetCredits)
+            return Results.BadRequest();
+        var (account, conflict) = store.SetCredits(accountId, administrator, expected, credits, clock.GetUtcNow());
+        if (account == null) return Results.NotFound();
+        return conflict ? Results.Conflict() : Results.Ok(account);
     }
 
     private static IResult Spending(Guid accountId, long? before, HttpResponse response, SqliteAccountStore store, Worlds worlds)
@@ -276,6 +292,10 @@ internal sealed class Accounts
                 statusCode: StatusCodes.Status400BadRequest);
         return await next(context);
     }
+
+    internal Guid? Administrator(ClaimsPrincipal user) =>
+        user.Identity?.IsAuthenticated == true && IsAdministrator(user) &&
+        Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id) && id != Guid.Empty ? id : null;
 
     private bool IsAdministrator(ClaimsPrincipal user) => !string.IsNullOrWhiteSpace(_adminProvider) &&
         string.Equals(user.FindFirstValue(ProviderClaim), _adminProvider, StringComparison.OrdinalIgnoreCase) &&

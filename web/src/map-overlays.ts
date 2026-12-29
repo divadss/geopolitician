@@ -1,5 +1,5 @@
 import type { FeatureCollection, Geometry, Position } from 'geojson'
-import type { BattleMarker, ContactView, FieldPoint, MilitaryMarker, RouteEndpoint } from './api'
+import type { BattleMarker, ContactView, FieldPoint, Journey, MilitaryMarker, RouteEndpoint } from './api'
 import { frontSurface } from './front-surface.ts'
 
 type Coordinate = { x: number; y: number }
@@ -26,7 +26,10 @@ export function intensity(volume: number, highest: number) {
 // Use actual shared segments in the visible vector tiles. A coastline,
 // tile cut or boundary between two holdings of one side is not a front.
 type Zone = { regionId: string; sovereign: string; controller: string }
-export type Shape = { properties: { id?: string }; geometry: Geometry; water?: Position[][][] }
+export type Shape = {
+  properties: { id?: string }; geometry: Geometry; water?: Position[][][]
+  border?: (id: string, depth: number, widthKm: number) => ((p: FieldPoint) => LngLat | undefined) | undefined
+}
 export type MapExtent = { west: number; east: number; south: number; north: number }
 export function contactLines(areas: Shape[], zones: Zone[], owner: (id: string) => string | undefined): FeatureCollection {
   const held = new Map(zones.map(z => [z.regionId, z]))
@@ -132,7 +135,7 @@ export function lakeIndex(lakes: Shape[]) {
 
 // Work on one copy of the world, including islands inside lake polygons.
 // Keep the full outline and its holes together when shifting across 180°.
-export function frontRegion(region: Shape, longitude: number, lakes: ReturnType<typeof lakeIndex>): Shape {
+export function frontRegion(region: Shape, longitude: number, lakes: ReturnType<typeof lakeIndex>, regions?: ReadonlyMap<string, Shape>): Shape {
   const land = polygons(region.geometry).map(poly => polygonBounds(wrap(poly, longitude)))
   const geometry: Geometry = { type: 'MultiPolygon', coordinates: land.map(p => p.rings) }
   const nearby: Position[][][] = []
@@ -142,7 +145,11 @@ export function frontRegion(region: Shape, longitude: number, lakes: ReturnType<
         p.south <= lake.north && lake.south <= p.north))
       nearby.push(shift ? wrap(lake.rings, longitude) : lake.rings)
   }
-  const area = { properties: region.properties, geometry, water: nearby }
+  const area: Shape = { properties: region.properties, geometry, water: nearby }
+  if (regions) area.border = (id, depth, width) => {
+    const neighbour = regions.get(id)
+    if (neighbour && neighbour !== region) return borderPlacement(area, neighbour, longitude, depth, width)
+  }
   extents.set(area, land)
   return area
 }
@@ -188,6 +195,45 @@ function landIntervals(area: Shape, a: LngLat, b: LngLat) {
   return spans
 }
 const between = (a: LngLat, b: LngLat, t: number): LngLat => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
+
+// A force pushed to the edge of a region still has a land approach.
+// Spread its sectors by distance along the shared border. Measure setbacks
+// perpendicular to that border, stopping at the first shore or hole.
+function borderPlacement(area: Shape, neighbour: Shape, longitude: number, depth: number, widthKm: number) {
+  const key = (a: Position, b: Position) => [a.join(','), b.join(',')].sort().join('/')
+  const edges = new Set<string>()
+  for (const poly of polygons(neighbour.geometry)) for (const ring of wrap(poly, longitude))
+    for (let i = 1; i < ring.length; i++) edges.add(key(ring[i - 1]!, ring[i]!))
+  const shared: { a: LngLat; b: LngLat; length: number; scale: number }[] = []
+  let total = 0
+  for (const poly of polygons(area.geometry)) for (const ring of poly) {
+    for (let i = 1; i < ring.length; i++) {
+      const a = ring[i - 1]! as LngLat, b = ring[i]! as LngLat
+      if (!edges.has(key(a, b))) continue
+      const scale = 111 * Math.max(.05, Math.cos((a[1] + b[1]) * Math.PI / 360))
+      const length = Math.hypot((b[0] - a[0]) * scale, (b[1] - a[1]) * 111)
+      if (!length) continue
+      shared.push({ a, b, length, scale })
+      total += length
+    }
+  }
+  if (!total) return
+  const width = Math.min(total, widthKm)
+  return (p: FieldPoint): LngLat | undefined => {
+    let offset = total / 2 + (p.along - .5) * width
+    for (const { a, b, length, scale } of shared) {
+      if (offset > length + 1e-8) { offset -= length; continue }
+      const start = between(a, b, Math.min(1 - 1e-6, Math.max(1e-6, offset / length)))
+      const dx = (a[1] - b[1]) * 111 / scale * widthKm / length
+      const dy = (b[0] - a[0]) * scale / 111 * widthKm / length
+      for (const direction of [1, -1]) {
+        const end: LngLat = [start[0] + direction * dx, start[1] + direction * dy]
+        const span = landIntervals(area, start, end).find(([lo, hi]) => lo <= 1e-8 && hi > 1e-8)
+        if (span) return between(start, end, Math.min(1, span[1]) * Math.abs(depth - p.depth))
+      }
+    }
+  }
+}
 
 export function clipFront(area: Shape, a: LngLat, b: LngLat) {
   const segments: [LngLat, LngLat][] = []
@@ -248,6 +294,33 @@ export function onLand(area: Shape, point: ReturnType<typeof frontAxis>, locatio
 
 export function atRegionEdge(lanes: number[]) {
   return lanes.length > 0 && (lanes.every(v => v === 0) || lanes.every(v => v === 1))
+}
+
+// A marching formation has a battle assignment, but no lane until it deploys.
+// Aim the final leg at the nearest sector pin on that battle's current line.
+export function deploymentEnd(item: Journey, marker?: BattleMarker, area?: Shape) {
+  if (!item.battleId || item.purpose !== 'Deployment' || item.branch !== 'Land' ||
+      !marker || marker.territory.id !== item.destination.id || item.path.at(-1)?.id !== item.destination.id) return
+  const approach = item.path.at(-2)
+  const line = marker.battles.find(b => b.id === item.battleId)?.line
+  if (!approach || !line?.lanes.length) return
+  const point = frontAxis(marker.territory, line)
+  const surface = area && frontSurface(area, point, line)
+  const scale = Math.cos(approach.latitude * Math.PI / 180)
+  let best = Infinity, target: RouteEndpoint | undefined
+  for (const [i, depth] of line.lanes.entries()) {
+    const along = (i + .5) / line.lanes.length
+    const pin = area ? surface?.at({ depth, along }) ?? onLand(area, point, { depth, along }) : point(depth, along)
+    if (!pin) continue
+    const longitude = Math.abs(pin[0]) <= 180 ? pin[0] : ((pin[0] + 540) % 360) - 180
+    const dx = (longitude - approach.longitude + 540) % 360 - 180
+    const distance = (dx * scale) ** 2 + (pin[1] - approach.latitude) ** 2
+    if (distance < best) {
+      best = distance
+      target = { ...item.destination, longitude, latitude: pin[1] }
+    }
+  }
+  return target
 }
 
 export function sectorLines(areas: Shape[], battles: BattleMarker[], layer: FrontLayer = 'current'): FeatureCollection {
@@ -334,7 +407,8 @@ export function fieldPaths(battles: BattleMarker[], layer: FrontLayer,
           const segments: [LngLat, LngLat][] = [[point(prior, y), end], [point(value - head, y - head * .6), end],
             [point(value - head, y + head * .6), end]]
           const coordinates = local ? local.flatMap(a => segments.flatMap(([p, q]) => clipFront(a, p, q))) : segments
-          if (coordinates.length) paths.push({ type: 'Feature', properties: { path: 'operations', side: value > prior ? 'A' : 'B' },
+          if (coordinates.length) paths.push({ type: 'Feature', properties: { path: 'operations', side: value > prior ? 'A' : 'B',
+            country: value > prior ? line.countryA : line.countryB },
             geometry: { type: 'MultiLineString', coordinates } })
         }
       }

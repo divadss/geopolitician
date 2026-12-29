@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import CountryField from '../CountryField.vue'
 import { durationLabel } from '../format'
 import { computed, nextTick, ref, watch } from 'vue'
 import { t } from '../observer/locale'
-import { chapter, dated, decimal, formName, place, powerName, ratio } from './catalog'
+import { chapter, dated, decimal, formName, place, powerName, ratio, tx } from './catalog'
 import { danger, term, topic } from './actions'
 import { chapters, type Cabinet, type CoalitionSeat, type Decision, type ProgrammeProposal } from './model'
 import { explain } from './messages'
@@ -11,6 +12,7 @@ import CoalitionEditor from './CoalitionEditor.vue'
 import RegionInset from './RegionInset.vue'
 import PolicyEditor from './PolicyEditor.vue'
 import VoteThreshold from './VoteThreshold.vue'
+import NationalOrder from './NationalOrder.vue'
 
 const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean }>()
 const emit = defineEmits<{ submit: [decision: Decision] }>()
@@ -35,6 +37,10 @@ const joint = computed(() => c.value.counterparts?.includes(target.value))
 const timed = computed(() => action.value === 'treaty' && ['transit', 'embassy', 'banking'].includes(option.value))
 const region = ref('')
 const border = computed(() => c.value.frontier?.borders.find(b => b.country === target.value))
+const warTargets = computed(() => border.value?.territorialTargets ?? [])
+const pendingWar = computed(() => action.value === 'war' && c.value.office.agenda.find(m => m.action === 'war' && m.stage !== 'request'))
+const opponentBlocked = (id: string) => c.value.state.federalMembers?.includes(id) ||
+  c.value.frontier?.borders.some(b => b.country === id && b.atWar)
 const uncovered = computed(() => (c.value.frontier?.districts ?? []).filter(d => d.open && d.sovereign === c.value.state.id &&
   !c.value.state.diplomacy.treaties.some(a => a.kind === 'guarantee' && a.partner === target.value &&
     !a.ended && (a.subject ?? c.value.state.region) === d.region)))
@@ -51,7 +57,7 @@ const territorial = computed(() => action.value === 'peace' && ['return', 'civil
 const selectable = computed(() => {
   if (action.value === 'restore') return law.value?.returnRegions ?? []
   if (territorial.value) return areas.value.filter(d => option.value === 'return' || !d.disrupted).map(d => d.regionId)
-  if (option.value === 'territory') return border.value?.across ?? []
+  if (action.value === 'war' && option.value === 'territory') return warTargets.value
   if (option.value === 'guarantee') return uncovered.value.map(d => d.region)
   return []
 })
@@ -112,7 +118,7 @@ const noInput = computed(() => ['tax', 'audit', 'admission', 'resign', 'campaign
   'delegation', 'intelligence'].includes(action.value))
 const disable = computed(() => props.busy || !law.value || !!law.value.obstacle ||
   (mustConfirm.value && !confirm.value) ||
-  (action.value === 'war' && (!target.value || !option.value || selected.value?.basis === 'war' || border.value?.atWar)) ||
+  (action.value === 'war' && (!selected.value || !option.value || selected.value.basis === 'war' || opponentBlocked(target.value))) ||
   (action.value === 'peace' && !peaceChoices.value.includes(option.value)) ||
   (action.value === 'minister' && !nominations.value?.some(p => p.id === option.value)) ||
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
@@ -197,7 +203,7 @@ function choose(id: string) {
     case 'succession': option.value = 'deputy'; break
     case 'war': option.value = 'limited'; break
     case 'peace': target.value = props.partner ?? state.wars[0]?.id ?? ''; option.value = peaceChoices.value[0] ?? ''; break
-    case 'treaty': target.value = props.partner ?? state.state.parent; option.value = choices.value[0] ?? ''; break
+    case 'treaty': target.value = props.partner || state.state.parent || partners.value[0]?.country || ''; option.value = choices.value[0] ?? ''; break
   }
 }
 watch(() => [props.cabinet.office.leader.mandate, props.requested, props.partner].join('/'), () => {
@@ -226,7 +232,7 @@ function changeSubject() {
   if (action.value === 'war') option.value = 'limited'
 }
 function submit() {
-  if (disable.value) return
+  if (law.value?.choices || disable.value) return
   if (action.value === 'plan' && plan.value) {
     emit('submit', { action: 'plan', ...plan.value, lobby: !!approval.value && lobby.value, confirm: confirm.value })
     return
@@ -264,13 +270,21 @@ function submit() {
       </div>
       <VoteThreshold v-if="approval && (action !== 'coalition' || law.obstacle)" :rule="approval" />
       <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
-      <div v-if="law.obstacle" class="state-error">
+      <div v-if="pendingWar" class="state-note">
+        <b>{{ place(pendingWar.target) }} · {{ term(pendingWar.option) }}<template v-if="pendingWar.region"> · {{ place(pendingWar.region) }}</template></b>
+        <p>{{ term(pendingWar.stage) }} · {{ t('Decision due') }} {{ dated(pendingWar.review) }}</p>
+      </div>
+      <div v-else-if="law.obstacle" class="state-error">
         {{ explain(law.obstacle) }}
         <p v-if="law.nextRequestOn">{{ 'Next filing date' }} · {{ dated(law.nextRequestOn) }}</p>
         <p v-if="approval?.body === 'chamber' && !approval.members && cabinet.people.nextElection">
           {{ 'Next election' }} · {{ dated(cabinet.people.nextElection) }}
         </p>
       </div>
+      <NationalOrder
+        v-else-if="law.choices" :key="law.id" :law="law" :defence="cabinet.defence" :busy="busy"
+        :capital="cabinet.office.leader.capital" @submit="emit('submit', $event)"
+      />
       <fieldset v-else :disabled="busy">
         <PolicyEditor v-if="action === 'delegation'" v-model="policy" />
         <ProgrammeEditor v-else-if="action === 'plan'" v-model="plan" :cabinet="cabinet" />
@@ -375,23 +389,28 @@ function submit() {
         </label>
         <template v-else-if="action === 'war' || action === 'treaty'">
           <label>Country
-            <select v-model="target" required @change="changeSubject">
-              <option value="" disabled>Choose a country</option>
-              <option v-for="item in partners" :key="item.country" :value="item.country" :disabled="action === 'war' && item.basis === 'war'">
-                {{ item.label }}
-              </option>
-            </select>
+            <CountryField>
+              <select v-model="target" data-testid="decision-country" required @change="changeSubject">
+                <option value="" disabled>Choose a country</option>
+                <option v-for="item in partners" :key="item.country" :value="item.country" :disabled="action === 'war' && (item.basis === 'war' || opponentBlocked(item.country))">
+                  {{ item.label }}
+                </option>
+              </select>
+            </CountryField>
           </label>
           <small v-if="selected">{{ selected.recognition ? 'Recognised' : 'No recognition' }} · {{ term(selected.basis) }}</small>
           <template v-if="action === 'war'">
             <label>Political objective
-              <select v-model="option" required>
+              <select v-model="option" data-testid="war-aim" required>
                 <option value="limited">{{ term('limited') }}</option>
                 <option value="contain">{{ term('contain') }}</option>
-                <option v-if="border?.across.length" value="territory">{{ term('territory') }}</option>
+                <option value="territory" :disabled="!warTargets.length">{{ term('territory') }}</option>
               </select>
             </label>
-            <small>{{ option === 'territory' ? 'The mandate concerns the selected region. A peace agreement decides sovereignty.'
+            <small v-if="target && !warTargets.length">{{ border?.across.length ?
+              tx('No open crossing to a border region. Check occupation and control on both sides.', 'Žádný přechod do pohraničí není volný. Zkontrolujte okupaci a správu na obou stranách hranice.') :
+              tx('A territorial objective requires a shared land border.', 'Územní cíl vyžaduje společnou pozemní hranici.') }}</small>
+            <small v-else>{{ option === 'territory' ? 'The mandate concerns the selected region. A peace agreement decides sovereignty.'
               : option === 'contain' ? 'Progress measures the reduction in the opposing military threat.'
                 : 'A limited campaign seeks concessions without claiming territory.' }}</small>
           </template>
@@ -436,7 +455,7 @@ function submit() {
         </template>
         <template v-if="selectable.length">
           <label>{{ option === 'guarantee' ? 'Covered region' : 'Region' }}
-            <select v-model="region" required>
+            <select v-model="region" data-testid="decision-region" required>
               <option v-for="id in selectable" :key="id" :value="id">{{ place(id) }}</option>
             </select>
           </label>
@@ -452,14 +471,19 @@ function submit() {
         </template>
         <div v-if="cost > 0" class="state-row">
           <span>{{ action === 'budget' ? 'Appropriation transfer' : action === 'intelligence' ? 'Monthly allocation' : 'Estimated cost' }}</span>
-          <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.state.monetary?.code ?? cabinet.state.partition.currency }}</b>
+          <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.currency ?? cabinet.state.monetary?.code ?? cabinet.state.partition?.currency }}</b>
         </div>
         <label v-if="approval" class="state-check">
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
           {{ 'Negotiate with undecided members' }} · {{ 'Political capital' }} −10
         </label>
         <label v-if="mustConfirm" class="state-check">
-          <input v-model="confirm" type="checkbox" required> I confirm this decision and its consequences.
+          <input v-model="confirm" type="checkbox" required>
+          <span v-if="action === 'war' && selected">
+            {{ tx('I confirm the declaration of war against', 'Potvrzuji vyhlášení války proti zemi') }}
+            <b>{{ selected.label }}</b> · {{ term(option) }}<template v-if="option === 'territory' && region"> · {{ place(region) }}</template>
+          </span>
+          <template v-else>I confirm this decision and its consequences.</template>
         </label>
         <div class="state-actions">
           <button type="submit" class="primary" :disabled="disable">{{ law.power === 'Decide' ? 'Issue instruction' : 'Submit proposal' }}</button>

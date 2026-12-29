@@ -36,7 +36,7 @@ internal sealed partial class PoliticalMonth
 
     private ImmutableArray<Minister> Ministers(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update = null)
     {
-        var ministers = Appoint(parties, power, update);
+        var ministers = Portfolio.Expand(Appoint(parties, power, update), state, country);
         var law = state.Institutions?.Government?.Charter ?? country.Charter;
         var assembly = update ?? state.Assembly;
         return law?.Sharing is { } rules && state.Institutions?.Government?.Suspended != true && assembly?.Caretaker != true

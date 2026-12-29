@@ -29,8 +29,22 @@ internal sealed class SecurityMap(Scenario scenario, SecurityDefinition definiti
     internal Dictionary<string, string> Administrators { get; } = scenario.Countries.SelectMany(country =>
         country.Regions.Select(region => (region.Id, country.Id))).ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
 
-    internal ImmutableArray<BattleState> Declaration(string id, DateOnly date, string episode, string? actor = null) =>
-        Disputes.TryGetValue(id, out var input) ? OpenFronts(input, date, episode, actor: actor) : [];
+    internal ImmutableArray<BattleState> Declaration(string id, DateOnly date, string episode, string actor,
+        string defender, string? objective)
+    {
+        if (!Disputes.TryGetValue(id, out var input)) return [];
+        if (objective == null) return OpenFronts(input, date, episode, actor: actor);
+        // The mandate has already passed the live land crossing check. The initial
+        // catalog is a set of defaults, not a limit on the location of later wars.
+        var front = FieldOperations.Front(input, objective, declared: true);
+        return [OpenBattle(front, defender, date, episode, true) with { DeclaredObjective = true }];
+    }
+
+    private static BattleState OpenBattle(FrontDefinition front, string administrator, DateOnly opened,
+        string episode, bool fresh) => new($"{episode}-{front.RegionId}", front.RegionId, administrator, opened,
+            0, 0, front.ExhaustionA, front.ExhaustionB, [0],
+            CeasefireUntil: fresh ? null : front.Ceasefire?.ReviewOn, MandatedIntensity: front.OpeningIntensity,
+            MoraleA: front.MoraleA, MoraleB: front.MoraleB, OpeningAgreement: fresh ? null : front.Ceasefire);
 
     internal HashSet<string> Coastal => _coastal.Value;
     private readonly Lazy<HashSet<string>> _coastal = new(() => (definition.FormationNetwork?.LandingRegions() ?? []).ToHashSet());
@@ -59,9 +73,7 @@ internal sealed class SecurityMap(Scenario scenario, SecurityDefinition definiti
                 (actor != null && LandAccess.Contains((actor, f.RegionId)) ? 35 : 0) +
                 (Coastal.Contains(f.RegionId) ? 6 : 0));
         }
-        return [.. choices.Take(ModelsConflict && input.Modeled && !expand ? 1 : input.Fronts.Length).Select(front => new BattleState($"{warId ?? input.Id}-{front.RegionId}", front.RegionId,
-            Administrators[front.RegionId], opened, 0, 0, front.ExhaustionA, front.ExhaustionB, [0],
-            CeasefireUntil: warId is null ? front.Ceasefire?.ReviewOn : null, MandatedIntensity: front.OpeningIntensity,
-            MoraleA: front.MoraleA, MoraleB: front.MoraleB, OpeningAgreement: warId is null ? front.Ceasefire : null))];
+        return [.. choices.Take(ModelsConflict && input.Modeled && !expand ? 1 : input.Fronts.Length)
+            .Select(front => OpenBattle(front, Administrators[front.RegionId], opened, warId ?? input.Id, warId != null))];
     }
 }

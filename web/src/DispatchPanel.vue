@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { reportText } from './observer/reports'
 import { computed, ref } from 'vue'
 import { t } from './observer/locale'
@@ -94,10 +95,12 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
     <div v-if="events.length || filtering" class="dispatch-filters">
       <label>Search dispatches <input v-model="search" type="search" placeholder="Search news"></label>
       <label>Country
-        <select v-model="country" @change="region = ''">
-          <option value="">All countries</option>
-          <option v-for="item in countries" :key="item.id" :value="item.id">{{ item.label }}</option>
-        </select>
+        <CountryField>
+          <select v-model="country" @change="region = ''">
+            <option value="">All countries</option>
+            <option v-for="item in countries" :key="item.id" :value="item.id">{{ item.label }}</option>
+          </select>
+        </CountryField>
       </label>
       <label>Region
         <select v-model="region">

@@ -15,6 +15,8 @@ public sealed record LegalAction(string Id, Power Power, string Authority, strin
     public DateOnly? NextRequestOn { get; init; }
     public int EnactmentDays { get; init; } = PlayerAuthority.EnactmentDelay(Id);
     public bool MayReturn { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<DecisionChoice>? Choices { get; init; }
 }
 
 public sealed record ApprovalRule(string Body, int Members, int Required, int? UpperMembers, int? UpperRequired);
@@ -26,7 +28,7 @@ public static partial class PlayerAuthority
     internal static int EnactmentDelay(string action) => action switch
     {
         "reform" => 7,
-        "tax" or "budget" or "plan" => 1,
+        "tax" or "budget" or "plan" or "levy" => 1,
         _ => 0
     };
 
@@ -82,8 +84,9 @@ public static partial class PlayerAuthority
         return transfer?.Sovereign == null || transfer.Sovereign == country;
     }
 
-    public static ImmutableArray<LegalAction> Powers(WorldState world, PlayerState state, CountryState country)
+    public static ImmutableArray<LegalAction> Powers(WorldState world, PlayerState state, CountryState country, Scenario? scenario = null)
     {
+        if (state.Retired && state.Seats is not { Length: > 0 }) return [];
         var office = state.Office!;
         var leader = office.Leader;
         var model = Model(state);
@@ -135,7 +138,7 @@ public static partial class PlayerAuthority
             }
             if (office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
             if (office.Agenda.Length >= 12) reason ??= "Nejprve vyřiďte otevřené záležitosti.";
-            var mayReturn = authority == "chamber" && id is "budget" or "tax" or "plan" &&
+            var mayReturn = authority == "chamber" && id is "budget" or "tax" or "plan" or "levy" &&
                 state.Charter.Assent is "return" or "qualified" && FoundingMarket.HoldsVeto(model);
             list.Add(new(id, power, authority, actor, delay, reason)
             {
@@ -227,7 +230,8 @@ public static partial class PlayerAuthority
             Add("coalition", Power.Propose, "parties", chamber, "chamber");
         }
         Add("treaty", powers.Treaty, "foreign");
-        Add("admission", powers.Treaty, "foreign", status?.UnitedNations == true ? "Stát už je členem OSN." :
+        Add("admission", powers.Treaty, "foreign", status == null ? "Chybí mezinárodní status státu." :
+            status.UnitedNations ? "Stát už je členem OSN." :
             state.Diplomacy?.UnitedNations is { } vote && world.Date.DayNumber - vote.On.DayNumber < 180
                 ? "Po neúspěšné žádosti platí půlroční lhůta." : null);
         Add("war", powers.War, "defence", state.Charter.Alignment == "neutral" ?
@@ -236,6 +240,12 @@ public static partial class PlayerAuthority
                 "Země nemá dostupné ozbrojené síly." : null);
         Add("peace", powers.Treaty, "foreign", (world.Security?.Disputes ?? []).Any(d =>
             d.Involves(state.Id) && d.WarSince != null && d.PeaceOn == null) ? null : "Země není ve válce.");
+        foreach (var decision in NationalDecisions.Agenda(world, country, powers, scenario))
+        {
+            if (decision.Power == Power.Excluded) continue;
+            Add(decision.Id, decision.Power, decision.Sponsor, decision.Obstacle);
+            list[^1] = list[^1] with { Choices = decision.Choices };
+        }
         Add("resign", Power.Decide, "cabinet");
         return list.ToImmutable();
     }

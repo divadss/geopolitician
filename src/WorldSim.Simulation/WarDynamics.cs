@@ -40,14 +40,15 @@ internal static class WarDynamics
         history.FirstContact != null && history.QuietDays < 60 && coverage >= .4 && exhaustion < 52 &&
         support >= 35 && progress < 85 && (attacker && goal.Priority >= 65 || threat >= .65);
 
-    internal static double Messaging(WarMandate m, double threat, double tempo, double competition) =>
-        Unit(.72 * m.Propaganda + .28 * tempo * (.2 + .4 * (1 - Unit(competition / 100)) + .4 * threat));
+    internal static double Messaging(WarMandate m, double threat, double tempo, double competition, int? instruction = null) =>
+        Unit(.72 * m.Propaganda + .28 * tempo * (instruction / 100d ?? (.2 + .4 * (1 - Unit(competition / 100)) + .4 * threat)));
 
-    internal static double Conversion(WarMandate m, double threat, ConflictHistory h, double coverage, double finances, double support)
+    internal static double Conversion(WarMandate m, double threat, ConflictHistory h, double coverage, double finances,
+        double support, int? instruction = null)
     {
         var sustained = Unit((h.FrontDays - 60) / 210d);
         var target = h.QuietDays >= 30 || h.FirstContact == null ? 0 :
-            Math.Max(threat, sustained * (.45 + .55 * Unit(m.StalledMonths / 6d))) *
+            (instruction / 100d ?? Math.Max(threat, sustained * (.45 + .55 * Unit(m.StalledMonths / 6d)))) *
             (.6 + .4 * Unit(coverage)) * (1 - .45 * Unit(finances / 100)) * Unit(support / 45);
         return Unit(m.WarEconomy + Math.Clamp(target - m.WarEconomy, -.12, .18));
     }

@@ -617,20 +617,22 @@ button.military-marker:not(:disabled):hover, .military-marker:focus-visible {
   height: max(24px, var(--activity-size));
 }
 .battle-marker img { width: var(--activity-size); height: var(--activity-size); }
-.battle-group summary { position: relative; list-style: none; }
-.battle-group summary span {
+.impact-group { width: 24px; height: 24px; z-index: 4; }
+:is(.battle-group, .impact-group) summary { position: relative; list-style: none; cursor: pointer; }
+:is(.battle-group, .impact-group) summary span {
   position: absolute; bottom: calc(50% + var(--activity-size) * .05); left: calc(50% + var(--activity-size) * .14);
   padding: 0 2px; min-width: 1.35em;
   background: #fff0d6; color: #67281f; border: 1px solid #692820; border-radius: 10px;
   font: 700 clamp(8px, calc(var(--activity-size) * .46), 11px)/1.15 system-ui; text-align: center;
 }
-.battle-group[open] { z-index: 7; }
-.battle-group > div {
+.impact-group summary span { bottom: 60%; left: 65%; font-size: 11px; }
+:is(.battle-group, .impact-group)[open] { z-index: 7; }
+:is(.battle-group, .impact-group) > div {
   width: min(250px, 72vw); position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
   display: grid; gap: 4px; padding: 5px; border: 1px solid var(--line); background: var(--panel);
   max-height: 32vh; overflow-y: auto; border-radius: 8px; box-shadow: var(--shadow);
 }
-.battle-group button { text-align: left; }
+:is(.battle-group, .impact-group) button { text-align: left; }
 .battle-balance {
   position: relative;
   height: 8px;
@@ -671,7 +673,17 @@ button.journey-marker, button.journey-marker:not(:disabled):hover {
 }
 .journey-marker span::before {
   content: ''; width: 65%; height: 65%; background: white;
-  clip-path: polygon(0 0, 100% 50%, 0 100%, 23% 50%);
+}
+.journey-marker:not(.waiting) span {
+  border: none; background: transparent; box-shadow: none;
+  filter: drop-shadow(0 1px 1px #112e3999);
+}
+.journey-marker:not(.waiting) span::before, .journey-marker:not(.waiting) span::after {
+  content: ''; grid-area: 1 / 1; width: 100%; height: 100%;
+  clip-path: polygon(0 3%, 100% 50%, 0 97%, 21% 50%);
+}
+.journey-marker:not(.waiting) span::after {
+  width: 74%; height: 70%; background: var(--journey-color);
 }
 .journey-marker.waiting span::before { clip-path: polygon(14% 0, 40% 0, 40% 100%, 60% 100%, 60% 0, 86% 0, 86% 100%, 14% 100%); }
 .journey-marker:is(.selected, :focus-visible, :hover) span { outline: 2px solid #ffc45f; outline-offset: 1px; }

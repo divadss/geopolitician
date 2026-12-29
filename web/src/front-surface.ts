@@ -15,6 +15,12 @@ type Surface = {
   zones: FeatureCollection['features']
 }
 
+export function occupyingCountry(line: ContactView) {
+  const side = line.control?.nonSovereign
+  if (!side || line.control?.domestic) return
+  return side === 'A' ? line.countryA : line.countryB ?? undefined
+}
+
 // A sector is one equal share of the model front. Screen area varies
 // with the shoreline and projection, so never count pixels for the key.
 export function controlReading(line: ContactView) {
@@ -228,12 +234,19 @@ function surface(area: Shape, point: Axis, report: ContactView, profile: Profile
   }
   const zones: FeatureCollection['features'] = []
   function add(control: string, coordinates: LngLat[][][]) {
-    if (coordinates.length) zones.push({ type: 'Feature', properties: { control },
+    const controller = control === 'gap' ? undefined : occupyingCountry(report)
+    if (coordinates.length) zones.push({ type: 'Feature', properties: { control, controller },
       geometry: { type: 'MultiPolygon', coordinates } })
   }
   if (side) add(side, held)
   add('gap', disputed)
+  // The original direction of advance can point out to sea after a region
+  // falls. Use the displaced side's last land supply leg for this date.
+  const approach = current && edge && !report.control!.limited && (lanes[0] === 1 ? report.routeB : report.routeA)?.at(-1)
+  const border = approach && area.border?.(approach, lanes[0]!, profile.widthKm)
   function at(p: FieldPoint, flank?: Side) {
+    const anchored = border && border(p)
+    if (anchored) return anchored
     let a = 0, b = strips.length - 1
     while (a < b) {
       const mid = (a + b) >>> 1

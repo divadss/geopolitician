@@ -464,7 +464,7 @@ The [opening statistics comparison](../data/catalogs/opening-statistics-audit-20
 
 National population, land area, output and inventories sum the regions assigned to each government, including administered and constituent regions. GDP per capita divides total real output by total population. Employment weights regional employment by each labor force. Purchasing power and satisfaction weight regional values by population. Budget balances and debt are recorded once by the national government. The opening atlas, historical comparison, live view and archived views use the same regional membership.
 
-The political palette assigns a unique RGB color globally and prioritizes contrast across shared edges. A thematic indicator switches to the combined or physical map view.
+Run `node scripts/political-colors.mjs` after assembling the opening atlas to assign a unique RGB color to every country. The generator compares the displayed fills in OKLab after blending 46% country color with the paper background. It prioritizes shared land borders, then pairs of countries with outline vertices within 600 km of each other, including across water. A thematic indicator switches to the combined or physical map view.
 
 Source datasets and methods are recorded here. The application displays the current selected simulation state, with a separate optional layer for historical transport facilities.
 

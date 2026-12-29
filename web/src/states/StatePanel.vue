@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { creditUnit, t } from '../observer/locale'
-import { amount, dated, formName, place, routeName } from './catalog'
+import { amount, dated, formName, place, routeName, tx } from './catalog'
 import { orderStatus, term } from './actions'
 import { explain } from './messages'
 import { stateApi, problem, type State, type Mine, type Decision, type Claim, type Instruction,
@@ -12,9 +12,12 @@ import FoundingHistory from './FoundingHistory.vue'
 import { stateView } from './views'
 import StateFlag from './StateFlag.vue'
 import StateReports from './StateReports.vue'
+import MinistryProposals from './MinistryProposals.vue'
 import './state.css'
 
 const FoundingWizard = stateView(() => import('./FoundingWizard.vue'))
+const CabinetSeats = stateView(() => import('./CabinetSeats.vue'))
+const OfficeDesk = stateView(() => import('./OfficeDesk.vue'))
 const GovernmentDesk = stateView(() => import('./GovernmentDesk.vue'))
 const StateRelations = stateView(() => import('./StateRelations.vue'))
 const props = defineProps<{
@@ -33,6 +36,10 @@ const mine = shallowRef<Mine>()
 const reserved = shallowRef<Claim>()
 const known = computed(() => mine.value?.claim ?? reserved.value)
 const player = computed(() => mine.value?.cabinet)
+const offices = ref(false)
+const retiring = ref(false)
+const appointment = computed(() => mine.value?.appointment)
+const career = computed(() => mine.value?.career)
 const state = computed(() => record.value ?? player.value?.state)
 const refreshError = ref('')
 const error = ref('')
@@ -51,7 +58,7 @@ const lifetime = new AbortController()
 let timer: ReturnType<typeof setTimeout> | undefined
 let pending = false
 let refreshAfter = false
-const title = computed(() => props.polity ? 'State profile' : player.value?.state.status === 'Dissolved' ? 'State records' : player.value ? 'Government office' :
+const title = computed(() => props.polity ? 'State profile' : player.value?.state.status === 'Dissolved' ? 'State records' : player.value || appointment.value ? 'Government office' :
   known.value?.status === 'Preparing' ? 'Preparing independence' : 'My state')
 const limited = computed(() => known.value && known.value.status !== 'Cancelled' && !player.value)
 const inFlight = computed(() => working.value || sending.value)
@@ -86,6 +93,8 @@ async function load() {
         receipt.value = undefined
         retry.value = undefined
       }
+      if (result.career?.availableOn || result.appointment) reserved.value = undefined
+      if (result.career?.seat !== career.value?.seat || result.career?.availableOn) retiring.value = false
       mine.value = result
       emit('credit', result.credits)
     }
@@ -101,10 +110,14 @@ async function load() {
   }
 }
 function refreshSoon() {
-  if (props.archive || timer || document.hidden || (!props.polity && !player.value && known.value?.status !== 'Preparing')) return
+  if (props.archive || timer || document.hidden || (!props.polity && !player.value && !appointment.value && known.value?.status !== 'Preparing')) return
   timer = setTimeout(() => { timer = undefined; void load() }, 1500)
 }
 watch(() => props.revision, refreshSoon)
+watch(() => props.paused, () => { if (!props.polity) void load() })
+const midnight = setInterval(() => {
+  if (career.value?.availableOn && !career.value.ready && !document.hidden) void load()
+}, 30000)
 function visibility() { if (!document.hidden && !props.archive) void load() }
 onMounted(() => {
   dialog.value?.showModal()
@@ -112,15 +125,30 @@ onMounted(() => {
   void load()
 })
 onUnmounted(() => {
+  clearInterval(midnight)
   lifetime.abort()
   document.removeEventListener('visibilitychange', visibility)
   clearTimeout(timer)
 })
+async function retire() {
+  if (!career.value || inFlight.value) return
+  working.value = true
+  error.value = ''
+  try {
+    const { branch, country, seat } = career.value
+    await stateApi(props.world, 'retire', { branch, country, seat })
+    retiring.value = false
+    dismiss()
+    afterOrder()
+  } catch (reason) { error.value = problem(reason) }
+  finally { working.value = false }
+}
 async function submit(input: Decision, repeated = false) {
   if (working.value || !mine.value || !player.value) return
   const c = player.value
   const instruction = repeated && retry.value ? retry.value : {
     ...input, id: crypto.randomUUID(), branch: mine.value.branchId,
+    seat: career.value?.role === 'executive' ? career.value.seat : undefined,
     stateId: c.state.id, mandate: c.office.leader.mandate,
   }
   retry.value = undefined
@@ -154,6 +182,10 @@ function reservation(claim: Claim) {
       <time v-if="record || mine">{{ dated(record?.date ?? (limited || player ? mine?.date : today)) }}</time>
       <span v-if="mine">{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>
       <button
+        v-if="(player || appointment) && career && !polity && !retiring" type="button" class="state-text career-exit"
+        :disabled="inFlight" @click="retiring = true"
+      >{{ tx('End career', 'Ukončit kariéru') }}</button>
+      <button
         v-if="administrator && !archive && !polity" type="button" class="state-queue"
         aria-label="Reported identities" title="Reported identities" :disabled="inFlight" @click="review = 'reports'"
       >
@@ -185,6 +217,12 @@ function reservation(claim: Claim) {
     <div v-else-if="message" class="state-note state-row" role="status">
       {{ message }} <button type="button" class="state-text" @click="dismiss">Dismiss</button>
     </div>
+    <div v-if="retiring && (player || appointment) && career && !polity" class="state-note state-row">
+      <span>{{ tx('Leave permanently? No refund. You can play again after midnight in Prague.', 'Opravdu odejít? Kredity se nevrací. Novou kariéru můžete začít po pražské půlnoci.') }}</span>
+      <button type="button" :disabled="inFlight" @click="retiring = false">{{ t('Cancel') }}</button>
+      <button type="button" :disabled="inFlight" @click="retire">{{ tx('Confirm departure', 'Potvrdit odchod') }}</button>
+    </div>
+    <MinistryProposals v-if="player && player.office.leader.status === 'office'" :agenda="player.office.agenda" :busy="inFlight" @submit="submit" />
     <div v-if="polity && record" class="state-scroll">
       <StateRelations :state="record" :archive="!!archive" @locate="locate" @map="showMap" @report="report" />
     </div>
@@ -192,6 +230,22 @@ function reservation(claim: Claim) {
       v-else-if="player" :cabinet="player" :busy="working" @submit="submit" @locate="locate"
       @map="showMap"
     />
+    <OfficeDesk
+      v-else-if="appointment && mine && career" :key="career.seat" :office="appointment" :career="career" :world="world"
+      @working="working = $event" @updated="afterOrder" @refresh="load" @locate="locate"
+    />
+    <template v-else-if="career?.availableOn && !career.ready">
+      <div class="state-note">
+        <b>{{ tx('Your career has ended', 'Vaše kariéra skončila') }}</b> · {{ term(career.reason) }}
+        <p>{{ tx('You can found a state or take office from', 'Založení státu i nástup do funkce se odemknou') }}
+          <b>{{ dated(career.availableOn) }}</b> {{ tx('at midnight in Prague.', 'o půlnoci pražského času.') }}</p>
+        <small>{{ tx('You can compare offices now. Your remaining credits stay on your account.', 'Funkce a ceny si můžete prohlédnout už teď. Zbývající kredity zůstávají na účtu.') }}</small>
+      </div>
+      <CabinetSeats v-if="mine?.available" :world="world" :mine="mine" :country="country" :paused="paused" @refresh="load" />
+    </template>
+    <p v-else-if="career && !career.availableOn && career.branch !== branch" class="state-empty">
+      {{ tx('Active career in another world', 'Aktivní kariéra v jiném světě') }} · {{ career.scenario }} · {{ place(career.country) }}
+    </p>
     <div v-else-if="limited && known" class="state-scroll">
       <div class="state-signature">
         <StateFlag :flag="known.order.draft.flag" />
@@ -205,13 +259,22 @@ function reservation(claim: Claim) {
         <div><dt>{{ known.status === 'Preparing' ? 'Reserved credits' : 'Credits spent' }}</dt><dd>{{ amount(known.order.credits) }}</dd></div>
       </dl>
       <p v-if="known.status === 'Preparing'">All decisions are signed. Independence proceeds when the game clock reaches the effective date, even if you are away.</p>
-      <p v-else>The state belongs to another world or branch. This account has used its founding right.</p>
+      <p v-else>{{ tx('Your career is active in another world.', 'Vaše kariéra je aktivní v jiném světě.') }}</p>
       <FoundingHistory v-if="known.status === 'Preparing' && mine?.story" :story="mine.story" preparing />
       <button v-if="known.status === 'Preparing'" type="button" @click="locate(known.order.draft.region)">Show on map</button>
     </div>
     <template v-else-if="mine?.available">
+      <nav class="state-tabs" :aria-label="tx('Career', 'Kariéra')">
+        <button type="button" :disabled="inFlight" :aria-pressed="!offices" @click="offices = false">{{ tx('Found a state', 'Založit stát') }}</button>
+        <button type="button" :disabled="inFlight" :aria-pressed="offices" @click="offices = true">{{ tx('Take office', 'Převzít vládu nebo funkci') }}</button>
+      </nav>
       <div v-if="known?.status === 'Cancelled'" class="state-note">{{ explain(known.reason) }} {{ 'The reservation was released.' }}</div>
+      <CabinetSeats
+        v-if="offices" :world="world" :mine="mine" :country="country" :paused="paused"
+        @working="working = $event" @updated="afterOrder" @refresh="load"
+      />
       <FoundingWizard
+        v-else
         :world="world" :initial="initial" :country="country" :mine="mine" :paused="paused" :today="today"
         @reserved="reservation" @dirty="sending = $event" @refresh="load"
       />

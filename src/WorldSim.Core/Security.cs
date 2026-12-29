@@ -372,6 +372,8 @@ public sealed partial record DefenseState(string CountryId, int? ActivePersonnel
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WarReadiness? Sustainment { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DefenceOrders? Orders { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CommandCycle? Command { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<AirDistrict>? AirDistricts { get; init; }
@@ -448,6 +450,10 @@ public sealed partial record BattleState(string Id, string RegionId, string Admi
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PauseReason = null, bool Dynamic = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalParties? LocalParties = null)
 {
+    // A cabinet can open this episode on a land border outside the original dispute catalog.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DeclaredObjective { get; init; }
+
     public bool IsStalemate => RecentScores.Length == (Dynamic ? 22 : 8) &&
         RecentScores.Max() - RecentScores.Min() <= (Dynamic ? 1.5 : 4) &&
         (Track is not { Length: >= 2 } track || StableTerritory(track));

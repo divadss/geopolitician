@@ -65,7 +65,7 @@ const routes: Record<string, [string, string, string, string]> = {
 }
 export const formName = (id: string, fallback?: string) => language.value === 'cs' && fallback ? fallback : t(governments[id]?.[0] ?? fallback ?? id)
 export const role = (model: Pick<Form, 'id' | 'role'>) => tx(governments[model.id]?.[1] ?? model.role, model.role)
-export const powersOf = (model: Form) => [model.authority, model.limit, model.mandate].map((s, i) => tx(governments[model.id]?.[i + 2] ?? s, s))
+export const powersOf = (model: Pick<Form, 'id' | 'authority' | 'limit' | 'mandate'>) => [model.authority, model.limit, model.mandate].map((s, i) => tx(governments[model.id]?.[i + 2] ?? s, s))
 export const routeName = (id: string) => t(routes[id]?.[0] ?? id)
 export function routeText(route: Route, detail: 'summary' | 'requirement' | 'effect') {
   const part = { summary: 1, requirement: 2, effect: 3 }[detail]

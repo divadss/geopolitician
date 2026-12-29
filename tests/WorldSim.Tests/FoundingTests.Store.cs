@@ -14,10 +14,11 @@ public sealed partial class FoundingTests
         public SqliteRunStore Store { get; private set; }
         public SqliteAccountStore Accounts { get; private set; }
         public WorldRunner Runner { get; private set; }
+        public DateOnly CreditDay { get; set; } = new(2026, 12, 31);
 
         public Registry()
         {
-            Store = new(Database);
+            Store = new(Database, creditDay: () => CreditDay);
             Accounts = new(Store);
             Runner = new(Scenario, Store, TimeProvider.System);
             Runner.Execute(new(Guid.NewGuid(), "play", null));
@@ -38,19 +39,24 @@ public sealed partial class FoundingTests
             return new(Guid.NewGuid(), Runner.Current.BranchId, quote.Draft, quote.Credits, quote.Version, quote.Effective, quote.Settlement);
         }
 
-        public void Reopen(bool corrupt = false)
+        public void Reopen(bool corrupt = false, bool legacyCareers = false)
         {
             Store.Dispose();
-            if (corrupt)
+            if (corrupt || legacyCareers)
             {
                 using var db = new SqliteConnection("Data Source=" + Database);
                 db.Open();
                 using var update = db.CreateCommand();
-                update.CommandText = "UPDATE runs SET payload=X'00'";
+                update.CommandText = legacyCareers ? """
+                    DROP TABLE appointment_orders;
+                    DROP TABLE player_careers;
+                    CREATE UNIQUE INDEX one_player_state ON state_foundings(account_id) WHERE status <> 'Cancelled';
+                    PRAGMA user_version=9;
+                    """ : "UPDATE runs SET payload=X'00'";
                 update.ExecuteNonQuery();
                 SqliteConnection.ClearPool(db);
             }
-            Store = new(Database);
+            Store = new(Database, creditDay: () => CreditDay);
             Accounts = new(Store);
             Runner = new(Scenario, Store, TimeProvider.System);
         }
@@ -62,6 +68,30 @@ public sealed partial class FoundingTests
             SqliteConnection.ClearPool(db);
             _directory.Delete(recursive: true);
         }
+    }
+
+    [Fact]
+    public void AdminCreditsCanFundAReservationAndOnlyChangeTheAvailableBalance()
+    {
+        using var reg = new Registry();
+        var admin = reg.Account("admin", 1);
+        var account = reg.Account("founder", 1);
+        var request = reg.Proposal();
+        var now = DateTimeOffset.UtcNow;
+        reg.Accounts.SetCredits(account, admin, 100, request.Credits + 50, now);
+        reg.Runner.ReserveState(account, request, []);
+        var updated = reg.Accounts.SetCredits(account, admin, 50, 0, now);
+        Assert.False(updated.Conflict);
+        Assert.Equal(request.Credits, updated.Account!.Reserved);
+        Assert.Equal(0, reg.Accounts.History(account)!.Account.Credits);
+        var order = new InterventionOrder(Guid.NewGuid(), request.Branch, "AUT", "support", 100, 1, 1);
+        Assert.Throws<InvalidOperationException>(() => reg.Runner.Intervene(account, order, false));
+        reg.Accounts.SetCredits(account, admin, 0, 100, now);
+        reg.Runner.Intervene(account, order, false);
+        var summary = reg.Accounts.History(account)!.Account;
+        Assert.Equal(100, summary.TotalSpent);
+        Assert.Equal(request.Credits, summary.Reserved);
+        Assert.Equal(0, summary.Credits);
     }
 
     [Fact]

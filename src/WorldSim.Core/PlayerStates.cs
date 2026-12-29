@@ -17,7 +17,7 @@ public sealed record FoundingLedger(ImmutableArray<PlayerState> States)
         return null;
     }
 
-    public bool Protected(string id) => Find(id)?.Status == "Founded";
+    public bool Protected(string id) => Find(id) is { Status: "Founded", Retired: false } or { Seats.Length: > 0 };
 
     public bool Reserved(string parent)
     {
@@ -38,6 +38,19 @@ public sealed record FoundingLedger(ImmutableArray<PlayerState> States)
 public sealed partial record PlayerState(string Id, string Parent, string Region, string Name, StateFlag Flag,
     string Route, string Form, StateCharter Charter, DateOnly Confirmed, DateOnly Effective, FoundingMandateTerms Terms)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GovernmentTransition? Transition { get; init; }
+
+    // Account identities never enter a snapshot. All seats share the cabinet's
+    // agenda, finances and legislative calendar.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Retired { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<GovernmentSeat>? Seats { get; init; }
+    [JsonIgnore]
+    public bool HasExecutive => Status == "Founded" && !Retired && InOffice ||
+        Seats?.Any(s => s.Role == "executive") == true;
+
     public ConstitutionalRules? SignedRules { get; init; }
 
     // Until the first amendment the founding and operative charters are identical.
@@ -65,6 +78,9 @@ public sealed partial record PlayerState(string Id, string Parent, string Region
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MonetaryTransition? Monetary { get; init; }
 }
+
+public sealed record GovernmentTransition(string Route, string From, string To, DateOnly On, int Term,
+    string EventId, int Reviews = 0, string? Incident = null, DateOnly? IncidentOn = null);
 
 // Dated reactions are part of the founding record. Later elections and
 // changes of trading partners cannot rewrite what happened at the handover.

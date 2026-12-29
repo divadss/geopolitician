@@ -1,6 +1,61 @@
 # Vlastní stát ve World 2000
 
-Po přihlášení otevři **Účet → Můj stát**. Začít můžeš také z detailu regionu na mapě. V přehledu můžeš porovnávat i území dražší než tvůj zůstatek. Ve hře během pauzy můžeš volby připravit. Založení potvrdíš v běžícím světě.
+Po přihlášení klikni v živém pohledu na zlaté tlačítko **Můj stát** vlevo na spodní liště. Stejnou nabídku otevřeš také z účtu nebo z detailu regionu na mapě. V přehledu můžeš porovnávat i území dražší než tvůj zůstatek. Ve hře během pauzy můžeš volby připravit. Založení potvrdíš v běžícím světě.
+
+## Převzít vládu nebo funkci
+
+Průvodce tě provede kroky **Stát → Funkce → Režim → Kontrola**. Při výběru ministerstva se krok **Režim** přeskočí. V dlouhých seznamech můžeš psát název i bez diakritiky nebo kód země. Šipkami vyber položku, klávesou Enter ji potvrď. Escape zavře hledání a zachová původní volbu.
+
+**Špendlík vedle výběru státu** dočasně skryje formulář. Klikni na území státu na mapě a formulář se znovu otevře s vyplněnou zemí. Vybrat můžeš jen státy dostupné v daném seznamu. Tlačítko **Zrušit** nebo klávesa Escape tě vrátí bez změny. Pokud máš pro jeden stát více možných pokynů, mapou vybereš zemi a konkrétní pokyn zvolíš ve formuláři.
+
+Před platbou uvidíš pravomoci funkce, příslušnost ke straně, rozpis ceny a zůstatek po zaplacení. Vrátit se k výběru můžeš bez platby. V nové hře se první kabinety sestaví při měsíční uzávěrce. Při převzetí vlády celé země máš dvě možnosti.
+
+- **Zachovat současný režim** je výchozí volba. Vstoupíš do stávajícího funkčního období za základní cenu. Ústava a složení vlády zůstávají v platnosti. Stejné pravidlo platí při nástupu na ministerstvo.
+- **Změnit režim** otevře výběr události a nové formy vlády. Nabídka závisí na institucích, postavení vládní strany, podpoře vlády, protestech a stavu armády. Pokud už v kabinetu působí jiný hráč, nelze ho nákupem zbavit funkce.
+
+Při změně se k základní ceně přičte příplatek za událost a za rozdíl mezi původní a zvolenou formou vlády podle stejného vzorce jako při založení státu. Ústavní dohoda stojí navíc 5 % základu, referendum 10 %, stranický sjezd 12 %, povstání 15 % a vojenský převrat 20 %. Před nákupem si zkontroluj celkovou cenu, pravomoci a riziko nepokojů. Po potvrzení vznikne nový mandát okamžitě. Stát v obou případech zachová území, rozpočet, dluh, smlouvy i probíhající války.
+
+**Prvních 90 herních dní po změně** může přijít protest, generální stávka nebo rozkol ve velení armády. Záleží na způsobu předání moci, rozsahu změny, aktuální podpoře vlády, protestech a loajalitě armády. Krize se projeví v podpoře vlády i politickém kapitálu. Stávka zasáhne práci a rozkol oslabí loajalitu důstojníků. Kancelář zaznamená skutečný průběh. Případné pozdější změny ústavy podléhají platným postupům v zemi.
+
+**Jeden účet ovládá jednu postavu napříč světy.** Do stejné vlády mohou vstoupit další hráči, každý do jiné funkce. Zakladatel ve vládě už obsazuje nejvyšší výkonný úřad. Je-li v čele vlády hráč, má na schválení předložení ministerského návrhu 14 herních dní. Bez souhlasu návrh vyprší. I po souhlasu se uplatní pravidla pro hlasování, financování a případný souhlas protistrany. Platí jediný společný rozpočet a o téže otázce lze současně projednávat jediný návrh.
+
+Základ za vedení země používá níže uvedený regionální vzorec. Před umocněním se sečtou výchozí hodnoty produkce, počtu obyvatel a rozlohy aktuálního svrchovaného území. Místní úpravy se průměrují podle výchozí populace. V zemi s jedním regionem cena odpovídá jeho základnímu tarifu. Dočasná okupace sama cenu nezmění.
+
+| Funkce | Podíl z ceny země | Rozsah rozhodování |
+|---|---:|---|
+| Vedení vlády podle ústavy | 100 % | Kabinet, rozpočet, daně, zahraniční a bezpečnostní politika, schvalování návrhů |
+| Finance | 46–48 % | Daně, odvody, valorizace důchodů a přesuny mezi rozpočtovými kapitolami do 20 % |
+| Obrana | 42–44 % | Mobilizace, služba, nábor, doktrína, priorita fronty, nákup výzbroje, zpravodajství a přesuny do obrany do 10 % |
+| Zahraničí | 38–40 % | Obchodní spory, sankce, embargo, zrušení omezení a příměří |
+| Vnitro | 34–36 % | Vstup, vycestování a pobyt, veřejný pořádek do 8 %, kontrola zakázek a mimořádné výdaje na služby do 3 % |
+| Hospodářství | 30–32 % | Směřování země, obchodní spory, hospodářství do 9 %, mimořádná obnova energetiky do 3 % |
+| Veřejná správa | 26–28 % | Správa do 6 %, rozpočtová priorita resortu a kontrola zakázek |
+| Zdravotnictví | 22–24 % | Zdravotnictví do 7 % a mimořádné výdaje na služby do 2 % |
+| Doprava | 18–20 % | Výstavba nebo údržba do 6 %, volba priority mezi těmito kapitolami |
+| Sociální věci | 14–16 % | Příděly jídla, dávky do 5 %, mimořádná potravinová pomoc do 2 % |
+| Školství | 10–12 % | Školství do 4 % a přednostní financování resortu |
+| Věda a výzkum | 6–8 % | Přesun do výzkumu do 3 % |
+
+Limity přesunů se počítají ze zdrojové kapitoly, mimořádné výdaje z měsíčních výdajů. Částky za ministerstva se zaokrouhlují po pěti kreditech. Dolní sazbu použije hra při povinném souhlasu vedoucího hráče, při předkládání návrhu nebo při vyjednávání. U hlavní pravomoci vyžadující spolurozhodování přičte jeden procentní bod, při přímém rozhodování dva. Jde o herní nastavení ceny. Vlády s pevně daným složením zachovávají vlastní seznam křesel. Ve starších běžných kabinetech přebírají rozdělené resorty stranickou příslušnost původní agendy.
+
+### Rozhodování o obraně a krizích
+
+V kanceláři otevři **Rozhodnutí**. Podle ústavy můžeš jednat přímo, nebo předložit návrh ke schválení. U každého kroku se při vyřízení znovu ověří pravomoci a aktuální situace. Volba **Ponechat na simulaci** u dlouhodobých pokynů vrátí rozhodování simulaci.
+
+- Mobilizace nastaví cílový podíl záloh. Povolávání i propouštění probíhá po měsících podle financí, výcviku, vybavení, závazků a potřeb civilní ekonomiky.
+- Vedení vlády může vybrat cíl probíhající války a u územního cíle také dotčený region. Štáb přihlédne k prioritě fronty, stavu cest, dostupným silám a zásobování. Převod výroby na válečné potřeby i změna intenzity propagandy jsou postupné.
+- Jaderná rozhodnutí vyžadují odpovídající pravomoc a vlastní zásoby. Rozkaz k použití vyžaduje samostatné potvrzení, aktivní mezistátní válku a splnění podmínek doktríny. Příměří, mír nebo zánik oprávnění mohou rozkaz zastavit. Výsledek a následky vyhodnotí stejná simulace jako u autonomních vlád.
+- Pravidla nouzového stavu ovlivní měsíční rozhodování při skutečné hrozbě. Vláda může odmítnout mimořádné pravomoci nebo trvat na řádném prodloužení. O ústavě, platných smlouvách, hlasech zákonodárců a dostupných prostředcích rozhoduje aktuální stav země.
+
+## Konec kariéry
+
+Odchod můžeš potvrdit tlačítkem **Ukončit kariéru**. U zakoupené funkce končí kariéra také se zánikem mandátu, výměnou držitele nebo změnou vlády. V osobní diktatuře končí kariéra zakladatele po svržení převratem nebo po podepsané bezpodmínečné kapitulaci se ztrátou celého území. Samotná dočasná okupace nestačí. Starší rozehraná hra zohlední doloženou porážku při načtení.
+
+Nová kariéra včetně založení dalšího státu je dostupná od **následující skutečné půlnoci podle času v Praze**. Datum se řídí stejnými hodinami jako denní kredity. U starší hry se lhůta počítá od prvního načtení s těmito pravidly. Nevyčerpané kredity zůstávají na účtu. Zaplacená částka se při odchodu nevrací.
+
+Když nová hra nahradí dosavadní svět, zruší se jeho aktivní mandáty, rozpracované rezervace i čekání do půlnoci. V nové hře můžeš začít další kariéru hned. Při načtení stejné hry nebo restartu serveru čekání dál platí.
+
+Pokud po odtržení trvá nárok původní země, ovládá původní území a odtržený stát po úplné ztrátě území bezpodmínečně kapituluje, mír vrátí příslušné regiony původní zemi. Přednost mají sjednané podmínky, omezení mise a práva dalších stran. Převod svrchovanosti a daňové správy používá obvyklé datum účinnosti. Dříve uzavřené smlouvy se nepřepisují.
 
 ## Průvodce založením
 
@@ -14,7 +69,7 @@ Při výběru i těsně před rezervací server kontroluje původní stát, aktu
 
 Nezávislost vzniká druhého dne měsíce po uzávěrce, nejdříve osm dnů od potvrzení. I při nejdelším čekání se vejde do **40 herních dnů**. Datum se řídí herním kalendářem. Odhlášení přípravu nepřerušuje. Pokud například území mezitím převzal jiný hráč nebo už nezůstala životaschopná původní správa, rezervace se zruší. Účet získá zpět disponibilní kredity i možnost založení.
 
-Úspěšným vznikem se platba zaúčtuje právě jednou. Jeden účet může za celou dobu založit **jediný stát**. Změna vlády, smrt postavy, ztráta území ani začátek nové větve nárok neobnoví. Běžné politické, vojenské a hospodářské vztahy pokračují. Založený stát se může rozšířit i přijít o území.
+Úspěšným vznikem se platba zaúčtuje právě jednou. Už během přípravy má účet obsazenou jedinou postavu. Založený stát žije dál i po skončení kariéry a může se rozšířit nebo přijít o území.
 
 ## Jak číst cenu
 
@@ -80,6 +135,8 @@ Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starš
 
 ## Jednání mezi státy
 
+V diplomacii jiné země můžeš sledovat nabídky a jejich výsledky. Za protistranu nemůžeš dohodu navrhnout, podepsat ani odmítnout. Toto omezení platí i pro hráče se správcovským účtem.
+
 Po domácím schválení najdeš nabídku u obou vlád v části **K vyřízení**. U dvoukomorového parlamentu uvidíš pro každou komoru vlastní počet potřebných hlasů. Volba **Přijmout podmínky** otevře kontrolu před předložením návrhu ke schválení. Druhá strana může návrh přijmout, odmítnout nebo upravit. Změna vyžaduje nové souhlasy a nahrazuje starou verzi. Jedna verze platí 30 dnů a celé jednání má nejvýše šest kol. Hlasování musí skončit před vypršením. Výměna odpovědné vlády zneplatní rozjednaný text. Podepsaná smlouva zůstává mezi státy. Jednání nespotřebovává kredity a nelze je zaplatit za protistranu.
 
 - **Mapa uznání** ukazuje počet vlád, které stát uznávají, a počet těch, které ho neuznávají. Datum v legendě odpovídá poslednímu vyhodnocení. V živé hře se mapa po novém posouzení obnoví sama. Po změně postoje otevři nad legendou **Změny od**. Přehled porovnává postoje vlád přítomných při otevření mapy i při aktuálním hodnocení. Výběrem vlády přiblížíš její území. Při výpadku zůstane poslední potvrzená mapa s původním datem. Pomocí **Zkusit znovu** můžeš načíst aktuální stav. V archivu zůstane mapa k vybranému dni.
@@ -88,7 +145,8 @@ Po domácím schválení najdeš nabídku u obou vlád v části **K vyřízení
 - Dohodu o tranzitu, velvyslanectví nebo bankovním spojení lze sjednat na jeden, tři či pět let nebo bez časového omezení. U půjček se při podpisu kontrolují finance obou stran a zachovává se směr úvěru i při protinávrhu věřitele.
 - Po právním převodu otevírá **Profil státu** zemi, které region nově patří, pokud ji založil hráč. Tlačítko **Původní stát** vede k dřívějšímu hráčskému státu. Historie kreditních zásahů se řídí příjemcem daní. Dokud má v regionu hráčská země svrchovanost, správu, daňová práva, okupující vojsko nebo podíl na sporné kontrole, přímé zásahy za kredity zůstávají zablokované.
 - Záruka pokrývá konkrétní region. Nově získané území vyžaduje další souhlas garanta. Omezení platí i při výběru území na mapě.
-- Při vstupu do války stanovíš politický cíl. Velení řeší operace. Obrana vlastního území, společná obrana a držení domácích pozic se liší v rozsahu automaticky povoleného nasazení.
+- Při vstupu do války stanovíš politický cíl. Pro dobyvačnou válku vyber sousední stát a cílový region. Hra nabídne regiony dostupné přes společnou pozemní hranici, kde obě strany spravují vlastní území bez okupace a sporné kontroly. Při rozhodnutí se podmínky ověří znovu. Pokud už k cíli nevede žádný volný přechod, rozkaz se zruší. Jinak se po schválení otevře fronta ve vybraném regionu. O změně svrchovanosti se rozhoduje při míru.
+- Velení řeší operace. Obrana vlastního území, společná obrana a držení domácích pozic se liší v rozsahu automaticky povoleného nasazení.
 - Při mírovém jednání lze nabídnout příměří na 7, 14 či 30 dnů, navrhnout konferenci nebo vybrat obsazený region. Rozlišuj návrat pod původní správu, předání civilní správy a převod svrchovanosti. Schválená územní podmínka se provede až při uzavření míru. U dohod lze dohledat, kdy se rozhodnutí skutečně projevilo.
 - Změna kontroly během vyjednávání může zneplatnit návrh i probíhající hlasování. Při narušené okupaci lze stále dojednat stažení vojsk, pokud o kontrolu nad regionem nesoupeří další strany. Překrývající se návrhy příměří nelze schválit současně.
 

@@ -103,7 +103,7 @@ watch([target, region, source, share, months, value, floor, ceiling, amount], ()
       </div>
       <div class="state-row">
         <small>{{ debt ? 'Spending cut' : chapter(destination) }}</small>
-        <b>{{ decimal(amount) }} {{ 'million' }} {{ cabinet.state.monetary?.code ?? cabinet.state.partition.currency }}</b>
+        <b>{{ decimal(amount) }} {{ 'million' }} {{ cabinet.currency ?? cabinet.state.monetary?.code ?? cabinet.state.partition?.currency }}</b>
       </div>
       <small v-if="debt">The cut applies to the current budget. The target uses debt relative to annual GDP in the budget.</small>
       <small v-else-if="railway">The renewal enters the construction queue. Existing works and road grants take precedence. Only completed repairs count.</small>

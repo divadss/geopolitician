@@ -40,6 +40,8 @@ public sealed record WarMandate(string Country, string Side, DateOnly Joined, En
     public double EconomicStrain { get; init; }
     public int LowSupportMonths { get; init; }
     public double PoliticalStrain { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? OrderedByTerm { get; init; }
 }
 public sealed record SettlementBid(DateOnly On, string Author, double ShareA, bool Observers,
     double ReparationsUsd, string? Payer, string Response);

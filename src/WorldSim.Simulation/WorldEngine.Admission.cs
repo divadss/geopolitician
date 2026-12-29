@@ -25,8 +25,8 @@ public sealed partial class WorldEngine
     private WorldState ConsiderAdmission(WorldState world, PlayerState player)
     {
         var order = world.Constitution!.Order!;
-        var status = order.Status(player.Id)!;
-        if (status.UnitedNations || status.Lost || player.Diplomacy == null) return world;
+        var status = order.Status(player.Id);
+        if (status == null || status.UnitedNations || status.Lost || player.Diplomacy == null) return world;
         var roster = OrganizationPolicy.Roster(_scenario, world, "UN");
         var positions = player.Diplomacy.Positions.ToDictionary(p => p.Country, StringComparer.Ordinal);
         // Keep all actual permanent members. Where a rotating seat has no

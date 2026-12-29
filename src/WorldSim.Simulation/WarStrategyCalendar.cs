@@ -466,7 +466,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 history.QuietDays >= 30 ? -1.5 : .018 * pressure));
             var radical = Points(.9 * entry.Radicalization + .12 * civilians + .075 * danger + (invaded && tempo > 0 ? 2 : 0));
             var optimism = Math.Clamp(.66 * entry.Optimism + (primary.Progress > 0 ? .4 * gain : 0), -22, 22);
-            var propaganda = WarDynamics.Messaging(entry, threat, tempo, govt.Politics?.Power?.Competition ?? 50);
+            var instruction = govt.Directives?.Term == govt.GovernmentTerm ? govt.Directives : null;
+            var propaganda = WarDynamics.Messaging(entry, threat, tempo, govt.Politics?.Power?.Competition ?? 50,
+                instruction?.Messaging);
             var capacity = force?.Sustainment?.Capacity;
             var tolerance = Math.Clamp(.35 + .4 * threat + .25 * govt.GovernmentSupport / 100 - .2 * fatigue / 100, .15, 1);
             var divergence = partner && !invaded ? (1 - threat) * (1 - progress / 100) * (1 + stalled / 12d) : 0;
@@ -509,6 +511,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             else if (attack && side == war.Initiator && war.Politics is { } politics &&
                 (flank ? politics.GoalA : politics.GoalB) == CivilTransition.Change && entry.Revisions == 0 && !major)
                 revised = new("Regime change", null, 76, 0);
+            if (entry.OrderedByTerm == govt.GovernmentTerm && govt.DeploymentMandate != null &&
+                consent?.Permitted != false && !repulsed) revised = primary;
             if (revised != primary)
             {
                 secondary = primary;
@@ -610,12 +614,14 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 Term = govt.GovernmentTerm,
                 Regime = regime ?? entry.Regime,
                 Primary = revised with { Progress = progress },
+                OrderedByTerm = revised == primary && govt.DeploymentMandate != null &&
+                    entry.OrderedByTerm == govt.GovernmentTerm ? entry.OrderedByTerm : null,
                 Secondary = secondary with { Progress = Progress(secondary) },
                 Support = support,
                 LowSupportMonths = lowSupport,
                 Threat = threat,
                 Propaganda = propaganda,
-                WarEconomy = WarDynamics.Conversion(entry, threat, history, coverage, finances, support),
+                WarEconomy = WarDynamics.Conversion(entry, threat, history, coverage, finances, support, instruction?.Conversion),
                 OfficerShortage = WarDynamics.Shortage(entry, force, history.Days),
                 Exhaustion = fatigue,
                 MilitaryStrain = strain,
@@ -770,7 +776,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             return requested;
         double Share(BattleState b)
         {
-            var front = FieldOperations.Front(input, b.RegionId);
+            var front = FieldOperations.Front(input, b);
             return country == war.SideA ? front.ParticipationA : front.ParticipationB;
         }
         var total = eligible.Sum(Share);
@@ -812,10 +818,43 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         return active ? item.Active : item.First;
     }
 
+    internal static DisputeState SetObjective(DisputeState war, CountryState government, SecurityState security,
+        string goal, string? region, DateOnly date)
+    {
+        var history = war.Chronicle!;
+        var strategy = history.Strategy!;
+        var member = Mandate(strategy, government.Id, active: true)!;
+        var enemy = member.Side == war.SideA ? war.SideB : war.SideA;
+        var priority = goal switch
+        {
+            "National survival" => 100, "Defend territory" => 94, "Restore borders" => 85,
+            "Capitulation" => 82, "Regime change" => 76, "Territorial control" => 74,
+            "Limited action" => 36, _ => 55
+        };
+        var target = new WarObjective(goal, region, priority, 0)
+        {
+            StartDays = history.Days, StartSeaDays = war.Campaign?.MaritimeDays ?? history.SeaContactDays,
+            StartWeakening = Points(100 * (1 - Strength(security.Defense.FirstOrDefault(d => d.CountryId == enemy)) /
+                Math.Max(1, member.Entry.EnemyStrength))),
+            StartControl = war.Battles.Where(b => b.Administrator == enemy)
+                .Select(b => CurrentControl(b, war, security, date, member.Side, enemy)).DefaultIfEmpty().Max()
+        };
+        var next = goal == "automatic" ? member with { OrderedByTerm = null } :
+            member with
+            {
+                OrderedByTerm = government.GovernmentTerm, Primary = target, Secondary = member.Primary,
+                Revisions = member.Revisions + 1, BestProgress = 0, StalledMonths = 0,
+                PrestigeCost = member.PrestigeCost + Math.Max(0, member.Primary.Priority - priority) *
+                    (1 - member.Primary.Progress / 100) * .22
+            };
+        return war with { Chronicle = history with { Strategy = strategy with { Members = strategy.Members.Replace(member, next) } } };
+    }
+
     internal static string? OperationalTarget(DisputeState war, string id)
     {
         var member = Mandate(war.Chronicle?.Strategy, id, active: true);
         if (member == null) return null;
+        if (member.OrderedByTerm != null && member.Primary.Region != null) return member.Primary.Region;
         return member.Side != war.Initiator ? member.Secondary.Region : Target(war, member);
     }
 

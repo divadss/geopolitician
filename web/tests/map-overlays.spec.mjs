@@ -1,8 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { atRegionEdge, clipFront, contactLines, fieldPaths, frontAxis, frontRegion, groupArmies, intensity,
+import { atRegionEdge, clipFront, contactLines, deploymentEnd, fieldPaths, frontAxis, frontRegion, groupArmies, intensity,
   lakeIndex, onLand, regionInView, sectorLines } from '../src/map-overlays.ts'
 import { counterReading, describeUnit, overlaps, placeCounters, sideTotals } from '../src/front-layout.ts'
 import { controlReading, frontSurface } from '../src/front-surface.ts'
+import { unitInk } from '../src/unit-colors.ts'
+import { groupMarkers } from '../src/screen-index.ts'
+import { RouteSource } from '../src/map-routes.ts'
 import { borderFiles, changedBorders, changedCountries, holdings } from '../src/state-borders.ts'
 import { atlasTransfers, territoryAuthority } from '../src/map-sovereignty.ts'
 
@@ -154,6 +157,12 @@ test('army clusters split with zoom and never inflate the displayed personnel', 
   expect(groupArmies(units, r => ({ x:4*r.x, y:4*r.y }), 40)).toHaveLength(3)
 })
 
+test('nearby strikes share an anchor across screen cells and separate with zoom', () => {
+  const hits = [{ x: 63, y: 62 }, { x: 70, y: 65 }, { x: 50, y: 74 }, { x: 120, y: 65 }]
+  expect(groupMarkers(hits, p => p, 34)).toEqual([hits.slice(0, 3), hits.slice(3)])
+  expect(groupMarkers(hits, p => ({ x: 5 * p.x, y: 5 * p.y }), 34)).toEqual(hits.map(hit => [hit]))
+})
+
 test('delivered volume drives intensity, even on a quiet route', () => {
   expect(intensity(0,0)).toBe(0)
   expect(intensity(0,17)).toBe(0)
@@ -183,7 +192,12 @@ test('the atlas opens a group by keyboard and hides combat overlays with their l
     url.searchParams.delete('since')
     const response = await route.fetch({ url:url.href })
     const world = await response.json()
-    world.impacts = [{ territoryId:'CZ-10', on:world.date, kind:'air' }]
+    world.impacts = [
+      { territoryId:'CZ-10', on:world.date, kind:'air' },
+      { territoryId:'CZ-80', on:world.date, kind:'missile' },
+      { territoryId:'CZ-31', on:world.date, kind:'nuclear' },
+      { territoryId:'CZ-10', on:world.date, kind:'air' },
+    ]
     world.battleMarkers = [{ id:'example', count:1, status:'Active',
       territory:{ id:'CZ-10', name:'Prague', longitude:14.42, latitude:50.08 },
       battles:[{ id:'example', war:'Example', status:'Active' }] }]
@@ -201,14 +215,31 @@ test('the atlas opens a group by keyboard and hides combat overlays with their l
   expect(await listing.locator(':scope > button').count()).toBeGreaterThan(1)
   await page.keyboard.press('Escape')
   await expect(listing).not.toBeVisible()
+  const marker = page.locator('.impact-marker')
+  await expect(marker).toHaveCount(1)
+  await expect(marker).toHaveAccessibleName(/Territories hit in the last three days.*3/)
+  await expect(marker.locator('span')).toHaveText('3')
+  await expect(marker).toHaveAttribute('data-kind', 'nuclear')
+  await marker.press('Enter')
+  const impacts = page.locator('.impact-group')
+  await expect(impacts.getByRole('button')).toHaveCount(3)
+  await impacts.getByRole('button', { name: /Air raid.*Prague/ }).click()
+  await expect(page.getByRole('heading', { name: 'Prague', exact: true }).first()).toBeVisible()
   await page.locator('.country-picker').selectOption('CZE')
   await page.locator('.locate-territory').click()
-  const marker = page.locator('.impact-marker')
-  await expect(marker).toHaveAccessibleName(/Air raid.*Prague/)
+  await expect(marker).toHaveCount(3)
+  await expect(impacts).toHaveCount(0)
+  await expect(page.locator('.impact-marker[data-kind=air]')).toHaveAccessibleName(/Air raid.*Prague/)
   await expect(page.locator('.front-share')).toHaveText('35%')
   await expect.poll(() => page.evaluate(() => window.edgeCount ?? 0), { timeout: 30000 }).toBeGreaterThan(0)
   await expect(page.locator('.map-canvas')).not.toHaveClass(/combat-motion/)
   await page.locator('.panel-close').first().click()
+  await page.getByRole('button', { name: 'Reset world view' }).click()
+  await expect(marker).toHaveCount(1)
+  await expect(marker.locator('span')).toHaveText('3')
+  await marker.click()
+  await expect(impacts.getByRole('button', { name: /Missile impact/ })).toBeVisible()
+  await marker.click()
   await page.locator('.map-layers > summary').click()
   await page.getByLabel('Territorial control and administration').uncheck()
   await expect(page.locator('.front-share')).toHaveCount(0)
@@ -252,6 +283,60 @@ function heldGround(side = 'B', lanes = [.65, .65], gaps = [.1, .1]) {
   return { area, line, features, ground, box, marker }
 }
 
+test('a displaced force, sector pins and arrivals follow the shared land border instead of the coast', () => {
+  for (const depth of [0, 1]) {
+    const { area, line, box, marker } = heldGround(depth ? 'A' : 'B', [depth, depth], [0, 0])
+    const rear = { properties: { id: 'rear' }, geometry: { type: 'Polygon', coordinates: [box(-1, 1, 1, 2)] } }
+    const land = frontRegion(area, 0, [], new Map([['rear', rear]]))
+    const axis = frontAxis(marker.territory, line)
+    line[depth ? 'routeB' : 'routeA'] = ['depot', 'rear']
+    const field = frontSurface(land, axis, line)
+    const pin = field.at({ depth, along: .25 })
+    expect(pin[1]).toBeCloseTo(1)
+    expect(field.at({ depth: .8, along: .25 })[1]).toBeLessThan(1)
+    expect(field.at({ depth, along: .75 })[0]).toBeCloseTo(-pin[0])
+    marker.battles[0].id = 'front'
+    const journey = { branch: 'Land', purpose: 'Deployment', battleId: 'front', destination: marker.territory,
+      path: [{ longitude: pin[0], latitude: 1.5 }, marker.territory] }
+    expect(deploymentEnd(journey, marker, land)).toMatchObject({ longitude: pin[0], latitude: pin[1] })
+    for (const other of [{ ...line, lanes: [.4, .6] }, { ...line, routeA: [], routeB: [] }]) {
+      expect(frontSurface(land, axis, other).at({ depth, along: .25 })[1]).toBeCloseTo(-.5)
+    }
+  }
+})
+
+test('reinforcements aim at their own battle from the last waypoint and follow its sectors over land', () => {
+  const { marker, line, area, ground, box } = heldGround('A', [.3, .7])
+  area.geometry.coordinates = [box(-1, -1, .5, 1)]
+  marker.battles = [{ id: 'other', line: { ...line, lanes: [.1] } }, { id: 'assigned', line }]
+  const approach = { id: 'north', longitude: 0, latitude: 3 }
+  const path = [{ id: 'home', longitude: 1, latitude: -4 }, approach, marker.territory]
+  const unit = { purpose: 'Deployment', branch: 'Land', battleId: 'assigned', path, destination: marker.territory }
+  const target = deploymentEnd(unit, marker, area)
+  expect([target.longitude, target.latitude]).toEqual(ground().at({ depth: .7, along: .75 }))
+  const routes = new RouteSource(), edits = []
+  for (const end of [target, undefined]) {
+    routes.journey('unit', path, 0, path[0], {}, end)
+    routes.publish({ updateData: diff => edits.push(diff) })
+  }
+  expect(edits[0].add.map(f => f.geometry.coordinates)).toEqual([
+    [[1, -4], [0, 3]], [[0, 3], [target.longitude, target.latitude]],
+  ])
+  expect(edits[1].update.map(u => u.newGeometry.coordinates)).toEqual([[[0, 3], [0, 0]]])
+  for (const change of [{ battleId: 'closed' }, { purpose: 'Return' }, { branch: 'Navy' },
+    { destination: approach }, { path: path.slice(0, 2) }])
+    expect(deploymentEnd({ ...unit, ...change }, marker, area)).toBeUndefined()
+})
+
+test('map ink follows the country palette, including new states and changes of front direction', () => {
+  expect(unitInk('one', '#234567')).toBe(unitInk('two', '#234567'))
+  expect(unitInk('one', '#80ff80')).not.toBe('#80ff80')
+  expect(unitInk('new-state')).not.toBe(unitInk('another-state'))
+  const { marker, line } = heldGround('A', [.8, .2])
+  Object.assign(line, { countryA: 'one', countryB: 'two' })
+  expect(fieldPaths([marker], 'operations').map(f => f.properties.country)).toEqual(['one', 'two'])
+})
+
 function extent(features, kind) {
   const polygons = features.filter(f => f.properties.control === kind).flatMap(f => f.geometry.coordinates)
   let total = 0
@@ -281,6 +366,22 @@ test('one projection separates the two held edges, the unheld strip and the midd
     expect(features('week').every(x => x.properties.past && !x.properties.control)).toBe(true)
     expect(features('civil').map(x => x.properties.exposure)).toEqual([25, undefined])
   }
+})
+
+test('occupied ground follows the local occupier on either side and leaves unheld ground neutral', () => {
+  for (const [side, a, b, controller] of [
+    ['A', 'CZE', 'SVK', 'CZE'], ['B', 'SVK', 'CZE', 'CZE'], ['B', 'CZE', 'NEW', 'NEW'],
+  ]) {
+    const { line, features } = heldGround(side)
+    Object.assign(line, { countryA: a, countryB: b })
+    const zones = features().map(f => f.properties)
+    expect(zones.find(z => z.control === side).controller).toBe(controller)
+    expect(zones.find(z => z.control === 'gap').controller).toBeUndefined()
+  }
+  const { line, features } = heldGround('B')
+  line.control.domestic = true
+  line.countryB = 'SVK'
+  expect(features().every(f => !f.properties.controller)).toBe(true)
 })
 
 test('a change of control never colours a lake, enclave, hole or missing report as occupied', () => {

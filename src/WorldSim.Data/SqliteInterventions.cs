@@ -112,12 +112,10 @@ public sealed partial class SqliteRunStore
         var rules = ReadRules(db, tx, updated.ScenarioId);
         if (!rules.Enabled || rules.Version != receipt.Order.Version)
             throw new InvalidOperationException("Pravidla se změnila. Obnovte náhled.");
-        using var debit = Create(db, """
+        using var debit = Create(db, $"""
             INSERT OR IGNORE INTO credit_spend (account_id,request,cost,receipt,applied_utc)
             SELECT $id,$key,$amount,$receipt,$utc WHERE
-                COALESCE((SELECT SUM(amount) FROM credit_daily_grants WHERE account_id=$id),0)
-                - COALESCE((SELECT SUM(cost) FROM credit_spend WHERE account_id=$id),0)
-                - COALESCE((SELECT cost FROM state_foundings WHERE account_id=$id AND status='Preparing'),0) >= $amount
+                {SqliteAccountStore.AvailableForAccount} >= $amount
                 AND NOT EXISTS(SELECT 1 FROM state_foundings WHERE account_id=$id AND request=$key)
             """, tx);
         debit.Parameters.AddWithValue("$id", account.ToString("D"));

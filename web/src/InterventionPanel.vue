@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import InterventionOutcome from './InterventionOutcome.vue'
 import { localRegion } from './observer/place-names'
 import { prefs, displayCountry } from './observer/preferences'
@@ -445,7 +446,7 @@ function typeValue(event: Event) {
             <details v-if="r.changes.length"><summary>Result of change</summary>
               <p v-for="c in r.changes" :key="c.metric">{{ label(c.metric) }} · {{ display(c,c.before) }} → {{ display(c,c.after) }}</p>
             </details>
-            <InterventionOutcome v-if="r.order.metric !== 'foundState'" :key="r.eventId + date" :base="base" :event-id="r.eventId" :date="date" />
+            <InterventionOutcome v-if="!['foundState', 'governmentOffice'].includes(r.order.metric)" :key="r.eventId + date" :base="base" :event-id="r.eventId" :date="date" />
           </article>
           <p v-if="!mine.length">No payments on this page.</p>
         </template>
@@ -483,7 +484,9 @@ function typeValue(event: Event) {
             </template>
             <template v-else>
               <label v-if="bilateral">Target country
-                <select v-model="partner"><option v-for="p in catalog.partners" :key="p.id" :value="p.id">{{ displayCountry(p) }} ({{ p.id }})</option></select>
+                <CountryField>
+                  <select v-model="partner"><option v-for="p in catalog.partners" :key="p.id" :value="p.id">{{ displayCountry(p) }} ({{ p.id }})</option></select>
+                </CountryField>
               </label>
               <label v-if="partisan">Party
                 <select v-model="party"><option v-for="p in parties" :key="p.id" :value="p.id">{{ p.name }}</option></select>

@@ -8,9 +8,10 @@ import { localCountry, localRegion } from './observer/place-names'
 import { t } from './observer/locale'
 
 const props = defineProps<{
+  unitTint: (unit: UnitDescription) => string
   report: FrontDeployment
   units: UnitDescription[]
-  sides: Record<Flank, SideTotals>
+  sides: Record<Flank, SideTotals & { color: string }>
   selected?: UnitDescription
   stack?: UnitDescription[]
   sector?: number
@@ -55,7 +56,7 @@ const flanks = ['left', 'right'] as const
 </script>
 
 <template>
-  <div v-if="selected && side" class="posting" :data-side="selected.side">
+  <div v-if="selected && side" class="posting" :data-side="selected.side" :style="{ '--flank': unitTint(selected) }">
     <h3><span>{{ selected.code }}</span> {{ country }}</h3>
     <div>{{ t(symbolNames[selected.symbol]) }} · {{ t(selected.echelon) }}</div>
     <div v-if="home" class="minor">{{ t('Home region') }} · {{ localRegion(home) }}</div>
@@ -103,7 +104,7 @@ const flanks = ['left', 'right'] as const
     <h3>{{ t('Grouped units') }}</h3>
     <div class="total"><b>{{ n(stack.reduce((sum, u) => sum + u.unit.present, 0)) }}</b><span>{{ t('Personnel present') }}</span></div>
     <div class="choices stack">
-      <button v-for="u in stack" :key="u.id" type="button" :data-side="u.side" @click="$emit('unit', u.id)">
+      <button v-for="u in stack" :key="u.id" type="button" :data-side="u.side" :style="{ '--flank': unitTint(u) }" @click="$emit('unit', u.id)">
         <b>{{ u.code }}</b><span>{{ t(u.echelon) }}</span><b>{{ n(u.unit.present) }} ›</b>
       </button>
     </div>
@@ -111,7 +112,7 @@ const flanks = ['left', 'right'] as const
   <div v-else-if="lane && sector !== undefined" class="posting">
     <h3>{{ t('Front sector') }} {{ sector + 1 }} · {{ lane.hours ? lane.hours + ' h' : t('No direct fighting') }}</h3>
     <div v-if="lane.hours" class="minor">{{ t('Intensity') }} · {{ percent(lane.intensity ?? 0) }}</div>
-    <div v-for="flank in flanks" :key="flank" :data-side="flank">
+    <div v-for="flank in flanks" :key="flank" :data-side="flank" :style="{ '--flank': sides[flank].color }">
       <h4 class="flank">{{ sides[flank].label }}</h4>
       <dl>
         <div><dt>{{ t('Holding the line') }}</dt><dd>{{ n((flank === 'left' ? lane.engagedA : lane.engagedB) ?? 0) }}</dd></div>
@@ -120,14 +121,14 @@ const flanks = ['left', 'right'] as const
       <div class="choices">
         <button
           v-for="u of units.filter(u => u.side === flank && inSector(u))" :key="u.id" type="button"
-          :data-side="flank" @click="$emit('unit', u.id)"
+          :data-side="flank" :style="{ '--flank': unitTint(u) }" @click="$emit('unit', u.id)"
         >{{ u.code }} · {{ n(inSector(u)) }}</button>
       </div>
     </div>
   </div>
   <div v-else class="posting">
     <h3>{{ t('Front deployment') }}</h3>
-    <div v-for="(s, flank) of sides" :key="flank" :data-side="flank">
+    <div v-for="(s, flank) of sides" :key="flank" :data-side="flank" :style="{ '--flank': s.color }">
       <h4 class="flank">{{ s.label }}</h4>
       <table v-if="s.members.length > 1" class="partners" :aria-label="s.label">
         <thead>
@@ -175,7 +176,7 @@ const flanks = ['left', 'right'] as const
   <h4>{{ t('Units on this front') }}</h4>
   <div class="choices roster">
     <button
-      v-for="u in units" :key="u.id" type="button" :data-side="u.side" :aria-pressed="selected?.id === u.id"
+      v-for="u in units" :key="u.id" type="button" :data-side="u.side" :style="{ '--flank': unitTint(u) }" :aria-pressed="selected?.id === u.id"
       :title="u.code + ' · ' + n(u.unit.present)" @click="$emit('unit', u.id)"
     >{{ u.code }}</button>
   </div>

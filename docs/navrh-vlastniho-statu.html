@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Můj stát po porážce · Návrh pro Geopolitician</title>
+<style>
+:root {
+  --ink:#142f36; --soft:#476168; --paper:#f6f5ee; --panel:#fffefa; --line:#d4dcd5;
+  --teal:#08675f; --tint:#e1f1ea; --gold:#f3c470; --rust:#9c4527;
+  --serif:Georgia, 'Times New Roman', serif;
+  font:16px/1.53 'Segoe UI',system-ui,sans-serif; color:var(--ink); background:var(--paper);
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd,ol,ul {margin:0}
+body {padding-bottom:42px}
+main,header>div,footer {width:min(1150px,93%); margin:auto}
+header {background:var(--ink); color:white; border-bottom:3px solid var(--gold)}
+header>div,nav {display:flex; align-items:center; gap:20px; flex-wrap:wrap}
+header>div {justify-content:space-between; padding:15px 0}
+.brand {font: bold 23px var(--serif)}
+.brand span {font:600 13px 'Segoe UI',sans-serif; color:var(--gold); padding-left:11px; white-space:nowrap}
+a {color:var(--teal); font-weight:650; text-underline-offset:4px}
+nav a {color:#f4f4ed; font-size:14px; text-decoration:none}
+nav a:hover {text-decoration:underline}
+section {padding:32px 0; border-top:1px solid #b9c9c4; scroll-margin-top:8px}
+.intro {padding:29px 0 25px; border:0}
+.tag {display:block; text-transform:uppercase; font-weight:750; font-size:12px; letter-spacing:1.55px; color:var(--teal); margin-bottom:7px}
+h1,h2,h3 {font-family:var(--serif); text-wrap:balance; line-height:1.15}
+h1 {font-size:clamp(34px,4vw,55px); letter-spacing:-1px}
+h2 {font-size:clamp(25px,2.4vw,32px); margin-bottom:13px}
+h3 {font-size:22px; margin-bottom:8px}
+.intro p {font-size:18px; max-width:900px; margin-top:11px}
+p+p {margin-top:11px}
+.cases,.grid,.split {display:grid; gap:21px; align-items:start}
+.cases {grid-template-columns: minmax(0, .86fr) minmax(0, 1.45fr); padding:0 0 36px}
+.card {background:var(--panel); padding:clamp(17px,2vw,26px); border:1px solid var(--line); border-radius:11px; min-width:0}
+.record {background:var(--ink); color:var(--panel); border-color:var(--ink)}
+.record .tag,.record time {color:var(--gold)}
+.record p,.record li {color:#e0eaea}
+.record ol {list-style:none; margin:18px 0; padding:0 0 0 17px; border-left:1px solid #6f888c}
+.record li {position:relative; font-size:15px; margin:13px 0}
+.record li::before {position:absolute; content:''; left:-21.5px; top:8px; width:8px; height:8px; background:var(--gold); border-radius:50%}
+.record time {display:block; font-size:13px; font-weight:700}
+.record p {font-size:15px}
+.record .status {border-top:1px solid #466166; padding-top:13px}
+.status strong {color:#fff}
+.hint,footer {font-size:14px; color:var(--soft)}
+label {display:block; font-weight:700; font-size:14px}
+select,button {font:inherit; border:1px solid #98aca9; color:var(--ink); background:var(--panel); cursor:pointer; padding:10px 12px; border-radius:6px; min-height:44px}
+select {width:100%; font-weight:500; margin:4px 0 0; font-size:16px}
+:focus-visible {outline:3px solid #c07a12; outline-offset:3px}
+button:hover,select:hover {border-color:var(--teal); background:#f0f7f2}
+select:disabled {background:#eceee9; color:#617172; cursor:default}
+.inputs {display:grid; gap:12px; margin:16px 0}
+.outcome {padding:18px; background:var(--tint); border-left:4px solid var(--teal); border-radius:3px 8px 8px 3px}
+.outcome h3 {color:#064b46}
+.outcome p {font-size:15px}
+#continue {display:inline-block; margin-top:13px; font-size:15px}
+#roles {display:flex; gap:7px; flex-wrap:wrap; margin:18px 0 13px}
+#roles button {font-size:15px; font-weight:600; padding:8px 13px}
+#roles button[aria-pressed=true] {color:white; background:var(--teal); border-color:var(--teal)}
+.split {grid-template-columns:1fr 1.2fr; gap:32px}
+#options {padding:0; list-style:none; display:grid; gap:11px}
+#options li {border-left:3px solid var(--teal); padding-left:15px}
+#options strong {display:block; color:var(--teal); margin-bottom:3px}
+#limit {border-top:1px solid var(--line); padding-top:12px; color:var(--rust); font-size:15px; margin-top:15px}
+.grid {grid-template-columns:repeat(3,minmax(0,1fr)); margin:17px 0}
+.grid .card {height:100%}
+.grid p {font-size:15px}
+.note {padding:16px 19px; background:#f6ead0; border-radius:8px}
+.steps {padding-left:23px}
+.steps li {margin-bottom:10px; padding-left:5px}
+.steps li::marker {color:var(--teal);font-weight:bold}
+details {margin-top:20px; padding:14px 0; border-block:1px solid var(--line)}
+summary {cursor:pointer; color:var(--teal); font-weight:bold}
+details ul {padding:8px 0 0 22px}
+details li {margin:7px 0}
+footer {line-height:1.6}
+@media (max-width:880px) {
+  .cases,.split,.grid {grid-template-columns:minmax(0,1fr); gap:14px}
+  .grid .card {height:auto}
+  header>div {gap:10px}
+  main,header>div,footer {width:min(94%,690px)}
+  .intro p {font-size:16px}
+  .record ol {display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; padding-left:0; border:none}
+  .record li {margin:0}
+  .record li::before {display:none}
+}
+@media (max-width:520px) {
+  .record ol {grid-template-columns:1fr}
+  .brand {font-size:20px}
+  .brand span {font-size:12px}
+  nav {gap:14px}
+  #roles button {flex-grow:1}
+  section {padding:23px 0}
+  select {font-size:15px; padding:9px 5px}
+  .outcome {padding:14px}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <div class="brand">Geopolitician <span>World 2000</span></div>
+  <nav aria-label="Části návrhu"><a href="#mir">Mír</a><a href="#role">Role hráče</a><a href="#vznik">Založení</a><a href="#postup">Zavedení</a></nav>
+</div></header>
+<main>
+<section class="intro">
+  <span class="tag">Archiv původního návrhu · ukázka bez spojení se hrou</span>
+  <p class="note"><strong>Aktuální pravidla se změnila.</strong> Hráč ovládá jednu postavu. Po skončení kariéry může od další pražské půlnoci založit nový stát nebo převzít volnou funkci ve vládě. <a href="PLAYER-STATES.md">Přehled současných funkcí a cen</a></p>
+  <h1>Můj stát po porážce</h1>
+  <p>Hráč vede politické hnutí spojené s regionem. Může získat funkci, přijít o ni i ztratit samostatný stát. V každé situaci má čím ovlivnit další vývoj.</p>
+</section>
+<div class="cases" id="mir">
+  <article class="card record">
+    <span class="tag">Záznam z rozehrané hry</span>
+    <h2>Střední Čechy</h2>
+    <ol>
+      <li><time datetime="2000-02-02">2. února 2000</time>Po převratu vzniká osobní diktatura. Nový stát má 7&nbsp;234 vojáků. Česko ještě téhož dne zasahuje.</li>
+      <li><time datetime="2000-05-30">29. a 30. května</time>Česko vítězí na jediné frontě a přebírá vojenskou kontrolu nad regionem.</li>
+      <li><time datetime="2000-06-01">1. června</time>Vláda odchází do exilu.</li>
+      <li><time datetime="2000-06-24">24. června</time>Po ztrátě celého území přichází bezpodmínečná kapitulace. Mír ukončuje okupaci a vrací správu odtrženému státu.</li>
+    </ol>
+    <p class="status"><strong>Proč zůstal stát na mapě?</strong> Po odtržení držel svrchovanost nový stát. Mírové pravidlo vrátilo kontrolu právě jemu. Český cíl územní kontroly se vykázal jako splněný, přestože se hranice nezměnily.</p>
+    <p><strong>K 18. únoru 2002</strong> má stát částečné uznání a volební autokracii. Dubnové volby do sněmovny samy o sobě nerozhodují o prezidentském úřadu.</p>
+  </article>
+  <article class="card">
+    <span class="tag">Navrhované vypořádání · vyzkoušej změnu podmínek</span>
+    <h2>Komu připadne region?</h2>
+    <p class="hint">Modelový příklad jednoho regionu. Český požadavek na obnovení hranic je zde nová volba pro srovnání. V uložené hře byl cílem obecnější požadavek územní kontroly.</p>
+    <div class="inputs">
+      <label>Cíl schválený před zásahem
+        <select id="goal">
+          <option value="rejoin">Obnovit původní hranici</option>
+          <option value="replace">Prosadit změnu vlády</option>
+          <option value="limited">Vynutit bezpečnostní záruky</option>
+        </select>
+      </label>
+      <label>Výsledek bojů
+        <select id="result">
+          <option value="surrender">Bezpodmínečná kapitulace</option>
+          <option value="occupied">Okupace za trvání války</option>
+          <option value="disputed">Sporná kontrola nad regionem</option>
+          <option value="repelled">Zásah byl odražen</option>
+        </select>
+      </label>
+      <label>Územní ujednání při uzavření míru
+        <select id="deal">
+          <option value="default">Bez zvláštní dohody</option>
+          <option value="autonomy">Sjednaný návrat s autonomií</option>
+          <option value="withdraw">Dohodnuté stažení vojsk</option>
+        </select>
+      </label>
+    </div>
+    <div class="outcome" aria-live="polite" aria-atomic="true">
+      <h3 id="title"></h3>
+      <p id="reason"></p>
+      <p id="impact"></p>
+      <a id="continue" href="#role">Ukázat možnosti hráče ↓</a>
+    </div>
+    <noscript>Pro porovnání modelových scénářů je třeba povolit JavaScript.</noscript>
+  </article>
+</div>
+<section id="role">
+  <span class="tag">Návrh obrazovky · Můj stát</span>
+  <h2>Jak můžu pokračovat?</h2>
+  <p>V záhlaví vždy odděl stav země, současné zřízení a vlastní mandát. Zakládací listina patří do historie. Každé rozhodnutí ukáže, co stojí, kdo ho může schválit a co se stane při nečinnosti.</p>
+  <div id="roles" role="group" aria-label="Modelová situace hráče"></div>
+  <article class="card split" aria-live="polite" aria-atomic="true">
+    <div>
+      <span class="tag" id="position"></span>
+      <h3 id="roleTitle"></h3>
+      <p id="description"></p>
+      <p id="limit"></p>
+    </div>
+    <ul id="options"></ul>
+  </article>
+  <p class="hint" style="margin-top:12px">Jde o příklady rozhodnutí. Nabídka se řídí právem, faktickou kontrolou, zdroji a přístupem k partnerům. Pokud režim zakáže veřejnou činnost, zůstává práce s vlastním programem, podpora členů a jednání přes dostupné prostředníky.</p>
+</section>
+<section>
+  <span class="tag">Příklad jednoho měsíce · opozice bez voleb</span>
+  <h2>Jak získat vliv bez úřadu</h2>
+  <p>Regionální dopravce po válce omezil spoje do práce. Hnutí má dvě místní pobočky a peníze z členských příspěvků. Jedna pobočka může společně s obcemi doložit výpadky. Druhá musí zvolit, čemu věnuje svůj čas.</p>
+  <div class="grid">
+    <article class="card">
+      <span class="tag">Pomoc obyvatelům</span>
+      <h3>Objednat náhradní spoj</h3>
+      <p>Pokud je to povolené, hnutí osloví dopravce a zaplatí z vlastních prostředků. Důvěru získá až za uskutečněné jízdy. Částka pak chybí na provoz poboček.</p>
+    </article>
+    <article class="card">
+      <span class="tag">Dohoda se správou</span>
+      <h3>Prosadit obnovu linky</h3>
+      <p>Hnutí předloží doložené výpadky správci. Za souhlas s jeho dopravním plánem může získat místo v komisi. Při odmítnutí zůstávají podklady i kontakty pro jednání s jiným partnerem.</p>
+    </article>
+    <article class="card">
+      <span class="tag">Vnitřní organizace</span>
+      <h3>Vyškolit místní zástupce</h3>
+      <p>Hnutí vyčlení členy a peníze na přípravu dalšího vyjednavače. Po dokončení může pověřit víc lidí nebo vystřídat vedení. Dopravní problém zatím trvá.</p>
+    </article>
+  </div>
+  <p>Další měsíc kancelář ukáže, co se skutečně podařilo, komu hráč něco slíbil a kdo s ním chce jednat. Členové mohou kvůli porušeným slibům odejít. Získaná důvěra pomáhá při vyjednávání o zastoupení, změně pravidel nebo návratu do funkce. Každý úřad dál vyžaduje příslušné jmenování nebo volbu.</p>
+  <p>Po smrti či odchodu vedení pokračuje hráč za tutéž organizaci s novým pověřením. Pokud se organizace rozpadne, může začít místní politickou kariéru znovu bez převzetí jejího majetku, podpory či vládních pravomocí.</p>
+</section>
+<section id="vznik">
+  <span class="tag">Od výběru regionu k prvnímu rozhodnutí</span>
+  <h2>Co změnit už při založení</h2>
+  <div class="grid">
+    <article class="card">
+      <span class="tag">01 · Před rezervací</span>
+      <h3>Co udrží region v chodu?</h3>
+      <p>Na mapě ukaž, kdo kontroluje přístupy, na čím tranzitu závisí zásobování a co kryjí domácí zásoby. U financí odděl dostupné peníze, převzaté dluhy a náklady na služby a posádku.</p>
+      <p>Hráč porovná vyjednané odtržení, jednostranné vyhlášení a případnou dohodu o autonomii. Vidí podmínky, které skutečně splňuje, i chybějící souhlasy.</p>
+    </article>
+    <article class="card">
+      <span class="tag">02 · Během příprav</span>
+      <h3>Co za podporu nabídnu?</h3>
+      <p>Odděl postoj původní vlády k hranicím od volby domácího režimu. Každá může mít jiný výsledek. Zahraniční záruka platí až po podpisu a jen pro uvedené území.</p>
+      <p>V tomto případě místní organizace požadovala civilní dohled nad posádkou. Hráč ho může zavést, nabídnout užší kontrolu rozpočtu, nebo odmítnout. Přijatý závazek se zapíše do listiny a lze jej později vymáhat.</p>
+    </article>
+    <article class="card">
+      <span class="tag">03 · Vyhlášení a krize</span>
+      <h3>Jak daleko smí vláda zajít?</h3>
+      <p>Před spuštěním času nastav podmínky pro jednání. Například při uzavření poslední zásobovací trasy požádat o prostředníka. Nabídku autonomie smí kabinet projednat, podpis vyžaduje výslovný souhlas a platný mandát.</p>
+      <p>Původní země může vyhlásit požadavky, jednat nebo zasáhnout. Rozhodují její cíle, souhlasy, schopnosti, přístup a závazky. Při okamžitém zásahu platí připravené pokyny.</p>
+    </article>
+  </div>
+  <div class="note"><strong>Rychlost světa mění cenu nečinnosti.</strong> Při 60 dnech za minutu trvá sedm herních dnů sedm sekund. Předem zadané pokyny proto musí fungovat i po odhlášení. Bez pokynu pokračuje zákonná obrana a vláda smí žádat o jednání. Mlčení hráče samo nepotvrdí převod území. Vynucená kapitulace je samostatný výsledek simulace.</div>
+</section>
+<section>
+  <span class="tag">Pravidla pro všechny státy</span>
+  <h2>Jak spojit válku s mírovou smlouvou</h2>
+  <ol class="steps">
+    <li><strong>Před zásahem vymezit požadavek.</strong> Obnovu hranic lze vyhlásit, když existuje nevyřešený nárok k přesně určeným odtrženým regionům a oprávnění k jeho prosazování. Předchozí dohoda o nezávislosti nebo vzdání se nároku tento důvod uzavře. Nový spor potřebuje vlastní podklad.</li>
+    <li><strong>Při míru přezkoumat každý region.</strong> Platné, proveditelné ujednání má přednost. Jinak při bezpodmínečné kapitulaci, trvajícím cíli obnovy hranic a plné nesporné kontrole oprávněného vítěze následuje návrat daného regionu. Potřebná schválení musejí platit i při podpisu. Omezený mandát, práva třetí strany nebo konkurenční nárok automatický převod zastaví.</li>
+    <li><strong>Oddělit podpis od účinnosti.</strong> Při podpisu zapiš přechodnou správu, datum převodu a konkrétní důvod. V den účinnosti ověř podmínky, převeď správu, svrchovanost a výběr daní v jedné operaci. Při překážce otevři přezkum. Po ztrátě posledního regionu stát zaniká. Pokud mu jiný region zůstane, pokračuje tam.</li>
+    <li><strong>Uzavřít účty a vyhodnotit cíle.</strong> Urči odpovědnost za dluhy, penze a závazky, zúčtuj zálohy i pohledávky a vypořádej měnu. Obyvatelé, sklady a podniky zůstávají na místě. Zaznamenej demobilizaci nebo přechod jednotek. Vítězství v bitvě, podepsané podmínky a splněný politický cíl mají vlastní data. Cíl obnovy hranic je splněn až účinným převodem.</li>
+  </ol>
+</section>
+<section id="postup">
+  <span class="tag">Pořadí práce</span>
+  <h2>Co bych změnil jako první</h2>
+  <ol class="steps">
+    <li><strong>Odblokovat současné kariéry.</strong> Po načtení odvodit roli z platného mandátu, dnešního zřízení a území. Nabídnout první uskutečnitelný krok včetně důvodu, proč hráč nemůže vládnout. Uzavřený mír ponechat v historii. Změnu hranic ve staré hře umožnit novou dohodou příslušných vlád.</li>
+    <li><strong>Propojit zásah, kapitulaci a předání.</strong> Použít stávající evidenci okupace, mírových nabídek a převodů. Přidat cíl obnovení hranic, zdůvodnění vypořádání a přechod z posledního regionu k místnímu hnutí. Vydat společně, takže zánik země nezablokuje účet.</li>
+    <li><strong>Rozšířit přípravy a vládnutí.</strong> Z reakcí při založení udělat rozhodnutí se závazky. Přidat krizové pokyny, vyjednávání o autonomii a zvláštní způsoby získání mandátu podle skutečných institucí.</li>
+  </ol>
+  <div class="note"><strong>Jedno založení na účet, více politických kariér.</strong> Zachovat dosavadní rezervaci do vyhlášení a jednorázovou platbu při vzniku. Pokračování v regionu, změna politické role a případná obnova stejného státu jsou bez dalšího poplatku. Porážka nezakládá nárok na vrácení kreditů. Hnutí se může vrátit k samostatnosti přes běžná pravidla podpory a schválení. Nelze tím získat druhý stát ani převzít cizí účet.</div>
+  <details>
+    <summary>Jak poznáme, že návrh funguje?</summary>
+    <ul>
+      <li>Uložená hra z 18. února 2002 si zachová mapu i výsledek míru. Kancelář odlišuje zřízení při vzniku, platné zřízení a mandát hráče. Nenabízí parlamentní volby jako přímou cestu k prezidentské funkci.</li>
+      <li>Nová hra se stejnou porážkou a platným cílem obnovy hranic přejde po převodu posledního regionu k místní politice. Na první obrazovce je možné učinit rozhodnutí s doložitelným účinkem.</li>
+      <li>Za stejných podmínek vyjde stejně i jiná dvojice států včetně států vzniklých během hry. Zánik nároku, změna válečného cíle nebo ztráta kontroly v původním případě převod zastaví.</li>
+      <li>Při převodu jednoho ze dvou regionů se stát neruší. Režim bez voleb nabízí vlastní cestu k vlivu. Ztráta úřadu odepře pokladnu, tajné zprávy i státní rozkazy.</li>
+      <li>Rychlý běh, nepřítomnost hráče a načtení snímku mezi podpisem a účinností nezduplikují kredity, daňové příjmy, penze, jednotky ani území. Mapa a přehledy ukazují jen stav k vybranému datu.</li>
+    </ul>
+  </details>
+</section>
+</main>
+<footer>Podkladem jsou veřejný profil státu, kronika války a události z místní hry World 2000. Interaktivní části ilustrují návrh pravidel. Ke hře se nepřipojují a nic neukládají.</footer>
+<script>
+const get = id => document.getElementById(id)
+const roles = {
+  office: {
+    label:'Ve vládě', post:'Samostatný stát · platný mandát',
+    title:'Osobní diktatura pod tlakem',
+    text:'O nařízení rozhoduješ přímo. Provedení závisí na penězích, úřadech a ochotě posádky. Osobní režim se opírá o konkrétní podporu, která může po porážce zmizet.',
+    limit:'Každý pokyn rozlišuje vydání, financování a skutečné plnění. I přímý rozkaz může zůstat nesplněný.',
+    actions:[
+      ['Přesunout výdaje na zásobování','Vyber zdroj peněz. Uvidíš, který schválený program přijde o prostředky a zda je otevřená trasa.'],
+      ['Přizvat místní radu','Vyměň část rozhodovací pravomoci za veřejný dohled. Rada rozhodne, jestli podpoří rozpočet.'],
+      ['Navrhnout předání moci','Vyber postup podle platné ústavy. Souhlas s přechodnou vládou může být součástí dohody s původní zemí.']
+    ]
+  },
+  exile: {
+    label:'V exilu', post:'Vláda mimo území · správu drží okupant',
+    title:'Kdo smí jednat o budoucnosti regionu?',
+    text:'Rozlišuj exil úřadující vlády a odchod bývalého držitele funkce. Jen uznaný zástupce s platným pověřením může přijímat závazky za stát.',
+    limit:'Pokud země právně přijde o poslední region, žádost o stažení přestane být dostupná a hra nabídne místní politiku.',
+    actions:[
+      ['Získat hostitele nebo prostředníka','Využij dostupné diplomatické kontakty. Podmínky podpory můžeš přijmout nebo odmítnout.'],
+      ['Vyjednat ochranu obyvatel','Navrhni podmínky pro návrat rodin nebo průchod pomoci. Rozhoduje správce území a skutečná průchodnost.'],
+      ['Pověřit vyjednavače','S mandátem lze nabídnout příměří či autonomii. Po míru lze žádat o stažení, pokud trvá okupace a vlastní svrchovanost.']
+    ]
+  },
+  region: {
+    label:'Po připojení', post:'Region v původní zemi · místní hnutí',
+    title:'Za jakých podmínek budeme součástí země?',
+    text:'Stát ztratil poslední region. Zůstává místní organizace, její podpora, závazky a historie. Zvol první cíl a rozhodni, čemu věnovat práci členů.',
+    limit:'Nemáš pravomoc měnit celostátní daně ani vydávat rozkazy armádě. O regionálním rozpočtu rozhoduješ jen se získaným mandátem.',
+    actions:[
+      ['Vyjednat samosprávu','Žádej místní rozpočet nebo pravomoci nad službami. Protistrana může podmínit dohodu stažením požadavku na nezávislost.'],
+      ['Získat zastoupení v regionu','Připrav společný program s místní organizací. Volební kandidátka vyžaduje přípustné volby, domluvená místa omezí vlastní nominace.'],
+      ['Usilovat o nové hlasování','Obnovuj místní podporu a projednej podmínky s vládou. Samostatnost vyžaduje nový politický proces a platné schválení.']
+    ]
+  },
+  closed: {
+    label:'Bez voleb', post:'Uzavřený režim · mimo vládu',
+    title:'Jak získat vliv bez voleb?',
+    text:'Sleduj, kdo skutečně obsazuje úřad. V osobní diktatuře může rozhodovat schválené nástupnictví, v juntě vojenská rada, ve státě jedné strany její výbor.',
+    limit:'Po ztrátě funkce končí přístup ke státním zdrojům. Nabídka závisí na přístupu k dané instituci a na ochotě druhé strany.',
+    actions:[
+      ['Vybrat program hnutí','Zaměř omezenou práci členů na místní služby nebo ústavní změnu. Splněné dohody budují důvěru, porušené ji snižují.'],
+      ['Jednat o účasti ve správě','Nabídni podporu konkrétního programu výměnou za poradní místo či úřad. Přijetím vznikne omezené pověření.'],
+      ['Podpořit přechodnou radu','Předlož dostupným partnerům společné podmínky pro změnu pravidel. Teprve schválená změna otevírá volby nebo nové jmenování.']
+    ]
+  },
+  open: {
+    label:'Volební opozice', post:'Volební autokracie · příklad po ztrátě funkce',
+    title:'O jaký mandát se můžu ucházet?',
+    text:'Kancelář rozliší volby do sněmovny a volbu prezidenta. Nejdřív ukáže, co je třeba splnit pro nominaci a kdo o výběru rozhoduje.',
+    limit:'Parlamentní křeslo může pomoci ovlivnit zákony. V prezidentském systému samo neuděluje výkonnou moc.',
+    actions:[
+      ['Vybrat politickou stranu','Požádej o vstup do povolené strany nebo založ vlastní, pokud to pravidla a politický kapitál dovolují.'],
+      ['Získat nominaci','Předlož straně závazek. Při zamítnutí zjistíš, kterou podmínku nesplňuješ a jak ji lze ovlivnit.'],
+      ['Dohodnout společný postup','Podpoř vládní návrh výměnou za konkrétní úpravu nebo připrav samostatnou kampaň ke správnému typu voleb.']
+    ]
+  }
+}
+function showRole(key) {
+  const role = roles[key]
+  for (const button of get('roles').children) button.setAttribute('aria-pressed',String(key===button.value))
+  get('position').textContent=role.post
+  get('roleTitle').textContent=role.title
+  get('description').textContent=role.text
+  get('limit').textContent=role.limit
+  get('options').replaceChildren(...role.actions.map(([title,text])=>{
+    const row=document.createElement('li'), heading=document.createElement('strong')
+    heading.textContent=title
+    row.append(heading,text)
+    return row
+  }))
+}
+for (const [key,role] of Object.entries(roles)) {
+  const button=document.createElement('button')
+  button.value=key
+  button.textContent=role.label
+  button.addEventListener('click',()=>showRole(key))
+  get('roles').append(button)
+}
+function settlement() {
+  const goal=get('goal').value, result=get('result').value, deal=get('deal').value
+  get('deal').disabled=result!=='surrender'
+  if (result==='occupied') return ['Trvá vojenská okupace','Ovládnutí regionu samo nemění svrchovanost. V této ukázce vláda odešla do exilu.','Převod se zatím neplánuje. Vláda může jednat o míru.','exile']
+  if (result==='disputed') return ['Převod je zablokovaný','O správu regionu soupeří více stran. Vítěz sám nemůže rozhodnout za další účastníky.','Do vyjasnění kontroly zůstává právní hranice stejná. V ukázce jedná exilová vláda.','exile']
+  if (result==='repelled') return ['Stát udržel samostatnost','Původní země region neovládla. V tomto příkladu zůstává ve funkci zakládající vláda.','Předmětem jednání zůstává uznání hranic, tranzit a poválečné závazky.','office']
+  if (deal==='autonomy') return ['Návrat se samosprávou','Obě strany schválily připojení s místními pravomocemi. Dohoda přesně určuje rozsah vlastního rozpočtu a místních služeb.','Po převodu posledního regionu stát zaniká. Hnutí se může ucházet o mandát v samosprávě.','region']
+  if (deal==='withdraw') return ['Vojska se stáhnou','Schválená dohoda zachovává samostatnost. Ověřené stažení ukončí okupaci.','V tomto příkladu původní vláda ztratila mandát a nová ústava připouští volby.','open']
+  if (goal==='replace') return ['Stát trvá, vláda se mění','Mandát vítěze zahrnoval změnu vlády. V tomto příkladu dohodu provedla přechodná rada bez vypsání voleb.','Bývalé vedení musí znovu získat politický vliv podle platných pravidel.','closed']
+  if (goal==='limited') return ['Samostatnost je zachována','Omezený zásah řeší bezpečnostní podmínky. Podepsaná kapitulace sama neopravňuje k převodu území.','V ukázce dohoda omezuje vojenskou činnost a ponechává stávající vládu v úřadu.','office']
+  return ['1. července by se region vrátil Česku','Při platném nároku, schváleném cíli obnovy hranic a plné kontrole by kapitulace 24. června vedla k převodu k prvnímu dni následujícího měsíce.','Šlo o poslední region. Samostatný stát by zanikl a hráč by pokračoval za místní hnutí.','region']
+}
+function update() {
+  const [title,reason,impact,role]=settlement()
+  get('title').textContent=title
+  get('reason').textContent=reason
+  get('impact').textContent=impact
+  get('continue').onclick=()=>showRole(role)
+  showRole(role)
+}
+for (const el of document.querySelectorAll('select')) el.addEventListener('change',update)
+update()
+</script>
+</body>
+</html>

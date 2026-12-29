@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import type { AtlasCountry, CountryComparison, CountryPerspective } from './api'
 import { dateFormat, durationLabel, numberFormat } from './format'
@@ -120,10 +121,12 @@ onMounted(() => toggle.value?.focus({ preventScroll: true }))
       <div class="inputs">
         <label>
           {{ t('Observing country') }}
-          <select :value="observer" @change="setObserver(($event.target as HTMLSelectElement).value)">
-            <option v-if="!observerInfo" :value="observer">{{ localTerritory(observer) }}</option>
-            <option v-for="c in countries" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-          </select>
+          <CountryField>
+            <select :value="observer" @change="setObserver(($event.target as HTMLSelectElement).value)">
+              <option v-if="!observerInfo" :value="observer">{{ localTerritory(observer) }}</option>
+              <option v-for="c in countries" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+            </select>
+          </CountryField>
         </label>
         <label>
           {{ t('Map indicator') }}
@@ -159,18 +162,20 @@ onMounted(() => toggle.value?.focus({ preventScroll: true }))
           <span>{{ t('Reports') }} <b>{{ files.length }}</b></span>
           <span v-if="flags" class="caution">{{ t('Report disagreements') }} <b>{{ flags }}</b></span>
         </div>
-        <select v-if="!confidential" class="subject" :aria-label="t('Assessed country')" :value="subject" @change="pick(($event.target as HTMLSelectElement).value)">
-          <option value="">{{ t('Select a country on the map or here') }}</option>
-          <option v-if="subject && !record && !unknown.some(c => c.id === subject)" :value="subject">{{ localTerritory(subject) }}</option>
-          <optgroup v-if="candidates.length" :label="t('Reports')">
-            <option v-for="item in candidates" :key="item.subject" :value="item.subject">
-              {{ localTerritory(item.subject) }}{{ item.conflicting ? ' · ' + t('Report disagreements') : '' }}
-            </option>
-          </optgroup>
-          <optgroup v-if="unknown.length" :label="t('No assessment')">
-            <option v-for="c in unknown" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-          </optgroup>
-        </select>
+        <CountryField v-if="!confidential">
+          <select class="subject" :aria-label="t('Assessed country')" :value="subject" @change="pick(($event.target as HTMLSelectElement).value)">
+            <option value="">{{ t('Select a country on the map or here') }}</option>
+            <option v-if="subject && !record && !unknown.some(c => c.id === subject)" :value="subject">{{ localTerritory(subject) }}</option>
+            <optgroup v-if="candidates.length" :label="t('Reports')">
+              <option v-for="item in candidates" :key="item.subject" :value="item.subject">
+                {{ localTerritory(item.subject) }}{{ item.conflicting ? ' · ' + t('Report disagreements') : '' }}
+              </option>
+            </optgroup>
+            <optgroup v-if="unknown.length" :label="t('No assessment')">
+              <option v-for="c in unknown" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+            </optgroup>
+          </select>
+        </CountryField>
         <template v-if="subject && !confidential">
           <p v-if="!record" role="status">{{ t(subject === observer ? 'This is the observing country.' : 'No current assessment. Unknown values are left blank.') }}</p>
           <div v-else class="summary">
@@ -280,6 +285,8 @@ onMounted(() => toggle.value?.focus({ preventScroll: true }))
 .inputs, .mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
 .inputs label { min-width: 0; color: var(--muted); font-size: 12px }
 .briefing select { background: var(--raised); border: 1px solid var(--line); color: var(--text); width: 100%; margin-top: 3px; font-size: 13px; height: 33px; text-overflow: ellipsis; padding: 3px 4px }
+.briefing .country-field { margin-top: 3px }
+.briefing .country-field select { margin-top: 0; height: auto }
 .mode { grid-template-columns: 1.15fr 1.15fr 1fr; gap: 0; margin-top: 8px; background: var(--raised) }
 .mode button, .list button, .private-toggle { border: 0; background: transparent; border-radius: 0; padding: 7px 4px; color: var(--muted); font-size: 13px }
 .briefing button:hover { background: var(--hover) }

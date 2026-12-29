@@ -65,6 +65,7 @@ internal static class ServiceCalendar
         var trainees = authorized ? old?.Recruits ?? 0 : 0;
         var intake = authorized && home is not null && pay > 0 ? Math.Min((int)Math.Round(applicants),
             Math.Max(0, room - graduates - trainees + 2 * exits)) : 0;
+        if (force.Orders?.Recruitment is { } percentage) intake = (int)(intake * (percentage / 100d));
         var change = graduates - exits;
         var composition = force.Composition;
         if (home is not null && (graduates > 0 || exits > 0))

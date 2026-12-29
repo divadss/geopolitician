@@ -41,13 +41,14 @@ export async function frontLand(at: RouteEndpoint, tiled: boolean, fiction: bool
   }
   const detail = tiled ? regions(detailPath(at)).catch(() => undefined) : undefined
   const [cell, lakes] = await Promise.all([detail, fiction ? [] : water!])
-  const region = cell?.get(at.id) ?? (await regions(fallback)).get(at.id)
+  const index = cell?.has(at.id) ? cell : await regions(fallback)
+  const region = index.get(at.id)
   if (!region) return
   // The jump-to-front preview and the settled view need exactly the
   // same coast. Its lifetime follows the bounded source cell cache.
   const cached = projected.get(region)
   if (cached?.longitude === at.longitude) return cached.area
-  const area = frontRegion(region, at.longitude, lakes)
+  const area = frontRegion(region, at.longitude, lakes, index)
   projected.set(region, { longitude: at.longitude, area })
   return area
 }

@@ -151,6 +151,11 @@ internal static class NationalPlanning
         var renew = old == null || turnover || c.Politics?.Direction?.Review(date) == true || elapsed >= 48 || elapsed >= 18 && improvement < -.12 ||
             war && old.Priority != "Security" || !war && old.Priority == "Security" && needs["Recovery"] > .8;
         var primary = renew ? needs.MaxBy(p => p.Value).Key : old!.Priority;
+        if (c.Directives is { Strategy: { } choice } cabinet && cabinet.Term == c.GovernmentTerm && needs.ContainsKey(choice))
+        {
+            renew = old?.Priority != choice;
+            primary = choice;
+        }
         var secondary = renew || turnover && party != null ? needs.Where(p => p.Key != primary).MaxBy(p => p.Value).Key : old!.Secondary;
         var sequence = Chain(c, date, old?.Sequence, risk, events);
         return new(primary, secondary, renew ? date : old!.Adopted, renew ? needs[primary] : old!.StartingGap,

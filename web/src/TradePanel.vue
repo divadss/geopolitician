@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { localCountry } from './observer/place-names'
 import { displayCountry } from './observer/preferences'
 import { t } from './observer/locale'
@@ -65,10 +66,12 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
     >
       <label>
         Consultation partner
-        <select v-model="respondent" required>
-          <option value="" disabled>Choose a WTO member</option>
-          <option v-for="partner in docket.consultationPartners" :key="partner.id" :value="partner.id">{{ displayCountry(partner) }}</option>
-        </select>
+        <CountryField>
+          <select v-model="respondent" required>
+            <option value="" disabled>Choose a WTO member</option>
+            <option v-for="partner in docket.consultationPartners" :key="partner.id" :value="partner.id">{{ displayCountry(partner) }}</option>
+          </select>
+        </CountryField>
       </label>
       <button type="submit" :disabled="pending || !respondent">Open consultations</button>
     </form>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { computed, ref, watch } from 'vue'
 import type { SituationPoint } from './strategic-map'
 import { depotRoles, depotStatus } from './logistics'
@@ -28,10 +29,12 @@ watch(countries, list => { if (!list.some(([id]) => id === owner.value)) owner.v
 <template>
   <div class="depot-index">
     <div class="selectors">
-      <select v-model="owner" :aria-label="t('Country')">
-        <option value="">{{ t('All countries') }}</option>
-        <option v-for="[id, country] in countries" :key="id" :value="id">{{ country }}</option>
-      </select>
+      <CountryField>
+        <select v-model="owner" :aria-label="t('Country')">
+          <option value="">{{ t('All countries') }}</option>
+          <option v-for="[id, country] in countries" :key="id" :value="id">{{ country }}</option>
+        </select>
+      </CountryField>
       <select v-model="status" :aria-label="t('Depot status')">
         <option value="">{{ t('All statuses') }}</option>
         <option v-for="({ label }, key) in depotStatus" :key="key" :value="key">{{ t(label) }}</option>

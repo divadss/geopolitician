@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from '../CountryField.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { localCountry, localRegion } from '../observer/place-names'
@@ -80,10 +81,12 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
     <div class="state-list-side">
       <div class="region-filters">
         <label>Country
-          <select v-model="country">
-            <option value="">All countries</option>
-            <option v-for="[id, label] in countries" :key="id" :value="id">{{ label }}</option>
-          </select>
+          <CountryField>
+            <select v-model="country">
+              <option value="">All countries</option>
+              <option v-for="[id, label] in countries" :key="id" :value="id">{{ label }}</option>
+            </select>
+          </CountryField>
         </label>
         <label>Search regions
           <input v-model="filter" type="search" autocomplete="off" placeholder="Region or country" @keydown.enter.prevent="matches[0] && emit('pick', matches[0].id)">

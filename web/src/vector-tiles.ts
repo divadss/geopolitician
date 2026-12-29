@@ -4,9 +4,7 @@ import { mapAsset } from './map-assets'
 import { detailZoom } from './atlas-tile'
 
 declare const __TILED__: boolean
-declare const __COUNTRY_COLORS__: Record<string,string>
 export const tiled = __TILED__
-export const countryColors = __COUNTRY_COLORS__
 let next = 0
 let worker: Worker | undefined
 const pending = new Map<number,(value:{bytes:Uint8Array;error?:string})=>void>()

@@ -57,6 +57,8 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await visitor.request.get(performance)).status()).toBe(401)
     const missing = adminDirectory + '/' + randomUUID() + '/spending'
     expect((await visitor.request.get(missing)).status()).toBe(401)
+    const dataUpdate = { expectedCredits: 100, credits: 500 }
+    expect((await visitor.request.post(adminDirectory + '/' + randomUUID() + '/credits', { data: dataUpdate })).status()).toBe(401)
     await useBasemapOnly(guestPage)
     await guestPage.goto('/')
     await guestPage.getByRole('button', { name: 'Sign in', exact: true }).click()
@@ -87,6 +89,8 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await visitor.request.get(adminDirectory)).status()).toBe(403)
     expect((await visitor.request.get(performance)).status()).toBe(403)
     const historyUrl = adminDirectory + '/' + first.account.id + '/spending'
+    const creditsUrl = adminDirectory + '/' + first.account.id + '/credits'
+    expect((await visitor.request.post(creditsUrl, { data: dataUpdate, headers })).status()).toBe(403)
     expect((await visitor.request.get(historyUrl)).status()).toBe(403)
     expect((await visitor.request.get(missing)).status()).toBe(403)
     expect((await request.get(missing)).status()).toBe(404)
@@ -116,6 +120,11 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await request.post(commands, { data: cmd('speed') })).status()).toBe(400)
     const opening = await (await request.get(world)).json()
     const adminHeaders = { 'X-WorldSim-CSRF': admin.csrfToken }
+    expect((await request.post(creditsUrl, { data: dataUpdate })).status()).toBe(400)
+    for (const data of [{ expectedCredits: 100 }, { credits: 1 }, ...[-1, 0.5, 1e12].map(credits => ({ ...dataUpdate, credits }))]) {
+      expect((await request.post(creditsUrl, { data, headers: adminHeaders })).status()).toBe(400)
+    }
+    expect((await request.post(adminDirectory + '/' + randomUUID() + '/credits', { data: dataUpdate, headers: adminHeaders })).status()).toBe(404)
     const speed = opening.speed === 6 ? 1 : 6
     const allowed = await request.post(commands, { data: { ...cmd('speed'), speed }, headers: adminHeaders })
     expect(allowed.ok()).toBe(true)
@@ -166,13 +175,36 @@ test('signs in, grants credits once per day and restricts world controls and acc
     expect((await findAccounts('test player')).map(account => account.name)).toEqual(['Test Player'])
     await expect(directory.getByRole('row', { name: /Test Player/ })).toBeVisible()
     await expect(directory.getByText('Test Administrator')).toHaveCount(0)
-    await directory.getByRole('button', { name: 'Spending history' }).click()
-    const spending = page.getByRole('region', { name: 'Spending history' })
+    await directory.getByRole('button', { name: 'Credits and spending' }).click()
+    const spending = page.getByRole('region', { name: 'Credits and spending' })
     await expect(spending.getByText('No credits spent yet.')).toBeVisible({ timeout: 15_000 })
+    const balance = spending.getByLabel('New available balance')
+    const save = spending.getByRole('button', { name: 'Save balance' })
+    await expect(balance).toHaveValue('100')
+    await expect(save).toBeDisabled()
+    await balance.fill('0')
+    expect((await request.post(creditsUrl, { data: dataUpdate, headers: adminHeaders })).ok()).toBe(true)
+    await save.click()
+    await expect(spending.getByRole('alert')).toContainText('The balance changed')
+    await expect(balance).toHaveValue('500')
+    await balance.fill('0')
+    await save.click()
+    await expect(spending.getByText('Balance updated.')).toBeVisible()
+    expect((await (await visitor.request.get(sessionUrl)).json()).account.credits).toBe(0)
+    expect((await (await request.get(historyUrl)).json()).account).toMatchObject({
+      credits: 0, totalGranted: 100, totalAdjusted: -100, totalSpent: 0, purchaseCount: 0,
+    })
     await loadAccounts('test player', () => spending.getByRole('button', { name: /All accounts/ }).click())
     await expect(search).toHaveValue('test player')
     await loadAccounts('', () => directory.getByRole('button', { name: 'Clear search' }).click())
     await expect(directory.getByText('Test Administrator')).toBeVisible()
+    await directory.getByRole('row', { name: /Test Administrator/ }).getByRole('button', { name: 'Credits and spending' }).click()
+    await expect(balance).toHaveValue('100')
+    for (const amount of ['250', '100']) {
+      await balance.fill(amount)
+      await save.click()
+      await expect(page.getByRole('button', { name: 'Account and credits' })).toContainText(amount)
+    }
   } finally {
     await visitor.close()
   }

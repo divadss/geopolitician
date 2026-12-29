@@ -8,7 +8,7 @@ public sealed record DeployedUnit(string? Country, string? Formation, string? Ho
     double? Readiness, int Present, int Arrived, FieldPosition Position, IReadOnlyDictionary<string, int>? Equipment);
 
 public sealed record DeployedSide(string Name, double Delivery, double Ammunition, double Fuel, int CutOffDays,
-    IReadOnlyList<DeployedUnit> Units)
+    IReadOnlyList<DeployedUnit> Units, string[]? SupplyRoute)
 {
     public static DeployedSide From(string name, FieldForce side)
     {
@@ -32,7 +32,7 @@ public sealed record DeployedSide(string Name, double Delivery, double Ammunitio
             if (report.Unassigned is { } aggregate)
                 units.Add(new(null, null, null, null, null, aggregate.Present, 0, aggregate, null));
         }
-        return new(name, side.Delivery, side.Ammunition, side.Fuel, side.CutOffDays, units);
+        return new(name, side.Delivery, side.Ammunition, side.Fuel, side.CutOffDays, units, side.SupplyRoute);
     }
 }
 
@@ -58,4 +58,4 @@ public sealed record FrontControl(ConflictSide? NonSovereign, bool Domestic, boo
 
 public sealed record FrontDeployment(string Id, DateOnly On, DateOnly OpenedOn, string Status, string Phase, double Bearing,
     double WidthKm, double Intensity, DeployedSide Left, DeployedSide Right, IReadOnlyList<ContactSector> Sectors,
-    FrontControl Control);
+    FrontControl Control, string CountryA, string? CountryB);

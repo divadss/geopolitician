@@ -26,7 +26,12 @@ public sealed record ProgrammeAllocation(string Source, double Amount, string? R
 public sealed record PlayerOrder(Guid Id, Guid Branch, string StateId, long Mandate, string Action,
     string? Target = null, string? Option = null, int Value = 0, bool Lobby = false, Delegation? Policy = null,
     bool Confirm = false, string? Region = null, TreatyReply? Talks = null,
-    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null);
+    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null, Guid? Seat = null, int? Quality = null);
+
+public sealed record GovernmentSeat(Guid Id, string Role, int Term, string Form, string? Party, DateOnly Since);
+public sealed record SeatOrder(Guid Id, Guid Branch, string Country, string Role, int Term, string Form,
+    string? Party, int Credits, int Version, string? Transition = null, string? NewForm = null);
+public sealed record SeatReceipt(SeatOrder Order, Guid Seat, DateOnly On);
 
 public sealed record StateReceipt(Guid Id, string StateId, string Action, DateOnly Submitted, string Result,
     string Reason, long Mandate, DateOnly? Review = null);
@@ -92,6 +97,12 @@ public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public WithdrawalRequest? Withdrawal { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? Seat { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Quality { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? WarSince { get; init; }
 }
 
 public sealed record WithdrawalRequest(string Controller, string BattleId);
@@ -108,6 +119,14 @@ public sealed record OfficeRecord(DateOnly On, string Action, string Result, str
     public BicameralVote? Chambers { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FiscalTerms? Bill { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Option { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Region { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Value { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Quality { get; init; }
 }
 
 public sealed record OfficeCheckpoint(DateOnly On, double Cash, double Debt, long Residents, double Output,

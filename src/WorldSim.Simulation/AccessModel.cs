@@ -11,6 +11,13 @@ internal static class AccessModel
         if (country.Access is not { } p || state.Institutions is not { HasState: true } government ||
             state.Development is not { } development) return null;
         var last = state.Access ?? AccessState.Open(country)!;
+        if (state.Directives is { } controls && controls.Term == state.GovernmentTerm)
+            p = p with
+            {
+                Entry = controls.Entry ?? p.Entry, Exit = controls.Exit ?? p.Exit,
+                Residence = controls.Residence ?? p.Residence, Rationing = controls.Rationing ?? p.Rationing,
+                Censorship = controls.Censorship ?? p.Censorship
+            };
         static double Adjust(double old, double goal, double speed = .08) =>
             Math.Clamp(old + speed * (Math.Clamp(goal, 0, 1) - old), 0, 1);
         var axes = government.Practice.Axes;

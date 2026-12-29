@@ -27,8 +27,13 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
     private static double Unit(double x) => Math.Clamp(x, 0, 1);
     private double Draw(string id, DateOnly on, string key) => RandomEventCalendar.Sample(scenario.EventSeed, on, id, key);
 
-    internal static FrontDefinition Front(DisputeDefinition input, string id) =>
-        input.Fronts.FirstOrDefault(f => f.RegionId == id) ?? new(id, .12, .12, AllowCessionInPeace: false);
+    internal static FrontDefinition Front(DisputeDefinition input, string id, bool declared = false) =>
+        input.Fronts.FirstOrDefault(f => f.RegionId == id) ?? (declared
+            ? new(id, .14, .14, OpeningIntensity: BattleIntensity.Low)
+            : new(id, .12, .12, AllowCessionInPeace: false));
+
+    internal static FrontDefinition Front(DisputeDefinition input, BattleState battle) =>
+        Front(input, battle.RegionId, battle.DeclaredObjective);
 
     // Check connected neighbours of an established foothold. Expansion is not
     // limited to the opening list of political claims. Never walk across water.

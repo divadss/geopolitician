@@ -32,7 +32,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
     }
 
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
-        IReadOnlyDictionary<string, CountryState>? governments = null)
+        IReadOnlyDictionary<string, CountryState>? governments = null, ConstitutionalState? constitution = null)
     {
         var closingDate = date.AddDays(-1);
         var newResults = state.Disputes.Where(dispute => dispute.DomesticOpposition is null)
@@ -56,7 +56,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 && governments?.GetValueOrDefault(o.Sovereign)?.DeploymentMandate == null
                 && o.CessionOn == null && !peace.Battles.Any(b => b.Id == o.BattleId && b.Line?.LimitedTheatre == true)
                 && !o.Disrupted && o.Resistance < .4 && date.DayNumber - o.Since.DayNumber >= 180 &&
-                definitions[peace.Id].Fronts.Any(f => f.RegionId == o.RegionId && f.AllowCessionInPeace != false) &&
+                FieldOperations.Front(definitions[peace.Id], o.RegionId,
+                    peace.Battles.Any(b => b.Id == o.BattleId && b.DeclaredObjective)).AllowCessionInPeace != false &&
                 !(state.TerritorialOffers ?? []).Any(t => t.BattleId == o.BattleId && t.Accepted == true))
                 .OrderBy(o => o.RegionId, StringComparer.Ordinal).ToArray();
             var a = eligible.Where(o => o.Sovereign == peace.SideA && o.Controller == peace.SideB);
@@ -109,8 +110,8 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             if (decision.CessionOn is null && current.PeaceOn == date &&
                 (current.ActiveWarId ?? current.Id) == occupation.WarId)
             {
-                var terms = FieldOperations.Front(definitions[current.Id], region);
                 var battle = current.Battles.Single(item => item.Id == occupation.BattleId);
+                var terms = FieldOperations.Front(definitions[current.Id], battle);
                 var defenderIsA = occupation.Sovereign == (local?.SideA ?? current.SideA);
                 var defenderExhaustion = defenderIsA ? battle.ExhaustionA : battle.ExhaustionB;
                 var occupierExhaustion = defenderIsA ? battle.ExhaustionB : battle.ExhaustionA;
@@ -133,8 +134,17 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     continue;
                 }
                 // Local possession cannot be ceded by the principals on another member's behalf.
+                // Only an outstanding claim on the actual seceded territory survives
+                // as a default term of unconditional surrender. Signed terms prevail.
+                var reclaimed = current.Surrender is { SignedOn: { } signed, Kind: "Unconditional surrender",
+                        TerritoryLost: >= .999 } capitulation && signed <= date && signed >= current.WarSince &&
+                    capitulation.Country == occupation.Sovereign &&
+                    constitution?.Order?.Status(occupation.Sovereign)?.Claimant == occupation.Controller &&
+                    constitution.States.Any(s => s.Id == occupation.Sovereign && s.Parent == occupation.Controller &&
+                        s.Regions.Contains(region) && s.Since <= current.WarSince);
                 var term = current.Decision == SecuritySimulation.ExpiredMandate || local != null && negotiated is not { Accepted: true } ? TerritorialTerm.ReturnControl :
                     negotiated is { Accepted: true } ? negotiated.Term :
+                    reclaimed ? TerritorialTerm.Cede :
                     governments?.GetValueOrDefault(occupation.Sovereign)?.DeploymentMandate != null && defenderExhaustion < 95 ?
                         TerritorialTerm.ReturnControl :
                     exchange.Contains(region) || (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&

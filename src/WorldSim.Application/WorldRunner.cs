@@ -32,6 +32,7 @@ public sealed partial class WorldRunner
                 World = _engine.RestoreStapleStocks(_engine.RestoreEnergyRoutes(
                     _engine.RestoreOpeningBanking(_engine.RestoreSecurity(restored.World, openingDisputes: true))))
             };
+            _current = _current with { World = _engine.ReviewSeats(_current.World) };
             if (!ReferenceEquals(_current.World, restored.World))
                 _store.Commit(_current, [], []);
         }
@@ -232,7 +233,11 @@ public sealed partial class WorldRunner
             ? order.Term is { } term && Enum.IsDefined(term) && order.OfferId is null
             : order.Term is null && order.OfferId is { } id && id != Guid.Empty);
 
-    public CommandResult Execute(WorldCommand command)
+    public CommandResult Execute(WorldCommand command) => Execute(command, null);
+
+    public CommandResult ExecuteAsAdministrator(Guid account, WorldCommand command) => Execute(command, account);
+
+    private CommandResult Execute(WorldCommand command, Guid? administrator)
     {
         if (!IsValid(command))
         {
@@ -241,6 +246,10 @@ public sealed partial class WorldRunner
 
         lock (_gate)
         {
+            // A mandate can change between displaying the form and submitting it, even on a retry.
+            if (administrator is { } account && !CanExecute(account, command))
+                throw new UnauthorizedAccessException("Za tento stát nemáte oprávnění vydat tento příkaz.");
+
             var stored = _store.ReadCommand(_current.BranchId, command.Id);
             if (stored is { } entry)
             {

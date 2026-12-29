@@ -11,7 +11,7 @@ import DebtRecord from './DebtRecord.vue'
 import PensionRecord from './PensionRecord.vue'
 import CharterRecord from './CharterRecord.vue'
 import TerritoryMap from './TerritoryMap.vue'
-const props = defineProps<{ state: State; frontier?: Frontier; sheets?: Cabinet['sheets']; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
+const props = defineProps<{ state: State; currency?: string; frontier?: Frontier; sheets?: Cabinet['sheets']; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
 const restrict = ref('')
@@ -61,7 +61,7 @@ const finance = computed(() => [
         <StateFlag v-if="!office" :flag="state.flag" />
         <div>
           <h3 v-if="!office" v-text="state.name" />
-          <small>{{ routeName(state.route) }} · {{ dated(state.effective) }}<template v-if="!dissolved && state.form"> · {{ formName(state.form) }}</template></small>
+          <small><template v-if="state.parent">{{ routeName(state.route) }} · {{ dated(state.effective) }} · </template><template v-if="!dissolved && state.form">{{ formName(state.form) }}</template></small>
         </div>
       </div>
       <div class="state-actions">
@@ -74,7 +74,7 @@ const finance = computed(() => [
       <span>{{ historical ? 'Last recorded recognition' : status }}<b>{{ total }} / {{ d.positions.length }}</b></span>
       <span v-if="dissolved">Dissolved on<b>{{ state.dissolvedOn ? dated(state.dissolvedOn) : '—' }}</b></span>
       <span v-else>United Nations<b>{{ state.member ? 'Member' : 'Not a member' }}</b></span>
-      <span>{{ place(state.parent) }}<b>{{ term(d.response) }}</b></span>
+      <span v-if="state.parent">{{ place(state.parent) }}<b>{{ term(d.response) }}</b></span>
       <span>Last reviewed<b>{{ dated(d.reviewed) }}</b></span>
     </div>
     <nav class="state-tabs state-sublinks" aria-label="State records">
@@ -82,7 +82,7 @@ const finance = computed(() => [
       <button v-if="frontier" type="button" :aria-pressed="view === 'territory'" @click="view = 'territory'">Territory</button>
       <button type="button" :aria-pressed="view === 'agreements'" @click="view = 'agreements'">Agreements</button>
       <button type="button" :aria-pressed="view === 'charter'" @click="view = 'charter'">Constitution</button>
-      <button type="button" :aria-pressed="view === 'division'" @click="view = 'division'">Handover record</button>
+      <button v-if="p" type="button" :aria-pressed="view === 'division'" @click="view = 'division'">Handover record</button>
       <button v-if="!office && !archive && (!state.nameHidden || !state.flagHidden)" type="button" class="state-text" @click="emit('report')">Report name or flag</button>
     </nav>
     <template v-if="view === 'recognition'">
@@ -227,7 +227,7 @@ const finance = computed(() => [
               <details v-if="agreement.credit">
                 <summary :class="{ 'state-negative': agreement.credit.overdue }">
                   {{ agreement.credit.overdue ? 'Overdue principal' : 'Outstanding principal' }} ·
-                  {{ decimal(agreement.credit.outstanding) }} {{ 'million' }} {{ monetary?.code ?? p.currency }}
+                  {{ decimal(agreement.credit.outstanding) }} {{ 'million' }} {{ currency ?? monetary?.code ?? p?.currency }}
                 </summary>
                 <small>{{ 'Principal repaid' }} · {{ decimal(agreement.credit.repaid) }}</small>
                 <small>{{ 'Interest paid' }} · {{ decimal(agreement.credit.interest) }}</small>
@@ -248,8 +248,8 @@ const finance = computed(() => [
         <div v-if="state.federalMembers?.length"><dt>Federation</dt><dd>{{ state.federalMembers.map(place).join(' · ') }}</dd></div>
       </dl>
       <FoundingHistory v-if="state.story" :story="state.story" />
-      <h4>{{ 'Founding charter' }} · {{ dated(state.effective) }}</h4>
-      <CharterRecord :charter="state.originalCharter ?? state.charter" :form="state.foundingForm" />
+      <h4 v-if="state.parent">{{ 'Founding charter' }} · {{ dated(state.effective) }}</h4>
+      <CharterRecord v-if="state.parent" :charter="state.originalCharter ?? state.charter" :form="state.foundingForm" />
       <details v-if="state.originalCharter && state.form">
         <summary>Amended charter</summary>
         <CharterRecord :charter="state.charter" :form="state.form" />

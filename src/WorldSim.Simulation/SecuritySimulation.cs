@@ -406,6 +406,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 if (course.Draft is { } draft)
                     item = item with { ServiceSystem = draft ? "Conscription" : "Volunteer" };
             }
+            if (item.Orders?.Service is { } instructed) item = item with { ServiceSystem = instructed };
+            if (hasAuthority && item.Orders?.ReservePercent is > 0 and { } share && !standingDown.Contains(item.CountryId))
+                mobilization = Math.Max(mobilization, share / 100d);
             utilization += (1 - utilization) * mobilization;
             var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             var treasury = governments[item.CountryId].PublicAccounts;
@@ -460,7 +463,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             var campaign = item.ActiveDaysThisMonth == 0 ? null : campaigns?.GetValueOrDefault(item.CountryId);
             var campaignDays = campaign?.Days ?? 0;
             var targets = campaign?.Regions ?? Enumerable.Empty<string>();
-            var depots = campaignDays == 0 && item.MobilizedPersonnel == 0 ? [] : country.Regions
+            var depots = campaignDays == 0 && item.MobilizedPersonnel == 0 && item.Orders?.ReservePercent is not > 0 ? [] : country.Regions
                 .Where(r => controllers.GetValueOrDefault(r.Id, country.Id) == country.Id &&
                     !(state.BufferRegions ?? []).Contains(r.Id) && !contested.Contains(r.Id))
                 .ToArray();
@@ -470,7 +473,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 ? _overseas?.ReplacementHub(item, depots.Select(r => r.Id).ToHashSet()) : null;
             var depot = hub ?? depots.MaxBy(r => _field?.DepotScore(r, targets) ?? r.Population)?.Id;
             int? equipped = null;
-            if (scenario.GlobalCalibration && campaignDays >= 30 && item.Composition != null)
+            if (scenario.GlobalCalibration && (campaignDays >= 30 || item.Orders?.ReservePercent > 0) && item.Composition != null)
             {
                 static double Ready(EquipmentInventoryEntry e) => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0;
                 var ready = EquipmentRoster.DetailedAt(definition, item.CountryId, month, item)
@@ -489,9 +492,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_evolution != null && next.LastCallups > 0)
                 events.Add(new($"{date:yyyyMMdd}/mobilization/{item.CountryId}", "reserve_callup", date,
                     item.CountryId, null, "Reservists called up", FormattableString.Invariant($"{next.LastCallups} reservists called up."), null));
-            if (next.LastReleases > 0 && standingDown.Contains(item.CountryId))
+            if (next.LastReleases > 0 && (standingDown.Contains(item.CountryId) || item.Orders?.ReservePercent != null))
                 events.Add(new($"{date:yyyyMMdd}/demobilization/{item.CountryId}", "demobilization", date,
-                    item.CountryId, null, "Postwar demobilization", FormattableString.Invariant($"{next.LastReleases} returned to reserve."), null));
+                    item.CountryId, null, "Demobilization", FormattableString.Invariant($"{next.LastReleases} returned to reserve."), null));
             if (scenario.GlobalCalibration && next.Composition?.LastStaffingChange == month)
                 events.Add(new($"{date:yyyyMMdd}/staff_review/{item.CountryId}", "staff_review", date, item.CountryId,
                     null, "Staffing review completed", "Unposted staff changed departments within the existing payroll.", null));
@@ -1132,7 +1135,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         SecurityState FinishDay(SecurityState current)
         {
             if (_administration is not null) current = _administration.Advance(current, date, governments, events);
-            current = (_territorialControl ??= new(_administrators, _disputes, scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id))).Advance(current, date, events, governments);
+            current = (_territorialControl ??= new(_administrators, _disputes, scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id))).Advance(current, date, events, governments, constitution);
             if (_strategy != null && current.Disputes.Any(w => w.PeaceOn == null && w.WarSince != null))
                 current = current with { Disputes = [.. current.Disputes.Select(w => WarStrategyCalendar.RefreshControl(w, current, date))] };
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
@@ -1454,7 +1457,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         {
             var battle = dispute.Battles[index];
             var local = battle.LocalParties;
-            var front = local == null ? CollectiveDefense.IncludeAllies(allies, FieldOperations.Front(input, battle.RegionId))
+            var front = local == null ? CollectiveDefense.IncludeAllies(allies, FieldOperations.Front(input, battle))
                 : new FrontDefinition(battle.RegionId, .12, .12, AllowCessionInPeace: false);
             var effort = WarEffort.Pressure(dispute);
             if (local != null && effort >= .6 && !(_field?.Limited(dispute, battle) ?? false))

@@ -21,7 +21,19 @@ public sealed partial class SqliteRunStore
                 status TEXT NOT NULL CHECK(status IN ('Preparing','Founded','Cancelled')), reason TEXT,
                 PRIMARY KEY(account_id,request)
             );
-            CREATE UNIQUE INDEX IF NOT EXISTS one_player_state ON state_foundings(account_id) WHERE status <> 'Cancelled';
+            DROP INDEX IF EXISTS one_player_state;
+            CREATE TABLE IF NOT EXISTS player_careers (
+                account_id TEXT NOT NULL REFERENCES account_users(id), request TEXT NOT NULL,
+                branch TEXT NOT NULL, scenario TEXT NOT NULL, country TEXT NOT NULL, role TEXT NOT NULL,
+                seat TEXT NOT NULL UNIQUE, receipt TEXT, available_on INTEGER, reason TEXT,
+                PRIMARY KEY(account_id,request)
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS one_character ON player_careers(account_id) WHERE available_on IS NULL;
+            CREATE UNIQUE INDEX IF NOT EXISTS one_seat ON player_careers(branch,country,role) WHERE available_on IS NULL;
+            CREATE TABLE IF NOT EXISTS appointment_orders (
+                seat TEXT NOT NULL REFERENCES player_careers(seat), request TEXT NOT NULL,
+                decision TEXT NOT NULL, receipt TEXT NOT NULL, PRIMARY KEY(seat,request)
+            );
             CREATE UNIQUE INDEX IF NOT EXISTS one_region_claim ON state_foundings(branch,region) WHERE status <> 'Cancelled';
             CREATE UNIQUE INDEX IF NOT EXISTS one_parent_negotiation ON state_foundings(branch,parent) WHERE status='Preparing';
             CREATE UNIQUE INDEX IF NOT EXISTS one_public_name ON state_foundings(branch,name_key) WHERE status <> 'Cancelled';
@@ -42,6 +54,15 @@ public sealed partial class SqliteRunStore
             );
             """, tx);
         migration.ExecuteNonQuery();
+        // A fresh run store precedes account creation and has no claims to import.
+        using var prior = Create(db, "SELECT 1 FROM state_foundings WHERE status <> 'Cancelled' LIMIT 1", tx);
+        if (prior.ExecuteScalar() is null) return;
+        using var import = Create(db, """
+            INSERT OR IGNORE INTO player_careers(account_id,request,branch,scenario,country,role,seat)
+                SELECT account_id,request,branch,scenario,polity,'founder',polity
+                FROM state_foundings WHERE status <> 'Cancelled';
+            """, tx);
+        import.ExecuteNonQuery();
     }
 
     public FoundingReceipt? Founding(Guid account, Guid? request = null)
@@ -83,15 +104,14 @@ public sealed partial class SqliteRunStore
         var policy = ReadRules(db, tx, updated.ScenarioId);
         if (!policy.Enabled || policy.Version != order.Version)
             throw new InvalidOperationException("Pravidla se změnila. Obnovte nabídku.");
-        using var reserve = BranchQuery(db, """
+        using var reserve = BranchQuery(db, $"""
             INSERT OR IGNORE INTO state_foundings
                 (account_id,request,branch,scenario,polity,parent,region,name_key,cost,receipt,reserved_utc,status)
             SELECT $id,$key,$branch,$scenario,$polity,$parent,$region,$name,$amount,$receipt,$utc,'Preparing'
             WHERE NOT EXISTS(SELECT 1 FROM credit_spend WHERE account_id=$id AND request=$key)
                 AND NOT EXISTS(SELECT 1 FROM state_foundings WHERE branch=$branch AND status <> 'Cancelled'
                     AND json_extract(receipt,'$.Order.Draft.Flag.Symbol')=$flag)
-                AND COALESCE((SELECT SUM(amount) FROM credit_daily_grants WHERE account_id=$id),0)
-                    - COALESCE((SELECT SUM(cost) FROM credit_spend WHERE account_id=$id),0) >= $amount
+                AND {SqliteAccountStore.AvailableForAccount} >= $amount
             """, updated.BranchId, tx);
         reserve.Parameters.AddWithValue("$id", account.ToString("D"));
         reserve.Parameters.AddWithValue("$key", order.Id.ToString("D"));
@@ -106,6 +126,7 @@ public sealed partial class SqliteRunStore
         reserve.Parameters.AddWithValue("$utc", now.ToString("O", CultureInfo.InvariantCulture));
         if (reserve.ExecuteNonQuery() != 1)
             throw new InvalidOperationException("Nedostatek kreditů nebo již zadaná rezervace.");
+        AddCareer(db, tx, account, updated, order.Id, receipt.StateId, "founder", receipt.StateId, null);
         Save(db, tx, data, updated, [], updated.World.Events, paid: true);
         tx.Commit();
         Published(updated.ScenarioId, data);
@@ -114,10 +135,14 @@ public sealed partial class SqliteRunStore
     StateReceipt? IFoundingStore.Order(Guid account, PlayerOrder order)
     {
         using var db = Open();
-        using var find = BranchQuery(db, """
+        using var find = BranchQuery(db, order.Seat == null ? """
             SELECT o.decision,o.receipt FROM state_orders o JOIN state_foundings f ON f.polity=o.polity
             WHERE f.account_id=$id AND f.branch=$branch AND o.polity=$polity AND o.request=$key
+            """ : """
+            SELECT o.decision,o.receipt FROM appointment_orders o JOIN player_careers f ON f.seat=o.seat
+            WHERE f.account_id=$id AND f.branch=$branch AND f.country=$polity AND o.request=$key AND f.seat=$seat
             """, order.Branch);
+        if (order.Seat != null) find.Parameters.AddWithValue("$seat", order.Seat.Value.ToString("D"));
         find.Parameters.AddWithValue("$id", account.ToString("D"));
         find.Parameters.AddWithValue("$polity", order.StateId);
         find.Parameters.AddWithValue("$key", order.Id.ToString("D"));
@@ -133,11 +158,16 @@ public sealed partial class SqliteRunStore
         var data = Prepare(updated);
         using var db = Open(enforceForeignKeys: true);
         using var tx = db.BeginTransaction(deferred: false);
-        using var insert = BranchQuery(db, """
+        using var insert = BranchQuery(db, order.Seat == null ? """
             INSERT OR IGNORE INTO state_orders (polity,request,decision,receipt)
-            SELECT polity,$key,$decision,$receipt FROM state_foundings
-            WHERE account_id=$id AND branch=$branch AND polity=$polity AND status='Founded'
+            SELECT country,$key,$decision,$receipt FROM player_careers
+            WHERE account_id=$id AND branch=$branch AND country=$polity AND role='founder' AND available_on IS NULL
+            """ : """
+            INSERT OR IGNORE INTO appointment_orders (seat,request,decision,receipt)
+            SELECT seat,$key,$decision,$receipt FROM player_careers
+            WHERE account_id=$id AND branch=$branch AND country=$polity AND seat=$seat AND available_on IS NULL
             """, updated.BranchId, tx);
+        if (order.Seat != null) insert.Parameters.AddWithValue("$seat", order.Seat.Value.ToString("D"));
         insert.Parameters.AddWithValue("$id", account.ToString("D"));
         insert.Parameters.AddWithValue("$polity", order.StateId);
         insert.Parameters.AddWithValue("$key", order.Id.ToString("D"));
@@ -200,12 +230,16 @@ public sealed partial class SqliteRunStore
         return changed;
     }
 
-    private static void AbandonPreparations(SqliteConnection db, SqliteTransaction tx, Guid branch)
+    private void ReleaseBranchCareers(SqliteConnection db, SqliteTransaction tx, Guid branch)
     {
         using var abandon = BranchQuery(db, """
             UPDATE state_foundings SET status='Cancelled',reason='Původní větev světa byla ukončena.'
-            WHERE branch=$branch AND status='Preparing'
+            WHERE branch=$branch AND status='Preparing';
+            UPDATE player_careers SET available_on=0,
+                reason=CASE WHEN available_on IS NULL THEN 'reset' ELSE reason END
+            WHERE branch=$branch AND (available_on IS NULL OR available_on > $today);
             """, branch, tx);
+        abandon.Parameters.AddWithValue("$today", _creditDay().DayNumber);
         abandon.ExecuteNonQuery();
     }
 
@@ -226,7 +260,8 @@ public sealed partial class SqliteRunStore
                 (entry.Status == "Founded") != state.World.Countries.Any(c => c.Id == id))
                 throw new SnapshotIntegrityException("Political status and the founding ledger disagree.");
         }
-        if (count != (state.World.PlayerStates?.States.Count(x => x.Status != "Cancelled") ?? 0))
+        if (count != (state.World.PlayerStates?.States.Count(x => x.Status is "Preparing" or "Founded") ?? 0))
             throw new SnapshotIntegrityException("Political status and the founding ledger differ in length.");
+        VerifyCareers(db, tx, state);
     }
 }

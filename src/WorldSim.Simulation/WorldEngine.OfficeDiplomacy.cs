@@ -52,11 +52,13 @@ public sealed partial class WorldEngine
             return Minute(world, world.PlayerStates!.Find(signer.Id)!, motion, "failed", reason, division);
         }
         var security = world.Security!;
+        if (position == null && player.Status == "Cabinet" && OneSided(action))
+            position = new(partner, "government", false, false, false, false, false);
         if (position == null) return Deny("recognition");
         var atWar = security.Disputes.Any(d => d.Opposes(player.Id, partner));
         var unilateral = OneSided(action);
         var counterpart = world.PlayerStates!.Find(partner);
-        var joint = !unilateral && counterpart?.Status == "Founded";
+        var joint = !unilateral && (counterpart is { Status: "Founded", Retired: false } || counterpart?.HasExecutive == true);
         if (!unilateral && (atWar || !joint && peer.Institutions?.Government?.Suspended == true)) return Deny("war");
         var ties = AccessModel.Affinity(_scenario, world, player.Id, partner);
         var sponsor = player.Terms.Partner == partner || player.FederalPartner == partner;
@@ -126,7 +128,7 @@ public sealed partial class WorldEngine
         var until = motion.Talks is { Years: > 0 } terms ?
             date.Year <= 9999 - terms.Years ? date.AddYears(terms.Years) : DateOnly.MaxValue : (DateOnly?)null;
         var order = world.Constitution!.Order!;
-        var status = order.Status(player.Id)!;
+        var status = order.Status(player.Id);
         var proposal = "state-agreement-" + (draft?.Id ?? motion.Id).ToString("N");
         switch (action)
         {
@@ -167,7 +169,8 @@ public sealed partial class WorldEngine
                     { Providers = [partner], Recipients = [player.Id], Regions = [area!] })
                     : pacts.Replace(pact, pact with { Regions = pact.Regions!.Value.Add(area!) })
                 };
-                order = order with { Governments = order.Governments.Replace(status, status with { Guarantor = partner }) };
+                if (status != null)
+                    order = order with { Governments = order.Governments.Replace(status, status with { Guarantor = partner }) };
                 break;
             case "federation":
                 var federation = new Federation("F-" + player.Id, player.Name + " · " + _scenario.Countries[foreign].Name,
@@ -197,6 +200,7 @@ public sealed partial class WorldEngine
                 world = world with { Countries = world.Countries.SetItem(index, country).SetItem(foreign, peer) };
                 break;
             case "settlement":
+                if (status == null) return Deny("changed");
                 order = order with { Governments = order.Governments.Replace(status, status with { Claimant = null }) };
                 office = office with { Response = "agreement" };
                 break;

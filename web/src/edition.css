@@ -73,6 +73,11 @@
 :root .shell .lower {left:0;bottom:0;width:100%;max-width:100%;gap:0;pointer-events:none}
 :root .shell .lower > * {pointer-events:auto}
 :root .shell .timeline {width:100%;padding:5px 14px;min-height:44px;gap:6px}
+:root .shell .timeline button.my-state {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;
+  padding-inline:14px;background:var(--brass);color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap
+}
+:root .shell .timeline button.my-state:is(:hover,:focus-visible) {background:#ffe0a2;color:var(--ink);outline-color:var(--ink)}
 .shell .timeline label {margin-left:auto}
 .shell .timeline label span {color:#c6d1d1}
 .shell .timeline select {max-width:180px}
@@ -161,11 +166,12 @@
 .map-layer-options .layer-title {margin:14px 0 6px;padding:6px 0;border-top:1px solid var(--text);font:600 17px var(--serif)}
 .map-layer-options .layer-picker,.map-layer-options .infrastructure-picker {max-width:100%}
 :root .shell button.military-marker {
-  --unit-color:var(--brass);background:#112e39;color:#fff9e6;border:1px solid #fff3d4;border-radius:2px;
+  --unit-color:var(--brass);background:var(--army-ink,#112e39);color:#fff;border:1px solid #fff3d4;border-radius:2px;
   box-shadow:0 1px 2px #12233055;font:600 11px/1 "Segoe UI",Arial,sans-serif;letter-spacing:0;
 }
 :root .shell button.naval-summary {--unit-color:#b9e6fa;border-color:#b9e6fa}
-:root .shell button.military-marker:hover {background:#294956}
+:root .shell button.military-marker:not(.nuclear-reserve-marker) {--unit-color:#fff}
+:root .shell button.military-marker:hover {background:color-mix(in srgb,var(--army-ink,#294956),#111 15%)}
 :root .shell:not(.inspector-modal) .inspector {
   inset:calc(var(--toolbar-top) - 8px) 0 calc(var(--timeline-height,52px) - 8px) auto;
   border:none;border-left:1px solid var(--line);border-radius:0;box-shadow:none;background:var(--panel);animation:none
@@ -308,8 +314,9 @@
   .shell .clock .account-trigger {font-size:0;width:38px;min-height:40px;padding:0}
   .shell .clock .account-trigger svg {width:20px;height:20px;margin:0}
   .shell .top-controls select {font-size:13px;min-height:40px}
-  :root .shell .timeline {padding:2px 6px;gap:2px;font-size:12px;flex-wrap:nowrap}
+  :root .shell .timeline {min-width:0;padding:2px 6px;gap:2px;font-size:12px;flex-wrap:nowrap}
   .shell .timeline button,.shell .timeline select {min-height:42px;padding:4px 6px}
+  :root .shell .timeline button.my-state {padding-inline:9px;gap:5px;font-size:13px}
   .shell .timeline select {min-width:0;max-width:120px;text-overflow:ellipsis}
   .shell .map-footer {left:8px;max-width:calc(100vw - 72px)}
   .shell .archive-track {display:none}

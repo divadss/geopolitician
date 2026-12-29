@@ -29,7 +29,8 @@ public sealed partial class WorldEngine
                 _countryIndex.TryGetValue(signature.Country, out var foreign) && world.Countries[foreign] is { } peer &&
                 peer.GovernmentTerm == signature.Term && peer.Institutions?.HasState == true &&
                 peer.Assembly?.Caretaker != true && world.Constitution?.Order?.Status(peer.Id)?.Lost != true;
-        if (world.PlayerStates?.Find(signature.Country) is not { InOffice: true, Status: "Founded", Office: { } office } player ||
+        if (world.PlayerStates?.Find(signature.Country) is not { InOffice: true, Status: "Founded" or "Cabinet", Office: { } office } player ||
+            player.Retired && !player.HasExecutive && player.Seats?.Any(s => s.Role == "Foreign affairs") != true ||
             !_countryIndex.TryGetValue(signature.Country, out var index) ||
             player.Charter.Chambers != signature.Chambers || player.Charter.Assent != signature.Assent ||
             office.Leader.Form != signature.Form || office.Leader.Mandate != signature.Mandate ||

@@ -2,7 +2,10 @@
 import { durationLabel } from '../format'
 import { computed, nextTick, ref, watch } from 'vue'
 import { t } from '../observer/locale'
-import { amount, change, chapter, dated, decimal, place, ratio, role, routeName } from './catalog'
+import { amount, change, chapter, dated, decimal, formName, place, ratio, role, routeName } from './catalog'
+import { flagAsset } from '../map-assets'
+import { eventName, incidentEffect, incidentName } from './transitions'
+import { nationalAction, nationalDetail } from './national'
 import { defaultAction, fiscalText, procedure, subject, tally, term, topic } from './actions'
 import { explain } from './messages'
 import type { Cabinet, Checkpoint, Decision } from './model'
@@ -36,7 +39,7 @@ const partner = ref('')
 const office = computed(() => props.cabinet.office)
 const current = computed(() => props.cabinet.today)
 const compare = computed(() => current.value.on !== office.value.checkpoint.on)
-const currency = computed(() => props.cabinet.state.monetary?.code ?? props.cabinet.state.partition.currency)
+const currency = computed(() => props.cabinet.currency ?? props.cabinet.state.monetary?.code ?? props.cabinet.state.partition?.currency)
 const leader = computed(() => office.value.leader)
 const people = computed(() => props.cabinet.people)
 const partners = computed(() => office.value.agreement?.partners.filter(p => !p.departed).map(p => p.seat) ?? [])
@@ -107,14 +110,17 @@ watch(dissolved, () => { if (!tabs.value[tab.value]) tab.value = 'desk' })
 <template>
   <div class="state-main">
     <div class="state-office-banner">
-      <StateFlag :flag="cabinet.state.flag" />
+      <svg v-if="cabinet.flagId" viewBox="0 0 640 480" width="48" height="36" aria-hidden="true">
+        <use :href="flagAsset(cabinet.flagId)" width="100%" height="100%" />
+      </svg>
+      <StateFlag v-else :flag="cabinet.state.flag" />
       <div>
-        <h3 v-text="cabinet.state.name" />
+        <h3 v-text="cabinet.flagId && !cabinet.state.nameHidden ? place(cabinet.state.id) : cabinet.state.name" />
         <button v-if="dissolved" type="button" class="state-text" @click="emit('locate', cabinet.state.region)">
           {{ 'Founding region' }} · {{ place(cabinet.state.region) }}
         </button>
         <button v-else type="button" class="state-text" @click="emit('locate', cabinet.state.id)">
-          <template v-if="keepsHome">{{ place(cabinet.state.region) }} · </template>{{ 'Show on map' }}
+          <template v-if="cabinet.state.parent && keepsHome">{{ place(cabinet.state.region) }} · </template>{{ 'Show on map' }}
         </button>
       </div>
       <div>
@@ -135,6 +141,14 @@ watch(dissolved, () => { if (!tabs.value[tab.value]) tab.value = 'desk' })
       </nav>
       <div ref="page" class="state-scroll">
         <template v-if="tab === 'desk'">
+          <div v-if="cabinet.transition" class="state-note">
+            <b>{{ eventName(cabinet.transition.route) }}</b> · {{ dated(cabinet.transition.on) }}
+            <p>{{ formName(cabinet.transition.from) }} → {{ formName(cabinet.transition.to) }}</p>
+            <strong v-if="cabinet.transition.incident && cabinet.transition.incidentOn">
+              {{ dated(cabinet.transition.incidentOn) }} · {{ incidentName(cabinet.transition.incident) }}
+            </strong>
+            <p v-if="cabinet.transition.incident">{{ incidentEffect(cabinet.transition.incident) }}</p>
+          </div>
           <div class="state-row">
             <h3>{{ active ? 'On your desk' : died ? 'Next steps' : term(leader.status) }}</h3>
             <button v-if="!dissolved" type="button" class="state-text" @click="navigate('actions')">View my powers</button>
@@ -181,6 +195,9 @@ watch(dissolved, () => { if (!tabs.value[tab.value]) tab.value = 'desk' })
             <small>{{ term(m.sponsor) }} · {{ term(m.stage === 'request' ? procedure(cabinet, m)?.authority : m.authority) }} ·
               {{ term(m.stage) }} · {{ m.cost > 0 ? decimal(m.cost) + ' ' + t('million') + ' ' + currency : 'No direct cost' }}</small>
             <small v-if="['tax','budget','plan'].includes(m.action)">{{ fiscalText(m.action, m.target, m) }}</small>
+            <small v-if="nationalAction(m.action) && m.option">
+              {{ nationalDetail(m) }}
+            </small>
             <small v-if="m.action === 'restore' && m.region">{{ place(m.region) }} · {{ 'Occupation' }} · {{ place(m.withdrawal?.controller) }}</small>
             <small v-if="['peace','treaty','war'].includes(m.action) && m.option">
               {{ term(m.option) }} <template v-if="m.region">· {{ place(m.region) }}</template>
@@ -399,7 +416,7 @@ watch(dissolved, () => { if (!tabs.value[tab.value]) tab.value = 'desk' })
         </template>
         <StateRelations
           v-else-if="tab === 'diplomacy'" :state="cabinet.state" :office="people" :frontier="cabinet.frontier" :sheets="cabinet.sheets"
-          :settlements="cabinet.settlements" :authorised="active"
+          :settlements="cabinet.settlements" :authorised="active" :currency="currency"
           @locate="id => emit('locate', id)" @map="emit('map')" @treaty="id => decide('treaty', id)"
         />
         <template v-else-if="tab === 'intelligence'">
@@ -460,10 +477,12 @@ watch(dissolved, () => { if (!tabs.value[tab.value]) tab.value = 'desk' })
                   {{ topic(n.action) }}
                   <small v-if="n.target && (n.action !== 'budget' || !n.bill)">{{ subject(cabinet, n.target) }}</small>
                   <small v-if="n.bill">{{ fiscalText(n.action, n.target, n.bill) }}</small>
+                  <small v-if="n.action === 'war' && n.option">{{ term(n.option) }}<template v-if="n.region"> · {{ place(n.region) }}</template></small>
+                  <small v-else-if="n.option">{{ nationalDetail(n) }}</small>
                 </th>
                 <td>{{ term(n.authority) }}<small>{{ term(n.sponsor) }}</small></td>
                 <td>{{ term(n.result) }}
-                  <small v-if="n.result !== 'filed' && n.reason !== n.authority">{{ term(n.reason) }}</small>
+                  <small v-if="n.result !== 'filed' && n.reason !== n.authority && n.reason !== n.option">{{ n.result === 'crisis' ? incidentName(n.reason) : term(n.reason) }}</small>
                   <template v-if="n.chambers">
                     <small>{{ 'Lower chamber' }} · {{ tally(n.chambers.lowerVotes, n.chambers.lowerRequired) }}</small>
                     <small>{{ 'Upper chamber' }} · {{ tally(n.chambers.upperVotes, n.chambers.upperRequired) }}</small>

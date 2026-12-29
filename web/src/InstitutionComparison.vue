@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { request, type Country } from './api'
 import { displayCountry } from './observer/preferences'
@@ -83,10 +84,12 @@ async ([second, first, id, archive, branch], _, cleanup) => {
   <div class="comparison">
     <label class="picker">
       {{ t('Comparison country') }}
-      <select v-model="selected">
-        <option value="">{{ t('Choose a country') }}</option>
-        <option v-for="item in options" :key="item.id" :value="item.id">{{ item.label }}</option>
-      </select>
+      <CountryField>
+        <select v-model="selected">
+          <option value="">{{ t('Choose a country') }}</option>
+          <option v-for="item in options" :key="item.id" :value="item.id">{{ item.label }}</option>
+        </select>
+      </CountryField>
     </label>
     <p v-if="failed" role="status">
       {{ t('Comparison unavailable for the selected date.') }}

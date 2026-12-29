@@ -64,7 +64,9 @@ internal static class CampaignCommand
     {
         var old = force.Command;
         var id = force.CountryId;
-        if (old?.Until > date && fronts.Any(f => f.BattleId == old.Axis && f.Condition?.Isolation is not >= 10 &&
+        var priority = force.Orders?.Front is { } selected && fronts.Any(f => f.BattleId == selected) ? selected : null;
+        if (old?.Until > date && (priority == null || priority == old.Axis) &&
+            fronts.Any(f => f.BattleId == old.Axis && f.Condition?.Isolation is not >= 10 &&
                 (date.DayNumber - old.From.DayNumber < 28 || f.Condition is not { Delivery: < .25 })) &&
             !fronts.Any(f => f.BattleId != old.Axis && f.Urgency >= .9 && f.AidRequested > 0 && date.DayNumber - old.From.DayNumber >= 10))
             return old;
@@ -83,6 +85,7 @@ internal static class CampaignCommand
             .Sum(e => e.Groups?.Sum(g => g.ReadyCount ?? g.Count) ?? e.Count ?? 0);
         var doctrine = FieldOperations.Doctrine(force, Count(EquipmentCategory.Tanks) + Count(EquipmentCategory.ArmoredVehicles),
             Count(EquipmentCategory.Artillery), Count(EquipmentCategory.Aircraft), force.ActivePersonnel ?? 0);
+        if (force.Orders?.Doctrine is { } selectedDoctrine) doctrine = selectedDoctrine;
         if (fronts.Any(f => f.Condition?.Isolation >= 10) && force.Reserves > 0) doctrine = "Defence in depth";
         if (capacity is { GroundTraining: < .55 } && force.MobilizedPersonnel > 0) doctrine = "Defence in depth";
         var retraining = (int)(200 - 80 * practice - 60 * staff - 25 * (resources?.Lessons ?? 0));
@@ -102,7 +105,8 @@ internal static class CampaignCommand
             .SelectMany(w => w.EarlierWars ?? []).Where(e => e.EndedOn < date && e.Chronicle?.ServiceDeaths > 0)
             .Sum(e => Math.Exp(-(date.DayNumber - e.EndedOn.DayNumber) / 3650d));
         practice = Math.Min(1, practice + .15 * Math.Min(2, experience));
-        var ordered = fronts.OrderByDescending(f => (f.Objective ? 40 : 0) + (f.Reinforce ? 18 : 0) + 10 * f.Effort + 32 * f.Urgency -
+        var ordered = fronts.OrderByDescending(f => f.BattleId == priority && f.Condition?.Isolation is not >= 10)
+            .ThenByDescending(f => (f.Objective ? 40 : 0) + (f.Reinforce ? 18 : 0) + 10 * f.Effort + 32 * f.Urgency -
             (18 + 24 * practice + 14 * (resources?.Lessons ?? 0)) * Risk(f) + (1 - staff) * 15 * RandomEventCalendar.Sample(seed, date, id, f.BattleId))
             .ThenBy(f => f.BattleId, StringComparer.Ordinal).ToArray();
         var axis = ordered[0];

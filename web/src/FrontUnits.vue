@@ -12,6 +12,7 @@ import { t } from './observer/locale'
 import FrontUnitDetail from './FrontUnitDetail.vue'
 
 const props = defineProps<{
+  unitColor: (id: string) => string
   map: MapLibreMap
   land: Shape[]
   terrainFailed: boolean
@@ -109,8 +110,10 @@ const locations = computed(() => reports.value.flatMap(report => {
       fighting ? t('In direct combat') + ' ' + numbers.format(fighting) : t('No direct fighting')].filter(Boolean).join(' · ')
     return { ...description, at, trail, cut, title }
   }))
-  const totals = (side: Flank) => sideTotals(units, side, id =>
-    localCountry(id ? props.atlas.get(id)?.country.name ?? id : t(report[side].name)))
+  const totals = (side: Flank) => ({
+    ...sideTotals(units, side, id => localCountry(id ? props.atlas.get(id)?.country.name ?? id : t(report[side].name))),
+    color: groupColor(units.filter(u => u.side === side), side),
+  })
   const sides = { left: totals('left'), right: totals('right') }
   const edge = atRegionEdge(line.lanes)
   const sectors = line.lanes.flatMap((depth, index) => {
@@ -123,7 +126,8 @@ const locations = computed(() => reports.value.flatMap(report => {
     if (edge) label.push(t('Sectors at the region’s edge'))
     return [{ at, index, hours, label: label.join(' · ') }]
   })
-  return [{ marker, report, sectors, units, point, sides, edge }]
+  const normal = (depth: number) => edge && surface?.at({ depth, along: .5 }) || point(depth, .5)
+  return [{ marker, report, sectors, units, normal, sides, edge }]
 }))
 
 const exclusions = shallowRef<Box[]>([])
@@ -168,7 +172,7 @@ const layout = computed(() => {
   const { width, height } = camera.value
   const items: Projected[] = []
   const badges: SectorBadge[] = []
-  const keys: { report: FrontDeployment; sides: Record<Flank, SideTotals>; edge: boolean }[] = []
+  const keys: { report: FrontDeployment; sides: Record<Flank, SideTotals & { color: string }>; edge: boolean }[] = []
   const blocked: Box[] = [...controls.value, ...exclusions.value]
   if (panel.value) blocked.push(panel.value)
   // The actual selected point can be very close to a sector number, even
@@ -176,12 +180,12 @@ const layout = computed(() => {
   const spot = selected.value?.at && project(selected.value.at)
   const pin = spot && inside(spot) ? { ...spot, width: 16, height: 16 } : undefined
   const leaders: { at: Spot; badge: SectorBadge }[] = []
-  for (const { marker, point, report, units, sectors, sides, edge } of locations.value) {
+  for (const { marker, normal: axis, report, units, sectors, sides, edge } of locations.value) {
     const battle = report.id
     const centre = project([marker.territory.longitude, marker.territory.latitude])
     let seen = inside(centre)
     blocked.push({ ...centre, width: 42, height: 44 })
-    const from = project(point(.4, .5)), to = project(point(.6, .5))
+    const from = project(axis(.4)), to = project(axis(.6))
     const normal = { x: to.x - from.x, y: to.y - from.y }
     const opposite = { x: -normal.x, y: -normal.y }
     const focus = selection.value?.battle === battle ? sector.value : undefined
@@ -231,11 +235,12 @@ const layout = computed(() => {
     const reading = counterReading(box.members, indicator.value)
     const title = box.members.map(m => m.title)
       .concat(t(indicators[indicator.value]) + ' ' + (reading == null ? '—' : percent(reading))).join('\n')
-    const label = box.members.length === 1 ? first.code :
-      (box.members.every(m => m.unit.country === first.unit.country) ? first.unit.country ?? 'Σ' : 'Σ') + ' ×' + box.members.length
-    return { ...box, first, title, label, total, reading }
+    const country = box.members.every(m => m.unit.country === first.unit.country) ? first.unit.country : null
+    const label = box.members.length === 1 ? first.code : (country ?? 'Σ') + ' ×' + box.members.length
+    return { ...box, first, title, label, total, reading, country, color: groupColor(box.members, first.side) }
   })
-  return { counters, badges, leaders, keys, pin, moved: items.some(m => m.trail.length) }
+  const trailColors = [...new Set(items.filter(m => m.trail.length).map(unitTint))]
+  return { counters, badges, leaders, keys, pin, trailColors }
 })
 
 const current = computed(() => locations.value.find(r => r.report.id === selection.value?.battle))
@@ -396,7 +401,16 @@ onBeforeUnmount(() => {
 })
 
 const translate = (p: Spot) => 'translate(' + p.x + 'px,' + p.y + 'px) translate(-50%,-50%)'
-const tint = (side: string) => side === 'left' ? '#185879' : '#a13f21'
+function tint(side: Flank) { return side === 'left' ? '#185879' : '#a13f21' }
+function unitTint(row: UnitDescription) {
+  return row.unit.country ? props.unitColor(row.unit.country) : tint(row.side)
+}
+function groupColor(rows: UnitDescription[], side: Flank) {
+  const colors = [...new Set(rows.map(unitTint))]
+  if (colors.length < 2) return colors[0] ?? tint(side)
+  const bands = colors.map((color, i) => color + ' ' + i * 100 / colors.length + '% ' + (i + 1) * 100 / colors.length + '%')
+  return 'linear-gradient(90deg, ' + bands.join(', ') + ')'
+}
 function stripColor(value: number) {
   if (indicator.value === 'fighting') return 'var(--side)'
   const health = indicator.value === 'fatigue' ? 1 - value : value
@@ -416,22 +430,22 @@ function travel(m: Projected) {
       <svg v-if="layout.counters.length || layout.pin" class="unit-guides" width="100%" height="100%" aria-hidden="true">
         <defs>
           <marker
-            v-for="side in ['left', 'right']" :id="'moved-' + side" :key="side"
+            v-for="(color, index) in layout.trailColors" :id="'moved-' + index" :key="color"
             markerWidth="7" markerHeight="7" refX="12" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"
           >
-            <path :fill="tint(side)" d="M0 0L7 3.5 0 7 2 3.5Z" />
+            <path :fill="color" d="M0 0L7 3.5 0 7 2 3.5Z" />
           </marker>
         </defs>
-        <g v-for="box in layout.counters" :key="box.first.id" :stroke="tint(box.first.side)">
-          <g v-for="m in box.members" :key="m.id">
+        <g v-for="box in layout.counters" :key="box.first.id">
+          <g v-for="m in box.members" :key="m.id" :stroke="unitTint(m)">
             <line
               v-for="({ a, b, head }, index) in m.trail" :key="index" class="unit-move"
-              :x1="a.x" :y1="a.y" :x2="b.x" :y2="b.y" :marker-end="head ? 'url(#moved-' + m.side + ')' : undefined"
+              :x1="a.x" :y1="a.y" :x2="b.x" :y2="b.y" :marker-end="head ? 'url(#moved-' + layout.trailColors.indexOf(unitTint(m)) + ')' : undefined"
             />
             <line :x1="box.x" :y1="box.y" :x2="m.x" :y2="m.y" :stroke-width="m.id === selected?.id ? 2.6 : 1.4" />
             <circle
               :key="day" :cx="m.x" :cy="m.y" :r="m.id === selected?.id ? 5 : 3.5" class="unit-point" :style="travel(m)"
-              stroke="#fff9e9" stroke-width="1.5" :fill="tint(m.side)"
+              stroke="#fff9e9" stroke-width="1.5" :fill="unitTint(m)"
             />
           </g>
         </g>
@@ -441,7 +455,7 @@ function travel(m: Projected) {
         />
         <g v-if="layout.pin && selected" class="unit-pin" :transform="'translate(' + layout.pin.x + ' ' + layout.pin.y + ')'">
           <circle r="7" stroke="#142932" fill="#fff9e9" stroke-width="1.5" />
-          <circle r="4.5" :fill="tint(selected.side)" />
+          <circle r="4.5" :fill="unitTint(selected)" />
         </g>
       </svg>
       <button
@@ -449,20 +463,20 @@ function travel(m: Projected) {
         type="button" class="sector-spot"
         :class="{ quiet: !s.hours, hot: s.hours >= 10, linked: selection?.battle === s.battle && occupied(s.index) }"
         :aria-pressed="selection?.battle === s.battle && sector === s.index"
-        :style="{ transform: translate(s), '--side': tint(selected?.side ?? '') }"
+        :style="{ transform: translate(s), '--side': selected && unitTint(selected) }"
         :title="s.label" :aria-label="s.label"
         @click="open($event, s.battle, { sector: s.index })"
       >{{ s.index + 1 }}</button>
       <button
         v-for="box in layout.counters" :key="box.first.id"
-        type="button" class="unit-counter" :data-side="box.first.side" :data-country="box.first.unit.country"
+        type="button" class="unit-counter" :data-side="box.first.side" :data-country="box.country"
         :class="{ reserve: !box.first.forward, second: box.first.echelon === 'Second line', cut: box.members.some(m => m.cut), linked: box.members.some(relevant) }"
         :aria-pressed="box.members.some(m => m.id === selected?.id || !selected && selection?.stack?.includes(m.id))"
         :title="box.title" :aria-label="box.title"
-        :style="{ transform: translate(box), '--side': tint(box.first.side), width: counterSize.width + 'px', height: counterSize.height + 'px' }"
+        :style="{ transform: translate(box), '--side': box.country ? unitTint(box.first) : tint(box.first.side), width: counterSize.width + 'px', height: counterSize.height + 'px' }"
         @click="open($event, box.first.battle, box.members.length === 1 ? { unit: box.first.id } : { stack: box.members.map(m => m.id) })"
       >
-        <span class="unit-code">
+        <span class="unit-code" :style="{ background: box.color }">
           <svg viewBox="0 0 24 16" aria-hidden="true">
             <rect x="1" y="1" width="22" height="14" :stroke-dasharray="box.first.forward ? undefined : '3 2'" />
             <path v-if="box.members.length > 1" d="M4 5H20M4 8H20M4 11H20" />
@@ -490,7 +504,7 @@ function travel(m: Projected) {
             :aria-label="t('Front deployment') + ' · ' + sides.left.label + ' / ' + sides.right.label"
             @click="open($event, r.id)"
           >
-            <span v-for="s of (['left', 'right'] as const)" :key="s" :style="{ '--side': tint(s) }">
+            <span v-for="s of (['left', 'right'] as const)" :key="s" :style="{ '--side': sides[s].color }">
               {{ camera.width <= 720 && sides[s].label.length > 10 ? sides[s].compact : sides[s].label }}
             </span>
             <span aria-hidden="true">›</span>
@@ -507,7 +521,7 @@ function travel(m: Projected) {
             <option v-for="(label, value) in shortLabels" :key="value" :value="value">{{ t(label) }}</option>
           </select>
         </label>
-        <span v-if="layout.moved">↝ {{ t('Movement since yesterday') }}</span>
+        <span v-if="layout.trailColors.length">↝ {{ t('Movement since yesterday') }}</span>
       </div>
     </Teleport>
     <aside
@@ -525,6 +539,7 @@ function travel(m: Projected) {
         <button type="button" :aria-label="t('Close')" @click="close">×</button>
       </header>
       <FrontUnitDetail
+        :unit-tint="unitTint"
         :report="current.report" :units="current.units" :sides="current.sides" :selected="selected" :sector="sector" :stack="stack" :atlas="atlas"
         @unit="pick" @sector="pick"
       />

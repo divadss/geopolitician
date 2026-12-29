@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { reportText } from './observer/reports'
 import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
@@ -282,9 +283,11 @@ function format(n?: number) {
             <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
           </nav>
           <div class="journal-tools">
-            <select v-if="tab !== 'ranks'" v-model="primary" aria-label="Main country">
-              <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-            </select>
+            <CountryField v-if="tab !== 'ranks'">
+              <select v-model="primary" aria-label="Main country">
+                <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+              </select>
+            </CountryField>
             <button v-else class="ranking-tools-toggle" :aria-expanded="rankingToolsOpen" @click="rankingToolsOpen = !rankingToolsOpen">
               {{ rankingToolsOpen ? 'Close tools' : 'Ranking tools' }}
             </button>
@@ -359,10 +362,12 @@ function format(n?: number) {
           </section>
           <section v-else :aria-busy="busy">
             <div class="controls chart-controls">
-              <select v-model="partner" :aria-label="prefs.language === 'cs' ? t('Comparison country') : 'Compare with'">
-                <option value="">Compare with…</option>
-                <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
-              </select>
+              <CountryField>
+                <select v-model="partner" :aria-label="prefs.language === 'cs' ? t('Comparison country') : 'Compare with'">
+                  <option value="">Compare with…</option>
+                  <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
+                </select>
+              </CountryField>
               <select v-model="metric" aria-label="Chart metric">
                 <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
               </select>
@@ -495,12 +500,12 @@ nav button { flex: none; min-height: 42px; }
 .journal-tools, .controls, .series-key { display: flex; align-items: center; gap: 8px; }
 .journal-tools { min-width: 0; }
 .ranking-tools-toggle { display: none; }
-.journal-tools select { width: 220px; }
+.journal-tools .country-field { width: 220px; }
 .controls, .series-key { flex-wrap: wrap; }
 .controls { margin: 8px 0; }
 .controls label { display: flex; align-items: center; gap: 5px; }
 .edition-date span { color: var(--muted); font-size: 13px; margin-left: auto; }
-.chart-controls select { flex: 1 1 150px; }
+.chart-controls > :is(select,.country-field) { flex: 1 1 150px; }
 .chart-controls select:nth-child(2) { flex: 2 1 240px; }
 select, input { max-width: 100%; }
 select { min-width: 0; }
@@ -538,16 +543,16 @@ th, td { padding: 5px; }
 @media (max-width: 860px) {
   .journal-bar { flex-wrap: wrap; gap: 0; }
   .journal-tools { flex: 1 1 220px; justify-content: flex-end; padding-block: 4px; }
-  .journal-tools select { flex: 1; }
+  .journal-tools .country-field { flex: 1; }
   .edition-date span { margin-left: 0; }
-  .chart-controls select { flex: 1 1 40%; }
+  .chart-controls > :is(select,.country-field) { flex: 1 1 40%; }
 }
 @media (max-width: 680px) {
   .ranking-tools-toggle { display: block; margin-right: auto; }
   .chart { padding: 8px; }
-  .chart-controls select, .controls label { flex: 1 1 auto; }
+  .chart-controls > :is(select,.country-field), .controls label { flex: 1 1 auto; }
   .chart-controls select { width: 100%; }
-  .chart-controls select:last-of-type { width: 40%; }
+  .chart-controls > select:last-of-type { width: 40%; }
   .headlines { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(78%, 245px); overflow-x: auto; scroll-snap-type: x proximity; }
   .headlines button { scroll-snap-align: start; }
   .journal-tools button, select, header button, .controls label, input[type=date] { min-height: 42px; }

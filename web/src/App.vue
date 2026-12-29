@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { reportText } from './observer/reports'
 import { hasAmmunitionReports, type StrategicLocation } from './strategic-map'
 import { percentLabel, numberFormat, dateFormat, periodLabel } from './format'
@@ -11,6 +12,7 @@ import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
 import { MessagePackHubProtocol } from '@microsoft/signalr-protocol-msgpack'
 import AtlasDesk from './observer/AtlasDesk.vue'
 import AtlasGlyph from './observer/AtlasGlyph.vue'
+import SelectSearch from './SelectSearch.vue'
 import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
 import { t } from './observer/locale'
 import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
@@ -25,6 +27,7 @@ import { siteImage } from './infrastructure-icons'
 import { eventImage } from './event-icons'
 import { indicatorColors, metricAvailable } from './map-metrics'
 import MapCanvas from './MapCanvas.vue'
+import { countryPickKey } from './country-select'
 import { supplyLayer } from './campaignReview'
 import AccountPanel from './AccountPanel.vue'
 import CreditButton from './CreditButton.vue'
@@ -211,6 +214,9 @@ watch(tab, (value, previous) => {
 const historicalProfile = shallowRef<TerritoryProfile>()
 const historicalProfileError = ref('')
 const map = ref<InstanceType<typeof MapCanvas>>()
+const countryPick = shallowRef<HTMLSelectElement>()
+provide(countryPickKey, countryPick)
+watch(() => world.value?.branchId, () => { countryPick.value = undefined })
 const error = ref('')
 const busy = ref(false)
 const canControl = ref(false)
@@ -1640,19 +1646,21 @@ onUnmounted(() => {
             <option v-for="item in scenarios" :key="item.id" :value="item.id">{{ item.name }}</option>
           </select>
         </label>
-        <select
-          v-if="atlas" ref="countryPicker" class="country-picker" aria-label="Explore country" :value="observer ? subject : atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
-          @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
-        >
-          <option value="">Find a territory</option>
-          <optgroup v-if="world?.constitution?.federations.length" :label="t('Federations')">
-            <option v-for="f in world.constitution.federations" :key="f.id" :value="f.id">{{ displayCountry(f) }} · Presidency</option>
-          </optgroup>
-          <option v-for="item in atlasCountries" :key="item.id" v-memo="[item, prefs.language]" :value="item.id">{{ displayCountry(item) }}</option>
-          <optgroup v-if="atlas.territories.length" :label="t('Geographic areas')">
-            <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
-          </optgroup>
-        </select>
+        <CountryField v-if="atlas">
+          <select
+            ref="countryPicker" class="country-picker" aria-label="Explore country" :value="observer ? subject : atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
+            @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">Find a territory</option>
+            <optgroup v-if="world?.constitution?.federations.length" :label="t('Federations')">
+              <option v-for="f in world.constitution.federations" :key="f.id" :value="f.id">{{ displayCountry(f) }} · Presidency</option>
+            </optgroup>
+            <option v-for="item in atlasCountries" :key="item.id" v-memo="[item, prefs.language]" :value="item.id">{{ displayCountry(item) }}</option>
+            <optgroup v-if="atlas.territories.length" :label="t('Geographic areas')">
+              <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
+            </optgroup>
+          </select>
+        </CountryField>
         <div id="atlas-search" />
       </header>
       <section class="clock" aria-label="Simulation clock" :inert="modalInspector || undefined">
@@ -1714,7 +1722,7 @@ onUnmounted(() => {
             :show-passengers="!focusLayer && passengers" :civil-transport="focusLayer ? null : world?.civilTransport ?? null" :show-terminals="!focusLayer && terminals"
             :infrastructure-sites="focusLayer ? emptyLayer : infrastructureSites" :focused-infrastructure="focusLayer ? undefined : selectedInfrastructure"
             :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="!focusLayer && showPlaces"
-            :political-borders="focusLayer || politicalBorders" :political-names="focusLayer || politicalNames"
+            :political-borders="!!countryPick || focusLayer || politicalBorders" :political-names="!!countryPick || focusLayer || politicalNames"
             :animate-traffic="!focusLayer && !prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
             :civic-markers="focusLayer ? emptyLayer : civicOnMap" :show-civic="!focusLayer && showCivic"
             :front-layer="frontLayer" :battle-markers="focusLayer || !battleLayer ? emptyLayer : battlesOnMap" :show-battles="!focusLayer && battleLayer && !frontReview" :impacts="focusLayer || !battleLayer ? emptyLayer : impactStars ?? emptyLayer"
@@ -1815,10 +1823,12 @@ onUnmounted(() => {
                   <h3 class="layer-title">Security and society</h3>
                   <label v-if="scenario?.hasSecurity && observers.length" class="layer-picker">
                     {{ t('Country perspective') }}
-                    <select :aria-label="t('Country perspective')" value="" @change="openPerspective(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
-                      <option value="">{{ t('Objective view') }}</option>
-                      <option v-for="c in observers" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-                    </select>
+                    <CountryField>
+                      <select :aria-label="t('Country perspective')" value="" @change="openPerspective(($event.target as HTMLSelectElement).value); ($event.target as HTMLSelectElement).value = ''">
+                        <option value="">{{ t('Objective view') }}</option>
+                        <option v-for="c in observers" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+                      </select>
+                    </CountryField>
                   </label>
                   <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Active civic events
                     <span class="event-key">
@@ -2047,10 +2057,12 @@ onUnmounted(() => {
             <div ref="inspectorBody" class="inspector-body">
               <label v-if="!armyTarget.fleet && (armyCountries.length > 1 || (armyCountries.length === 1 && armyCountries[0]?.countryId !== armyTarget.countryId))" class="army-country-picker">
                 Army by country
-                <select v-model="armyTarget.countryId" @change="armyTarget.journeyId = undefined">
-                  <option v-if="!armyCountries.some(entry => entry.countryId === armyTarget?.countryId)" disabled :value="armyTarget.countryId">Choose a country</option>
-                  <option v-for="entry in armyCountries" :key="entry.countryId" :value="entry.countryId">{{ displayCountry({ id: entry.countryId, name: entry.country }) }}</option>
-                </select>
+                <CountryField>
+                  <select v-model="armyTarget.countryId" @change="armyTarget.journeyId = undefined">
+                    <option v-if="!armyCountries.some(entry => entry.countryId === armyTarget?.countryId)" disabled :value="armyTarget.countryId">Choose a country</option>
+                    <option v-for="entry in armyCountries" :key="entry.countryId" :value="entry.countryId">{{ displayCountry({ id: entry.countryId, name: entry.country }) }}</option>
+                  </select>
+                </CountryField>
               </label>
               <ArmyPanel
                 :key="armyTarget.countryId + '/' + armyTarget.regionId" :fleet-only="armyTarget.fleet"
@@ -2222,14 +2234,14 @@ onUnmounted(() => {
                   <TerritoryIcon :name="tab" />{{ territoryTabLabels[tab] }}
                 </h3>
                 <div
-                  v-if="tab === 'overview' && scenario?.id === 'world-2000' && (selectedAuthority?.profile || selectedAuthority?.predecessor || (!date && region && balance != null))"
+                  v-if="tab === 'overview' && scenario?.id === 'world-2000' &&
+                    (selectedAuthority?.profile || selectedAuthority?.predecessor || (!date && region && balance != null && playerRegion))"
                   class="state-launch"
                 >
                   <button v-if="selectedAuthority?.profile" type="button" @click="openState(selectedAuthority.profile)">State profile</button>
                   <button v-if="selectedAuthority?.predecessor" type="button" @click="openState(selectedAuthority.predecessor)">
                     {{ 'Predecessor' }} · {{ displayCountry(country) }}
                   </button>
-                  <button v-if="!date && balance != null" type="button" @click="openState()">My state</button>
                   <span v-if="playerRegion">Protected from credit interventions</span>
                 </div>
                 <details v-if="inlineContext && panelActions[tab]" :key="tab" class="country-credits">
@@ -2430,6 +2442,12 @@ onUnmounted(() => {
       </button>
       <div ref="lowerControls" class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
         <section ref="timelineBar" class="timeline" aria-label="Archive">
+          <button
+            v-if="scenario?.id === 'world-2000' && !date && balance != null"
+            class="primary my-state" type="button" aria-haspopup="dialog" @click="openState()"
+          >
+            <TerritoryIcon name="politics" /> My state
+          </button>
           <button v-if="!observer" ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="toggleDispatches">Events</button>
           <JournalPanel
             v-if="world && scenario?.id === 'world-2000' && !observer" ref="journal"
@@ -2457,6 +2475,7 @@ onUnmounted(() => {
         </KeepAlive>
       </div>
     </main>
+    <SelectSearch />
     <StatePanel
       v-if="stateWindow && scenario && world" v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date" :today="world.date"
       :paused="world.paused" :signed-in="balance != null" :administrator="canControl" :revision="world.revision"

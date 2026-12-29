@@ -52,9 +52,11 @@ internal static class FoundingEndpoints
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             if (!Account(user, out var account) || accounts.Visit(account, users.CreditDay(clock.GetUtcNow())) is not { } visitor)
                 return Results.Unauthorized();
-            var (run, claim, today) = runner.Government(account);
+            var (run, claim, today) = runner.Government(account, out var career);
             var policy = db.Rules(id);
             var state = claim?.Order.Branch == run.BranchId && claim.World == id ? run.World.PlayerStates?.Find(claim.StateId) : null;
+            if (today != null && career?.Role == GovernmentMarket.Executive)
+                state = run.World.PlayerStates?.Find(career.Country);
             return Results.Ok(new
             {
                 run.BranchId,
@@ -65,10 +67,52 @@ internal static class FoundingEndpoints
                 policy.Enabled,
                 Available = runner.Scenario.StatePriceReference != null,
                 Claim = claim,
+                Career = career,
+                Appointment = career is { AvailableOn: null, Role: not "founder" } && career.Branch == run.BranchId
+                    ? Appointment(run.World, career, runner.Scenario) : null,
                 Story = state?.Status == "Preparing" ? state.Story : null,
                 Cabinet = today != null && state?.Office != null ? GovernmentView.Private(run.World, state, today, runner.Scenario) : null
             });
         });
+        authenticated.MapGet("/offices", (string id, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            var run = runner.Current;
+            var policy = db.Rules(id);
+            return Results.Ok(new
+            {
+                run.BranchId, policy.Version,
+                Forms = FoundingCatalog.Forms.Select(f => new { f.Id, f.Name, f.Role, f.Authority, f.Limit, f.Mandate, f.Powers }),
+                Countries = GovernmentMarket.Offers(runner.Scenario, run.World, runner.StateTariff)
+            });
+        });
+        authenticated.MapPost("/appoint", async (string id, SeatOrder order, Worlds worlds, ClaimsPrincipal user,
+            SqliteAccountStore accounts, TimeProvider clock, IHubContext<WorldHub> hub) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            if (!Account(user, out var account) || accounts.Visit(account, users.CreditDay(clock.GetUtcNow())) == null)
+                return Results.Unauthorized();
+            try
+            {
+                var receipt = runner.Appoint(account, order);
+                await hub.Clients.Group(id).SendAsync("updated", id);
+                return Results.Ok(receipt);
+            }
+            catch (InvalidOperationException e) { return Conflict(e); }
+        }).AddEndpointFilter(Accounts.ValidateCsrf);
+        authenticated.MapPost("/retire", async (string id, CareerExit exit, Worlds worlds, ClaimsPrincipal user,
+            IHubContext<WorldHub> hub) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            try
+            {
+                runner.Retire(account, exit);
+                await hub.Clients.Group(id).SendAsync("updated", id);
+                return Results.Ok(new { Closed = true });
+            }
+            catch (InvalidOperationException e) { return Conflict(e); }
+        }).AddEndpointFilter(Accounts.ValidateCsrf);
         authenticated.MapPost("/quote", (string id, StateDraft draft, Worlds worlds, FoundingPlaces map, SqliteRunStore db) =>
         {
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
@@ -139,6 +183,44 @@ internal static class FoundingEndpoints
             }
             catch (InvalidOperationException e) { return Conflict(e); }
         }).AddEndpointFilter(Accounts.ValidateCsrf);
+    }
+
+    private static object Appointment(WorldState world, CareerLink link, Scenario scenario)
+    {
+        var state = world.PlayerStates!.Find(link.Country)!;
+        var office = state.Office!;
+        var member = state.Seats!.Value.Single(s => s.Id.ToString("D") == link.Seat);
+        var country = world.Countries.First(c => c.Id == state.Id);
+        var authorised = PlayerAuthority.Powers(world, state, country, scenario.At(world))
+            .Where(a => GovernmentMarket.Allows(member.Role, a.Id));
+        return new
+        {
+            state.Name, member.Role, member.Party, member.Since, member.Form, member.Term,
+            Portfolio = Portfolio.For(member.Role),
+            Defence = member.Role == "Defence" ? GovernmentView.Defence(world, scenario, state.Id, false) : null,
+            Title = PlayerAuthority.Model(state).Role,
+            office.Leader.Mandate, country.IncomeTaxRate,
+            Powers = authorised, office.Policy,
+            Agenda = office.Agenda.Select(m => new { m.Id, m.Action, m.Stage, m.Review, m.Target, m.Option, m.Value, m.Quality, m.Region }),
+            Minutes = office.Minutes.TakeLast(12).Reverse().Select(m => new { m.On, m.Action, m.Result, m.Reason }),
+            Chapters = country.PublicAccounts?.Law.Current.Chapters.Select((line, i) => new { Id = ((BudgetChapter)i).ToString(), line.Total }),
+            Countries = world.Countries.Where(c => c.Id != state.Id && c.Institutions?.HasState == true &&
+                world.Constitution?.Order?.Status(c.Id)?.Lost != true).Select(c => c.Id),
+            Wars = world.Security!.Disputes.Where(w => (w.SideA == state.Id || w.SideB == state.Id) &&
+                w.WarSince != null && w.PeaceOn == null && w.DomesticOpposition == null)
+                .Select(w => new { w.Id, Opponent = w.SideA == state.Id ? w.SideB : w.SideA }),
+            Executive = state.HasExecutive,
+            Truces = (world.PlayerStates.Proposals ?? []).Where(p => p.Topic == "peace" && p.Region == null &&
+                p.Recipient.Country == state.Id && p.Expires > world.Date && GovernmentMarket.Allows(member.Role, "peace"))
+                .Select(p => new { p.Id, p.Clause, p.Dispute, p.Sender.Country, p.Expires }),
+            Ministries = (country.Politics?.Ministers ?? []).Select(m => new
+            {
+                m.Office, Party = country.Politics!.MinistryParty(m) is { } p ? PoliticalViews.PartyLabel(p.Name) : "Independent",
+                Occupied = state.Seats.Value.Any(s => s.Role == m.Office)
+            }),
+            Parties = (country.Politics?.Parties ?? []).Where(p => p.Admitted)
+                .Select(p => new { p.Id, Name = PoliticalViews.PartyLabel(p.Name) })
+        };
     }
 
     private static bool Account(ClaimsPrincipal user, out Guid account) =>

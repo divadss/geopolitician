@@ -99,6 +99,7 @@ internal static class WarProduction
                             WarEffort.Pressure(war) > .58 || mandate?.Threat > .45 ? 2 : 1);
                         if (target == 3) break;
                     }
+                if (target > 0 && force.Orders?.Alert is { } alert) target = alert;
                 if (target != prior) book = book with { Alert = prior + Math.Sign(target - prior) };
                 if (prior != book.Alert)
                     events.Add(new($"{date:yyyyMMdd}/alert/{id}", "nuclear_alert", date, id, null,

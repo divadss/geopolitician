@@ -1,5 +1,28 @@
 import type { Map as MapLibreMap } from 'maplibre-gl'
 
+// Keep the political fill opaque. A translucent tint would mix the occupier
+// with the underlying sovereign or with the selected thematic map.
+export function occupationPattern(map: MapLibreMap, color: string, side: 'A' | 'B' = 'B') {
+  const name = 'occupied-' + side + '-' + color
+  if (map.hasImage(name)) return name
+  const size = 32
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const context = canvas.getContext('2d')!
+  context.fillStyle = color
+  context.fillRect(0, 0, size, size)
+  context.strokeStyle = 'rgba(0,0,0,.45)'
+  context.lineWidth = 3
+  if (side === 'A') context.transform(-1, 0, 0, 1, size, 0)
+  for (const x of [-size, 0, size]) {
+    context.moveTo(x, size)
+    context.lineTo(x + size, 0)
+  }
+  context.stroke()
+  map.addImage(name, context.getImageData(0, 0, size, size), { pixelRatio: 2 })
+  return name
+}
+
 // Fixed-size symbols remain legible on relief and on thematic fills.
 // The two directions of hatching also distinguish the sides without hue.
 export function addControlPatterns(map: MapLibreMap) {

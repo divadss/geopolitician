@@ -11,7 +11,11 @@ public sealed record DistrictAuthority(string Region, string Sovereign, string A
 }
 
 public sealed record BorderContact(string Country, bool Legal, bool Civil, bool Passage, ImmutableArray<string> Across,
-    bool AtWar);
+    bool AtWar)
+{
+    // Keep the entire border visible even when only some crossings are usable.
+    public ImmutableArray<string> TerritorialTargets { get; init; } = [];
+}
 
 public sealed record DistrictCrossing(string From, string To, string Country, string? Obstacle);
 
@@ -69,7 +73,7 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
 
         var districts = ImmutableArray.CreateBuilder<DistrictAuthority>();
         var civil = new HashSet<string>(StringComparer.Ordinal);
-        var passage = new HashSet<string>(StringComparer.Ordinal);
+        var accessible = new HashSet<string>(StringComparer.Ordinal);
         var targets = new Dictionary<string, (SortedSet<string> Regions, bool AtWar)>(StringComparer.Ordinal);
         // The office map needs individual connections. Simulation decisions
         // only ask whether at least one route remains, so skip this detail.
@@ -92,7 +96,7 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
                     targets.Add(there.Sovereign, neighbor);
                 }
                 neighbor.Regions.Add(next);
-                if (!neighbor.AtWar && here.Open && there.Open) passage.Add(there.Sovereign);
+                if (!neighbor.AtWar && here.Open && there.Open) accessible.Add(next);
                 if (crossings != null)
                 {
                     var obstacle = neighbor.AtWar ? "war" : here.Contested || there.Contested ? "contested" :
@@ -106,8 +110,9 @@ public sealed record StateFrontier(ImmutableArray<DistrictAuthority> Districts, 
         foreach (var id in targets.Keys.Union(civil).Order(StringComparer.Ordinal))
         {
             var title = targets.TryGetValue(id, out var neighbor);
-            borders.Add(new(id, title, civil.Contains(id), passage.Contains(id), title ? [.. neighbor.Regions] : [],
-                title ? neighbor.AtWar : security.Disputes.Any(w => w.Opposes(country, id))));
+            ImmutableArray<string> allowed = title ? [.. neighbor.Regions.Where(accessible.Contains)] : [];
+            borders.Add(new(id, title, civil.Contains(id), !allowed.IsEmpty, title ? [.. neighbor.Regions] : [],
+                title ? neighbor.AtWar : security.Disputes.Any(w => w.Opposes(country, id))) { TerritorialTargets = allowed });
         }
         return new(districts.DrainToImmutable(), borders.DrainToImmutable()) { Crossings = crossings?.DrainToImmutable() };
     }

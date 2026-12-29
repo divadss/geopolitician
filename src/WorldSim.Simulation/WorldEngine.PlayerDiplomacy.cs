@@ -179,8 +179,8 @@ public sealed partial class WorldEngine
         if (changes == null) return world;
         var updated = office with { Treaties = changes.ToImmutable() };
         var order = world.Constitution!.Order!;
-        var status = order.Status(player.Id)!;
-        if (office.Treaties.Any(t => t.Kind == "guarantee"))
+        var status = order.Status(player.Id);
+        if (status != null && office.Treaties.Any(t => t.Kind == "guarantee"))
         {
             var guarantor = updated.Treaties.LastOrDefault(t => t.Kind == "guarantee" && t.Ended == null && !t.Suspended)?.Partner;
             if (guarantor != status.Guarantor)
@@ -217,6 +217,34 @@ public sealed partial class WorldEngine
 
     private WorldState ReviewRelations(WorldState world, PlayerState state)
     {
+        if (state.Status == "Cabinet")
+        {
+            // Read the existing diplomatic order without putting a long-standing
+            // state through the secession recognition process.
+            var relations = state.Diplomacy!;
+            var title = world.Constitution?.Order?.Status(state.Id);
+            var passages = StateFrontier.Read(_scenario, world, state.Id).Borders
+                .Where(b => b.Passage).Select(b => b.Country).ToHashSet(StringComparer.Ordinal);
+            var contacts = ImmutableArray.CreateBuilder<ForeignPosition>();
+            foreach (var other in world.Countries)
+            {
+                var id = other.Id;
+                var partner = world.Constitution?.Order?.Status(id);
+                if (id == state.Id || other.Institutions?.HasState != true || partner?.Lost == true) continue;
+                var conflict = world.Security!.Disputes.Any(w => w.Opposes(state.Id, id));
+                var recognized = title?.Recognition.Contains(id) == true ||
+                    title is { Sovereign: true, Recognition.Length: 0 } && partner?.Sovereign == true;
+                var score = AccessModel.Affinity(_scenario, world, id, state.Id);
+                var open = !conflict && score > -55 && !relations.Active("sanctions", id, world.Date);
+                contacts.Add(new(id, conflict ? "war" : recognized ? "recognition" : "government", recognized,
+                    open && passages.Contains(id), open && recognized, open && recognized,
+                    open && recognized && score >= 0 && other.Budget is { } lender && lender.Cash > lender.StabilizationFund));
+            }
+            return ReplaceState(world, state with
+            {
+                Diplomacy = relations with { Reviewed = world.Date, Positions = contacts.ToImmutable() }
+            });
+        }
         var order = world.Constitution!.Order!;
         var status = order.Status(state.Id)!;
         if (status.Lost) return world;

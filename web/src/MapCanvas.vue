@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { contactLines, fieldPaths, frontAxis, groupArmies, intensity, regionInView, sectorLines, unitZoom,
+import { contactLines, deploymentEnd, fieldPaths, frontAxis, groupArmies, intensity, regionInView, sectorLines, unitZoom,
   type FrontLayer, type MapExtent, type Shape } from './map-overlays'
 import type { Indicator } from './front-layout'
 import { frontLand } from './front-land'
 import { frontSurface } from './front-surface'
-import { addChevron, addControlPatterns } from './front-symbols'
+import { addChevron, addControlPatterns, occupationPattern } from './front-symbols'
+import { unitInk } from './unit-colors'
+import { colorWeight, tint } from './political-palette'
+import { additionalColors, atlasColors, earthFills, politicalFill } from './country-colors'
 import FrontMapKey from './FrontMapKey.vue'
+import CountryMap from './CountryMap.vue'
+import { countryPickKey } from './country-select'
 import type { World, FreightView } from './api'
 import type { FreightFilter } from './freight-summary'
 import { hasAmmunitionReports, type StrategicLocation } from './strategic-map'
-import { ScreenIndex } from './screen-index'
+import { groupMarkers, ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
 import { numberFormat } from './format'
 import { czechPlaces, localPlace } from './observer/place-names'
@@ -19,7 +24,7 @@ import { t } from './observer/locale'
 import { formatValue } from './rankings'
 import { indicatorColors, regionOnly } from './map-metrics'
 import { supplyLayer } from './campaignReview'
-import { inject, computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { inject, computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, watch } from 'vue'
 import { badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { LayerSpecification, MapMouseEvent } from 'maplibre-gl'
@@ -28,7 +33,7 @@ import type { FeatureCollection } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { AtlasCountry, AtlasRegion, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, Journey, MilitaryMarker, PassengerRoute, Constitution, RegionalOccupation, RouteEndpoint, Scenario } from './api'
 import { metrics, nationalMetric } from './map-metrics'
-import { tiled, vector, countryColors, detailLayers } from './vector-tiles'
+import { tiled, vector, detailLayers } from './vector-tiles'
 import { detailZoom } from './atlas-tile'
 import { flagAsset, mapAsset, territoryPoint, unitIconPath } from './map-assets'
 import { siteImage, siteScale, type SiteKind } from './infrastructure-icons'
@@ -135,6 +140,9 @@ const emit = defineEmits<{
   sea: [regionId: string, name: string, area: number]
 }>()
 const container = ref<HTMLDivElement>()
+const countryMap = ref<InstanceType<typeof CountryMap>>()
+const picking = inject(countryPickKey)!
+const hoveredCountry = shallowRef<AtlasCountry>()
 const error = ref('')
 const zoom = ref(2)
 const hover = ref<{ id:string; x:number; y:number }>()
@@ -225,17 +233,9 @@ let sitesLoaded = false
 let tradeFrame = 0
 // Use the same subdued palette for the base fill, transfers and occupation stripes.
 const atlasColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
-const tint = '#eee5ce'
-const colorWeight = 0.31
 const politicalColor: ExpressionSpecification = props.scenario.map === 'earth'
   ? ['interpolate', ['linear'], colorWeight, 0, ['to-color', tint], 1, atlasColor] : atlasColor
 
-function territoryColor(color: string) {
-  if (props.scenario.map !== 'earth' || !/^#[0-9a-f]{6}$/i.test(color)) return color
-  const rgb = [1, 3, 5].map(i => Math.round(parseInt(color.slice(i, i + 2), 16) * colorWeight +
-    parseInt(tint.slice(i, i + 2), 16) * (1 - colorWeight)))
-  return 'rgb(' + rgb.join(',') + ')'
-}
 let regionsRequested = false
 let landscapeRequested = false
 let regionalLakesRequested = false
@@ -371,16 +371,23 @@ function applyShades(view: MapLibreMap, source: keyof typeof applied, next: Map<
 }
 
 const controlPatterns = computed(() => !props.showAdministration ? [] : [
-  ...props.occupations.filter(o => !detailedControl.value.has(o.regionId)).map(o => ({ ...o, width: 4 })),
+  ...props.occupations.filter(o => !detailedControl.value.has(o.regionId)).map(o => ({ ...o, width: 8 })),
   ...(props.constitution?.order?.zones ?? []).filter(z => z.share > 0 && !detailedControl.value.has(z.region) &&
       !props.occupations.some(o => o.regionId === z.region))
-    .map(z => ({ regionId: z.region, sovereign: z.sovereign, controller: z.controller, width: Math.min(7, Math.max(1, Math.round(8 * z.share))) })),
+    .map(z => ({ regionId: z.region, sovereign: z.sovereign, controller: z.controller,
+      width: z.share >= 1 ? 8 : Math.min(7, Math.max(1, Math.round(8 * z.share))) })),
 ])
-const countryPalette = new Map<string, string>([
-  ['CAT', '#bf8747'], ['TIB', '#ce9874'], ['QUE', '#6791ba'], ['BAS', '#3e926d'],
-  ['COR', '#95739e'], ['FLA', '#c4aa43'], ['ACE', '#b86d67'], ['KRD', '#75a582'],
-  ['USE', '#426fa4'], ['CSK', '#9d78a3'],
-])
+const countryPalette = shallowReactive(new Map(props.scenario.map === 'earth' ? earthFills : additionalColors))
+function countryFill(id: string) {
+  return politicalFill(id, countryPalette)
+}
+const unitPalette = new Map(Array.from(additionalColors, ([id, color]) => [id, unitInk(id, color)]))
+if (props.scenario.map === 'earth') {
+  for (const [id, color] of Object.entries(atlasColors)) unitPalette.set(id, unitInk(id, color))
+}
+function unitColor(id: string) {
+  return unitPalette.get(id) ?? unitInk(id)
+}
 const mapPath = (name: string) => mapAsset((props.scenario.map === 'fiction' ? 'fiction/' : '') + name)
 
 function styleTerritorialControl() {
@@ -388,15 +395,18 @@ function styleTerritorialControl() {
   const active = map
   for (const entity of [...props.constitution?.states ?? [], ...props.constitution?.federations ?? []]) {
     if (countryPalette.has(entity.id)) continue
-    const hue = [...entity.id].reduce((value, ch) => (value * 37 + ch.charCodeAt(0)) % 360, 0)
-    countryPalette.set(entity.id, 'hsl(' + hue + ', 39%, 56%)')
+    countryPalette.set(entity.id, countryFill(entity.id))
   }
   const occupationIds: string[] = []
   for (const item of controlPatterns.value) {
-    const pattern = 'occupation-' + item.sovereign + '-' + item.controller + '-' + item.width
-    const sovereign = countryPalette.get(item.sovereign)
-    const controller = countryPalette.get(item.controller) ?? '#b77d42'
-    if (!sovereign || !controller) continue
+    const controller = countryFill(item.controller)
+    if (item.width === 8) {
+      occupationIds.push(item.regionId, occupationPattern(active, controller))
+      continue
+    }
+    // At overview scale only the share is known, so show both countries.
+    const sovereign = countryFill(item.sovereign)
+    const pattern = 'occupation-' + sovereign + '-' + controller + '-' + item.width
     if (!active.hasImage(pattern)) {
       const size = 16
       const canvas = document.createElement('canvas')
@@ -544,7 +554,9 @@ function coordinates(): FeatureCollection {
 function styleMap() {
   if (!map || !ready) return
   const paper = props.basemap === 'political' && props.metric === 'none' && props.scenario.map === 'earth'
-  paint('ocean', 'background-color', prefs.theme==='light' ? '#aac9d1' : '#18333e')
+  const lightOcean = paper ? '#689db3' : '#aac9d1'
+  container.value?.style.setProperty('--map-water', lightOcean)
+  paint('ocean', 'background-color', prefs.theme === 'light' ? lightOcean : '#18333e')
   if (props.graticule && !map.getSource('graticule')) {
     map.addSource('graticule', { type: 'geojson', data: coordinates() })
     map.addLayer({ id: 'graticule', source: 'graticule', type: 'line',
@@ -730,11 +742,25 @@ function clearHover() {
   cancelAnimationFrame(hoverFrame)
   hoverFrame = 0
   hoverPoint = undefined
+  hoveredCountry.value = undefined
   hover.value = undefined
   if (map) {
     map.getCanvas().style.cursor = ''
     map.getCanvas().title = ''
   }
+}
+
+function resizeForPick() {
+  clearHover()
+  map?.resize()
+}
+
+function countryAt(view: MapLibreMap, point: MapMouseEvent['point']) {
+  // Ignore symbols, routes and labels. A region can now belong to a different
+  // country than the one in the original map tiles.
+  const land = view.queryRenderedFeatures(point, { layers: [...landLayers, 'lakes', 'regional-lakes'] })[0]
+  if (!land || !landLayers.includes(land.layer.id)) return
+  return props.atlasIndex.get(String(land.properties.id))?.country
 }
 
 // At overview zoom keep a 24 px target even when the symbol is smaller.
@@ -749,6 +775,11 @@ function nearbySite(view: MapLibreMap, { x, y }: MapMouseEvent['point']) {
 function updateHover() {
   hoverFrame = 0
   if (!map || !hoverPoint || map.isMoving()) return
+  if (picking.value) {
+    hoveredCountry.value = countryAt(map, hoverPoint)
+    map.getCanvas().style.cursor = hoveredCountry.value ? 'crosshair' : 'grab'
+    return
+  }
   const layers = labelsVisible ? hitLayers : hitLayersWithoutLabels
   const freight = freightMap.value?.hit(hoverPoint)
   if (freight) {
@@ -826,7 +857,6 @@ type JourneyMarker = {
   marker: Marker; item: Journey; language: string; selected: boolean; column: number; atBattle: boolean
 }
 const journeyMarkers = new Map<string, JourneyMarker>()
-const journeyColors = { Deployment: '#593695', Return: '#126551', Transfer: '#32579c', Cruise: '#19728c' }
 const journeyLines = new RouteSource()
 const foodLines = new RouteSource()
 const shipping = new RouteSource()
@@ -848,6 +878,7 @@ const visibleJourneys = computed<Journey[]>(previous => {
     return row === old || (row.id === old.id && row.countryId === old.countryId && row.country === old.country &&
       row.purpose === old.purpose && row.branch === old.branch && row.mode === old.mode && row.waiting === old.waiting &&
       row.reroutes === old.reroutes && row.legIndex === old.legIndex && row.legProgress === old.legProgress &&
+      row.battleId === old.battleId && row.destination.id === old.destination.id &&
       row.destination.name === old.destination.name && (row.path === old.path ||
         (row.path.length === old.path.length && row.path.every((p, index) => {
           const prior = old.path[index]!
@@ -856,19 +887,22 @@ const visibleJourneys = computed<Journey[]>(previous => {
   }) ? previous : rows
 })
 const journeyLayout = computed(() => {
+  if (!visibleJourneys.value.length) return []
   const stacks = new Map<string, number>()
-  const battles = new Set(visibleBattles.value.map(item => item.territory.id))
+  const battles = new Map(props.battleMarkers.map(item => [item.territory.id, item]))
+  const shapes = new Map(frontShapes.value.map(shape => [shape.properties.id, shape]))
   return visibleJourneys.value.flatMap(item => {
     const current = item.path[item.legIndex]
     if (!current) return []
-    const next = item.path[item.legIndex + 1] ?? current
+    const end = deploymentEnd(item, battles.get(item.destination.id), shapes.get(item.destination.id))
+    const next = end && item.legIndex === item.path.length - 2 ? end : item.path[item.legIndex + 1] ?? current
     const [lon, latitude] = routePosition(current, next, item.legProgress)
     const key = lon.toFixed(3) + ',' + latitude.toFixed(3)
     const stack = stacks.get(key) ?? 0
     stacks.set(key, stack + 1)
     const column = Math.ceil(stack / 2) * (stack % 2 === 0 ? 1 : -1)
-    const atBattle = item.legProgress === 0 && battles.has(current.id)
-    return [{ item, current, next, lon, latitude, column, atBattle }]
+    const atBattle = props.showBattles && item.legProgress === 0 && battles.has(current.id)
+    return [{ item, current, next, end, lon, latitude, column, atBattle }]
   })
 })
 
@@ -889,13 +923,22 @@ function drawJourneys() {
     }
   }
   const transitions: ((fraction: number) => void)[] = []
-  for (const { item, current, next, lon, latitude, column, atBattle } of items) {
+  const inks = new Set<string>()
+  for (const { item, current, next, end, lon, latitude, column, atBattle } of items) {
     const id = item.id
     const selected = selection === id
-    const color = journeyColors[item.purpose]
+    const color = unitColor(item.countryId)
+    inks.add(color)
     const here = { longitude: ((lon + 540) % 360) - 180, latitude }
     const width = selected ? 5 : 2.5, opacity = !selection || selected ? 1 : .45
-    journeyLines.journey(id, item.path, item.legIndex, here, { color, width, opacity })
+    journeyLines.journey(id, item.path, item.legIndex, here, { color, width, opacity }, end)
+    if (end) {
+      const start = item.legIndex === item.path.length - 2 ? here : item.path.at(-2)!
+      const dx = routePosition(start, end, 1)[0] - start.longitude
+      const mercator = (lat: number) => Math.asinh(Math.tan(lat * Math.PI / 180)) * 180 / Math.PI
+      const dy = mercator(start.latitude) - mercator(end.latitude)
+      if (dx || dy) journeyLines.put(id + '/front', end, undefined, { color, opacity, angle: Math.atan2(dy, dx) * 180 / Math.PI })
+    }
     let entry = journeyMarkers.get(id)
     const previous = entry?.item
     if (!entry) {
@@ -927,14 +970,14 @@ function drawJourneys() {
     }
     if (!previous || entry.column !== column) button.style.setProperty('--stack', String(column))
     if (!previous || entry.selected !== selected) button.classList.toggle('selected', selected)
-    if (previous?.purpose !== item.purpose) button.style.setProperty('--journey-color', color)
+    button.style.setProperty('--journey-color', color)
+    button.dataset.country = item.countryId
     if (!previous || !!previous.waiting !== !!item.waiting) button.classList.toggle('waiting', !!item.waiting)
     if (!previous || entry.atBattle !== atBattle) button.classList.toggle('at-battle', atBattle)
-    if (!previous || previous.path !== item.path || previous.legIndex !== item.legIndex || !!previous.waiting !== !!item.waiting) {
-      const end = routePosition(current, next, 1)
-      const arrow = button.firstElementChild as HTMLElement
-      arrow.style.transform = item.waiting ? '' : 'rotate(' + Math.atan2(current.latitude - end[1], end[0] - current.longitude) + 'rad)'
-    }
+    const arrow = button.firstElementChild as HTMLElement
+    const from = view.project([lon, latitude])
+    const to = view.project(routePosition(current, next, 1))
+    arrow.style.transform = item.waiting ? '' : 'rotate(' + Math.atan2(to.y - from.y, to.x - from.x) + 'rad)'
     entry.column = column
     entry.selected = selected
     entry.atBattle = atBattle
@@ -956,10 +999,11 @@ function drawJourneys() {
       } else marker.setLngLat([lon, latitude])
     } else marker.setLngLat([lon, latitude])
   }
+  for (const ink of inks) addChevron(map, ink)
   const source = map.getSource<GeoJSONSource>('journeys')
   if (source) {
     const visibility = journeyLines.size ? 'visible' : 'none'
-    for (const id of ['journey-done', 'journey-planned', 'journey-done-halo', 'journey-planned-halo', 'journey-direction'])
+    for (const id of ['journey-done', 'journey-planned', 'journey-done-halo', 'journey-planned-halo', 'journey-direction', 'journey-end'])
       layout(id, 'visibility', visibility)
     journeyLines.publish(source)
   } else if (journeyLines.size) {
@@ -975,11 +1019,16 @@ function drawJourneys() {
           ...(!completed ? { 'line-dasharray': [3.6 / ratio, 1.8 / ratio] } : {}),
         } }, 'front-past')
     }
-    for (const color of Object.values(journeyColors)) addChevron(map, color)
     map.addLayer({ id: 'journey-direction', type: 'symbol', source: 'journeys', minzoom: 6,
+      filter: ['!', ['has', 'angle']],
       layout: { 'symbol-placement': 'line', 'symbol-spacing': 150, 'icon-ignore-placement': true,
         'icon-image': ['concat', 'travel-', ['get', 'color']], 'icon-rotation-alignment': 'map',
         'icon-keep-upright': false }, paint: { 'icon-opacity': ['get', 'opacity'] } }, 'front-past')
+    map.addLayer({ id: 'journey-end', type: 'symbol', source: 'journeys', minzoom: 4, filter: ['has', 'angle'],
+      layout: { 'icon-image': ['concat', 'travel-', ['get', 'color']], 'icon-rotation-alignment': 'map',
+        // Keep the tip outside the numbered sector pin at unit zoom.
+        'icon-rotate': ['get', 'angle'], 'icon-size': 1.25, 'icon-offset': [-14, 0],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true }, paint: { 'icon-opacity': ['get', 'opacity'] } }, 'front-past')
   }
   if (transitions.length) {
     const start = performance.now()
@@ -1148,42 +1197,80 @@ function sameBattle(a: BattleMarker, b: BattleMarker) {
     }))
 }
 
-const impactMarkers = new Map<string, Marker>()
+let impactMarkers = new Map<string, Marker>()
 function drawImpacts() {
   if (!map || !ready) return
-  const keep = new Set<string>()
+  if (!props.showBattles || !props.impacts.length) {
+    for (const marker of impactMarkers.values()) marker.remove()
+    impactMarkers.clear()
+    return
+  }
+  const { project } = viewport(map)
+  const battles = new Set(props.battleMarkers.map(b => b.territory.id))
+  const seen = new Set<string>()
   const labels = { sea: 'Naval bombardment', air: 'Air raid', missile: 'Missile impact', nuclear: 'Nuclear strike' }
-  for (const impact of props.showBattles ? props.impacts : []) {
+  // Reports arrive newest first. Count each affected territory only once.
+  const hits = props.impacts.flatMap(impact => {
     const { territoryId: id, on, kind } = impact
     const location = props.atlasIndex.get(id)
     const point = location?.region ?? location?.country
-    if (!point || keep.has(id)) continue
-    keep.add(id)
+    if (!point || seen.has(id)) return []
+    seen.add(id)
     const title = [t(labels[kind]), location?.region ? localPlace(point.name) : displayCountry(point), t(on)].join(' · ')
-    const old = impactMarkers.get(id)
-    const offset: [number, number] = props.battleMarkers.some(b => b.territory.id === id) ? [20, -17] : [0, 0]
-    if (old?.getElement().title === title) {
+    const offset: [number, number] = battles.has(id) ? [20, -17] : [0, 0]
+    const { x, y } = project(point)
+    return [{ id, point, title, kind, offset, x: x + offset[0], y: y + offset[1] }]
+  })
+  const next = new Map<string, Marker>()
+  // Allow room for the count beside the 24 px star.
+  for (const group of groupMarkers(hits, hit => hit, 34)) {
+    const { id, point, title, kind, offset } = group[0]!
+    const key = JSON.stringify(group.map(hit => [hit.id, hit.title]))
+    const old = impactMarkers.get(key)
+    if (old) {
       if (old.getOffset().x !== offset[0]) old.setOffset(offset)
+      next.set(key, old)
       continue
     }
-    old?.remove()
-    const badge = document.createElement('button')
-    badge.type = 'button'
+    const badge = document.createElement(group.length === 1 ? 'button' : 'summary')
     badge.className = 'impact-marker'
-    badge.title = title
-    badge.setAttribute('aria-label', title)
-    badge.dataset.kind = kind
+    badge.dataset.kind = group.some(hit => hit.kind === 'nuclear') ? 'nuclear' : kind
     badge.textContent = '✶'
-    badge.onclick = event => {
-      event.stopPropagation()
-      choose(id, point.name)
+    let element = badge
+    if (badge instanceof HTMLButtonElement) {
+      badge.type = 'button'
+      badge.title = title
+      badge.onclick = event => {
+        event.stopPropagation()
+        choose(id, point.name)
+      }
+    } else {
+      const details = document.createElement('details')
+      details.className = 'impact-group'
+      const count = document.createElement('span')
+      count.textContent = String(group.length)
+      badge.append(count)
+      badge.title = t('Territories hit in the last three days') + ' · ' + group.length
+      const menu = document.createElement('div')
+      for (const hit of group) {
+        const choice = document.createElement('button')
+        choice.type = 'button'
+        choice.textContent = hit.title
+        choice.onclick = () => {
+          details.open = false
+          choose(hit.id, hit.point.name)
+        }
+        menu.append(choice)
+      }
+      details.append(badge, menu)
+      details.onclick = event => event.stopPropagation()
+      element = details
     }
-    impactMarkers.set(id, new Marker({ element: badge, offset }).setLngLat([point.longitude, point.latitude]).addTo(map))
+    badge.setAttribute('aria-label', badge.title)
+    next.set(key, new Marker({ element, offset }).setLngLat([point.longitude, point.latitude]).addTo(map))
   }
-  for (const [id, marker] of impactMarkers) if (!keep.has(id)) {
-    marker.remove()
-    impactMarkers.delete(id)
-  }
+  for (const [key, marker] of impactMarkers) if (!next.has(key)) marker.remove()
+  impactMarkers = next
 }
 
 const activeLines = computed(() => props.frontFrame ? [props.frontFrame.marker] :
@@ -1335,9 +1422,18 @@ function drawFronts(view: MapLibreMap) {
     if (historical) lines.features.push(...sectorLines(local, activeLines.value, layerMode).features)
     const today = sectorLines(local, activeLines.value, historical ? 'current' : layerMode)
     for (const feature of today.features) {
-      if (!feature.properties?.control || props.showFrontControl) lines.features.push(feature)
+      const { control, controller } = feature.properties ?? {}
+      if (!control) lines.features.push(feature)
+      else if (props.showFrontControl) {
+        const pattern = controller ? occupationPattern(view, countryFill(controller), control) : 'control-' + control
+        // The surface is cached independently of the active map palette.
+        lines.features.push({ ...feature, properties: { ...feature.properties, pattern } })
+      }
     }
-    lines.features.push(...fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region, local))
+    for (const feature of fieldPaths(activeLines.value, layerMode, id => props.atlasIndex.get(id)?.region, local)) {
+      if (feature.properties?.country) feature.properties.color = unitColor(feature.properties.country)
+      lines.features.push(feature)
+    }
   }
   if (hasFronts || lines.features.length) source.setData(lines)
   if (hasFronts !== !!lines.features.length) {
@@ -1352,25 +1448,8 @@ const gains = computed(() => new Map(props.showAdministration ?
 function drawBattles() {
   if (!map || !ready) return
   const separation = Math.max(24, activitySize(map.getZoom()) + 4)
-  const groups: BattleMarker[][] = []
-  const centers = new ScreenIndex<{ x: number; y: number; index: number }>()
-  if (props.showBattles) {
-    for (const battle of props.battleMarkers) {
-      const { longitude, latitude } = battle.territory
-      const { x, y } = map.project([longitude, latitude])
-      // Preserve the first matching group's priority across cell boundaries.
-      let first = groups.length
-      centers.some(x, y, separation, separation, p => {
-        if (Math.abs(x - p.x) < separation && Math.abs(y - p.y) < separation) first = Math.min(first, p.index)
-        return first === 0
-      })
-      if (first === groups.length) {
-        centers.add({ x, y, index: first })
-        groups.push([])
-      }
-      groups[first]!.push(battle)
-    }
-  }
+  const { project } = viewport(map)
+  const groups = groupMarkers(props.showBattles ? props.battleMarkers : [], battle => project(battle.territory), separation)
   const next = new Map<string, BattleGroup>()
   for (const group of groups) {
     const key = group[0]!.territory.id
@@ -1608,6 +1687,7 @@ function drawMilitary() {
       if (current.x !== offset[0] || current.y !== offset[1]) marker.setOffset([...offset])
     }
     next.set(key, marker)
+    marker.getElement().style.setProperty('--army-ink', unitColor(item.countryId))
     const previous = unitLabels.get(marker)
     if (previous?.item === item && previous.language === prefs.language) return
     const button = marker.getElement()
@@ -2248,7 +2328,7 @@ function focusArmyMarker(regionId: string, countryId: string, fleet?: boolean) {
 function focusJourney(item: Journey, width: number) {
   const point = item.path[item.legIndex]
   if (!map || !point) return
-  const next = item.path[item.legIndex + 1] ?? point
+  const next = journeyLayout.value.find(row => row.item.id === item.id)?.next ?? item.path[item.legIndex + 1] ?? point
   map.easeTo({ center: routePosition(point, next, item.legProgress), offset: [-width / 2, 0],
     duration: motionPreference?.matches ? 0 : 350 })
 }
@@ -2487,7 +2567,7 @@ onMounted(() => {
             filter: ['==', ['get', 'id'], ''], paint: { 'fill-pattern': 'recovery-weave', 'fill-antialias': false } },
           { id: 'front-control', type: 'fill', source: 'front-lines', minzoom: detailZoom, filter: ['has', 'control'],
             layout: { visibility: 'none' }, paint: { 'fill-antialias': false,
-              'fill-pattern': ['image', ['match', ['get', 'control'], 'A', 'control-A', 'B', 'control-B', 'control-gap']] } },
+              'fill-pattern': ['image', ['get', 'pattern']] } },
           { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': waterColors.lakes, 'fill-opacity': 0.76 } },
           { id: 'regional-lakes', type: 'fill', source: 'regional-lakes', layout: { visibility: 'none' },
             paint: { 'fill-color': waterColors.lakes, 'fill-opacity': 0.76 } },
@@ -2531,7 +2611,8 @@ onMounted(() => {
           // Retain a thin sovereign line even when contact follows the border.
           countryBorder(false),
           { id: 'front-movement', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'operations'],
-            layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#154f7a', '#9a381c'], 'line-width': 2 } },
+            layout: { visibility: 'none' }, paint: { 'line-color': ['coalesce', ['get', 'color'],
+              ['match', ['get', 'side'], 'A', '#154f7a', '#9a381c']], 'line-width': 2 } },
           { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
             paint: { 'line-color': ['step',['get','usage'],'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
               'line-width': ['interpolate', ['linear'], ['get', 'intensity'], 0, 1.3, 1, 6], 'line-dasharray': [2, 2] } },
@@ -2600,26 +2681,29 @@ onMounted(() => {
       frontMap.value = map
       if (map) addControlPatterns(map)
       locateTerrain()
-      drawJourneys()
       zoom.value = map?.getZoom() ?? 2
       resizeSymbols(zoom.value)
       emit('zoom', zoom.value)
-      if (useTiles) {
-        for (const [id,color] of Object.entries(countryColors)) countryPalette.set(id, territoryColor(color))
-        styleTerritorialControl()
-      }
-      const countrySource = useTiles ? undefined : map?.getSource<GeoJSONSource>('countries')
+      styleTerritorialControl()
+      drawJourneys()
+      const countrySource = props.scenario.map === 'fiction' ? map?.getSource<GeoJSONSource>('countries') : undefined
       void countrySource?.getData().then(async data => {
         if (data.type !== 'FeatureCollection') return
         for (const item of data.features) {
           const { id, color } = item.properties ?? {}
-          if (typeof id === 'string' && typeof color === 'string') countryPalette.set(id, territoryColor(color))
+          if (typeof id === 'string' && typeof color === 'string') {
+            countryPalette.set(id, color)
+            unitPalette.set(id, unitInk(id, color))
+          }
         }
+        publishedFullShapes = false
+        frontDirty = true
+        map?.triggerRepaint()
         styleTerritorialControl()
-        if (props.scenario.map === 'fiction') {
-          fictionalBounds = await countrySource.getBounds()
-          home(0)
-        }
+        drawJourneys()
+        drawMilitary()
+        fictionalBounds = await countrySource.getBounds()
+        home(0)
       })
       if (props.scenario.map === 'earth') {
         map?.getSource<GeoJSONSource>('territory-labels')?.setData(mapAsset('territory-labels.geojson'))
@@ -2640,6 +2724,8 @@ onMounted(() => {
       focusInfrastructure()
     })
     map.on('movestart', () => { focusRequest++ })
+    map.on('rotateend', drawJourneys)
+    map.on('pitchend', drawJourneys)
     map.on('moveend', () => {
       locateTerrain()
       if (hasFronts || activeLines.value.length || fronts.value.length) {
@@ -2651,6 +2737,7 @@ onMounted(() => {
       namesChanged = true
       countCivic()
       queueDraw(drawBattles)
+      queueDraw(drawImpacts)
       // Earth markers wait for the new label positions instead of briefly
       // jumping back to their unadjusted positions at the end of each pan.
       if (props.scenario.map !== 'earth') queueDraw(drawMilitary)
@@ -2706,6 +2793,10 @@ onMounted(() => {
     })
     map.on('click', event => {
       if (!ready || !map) return
+      if (picking.value) {
+        countryMap.value?.choose(countryAt(map, event.point))
+        return
+      }
       const layers = labelsVisible ? hitLayers : hitLayersWithoutLabels
       if (freightMap.value?.selectAt(event.point)) return
       const hit = map.queryRenderedFeatures(event.point, { layers: props.showSeaRegions ? [...layers, 'lake-sectors'] : layers })[0]
@@ -2869,13 +2960,16 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+  <CountryMap ref="countryMap" :hovered="hoveredCountry" :error="error" @home="home()" @resize="resizeForPick">
+    <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+  </CountryMap>
   <FreightMap
     v-if="frontMap && freight !== undefined" ref="freightMap" v-model="freightFilter"
     :map="frontMap" :report="freight" :loading="freightLoading" :atlas="atlasIndex" @select="choose" @close="emit('closeFreight')"
   />
   <Teleport v-if="mapFooter && mappedFronts.length" :to="mapFooter">
     <FrontMapKey
+      :country-fill="countryFill"
       :fronts="mappedFronts" :borders="basemap !== 'physical' || politicalBorders"
       :deployment="visibleJourneys.some(j => j.purpose === 'Deployment')"
       :control="showFrontControl && (!!frontFrame || frontLayer !== 'civil')"
@@ -2885,7 +2979,7 @@ onBeforeUnmount(() => {
   <FrontUnits
     v-if="frontMap && showFrontUnits && zoom >= unitZoom && activeLines.length && frontSource"
     v-model:indicator="unitIndicator"
-    :map="frontMap" :atlas="atlasIndex" :battles="nearbyFronts" :land="frontShapes" :terrain-failed="terrainFailed"
+    :map="frontMap" :atlas="atlasIndex" :battles="nearbyFronts" :land="frontShapes" :terrain-failed="terrainFailed" :unit-color="unitColor"
     :source="frontSource" :day="frontFrame?.deployment.on ?? frontSource.today"
     :motion="!reducedMotion()" :replay="frontFrame?.deployment" @retry-land="terrainRetry++"
     @review="(id, opened, on) => emit('reviewFront', id, opened, on)"

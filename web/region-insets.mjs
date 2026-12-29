@@ -3,8 +3,7 @@ import { join } from 'node:path'
 
 // A small, independent inset for the region selector. Reading a national
 // sheet avoids fetching or reparsing the global polygon layer on selection.
-export function regionSheets(root) {
-  const regions = JSON.parse(readFileSync(join(root, 'regions.geojson'), 'utf8'))
+export function regionSheets(regions) {
   const groups = new Map()
   for (const { properties, geometry } of regions.features) {
     const owner = properties.countryId
@@ -57,6 +56,7 @@ export function regionSheets(root) {
 
 export function buildInsets(root) {
   mkdirSync(join(root, 'insets'), { recursive: true })
-  for (const [owner, sheet] of regionSheets(root))
+  const regions = JSON.parse(readFileSync(join(root, 'regions.geojson'), 'utf8'))
+  for (const [owner, sheet] of regionSheets(regions))
     writeFileSync(join(root, 'insets', owner + '.json'), sheet)
 }

@@ -7,6 +7,45 @@ test.beforeEach(async ({ page }) => {
     JSON.stringify({ language: 'cs', theme: 'light', reduced: true, tourDone: true })))
 })
 
+test('my state opens directly from the left edge of the live timeline', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.locator('.timeline')
+  const state = bar.getByRole('button', { name: 'Můj stát', exact: true })
+  const events = bar.locator('[aria-controls="world-dispatches"]')
+  for (const width of [1366, 320]) {
+    await page.setViewportSize({ width, height: 768 })
+    await expect(state).toBeInViewport({ ratio: 1 })
+    await expect(bar.locator('select')).toBeInViewport({ ratio: 1 })
+    const box = await state.boundingBox()
+    expect(box.x).toBeLessThan(20)
+    expect(box.x + box.width).toBeLessThanOrEqual((await events.boundingBox()).x)
+    expect((await bar.boundingBox()).height).toBeLessThan(55)
+    await expect(state).not.toHaveCSS('background-color', await events.evaluate(el => getComputedStyle(el).backgroundColor))
+    await state.click()
+    const panel = page.locator('dialog.state-panel')
+    await expect(panel).toBeVisible()
+    await panel.locator('.state-heading .state-close').click()
+    await expect(panel).toBeHidden()
+  }
+  await bar.locator('select').selectOption('2000-01-01')
+  await expect(state).toHaveCount(0)
+  await page.getByRole('button', { name: 'Živě', exact: true }).click()
+  await expect(state).toBeVisible()
+  await page.locator('.account-trigger').click()
+  await page.locator('.account-dialog').getByRole('button', { name: 'Můj stát', exact: true }).click()
+  await expect(page.locator('dialog.state-panel')).toBeVisible()
+})
+
+test('a region overview leaves My state on the timeline without an empty action row', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('CZE')
+  await page.getByLabel('Vybrat region', { exact: true }).selectOption('CZ-20')
+  await expect(page.locator('.territory-body .territory-overview')).toBeVisible()
+  await expect(page.locator('.territory-body .state-launch')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Můj stát', exact: true })).toHaveCount(1)
+  await expect(page.locator('.timeline .my-state')).toBeVisible()
+})
+
 test('atlas headlines clear the legend and scrubbing previews a date before committing', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.route(/\/api\/v1\/worlds\/world-2000(?:\?.*)?$/, async route => {

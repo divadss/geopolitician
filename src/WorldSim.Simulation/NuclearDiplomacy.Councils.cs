@@ -170,7 +170,7 @@ internal sealed partial class NuclearDiplomacy
                         .Add(new(war.Id, row.EventId, date, "Emergency international session"));
                 }
             }
-            if (level == 3 && !row.Decided && date.DayNumber - row.Since.DayNumber >= 3)
+            if (level == 3 && !row.Decided && govt.DeploymentMandate == null && date.DayNumber - row.Since.DayNumber >= 3)
             {
                 // Standing down after restraint reduces the alert. Neither
                 // that change nor the end of a truce creates a fresh attack.

@@ -136,12 +136,29 @@ public static class StatePrices
             (quake ? 1.2 : volcano ? 1 : 0) - (quake && volcano ? .3 : 0);
     }
 
+    // Sum underlying quantities, not rounded regional prices. The opening
+    // tariff already expresses local adjustments relative to the reference.
+    public static int National(IReadOnlyList<RegionPrice> regions, RegionPrice basis)
+    {
+        if (regions.Count == 0) throw new ArgumentException("Missing territory.");
+        if (regions.Count == 1) return regions[0].Credits;
+        var (output, people, size) = Points(regions.Sum(r => r.OutputUsd), regions.Sum(r => r.Residents),
+            regions.Sum(r => r.AreaKm2), basis);
+        var adjustment = regions.Sum(r => r.Factors.Adjustment * Math.Max(1L, r.Residents)) /
+            regions.Sum(r => Math.Max(1d, r.Residents));
+        return Math.Max(250, Round((output + people + size) * (1 + adjustment / 100)));
+    }
+
+    private static (double, double, double) Points(double usd, long residents, double km2, RegionPrice basis)
+    {
+        var area = Math.Sqrt(km2 / basis.AreaKm2);
+        return (550 * Math.Pow(Math.Max(0, usd) / basis.OutputUsd, .4),
+            350 * Math.Pow((double)residents / basis.Residents, .4), 200 * area / (1 + area));
+    }
+
     private static RegionPrice Price(RegionPrice region, RegionPrice basis)
     {
-        var output = 550 * Math.Pow(Math.Max(0, region.OutputUsd) / basis.OutputUsd, .4);
-        var people = 350 * Math.Pow((double)region.Residents / basis.Residents, .4);
-        var area = Math.Sqrt(region.AreaKm2 / basis.AreaKm2);
-        var size = 200 * area / (1 + area);
+        var (output, people, size) = Points(region.OutputUsd, region.Residents, region.AreaKm2, basis);
         var factors = region.Factors.RelativeTo(basis.Factors);
         var credits = Math.Max(250, Round((output + people + size) * (1 + factors.Adjustment / 100)));
         return region with { Credits = credits, OutputPoints = output, PopulationPoints = people, AreaPoints = size, Factors = factors };

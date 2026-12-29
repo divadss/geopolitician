@@ -89,7 +89,7 @@ internal sealed partial class NuclearDiplomacy
         var completing = !caretaker && prior.ReviewStarted is { } began && date.DayNumber - began.DayNumber >= 90;
         var review = change || !firstReview && (completing || prior.ReviewStarted == null &&
             (position.GovernmentTerm != government.GovernmentTerm || date.Month == 1));
-        if (review && (prior.Reserve > 0 || prior.ReviewStarted != null))
+        if (review && government.DeploymentMandate == null && (prior.Reserve > 0 || prior.ReviewStarted != null))
         {
             if (prior.Pledged)
             {

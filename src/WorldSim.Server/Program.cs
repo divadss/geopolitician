@@ -31,13 +31,15 @@ builder.Services.AddResponseCompression(options =>
     options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["application/geo+json", "image/svg+xml", "application/vnd.mapbox-vector-tile"]));
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
+var accounts = Accounts.Configure(builder, database);
+builder.Services.AddSingleton(accounts);
 builder.Services.AddSingleton(_ => new SqliteRunStore(database,
     builder.Configuration.GetValue<int?>("Archive:RetainedCheckpoints"),
     builder.Configuration.GetValue("Storage:PackLargeTables", true),
-    builder.Configuration.GetValue("Storage:Format", SnapshotFormat.Zstandard)));
+    builder.Configuration.GetValue("Storage:Format", SnapshotFormat.Zstandard),
+    () => accounts.CreditDay(TimeProvider.System.GetUtcNow())));
 builder.Services.AddSingleton<IRunStore>(services => services.GetRequiredService<SqliteRunStore>());
 builder.Services.AddSingleton<SqliteAccountStore>();
-var accounts = Accounts.Configure(builder, database);
 if (proxy is not null)
 {
     if (!IPAddress.TryParse(proxy, out var address))
@@ -270,7 +272,7 @@ world.MapGet("/civic-issues/{**issueId}", (string id, string issueId, string ter
     worlds.Find(id) is { } runner && SafetyViews.Find(runner, territory, date) is { } detail &&
     detail.Issues.FirstOrDefault(issue => issue.Id == Uri.UnescapeDataString(issueId)) is { } issue
         ? Results.Ok(issue) : Results.NotFound());
-world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds,
+world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds, HttpContext http,
     IHubContext<WorldHub> hub, CancellationToken cancellationToken) =>
 {
     var runner = worlds.Find(id);
@@ -278,6 +280,7 @@ world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds
     {
         return Results.NotFound();
     }
+    if (accounts.Administrator(http.User) is not { } administrator) return Results.Forbid();
     if (command.Equipment is not null || !WorldRunner.IsValid(command))
     {
         return Results.ValidationProblem(new Dictionary<string, string[]> { ["command"] = ["Unknown or invalid command."] });
@@ -285,9 +288,13 @@ world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds
 
     try
     {
-        var result = runner.Execute(command);
+        var result = runner.ExecuteAsAdministrator(administrator, command);
         await hub.Clients.Group(id).SendAsync("updated", id, cancellationToken);
         return Results.Ok(result);
+    }
+    catch (UnauthorizedAccessException exception)
+    {
+        return Results.Problem(exception.Message, statusCode: StatusCodes.Status403Forbidden);
     }
     catch (InvalidOperationException exception)
     {

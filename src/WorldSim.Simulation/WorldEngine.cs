@@ -339,6 +339,11 @@ public sealed partial class WorldEngine
             if (restored.Access == null && institutions.HasState && _scenario.Countries[index].Access != null)
                 restored = restored with { Access = AccessState.Open(_scenario.Countries[index]) };
             if (!ReferenceEquals(institutions, restored.Institutions)) restored = restored with { Institutions = institutions };
+            if (restored.Politics is { } politics)
+            {
+                var cabinet = Portfolio.Expand(politics.Ministers, restored, _scenario.Countries[index]);
+                if (cabinet != politics.Ministers) restored = restored with { Politics = politics with { Ministers = cabinet } };
+            }
             if (!ReferenceEquals(previous, restored))
             {
                 countries ??= state.Countries.ToBuilder();
@@ -1457,9 +1462,10 @@ public sealed partial class WorldEngine
                     Taxes = PublicRevenue.Assess(country, issuer, accounts, weights, currency)
                 };
             }
-            if (state.Countries[index].DeploymentMandate != null &&
-                state.PlayerStates?.Find(country.Id)?.Office is { } ministry)
-                plan = CabinetBudget(plan, state.Countries[index], ministry, month);
+            if (state.PlayerStates?.Find(country.Id)?.Office is { } ministry &&
+                (state.Countries[index].DeploymentMandate != null || ministry.EmergencyUntil > month))
+                plan = CabinetBudget(plan, state.Countries[index], ministry, month,
+                    state.Countries[index].DeploymentMandate != null);
             plans[index] = plan;
             var funding = country.Fiscal is null ? 1 : plan.CivilFunding;
             if (_scenario.GlobalCalibration && state.Countries[index].Institutions is { HasState: false } institutions)

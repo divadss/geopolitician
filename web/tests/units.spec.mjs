@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { frontFrame } from '../src/front-layout.ts'
+import { politicalRgb } from '../src/political-palette.ts'
 import startServer from './start-server.mjs'
 
 // A live atlas includes traffic, air raids and nearby armies in addition to
@@ -62,8 +64,19 @@ test('deployment API returns the selected day and sides, with no future or forei
   expect(rows).toHaveLength(1)
   const front = rows[0]
   const summary = battleMarkers.find(m => m.territory.id === region).battles.find(b => b.id === front.id).line
+  expect(summary).toMatchObject({ countryA: 'ETH', countryB: 'ERI' })
+  const { journeys } = await (await request.get(world + '?layers=16')).json()
+  const arrivals = journeys.filter(j => j.battleId === front.id)
+  expect(arrivals.length).toBeGreaterThan(0)
+  for (const j of arrivals) expect(j).toMatchObject({ purpose: 'Deployment', branch: 'Land', destination: { id: region } })
+  expect(journeys.some(j => j.purpose !== 'Deployment' && j.battleId)).toBe(false)
   expect(summary.control).toEqual({ nonSovereign: 'B', domestic: false, limited: false })
   expect(front.control).toEqual(summary.control)
+  expect(front.left.supplyRoute).toEqual(summary.routeA)
+  expect(front.right.supplyRoute).toEqual(summary.routeB)
+  const replayLine = frontFrame({ id: front.id, region: {}, openedOn: front.openedOn, through: date }, date, rows).marker.battles[0].line
+  expect(replayLine).toMatchObject({ countryA: summary.countryA, countryB: summary.countryB })
+  expect(replayLine.routeB).toEqual(summary.routeB)
   expect(summary.gaps).toHaveLength(front.sectors.length)
   for (const [i, sector] of front.sectors.entries()) {
     expect(summary.lanes[i] - summary.gaps[i] / 2).toBeCloseTo(sector.a, 5)
@@ -89,6 +102,7 @@ test('deployment API returns the selected day and sides, with no future or forei
   expect(previous.on).toBe('2000-01-31')
   expect(previous.id).toBe(front.id)
   expect(previous.control).toEqual(front.control)
+  expect(previous).toMatchObject({ countryA: summary.countryA, countryB: summary.countryB })
   const same = front.left.units.find(u => u.position.previous)
   expect(previous.left.units.find(u => u.formation === same.formation && u.country === same.country).position.point)
     .toEqual(same.position.previous)
@@ -230,6 +244,11 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   const [live] = await Promise.all([reportedControl(page, id, date), jump.selectOption(id)])
   const chosen = units.filter({ hasText: 'ETH' }).first()
   await expect(chosen).toBeVisible({ timeout: 30000 })
+  const header = await chosen.locator('.unit-code').evaluate(el => getComputedStyle(el).backgroundColor)
+  const ink = await page.locator('.journey-marker[data-country="ETH"]:not(.waiting) span').first()
+    .evaluate(el => getComputedStyle(el, '::after').backgroundColor)
+  expect(header).toBe(ink)
+  await expect(page.locator('.unit-counter[data-country="ERI"] .unit-code').first()).not.toHaveCSS('background-color', header)
   expect(calls.some(url => url.searchParams.get('date') === date && url.searchParams.get('regions')?.includes(region))).toBe(true)
   await expect(page.locator('.sector-spot').first()).toBeVisible()
   await expect(page.locator('.front-key .unit-list')).toBeVisible()
@@ -237,8 +256,12 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await expect(signs).toContainText('Country borders')
   await expect(signs).toContainText('Troop movement')
   await expect(signs).toContainText('Front line')
+  const countries = JSON.parse(readFileSync(new URL('../public/maps/countries.geojson', import.meta.url), 'utf8'))
+  const occupier = countries.features.find(f => f.properties.id === 'ERI').properties
+  const fill = 'rgb(' + politicalRgb(occupier.color).join(', ') + ')'
   const expectControl = async control => {
     await expect(signs.locator('.band.B b')).toHaveText(control.occupied)
+    await expect.poll(() => signs.locator('.band.B').evaluate(el => getComputedStyle(el, '::before').backgroundColor)).toBe(fill)
     await expect(signs.locator('.band.gap b')).toHaveText(control.gap)
   }
   await expectControl(live)
@@ -323,7 +346,8 @@ test('the atlas loads units at high zoom, drills down by keyboard and replays th
   await expect(history.locator('input[type=date]')).toHaveValue('2000-01-30')
   await expect(chosen).toBeVisible()
   await history.getByRole('button', { name: 'Exit front history' }).click()
-  await page.setViewportSize({ width: 390, height: 844 })
+  // Leave little enough room to require stacking even with dispersed reinforcements.
+  await page.setViewportSize({ width: 360, height: 560 })
   await page.locator('.map-layers > summary').click()
   await jump.selectOption(id)
   await expect(page.locator('.map-layer-options')).not.toBeVisible()

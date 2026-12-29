@@ -12,14 +12,14 @@ function contains({ type, coordinates }, x, y) {
 
 // Use the label's verified interior point for an island group or concave
 // territory whose simulation centroid is outside. Keep this language independent.
-export function territoryAnchors() {
+export function territoryAnchors(regions = read('regions.geojson')) {
   const { countries } = read('atlas.json')
   const anchors = {}
   for (const [entries, source, labels] of [
-    [countries, 'countries', 'country-labels'],
-    [countries.flatMap(c => c.regions), 'regions', 'region-labels'],
+    [countries, read('countries.geojson'), 'country-labels'],
+    [countries.flatMap(c => c.regions), regions, 'region-labels'],
   ]) {
-    const areas = features(source)
+    const areas = new Map(source.features.map(f => [f.properties.id, f.geometry]))
     const points = features(labels)
     for (const { id, longitude, latitude } of entries) {
       const area = areas.get(id)

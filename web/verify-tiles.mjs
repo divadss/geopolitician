@@ -6,9 +6,11 @@ import { fromGeojsonVt } from '@maplibre/vt-pbf'
 import assert from 'node:assert/strict'
 
 import { flagFiles, sprites } from './flags.mjs'
-import { exteriorEdges, ringContains } from '../scripts/atlas-topology.mjs'
+import { exteriorEdges, neighborsOf, ringContains } from '../scripts/atlas-topology.mjs'
+import { displayLab, nearbyCountries } from '../scripts/political-colors.mjs'
 import { openingRegionalTotals } from '../scripts/opening-regional-totals.mjs'
 import { overviewGeometry } from './overview-geometry.mjs'
+import { regionGeometry } from './region-geometry.mjs'
 import { territoryAnchors } from './territory-anchors.mjs'
 import { encodeTile } from './src/atlas-tile.ts'
 import { frontAxis, frontRegion, lakeIndex, onLand, polygons } from './src/map-overlays.ts'
@@ -34,13 +36,59 @@ for (const sprite of sprites) {
   for (const [file, svg] of flagFiles(sprite))
     assert.equal(readFileSync('dist/flags/' + sprite + '/' + file, 'utf8'), svg)
 }
-const fixtures = [[14.43,50.08],[14.25,50],[179,-17.5],[-179.99,-16.5],[16.65,58.4],
+const fixtures = [[13.69,49.68],[14.43,50.08],[14.25,50],[179,-17.5],[-179.99,-16.5],[16.65,58.4],
   [12,47],[138,36],[0,0],[0,51.5],[180-1e-8,66],[105,10],[-52,-3],[-122,47],[4.4,51.6]]
 const encode = (tile, name = 'atlas') => tile?.features.length
   ? Buffer.from(fromGeojsonVt({[name]:tile},{version:2,extent:8192})) : Buffer.alloc(0)
 let checked=0
-const land = ['countries','regions'].map(name => read('public/maps/'+name+'.geojson'))
-const anchors = territoryAnchors()
+const source = read('public/maps/regions.geojson')
+const land = [read('public/maps/countries.geojson'), regionGeometry(source)]
+function checkPoliticalColors(countries) {
+  const colors = new Map(countries.map(({ properties: { id, color } }) => [id, displayLab(color)]))
+  const borders = neighborsOf(countries)
+  const nearby = nearbyCountries(countries)
+  assert.ok(nearby.get('CHN').has('KOR'), 'Missing proximity across the Yellow Sea')
+  for (const [id, lab] of colors) for (const [other, second] of colors) {
+    if (id >= other) continue
+    const distance = Math.hypot(...lab.map((value, i) => value - second[i]))
+    const minimum = borders.get(id).has(other) ? 0.08 : nearby.get(id).has(other) ? 0.05 : 0.01
+    assert.ok(distance >= minimum, 'Similar political fills for ' + id + ' and ' + other)
+  }
+  console.log('Verified political fill contrast for ' + colors.size + ' countries.')
+}
+checkPoliticalColors(land[0].features)
+assert.deepEqual(land[1], read('dist/maps/regions.geojson'))
+const anchors = territoryAnchors(land[1])
+const rings = geometry => geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
+
+// Verify the display copy against the survey, independently of tile encoding.
+const markers = read('../data/inputs/czech-cadastres-2015.geojson').features.map(f => f.properties.referencePoint)
+const contains = (geometry, point) => polygons(geometry).some(([outer, ...holes]) =>
+  ringContains(outer, ...point) && !holes.some(ring => ringContains(ring, ...point)))
+for (const [i, feature] of land[1].features.entries()) {
+  const original = source.features[i]
+  const id = original.properties.id
+  assert.deepEqual(feature.properties, original.properties)
+  const lines = rings(feature.geometry)
+  assert.equal(lines.length, rings(original.geometry).length, id)
+  for (const ring of lines) {
+    assert.ok(ring.length >= 4, id)
+    assert.deepEqual(ring[0], ring.at(-1), id)
+    if (ring.length <= 16) continue
+    const short = ring.slice(1).map(([x, y], j) => {
+      const [u, v] = ring[j]
+      return 111 * Math.hypot((x - u) * Math.cos((y + v) * Math.PI / 360), y - v) < 1
+    })
+    let run = 0
+    for (const edge of short.concat(short.slice(0, 15))) {
+      run = edge ? run + 1 : 0
+      assert.ok(run < 16, 'Dense survey detail in ' + id)
+    }
+  }
+  if (feature === original) continue
+  for (const point of markers)
+    assert.equal(contains(feature.geometry, point), contains(original.geometry, point), 'Moved survey point in ' + id)
+}
 
 // The borders of all starting states must be reproducible from the same
 // arcs that will be redrawn after a transfer. In a single union only the
@@ -140,7 +188,6 @@ function checkFrontPositions(regions) {
 checkFrontPositions(land[1].features)
 
 const overview = overviewGeometry(land)
-const rings = geometry => geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat()
 function project([lon,lat]) {
   return [lon*512/360, Math.asinh(Math.tan(Math.max(-85.051129, Math.min(85.051129,lat))*Math.PI/180))*256/Math.PI]
 }

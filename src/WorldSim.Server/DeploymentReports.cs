@@ -94,6 +94,7 @@ internal sealed class DeploymentReports(WorldRunner runner)
         var b = battle.LocalParties?.SideB ?? dispute.SideB;
         return new(battle.Id, key.Day, battle.OpenedOn, status, line.Phase, line.Bearing, line.WidthKm, line.Intensity,
             DeployedSide.From(Name(a), line.Left), DeployedSide.From(opposition ?? Name(b), line.Right), line.Sectors,
-            FrontControl.From(world, index.Owners.GetValueOrDefault(battle.RegionId), dispute, battle, line));
+            FrontControl.From(world, index.Owners.GetValueOrDefault(battle.RegionId), dispute, battle, line),
+            a, opposition == null ? b : null);
     }
 }

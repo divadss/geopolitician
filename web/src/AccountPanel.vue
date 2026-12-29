@@ -115,6 +115,7 @@ onUnmounted(() => {
     <BackendPanel v-if="panel === 'performance' && session?.isAdministrator" :revision="revision" :scenarios="scenarios" @back="panel = null" @unauthorized="accessLost" />
     <AccountDirectory
       v-else-if="panel === 'directory' && session?.isAdministrator" :key="session.account?.id"
+      @credits-changed="id => { if (id === session?.account?.id) refreshSession() }"
       @back="panel = null" @unauthorized="accessLost"
     />
     <template v-else-if="session?.account">

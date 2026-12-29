@@ -1,5 +1,6 @@
 import { durationLabel } from '../format'
 import { t } from '../observer/locale'
+import { nationalAction } from './national'
 import { chapter, dated, place } from './catalog'
 import type { Cabinet, FiscalTerms, Motion, Response as Receipt } from './model'
 
@@ -15,6 +16,9 @@ const topics: Record<string, string> = {
   plan: 'New commitment', pledge: 'Review a commitment', programme: 'Government programme', election: 'Election', acknowledge: 'Return briefing',
 }
 const labels: Record<string, string> = {
+  retired: 'End of career', surrender: 'Unconditional surrender',
+  clearance: 'Awaiting cabinet approval',
+  territorial: 'Territorial defence', guard: 'Guard domestic positions', collective: 'Collective defence',
   executive: 'Executive', chamber: 'Parliament', upper: 'Upper chamber', military: 'Armed forces', committee: 'Party committee',
   family: 'Royal family', clerics: 'Religious council', electors: 'Electors', directory: 'Executive council', diplomacy: 'Negotiation',
   constitution: 'Constitution', cabinet: 'Cabinet', foreign: 'Foreign affairs', finance: 'Ministry of Finance', Finance: 'Ministry of Finance', interior: 'Ministry of the Interior',
@@ -69,7 +73,7 @@ const labels: Record<string, string> = {
   brokenPromise: 'Broken commitment', minority: 'Minority government', confidenceReview: 'Confidence review',
   constitutionalCrisis: 'Constitutional crisis', coalition: 'Coalition', career: 'New career', financial: 'Financial settlement',
 }
-export const topic = (key: string) => t(topics[key] ?? labels[key] ?? key)
+export const topic = (key: string) => nationalAction(key) || t(topics[key] ?? labels[key] ?? key)
 export const term = (key?: string | null) => key ? t(labels[key] ?? key) : '—'
 export const danger = (action: string) => ['war', 'reform', 'resign', 'inherit', 'career', 'plan'].includes(action)
 export const tally = (votes: number, required: number) =>
@@ -92,12 +96,14 @@ export function fiscalText(action: string, target: string | null, bill: FiscalTe
 export function orderStatus(cabinet: Cabinet, receipt: Receipt) {
   const office = cabinet.office
   const bill = office.agenda.find(m => m.id === receipt.id)
-  const waiting = (action: string, stage: string, on: string) => {
+  const heading = ({ action, target, region }: Pick<Motion, 'action' | 'target' | 'region'>) =>
+    action === 'war' && target ? [topic(action), place(target), region && place(region)].filter(Boolean).join(' · ') : topic(action)
+  const waiting = (title: string, stage: string, on: string) => {
     const label = stage === 'assent' ? 'Signature deadline' : stage === 'enacted' ? 'Effective on'
       : stage === 'reconsider' ? 'Next vote' : 'Decision due'
-    return [topic(action), term(stage), t(label) + ' ' + dated(on)].join(' · ')
+    return [title, term(stage), t(label) + ' ' + dated(on)].join(' · ')
   }
-  if (bill) return waiting(bill.action, bill.stage, bill.review)
+  if (bill) return waiting(heading(bill), bill.stage, bill.review)
   for (let i = office.minutes.length - 1; i >= 0; i--) {
     const entry = office.minutes[i]!
     if (entry.motionId !== receipt.id) continue
@@ -108,10 +114,10 @@ export function orderStatus(cabinet: Cabinet, receipt: Receipt) {
       t('Votes in favour') + ' ' + entry.votes + ' · ' + t('Votes required') + ' ' + entry.required :
       ''
     const reason = ['failed', 'rejected', 'cancelled'].includes(entry.result) ? term(entry.reason) : ''
-    return [topic(entry.action), term(entry.result), reason, detail, dated(entry.on)].filter(Boolean).join(' · ')
+    return [heading(entry), term(entry.result), reason, detail, dated(entry.on)].filter(Boolean).join(' · ')
   }
   if (!receipt.review) return [topic(receipt.action), term(receipt.result), dated(receipt.submitted)].join(' · ')
-  return cabinet.state.date < receipt.review ? waiting(receipt.action, receipt.result, receipt.review) : ''
+  return cabinet.state.date < receipt.review ? waiting(topic(receipt.action), receipt.result, receipt.review) : ''
 }
 export function subject(cabinet: Cabinet, target?: string | null) {
   if (!target) return ''

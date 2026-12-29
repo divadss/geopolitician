@@ -13,7 +13,7 @@ public static class PlayerProtection
     internal static HashSet<string>? Territories(Scenario scenario, WorldState world, bool includeReservations = true)
     {
         if (world.PlayerStates is not { } ledger) return null;
-        var countries = ledger.States.Where(p => p.Status == "Founded").Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var countries = ledger.States.Where(p => ledger.Protected(p.Id)).Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var regions = scenario.Countries.Where(c => countries.Contains(c.Id)).SelectMany(c => c.Regions)
             .Select(r => r.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var a in world.Security?.Administration ?? [])

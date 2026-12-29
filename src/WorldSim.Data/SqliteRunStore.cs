@@ -17,10 +17,13 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
     private readonly int? _retainedCheckpoints;
 
     private readonly SnapshotFormat? _format;
+    private readonly Func<DateOnly> _creditDay;
 
     public SqliteRunStore(string path, int? retainedCheckpoints = null, bool packLargeTables = true,
-        SnapshotFormat format = SnapshotFormat.Zstandard)
+        SnapshotFormat format = SnapshotFormat.Zstandard, Func<DateOnly>? creditDay = null)
     {
+        _creditDay = creditDay ?? (() => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(
+            DateTimeOffset.UtcNow, "Europe/Prague").DateTime));
         _format = packLargeTables ? format : null;
         ArgumentOutOfRangeException.ThrowIfLessThan(retainedCheckpoints ?? 1, 1, nameof(retainedCheckpoints));
         _retainedCheckpoints = retainedCheckpoints;
@@ -33,14 +36,14 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is < 0 or > 9)
+            if (schema is < 0 or > 10)
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 9) return;
+            if (schema == 10) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -118,7 +121,7 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
                 using var addOverview = Create(connection, "ALTER TABLE battle_days ADD COLUMN overview BLOB;", transaction);
                 addOverview.ExecuteNonQuery();
             }
-            using var upgraded = Create(connection, "PRAGMA user_version=9;", transaction);
+            using var upgraded = Create(connection, "PRAGMA user_version=10;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -503,7 +506,7 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
                 DELETE FROM battle_days WHERE branch = $branch;
                 """, branch, transaction);
             discard.ExecuteNonQuery();
-            AbandonPreparations(connection, transaction, branch);
+            ReleaseBranchCareers(connection, transaction, branch);
         }
 
         using var run = Create(connection, """
@@ -512,6 +515,8 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
             """, transaction);
         run.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
         if (stateToCommit.World.PlayerStates != null && CloseFoundings(connection, transaction, stateToCommit, events))
+            paid = true;
+        if (stateToCommit.World.PlayerStates != null && CloseCareers(connection, transaction, stateToCommit))
             paid = true;
         var current = data.Bytes;
         var currentDigest = data.Hash;

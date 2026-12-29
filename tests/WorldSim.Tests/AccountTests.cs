@@ -36,6 +36,39 @@ public sealed class AccountTests : IDisposable
     }
 
     [Fact]
+    public async Task AdminEditsAreAtomicAndSeparateFromDailyGrantsAndPayments()
+    {
+        Guid player;
+        using (var database = new SqliteRunStore(Database))
+        {
+            var store = new SqliteAccountStore(database);
+            var admin = store.SignIn("Google", "1", "Admin", FirstSignIn, FirstDay);
+            player = store.SignIn("Microsoft", "1", "Player", FirstSignIn, FirstDay);
+            Assert.Null(store.SetCredits(Guid.NewGuid(), admin, 100, 0, FirstSignIn).Account);
+            Assert.Throws<ArgumentOutOfRangeException>(() => store.SetCredits(player, admin, 100, -1, FirstSignIn));
+            Assert.Throws<ArgumentOutOfRangeException>(() => store.SetCredits(player, admin, 100, long.MaxValue, FirstSignIn));
+            var changes = await Task.WhenAll(
+                Task.Run(() => store.SetCredits(player, admin, 100, 250, FirstSignIn)),
+                Task.Run(() => store.SetCredits(player, admin, 100, 400, FirstSignIn)));
+            var saved = Assert.Single(changes, result => !result.Conflict).Account!;
+            Assert.Equal(saved, Assert.Single(changes, result => result.Conflict).Account);
+            Assert.Equal(saved, Assert.Single(store.List(0, 10, "Player")));
+            Assert.Equal(saved.Credits, store.Visit(player, FirstDay)!.Credits);
+            Assert.Equal(0, store.SetCredits(player, admin, saved.Credits, 0, FirstSignIn).Account!.Credits);
+            Assert.Equal(100, store.Visit(admin, FirstDay)!.Credits);
+        }
+
+        using var reopened = new SqliteRunStore(Database);
+        var accounts = new SqliteAccountStore(reopened);
+        var history = accounts.History(player)!;
+        Assert.Empty(history.Payments);
+        Assert.Equal(100, history.Account.TotalGranted);
+        Assert.Equal(-100, history.Account.TotalAdjusted);
+        Assert.Equal(0, accounts.Visit(player, FirstDay)!.Credits);
+        Assert.Equal(100, accounts.Visit(player, FirstDay.AddDays(1))!.Credits);
+    }
+
+    [Fact]
     public async Task ConcurrentSignInsAndVisitsCreateOneAccountAndOneGrantPerDay()
     {
         using var database = new SqliteRunStore(Database);

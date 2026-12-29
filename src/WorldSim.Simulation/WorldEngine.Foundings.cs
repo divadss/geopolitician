@@ -61,14 +61,25 @@ public sealed partial class WorldEngine
         for (var i = 0; i < count; i++)
         {
             var player = world.PlayerStates!.States[i];
-            if (player.Status != "Founded" || player.Office == null) continue;
+            if (player.Office == null) continue;
             active ??= For(world);
-            if (pactsChanged)
+            if (player.Transition is { Reviews: < 3, Incident: null })
+            {
+                world = active.ReviewTransition(world, player);
+                player = world.PlayerStates!.States[i];
+            }
+            if (pactsChanged && player.Status is "Founded" or "Cabinet")
             {
                 world = active.ReviewGuarantees(world, player);
                 player = world.PlayerStates!.States[i];
             }
-            if (player.Diplomacy != null && (changed || crossings))
+            if (player.Status == "Cabinet" && player.Diplomacy is { } relations &&
+                (changed || crossings || relations.Positions.IsEmpty || world.Date.Day == 2 && relations.Reviewed < world.Date))
+            {
+                world = active.ReviewRelations(world, player);
+                player = world.PlayerStates!.States[i];
+            }
+            if (player.Status == "Founded" && player.Diplomacy != null && (changed || crossings))
             {
                 if (changed && player.Effective < world.Date || changed &&
                     world.PlayerStates.States.Any(s => s.Id != player.Id && s.Status == "Founded" &&
@@ -78,8 +89,19 @@ public sealed partial class WorldEngine
                 player = world.PlayerStates!.States[i];
             }
             var office = player.Office!;
-            var monthly = world.Date.Day == 2 && office.LastReview < world.Date;
-            world = active.ReviewCareer(world, player);
+            var monthly = (!player.Retired || player.Seats is { Length: > 0 }) && world.Date.Day == 2 && office.LastReview < world.Date;
+            if (!player.Retired) world = active.ReviewCareer(world, player);
+            else if (player.HasExecutive && (monthly || office.NextReview <= world.Date || office.NextCommitment <= world.Date))
+            {
+                var reviewed = active.ReviewProgramme(world, player, office);
+                if (monthly) reviewed = reviewed with
+                {
+                    LastReview = world.Date,
+                    Interests = PlayerAuthority.Groups(world, player, world.Countries[active._countryIndex[player.Id]],
+                        office.Leader, office.Interests)
+                };
+                world = ReplaceState(world, player with { Office = reviewed });
+            }
             if (monthly || office.AuditDue <= world.Date || office.EmergencyUntil <= world.Date)
                 world = active.CabinetMeeting(world, world.PlayerStates!.States[i], monthly);
             foreach (var motion in world.PlayerStates!.States[i].Office!.Agenda)
@@ -90,28 +112,16 @@ public sealed partial class WorldEngine
                 active = For(world);
                 break;
             }
-            if (world.PlayerStates!.States[i].Office?.Agreement != null)
+            if ((!player.Retired || player.HasExecutive) && world.PlayerStates!.States[i].Office?.Agreement != null)
                 world = active.ReviewCoalition(world, world.PlayerStates.States[i]);
-            var position = world.PlayerStates!.States[i].Office!;
-            var mandate = position.Leader.Status is "office" or "leave" ? position.Policy.Defence : null;
-            var index = active._countryIndex[player.Id];
-            var country = world.Countries[index];
-            var priority = mandate != null ? Enum.Parse<BudgetChapter>(position.Policy.Priority) : (BudgetChapter?)null;
-            var staff = mandate != null ? position.IntelligenceStaff : (int?)null;
-            if (country.DeploymentMandate != mandate || country.CabinetPriority != priority || country.IntelligencePosts != staff)
-                world = world with
-                {
-                    Countries = world.Countries.SetItem(index,
-                        country with { DeploymentMandate = mandate, CabinetPriority = priority, IntelligencePosts = staff })
-                };
         }
         // A vote near the end of the loop can start a war with a government
         // already reviewed today. Refresh both sides before publishing the day.
         if (ChangedBelligerents(security, world.Security!) is { } changedWars)
             foreach (var player in world.PlayerStates!.States)
-                if (player.Status == "Founded" && player.Diplomacy != null && changedWars.Contains(player.Id))
+                if (player.Status is "Founded" or "Cabinet" && player.Diplomacy != null && changedWars.Contains(player.Id))
                     world = (active ??= For(world)).ReviewRelations(world, player);
-        return world.PlayerStates?.Proposals == null ? world : (active ?? For(world)).ExpireTalks(world);
+        return ReviewSeats(world.PlayerStates?.Proposals == null ? world : (active ?? For(world)).ExpireTalks(world));
     }
 
     private static WorldState RecordState(WorldState world, PlayerState before, PlayerState after, WorldEvent notice) =>

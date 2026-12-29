@@ -1751,6 +1751,7 @@ export interface FrontControl {
   nonSovereign?: 'A' | 'B' | null; domestic: boolean; limited: boolean
 }
 export interface ContactView {
+  countryA?: string; countryB?: string | null
   phase: string; bearing: number; widthKm: number; lanes: number[]
   control?: FrontControl; gaps?: number[]
   on: string; hours: number[]; hasPositions: boolean
@@ -1772,12 +1773,14 @@ export interface DeployedUnit {
 }
 export interface DeployedSide {
   name: string; delivery: number; ammunition: number; fuel: number; cutOffDays: number; units: DeployedUnit[]
+  supplyRoute?: string[]
 }
 export interface ContactSector {
   a: number; b: number; worksA: number; worksB: number; pocketA?: number; pocketB?: number; momentum?: number
   engagedA?: number; engagedB?: number; hours?: number; intensity?: number
 }
 export interface FrontDeployment {
+  countryA?: string; countryB?: string | null
   id: string; on: string; openedOn: string; status: string; phase: string; bearing: number; widthKm: number; intensity: number
   left: DeployedSide; right: DeployedSide; sectors: ContactSector[]; control?: FrontControl
 }
@@ -1810,6 +1813,7 @@ export interface MovementCosts {
   repatriation: number; transport: number; allowances: number; lodging: number; civil: number; transit: number; total: number
 }
 export interface Journey {
+  battleId?: string | null
   id: string; countryId: string; country: string; formationId: string; branch: string; personnel: number
   purpose: 'Deployment' | 'Return' | 'Cruise' | 'Transfer'; path: RouteEndpoint[]; destination: RouteEndpoint
   legIndex: number; legProgress: number; distanceKm: number; mode: string | null; waiting: string | null
@@ -2220,6 +2224,7 @@ export interface RegionalAgreement {
   }[]
 }
 export interface SecurityProfile {
+  directOrders: { army: boolean; peace: boolean; trade: boolean }
   agreements?: RegionalAgreement[] | null
   office?: ForeignOffice | null
   intelligence?: IntelligenceService | null
@@ -2485,6 +2490,8 @@ export interface AccountSession {
 
 export interface AccountSummary extends PlayerAccount {
   totalGranted: number
+  totalAdjusted: number
+  reserved: number
   totalSpent: number
   purchaseCount: number
 }
@@ -2562,6 +2569,15 @@ export async function listAccounts(offset: number, search = '', signal?: AbortSi
 export async function accountHistory(id: string, before: number | null, signal?: AbortSignal): Promise<AccountHistory> {
   const path = '/admin/accounts/' + encodeURIComponent(id) + '/spending'
   return (await fetchApi(before == null ? path : path + '?before=' + before, { signal })).json() as Promise<AccountHistory>
+}
+
+export async function setAccountCredits(account: AccountSummary, credits: number): Promise<AccountSummary> {
+  const response = await fetchApi('/admin/accounts/' + encodeURIComponent(account.id) + '/credits', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expectedCredits: account.credits, credits }),
+  })
+  return response.json()
 }
 
 export async function signOut(): Promise<void> {

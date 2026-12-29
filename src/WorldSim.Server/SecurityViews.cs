@@ -80,10 +80,13 @@ internal static class SecurityViews
                 var points = new RouteEndpoint[route.Length];
                 for (var i = 0; i < points.Length; i++) points[i] = Point(route[i], navy);
                 var destination = route[^1] == move.DestinationRegionId ? points[^1] : Point(move.DestinationRegionId, navy);
+                // A staging base or embarkation port is not the assigned battlefield.
+                var battleId = move.Purpose == MarchPurpose.Deployment && group.Branch == MilitaryBranch.Land &&
+                    group.Mission is { } mission && mission.RegionId == destination.Id ? mission.BattleId : null;
                 result.Add(new(move.OrderId, country.Id, country.Name, group.Id, group.Branch, group.Personnel, move.Purpose,
                     points, destination, leg, move.LegProgress, move.DistanceKm,
                     move.Mode, move.Waiting, move.WaitingDays, world.Date.DayNumber - (move.StartedOn ?? world.Date).DayNumber,
-                    move.Reroutes, group.Fatigue, move.Costs ?? new(), country.CurrencyId, rate, move.Transit ?? []));
+                    move.Reroutes, group.Fatigue, move.Costs ?? new(), country.CurrencyId, rate, move.Transit ?? [], battleId));
             }
         }
         return result;
@@ -193,8 +196,10 @@ internal static class SecurityViews
         return result;
     }
 
-    public static IResult Army(string id, string countryId, string regionId, DateOnly? date, Worlds worlds)
+    public static IResult Army(string id, string countryId, string regionId, DateOnly? date, Worlds worlds,
+        HttpContext http, Accounts accounts)
     {
+        http.Response.Headers.CacheControl = "private, no-store";
         var runner = worlds.Find(id);
         var run = View(runner, date);
         if (runner is null || run?.World.Security is not { } security) return Results.NotFound();
@@ -257,7 +262,7 @@ internal static class SecurityViews
             NationalPersonnel = force.ActivePersonnel,
             Units = units,
             Commandable = date is null && scenario.Security?.FormationNetwork is not null &&
-                run.Paused &&
+                run.Paused && runner.DirectOrders(run, accounts.Administrator(http.User), countryId).Army &&
                 force.Governance?.CanAuthorize != false && government.Institutions?.HasState != false,
             Formations = roster,
             CarrierAirGroups = CarrierGroups(composition, LocationName, regionId),
@@ -336,7 +341,8 @@ internal static class SecurityViews
         return entries.Sum(item => item.Count!.Value);
     }
 
-    public static IResult Profile(string id, string territory, DateOnly? date, Worlds worlds, string? view = null, string? before = null)
+    public static IResult Profile(string id, string territory, DateOnly? date, Worlds worlds, HttpContext http,
+        Accounts accounts, string? view = null, string? before = null)
     {
         var runner = worlds.Find(id);
         var run = View(runner, date);
@@ -547,11 +553,14 @@ internal static class SecurityViews
         }
         var transportActions = (security.Transport?.Actions ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var terminals = ScenarioIndex.For(runner.Scenario).Terminals;
-        var canNegotiate = date is null;
+        http.Response.Headers.CacheControl = "private, no-store";
+        var directOrders = date is null ? runner.DirectOrders(run, accounts.Administrator(http.User), country.Id) : default;
+        var canNegotiate = directOrders.Peace;
         return Results.Ok(new
         {
             run.World.Date,
             run.World.Revision,
+            DirectOrders = directOrders,
             CountryId = country.Id,
             country.CurrencyId,
             currency.UnitsPerDollar,
@@ -854,7 +863,7 @@ internal static class SecurityViews
                     .FirstOrDefault(body => body.Id == item.BodyId)?.Name ??
                         runner.Scenario.History?.Organizations.FirstOrDefault(body => body.Id == item.BodyId)?.Name ?? item.BodyId
                 }),
-            Trade = TradeCases(scenario, run.World, security, country.Id, names, date is null),
+            Trade = TradeCases(scenario, run.World, security, country.Id, names, directOrders.Trade),
             Agreements = national && view == "diplomacy" ? RegionalAgreementViews.For(scenario, run.World, country.Id) : null,
             Network = national ? ConflictViews.Network(run.World, country.Id, canNegotiate, regionNames) : null,
             Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, regionNames, canNegotiate) : [],

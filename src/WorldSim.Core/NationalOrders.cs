@@ -1,0 +1,10 @@
+namespace WorldSim.Core;
+
+// Discretionary instructions lapse with the government that issued them.
+// Staff still determine feasibility, preparation, assignments and delivery.
+public sealed record DefenceOrders(int Term, int? ReservePercent = null, string? Service = null,
+    string? Doctrine = null, string? Front = null, int? Alert = null, int? Recruitment = null);
+
+public sealed record DomesticOrders(int Term, string? Strategy = null, int? Entry = null,
+    int? Exit = null, int? Residence = null, int? Rationing = null, int? Censorship = null,
+    string? Emergency = null, int? Conversion = null, int? Messaging = null);

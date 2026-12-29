@@ -25,6 +25,13 @@ internal static class EmergencyProtocol
             return old is { Ended: null } ? old with { Ended = date, Outcome = EmergencyOutcome.Superseded } : old;
         var life = c.Politics;
         var threat = Threat(input, g, life.Power);
+        var instruction = c.Directives?.Term == c.GovernmentTerm ? c.Directives?.Emergency : null;
+        if (instruction == "noEmergency")
+        {
+            if (old is { Ended: null }) return old with { Ended = date, Outcome = EmergencyOutcome.Lifted };
+            if (old == null) return null;
+            if (threat != null && old.Cause != threat) return null;
+        }
         if (old?.Ended is { } ended)
         {
             // A failed renewal cannot be evaded by filing the same declaration
@@ -60,7 +67,7 @@ internal static class EmergencyProtocol
             };
         var abuse = life.Direction is { Veto: false } d ? .68 * d.Pressure + .32 * d.Capture : 0;
         var checks = c.Institutions!.Practice.Axes.ExecutiveChecks;
-        if (old.Outcome != EmergencyOutcome.Overridden && checks < 48 && g.SecurityLoyalty > 38 &&
+        if (instruction != "lawful" && old.Outcome != EmergencyOutcome.Overridden && checks < 48 && g.SecurityLoyalty > 38 &&
             c.Assembly?.Caretaker != true && Math.Max(abuse, (life.Power.MediaControl - 65) / 75) *
                 (1 - checks / 55) > chance)
             return old with

@@ -7,6 +7,8 @@ public sealed partial class WorldEngine
 {
     private WorldState ImplementMotion(WorldState world, PlayerState player, OfficialMotion motion, Division division)
     {
+        if (NationalDecisions.IsAction(motion.Action))
+            return ExecuteNationalDecision(world, player, motion, division);
         var index = _countryIndex[player.Id];
         var country = world.Countries[index];
         var cabinet = player.Office!;
@@ -95,6 +97,7 @@ public sealed partial class WorldEngine
                 var minister = life!.Ministers.First(m => m.Office == target);
                 var partner = life.Parties.First(p => p.Id == choice);
                 var post = CoalitionPolitics.Appoint(minister, partner, life.Power.Corruption);
+                player = player with { Seats = player.Seats?.RemoveAll(s => s.Role == target) };
                 if (life.MinistryParty(minister) is { } previous && country.Assembly?.Cabinet?.Contains(previous.Id) == true &&
                     previous.Id != partner.Id && cabinet.Coalition == previous.Id)
                     cabinet = cabinet with { Coalition = null, Leader = leader with { Capital = Math.Max(0, leader.Capital - 5) } };
@@ -152,7 +155,8 @@ public sealed partial class WorldEngine
             case "treaty":
                 return NegotiateStatus(world, player, motion, division);
             case "war":
-                var consent = DeploymentAuthorization.Decide(country, country.Institutions?.Government?.Charter,
+                var consent = DeploymentAuthorization.Decide(country, country.Institutions?.Government?.Charter ??
+                    (country.Institutions?.Government?.NewConstitution == true ? null : _scenario.Countries[index].Charter),
                     date, DeploymentMission.Expedition, executiveOrder: true);
                 if (consent?.Permitted == false) return Denied("deployment");
                 world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády", RequestedAim(motion));

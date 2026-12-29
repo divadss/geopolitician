@@ -30,3 +30,24 @@ export class ScreenIndex<T extends { x: number; y: number }> {
     return false
   }
 }
+
+// Keep the first marker as the anchor and preserve input priority even
+// when two overlapping groups fall on opposite sides of a cell boundary.
+export function groupMarkers<T>(items: T[], project: (item: T) => { x: number; y: number }, separation: number) {
+  const groups: T[][] = []
+  const centers = new ScreenIndex<{ x: number; y: number; index: number }>()
+  for (const item of items) {
+    const { x, y } = project(item)
+    let first = groups.length
+    centers.some(x, y, separation, separation, p => {
+      if (Math.abs(x - p.x) < separation && Math.abs(y - p.y) < separation) first = Math.min(first, p.index)
+      return first === 0
+    })
+    if (first === groups.length) {
+      centers.add({ x, y, index: first })
+      groups.push([])
+    }
+    groups[first]!.push(item)
+  }
+  return groups
+}

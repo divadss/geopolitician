@@ -76,6 +76,8 @@ const emit = defineEmits<{ applied: []; follow: [item: Journey]; battle: [id: st
   reviewFront: [id: string, openedOn: string, date: string, regionId: string, closedOn?: string | null];
   army: [countryId: string, regionId: string, regionName: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
+const canNegotiate = computed(() => props.canControl && !props.archiveDate && profile.value?.directOrders?.peace === true)
+const canTrade = computed(() => props.canControl && !props.archiveDate && profile.value?.directOrders?.trade === true)
 const canLocateLoss = computed(() => props.strategic?.losses.some(loss => loss.countryId === profile.value?.countryId))
 const fieldInventory = computed(() => {
   const defense = profile.value?.defense
@@ -274,7 +276,7 @@ function path(section: string, parameters: Record<string, string> = {}) {
   return '/' + encodeURIComponent(props.worldId) + section + (query.size ? '?' + query.toString() : '')
 }
 
-watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentDate, props.mode, props.battleId, props.revision],
+watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentDate, props.mode, props.battleId, props.revision, props.canControl],
   async (keys, previous, onCleanup) => {
     const controller = new AbortController()
     onCleanup(() => controller.abort())
@@ -297,7 +299,8 @@ watch(() => [props.worldId, props.territoryId, props.archiveDate, props.currentD
     const options = { signal: controller.signal }
     try {
       if (props.mode !== 'battle') {
-        profile.value = await request<SecurityProfile>(path('/security', { territory: props.territoryId, view: props.mode }), options)
+        const result = await request<SecurityProfile>(path('/security', { territory: props.territoryId, view: props.mode }), options)
+        if (!controller.signal.aborted) profile.value = result
         return
       }
       const base = '/battles/' + encodeURIComponent(props.battleId)
@@ -322,7 +325,7 @@ function openOffer(regionId: string, battleId: string) {
 
 async function submitPeace(kind: 'peace-propose' | 'peace-accept' | 'peace-decline', regionId: string, offerId?: string) {
   const snapshot = profile.value
-  if (!props.canControl || !snapshot || props.archiveDate || !props.paused || sendingPeace.value) return
+  if (!canNegotiate.value || !snapshot || snapshot.revision !== props.revision || !props.paused || sendingPeace.value) return
   const term = territorialTerms.value[regionId]
   if (kind === 'peace-propose' && !term) return
   sendingPeace.value = true
@@ -1113,7 +1116,7 @@ async function loadDay(date: string, continuous = false) {
       <LinkedConflicts
         v-if="national && profile.network" :key="'network-' + profile.countryId"
         :network="profile.network" :country-id="profile.countryId" :world-id="worldId" :location="location"
-        :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
+        :revision="profile.revision" :editable="canNegotiate && paused && profile.revision === revision"
         @updated="emit('updated')" @inspect="inspectBattle"
       />
       <section v-if="national && coalitionWars.length" aria-label="War coalitions">
@@ -1238,7 +1241,7 @@ async function loadDay(date: string, continuous = false) {
       <CeasefirePanel
         v-if="profile.ceasefires.length" :key="'ceasefire-' + profile.countryId"
         :cases="profile.ceasefires" :country-id="profile.countryId" :world-id="worldId"
-        :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
+        :revision="profile.revision" :editable="canNegotiate && paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
       />
       <component
@@ -1308,7 +1311,7 @@ async function loadDay(date: string, continuous = false) {
               <span v-if="item.cessionOn"> Transfer by agreement on {{ item.cessionOn }}.</span>
               <span v-else-if="item.withdrawalOn"> <span>Agreed withdrawal deadline</span> {{ item.withdrawalOn }}</span>
             </dd>
-            <dd v-if="canControl && item.negotiable && !openOffer(item.regionId, item.battleId)">
+            <dd v-if="canNegotiate && item.negotiable && !openOffer(item.regionId, item.battleId)">
               <fieldset class="formation-orders" :disabled="!paused || sendingPeace || profile.revision !== revision">
                 <legend>Territorial proposal</legend>
                 <label>
@@ -1347,7 +1350,7 @@ async function loadDay(date: string, continuous = false) {
           <p v-if="item.offer.respondedOn">Response on {{ item.offer.respondedOn }}.</p>
           <p v-if="item.offer.settledOn">Peace agreement on {{ item.offer.settledOn }}.</p>
           <template
-            v-if="canControl && item.offer.canRespond && profile.occupations.some(occupation =>
+            v-if="canNegotiate && item.offer.canRespond && profile.occupations.some(occupation =>
               occupation.battleId === item.offer.battleId && occupation.negotiable)"
           >
             <fieldset
@@ -1430,7 +1433,7 @@ async function loadDay(date: string, continuous = false) {
       <TradePanel
         v-if="national && profile.trade && (profile.trade.forums.length || profile.trade.cases.length || profile.trade.archive.length)"
         :key="profile.countryId" :docket="profile.trade" :country-id="profile.countryId" :world-id="worldId"
-        :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
+        :revision="profile.revision" :editable="canTrade && paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
       />
       <section v-if="profile.transportRestrictions.length" aria-label="Conflict transport restrictions">

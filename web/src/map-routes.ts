@@ -45,7 +45,7 @@ export class RouteSource {
 
   // Only the current leg depends on the interpolated position. A finished
   // or future leg retains its endpoints, id and cached MapLibre geometry.
-  journey(id: string, path: Position[], leg: number, position: Position, style: Properties) {
+  journey(id: string, path: Position[], leg: number, position: Position, style: Properties, destination?: Position) {
     // A movement update keeps its path until a reroute. Reuse feature ids
     // and unchanged entries even when one formation moves on a long route.
     let cached = this.paths.get(path)
@@ -66,10 +66,11 @@ export class RouteSource {
       this.insert(saved.key, saved.entry)
     }
     for (let i = 0; i + 1 < path.length; i++) {
-      if (i !== leg) segment(i, path[i]!, path[i + 1]!, i < leg)
+      const end = destination && i === path.length - 2 ? destination : path[i + 1]!
+      if (i !== leg) segment(i, path[i]!, end, i < leg)
       else {
         segment(i, path[i]!, position, true)
-        segment(i, position, path[i + 1]!, false)
+        segment(i, position, end, false)
       }
     }
   }

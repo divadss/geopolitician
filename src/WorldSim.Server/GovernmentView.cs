@@ -5,6 +5,36 @@ namespace WorldSim.Server;
 
 internal static class GovernmentView
 {
+    internal static object? Defence(WorldState world, Scenario scenario, string id, bool executive)
+    {
+        var state = world.Security!;
+        if (state.Defense.FirstOrDefault(f => f.CountryId == id) is not { ActivePersonnel: > 0 } force) return null;
+        var country = scenario.At(world).Countries.First(c => c.Id == id);
+        var currency = world.Currencies.Single(c => c.Id == country.CurrencyId);
+        var control = ArmyFormations.Controllers(state);
+        var nuclear = executive ? state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine : null;
+        return new
+        {
+            force.ActivePersonnel, force.MobilizedPersonnel, force.Reserves, force.LastCallups, force.LastReleases,
+            force.ServiceSystem, force.Orders, force.Command?.Doctrine,
+            Nuclear = nuclear == null ? null : new { nuclear.Available, nuclear.Pledged, Alert = force.Sustainment?.Alert ?? 0 },
+            Currency = country.CurrencyId, Budget = EquipmentMarket.AvailableBudget(force),
+            Offers = EquipmentMarket.Offers.Select(e => new
+            {
+                e.Type, Branch = e.Branch.ToString(), e.CrewPerUnit, Price = e.BasePriceUsdMillions * currency.UnitsPerDollar
+            }),
+            Sites = force.Composition == null ? null : country.Regions.Where(r => control.GetValueOrDefault(r.Id, id) == id)
+                .Select(r => new
+                {
+                    Region = r.Id,
+                    Branches = Enum.GetValues<MilitaryBranch>().Where(b => EquipmentMarket.CanStation(force.Composition, b, r.Id)).Select(b => b.ToString()),
+                    Infantry = EquipmentMarket.AvailableCrew(force, CrewSource.Infantry, r.Id),
+                    Unallocated = EquipmentMarket.AvailableCrew(force, CrewSource.Unallocated, r.Id)
+                }),
+            Purchases = (force.EquipmentPurchases ?? []).TakeLast(6).Select(p => new { p.Type, p.Quantity, p.RegionId, p.Status })
+        };
+    }
+
     internal static object Public(WorldState world, PlayerState player)
     {
         var title = world.Constitution?.Order?.Status(player.Id);
@@ -56,7 +86,7 @@ internal static class GovernmentView
         var office = player.Office!;
         var leader = office.Leader;
         var date = world.Date;
-        var powers = PlayerAuthority.Powers(world, player, c);
+        var powers = PlayerAuthority.Powers(world, player, c, map.At(world));
         var regime = c.Institutions?.Government;
         var service = player.InOffice && office.IntelligenceStaff > 0 && office.IntelligenceSince <= date &&
             c.GovernmentTerm == leader.GovernmentTerm && regime is { Suspended: false } or { Military: true } ?
@@ -76,6 +106,14 @@ internal static class GovernmentView
         return new
         {
             State = Public(world, player),
+            Defence = player.HasExecutive ? Defence(world, map, player.Id, true) : null,
+            FlagId = player.Status == "Cabinet" ? map.At(world).Countries.First(x => x.Id == player.Id).Flag : null,
+            Currency = map.At(world).Countries.First(x => x.Id == player.Id).CurrencyId,
+            Transition = player.Transition == null ? null : new
+            {
+                player.Transition.Route, player.Transition.From, player.Transition.To, player.Transition.On,
+                player.Transition.Incident, player.Transition.IncidentOn
+            },
             Today = today,
             Frontier = frontier,
             Balance = player.InOffice ? ProgrammeBalance.Read(map, world, c, frontier) : null,
@@ -83,9 +121,9 @@ internal static class GovernmentView
                 .Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => ScenarioIndex.For(map).Owners.GetValueOrDefault(id)),
             Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&
                 leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
-            Counterparts = world.PlayerStates?.States.Where(p => p.Status == "Founded" && p.Id != c.Id).Select(p => p.Id),
+            Counterparts = world.PlayerStates?.States.Where(p => p.HasExecutive && p.Id != c.Id).Select(p => p.Id),
             Age = leader.Age(date),
-            Office = player.InOffice ? office : office with
+            Office = player.InOffice ? office.Checkpoint == null ? office with { Checkpoint = today } : office : office with
             {
                 Interests = [],
                 Agenda = [.. office.Agenda.Where(a => a.Mandate == leader.Mandate || a.Stage == "enacted")],

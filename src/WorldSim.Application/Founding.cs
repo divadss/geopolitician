@@ -5,8 +5,15 @@ using WorldSim.Simulation;
 
 namespace WorldSim.Application;
 
+public sealed record CareerLink(Guid Branch, string Scenario, string Country, string Role, string Seat,
+    DateOnly? AvailableOn, bool Ready, string? Reason);
+public sealed record CareerExit(Guid Branch, string Country, string Seat);
+
 public interface IFoundingStore : IInterventionStore
 {
+    CareerLink? Career(Guid account);
+    SeatReceipt? Appointment(Guid account, Guid request);
+    void Purchase(Guid account, DateTimeOffset now, RunState updated, SeatReceipt receipt, string name);
     FoundingReceipt? Founding(Guid account, Guid? request = null);
     ImmutableArray<(string NameKey, string Symbol)> HeldIdentities(Guid branch);
     void Report(Guid account, DateTimeOffset submitted, IdentityReport request);
@@ -51,9 +58,9 @@ public sealed partial class WorldRunner
             throw new InvalidOperationException("Neplatná žádost kanceláře.");
         lock (_gate)
         {
-            if (_current.BranchId != order.Branch ||
-                store.Founding(account) is not { Status: "Founded" } link ||
-                link.StateId != order.StateId || link.Order.Branch != order.Branch || link.World != Scenario.Id)
+            if (_current.BranchId != order.Branch || store.Career(account) is not { AvailableOn: null } link ||
+                link.Country != order.StateId || link.Branch != order.Branch || link.Scenario != Scenario.Id ||
+                (order.Seat?.ToString("D") ?? order.StateId) != link.Seat)
                 throw new InvalidOperationException("Tento účet není spojen s daným státem v živé hře.");
             if (store.Order(account, order) is { } known) return known;
             var (world, receipt) = _engine.Govern(_current.World, order);
@@ -65,13 +72,23 @@ public sealed partial class WorldRunner
         }
     }
 
-    public (RunState Run, FoundingReceipt? Claim, OfficeCheckpoint? Today) Government(Guid account)
+    public (RunState Run, FoundingReceipt? Claim, OfficeCheckpoint? Today) Government(Guid account) =>
+        Government(account, out _);
+
+    public (RunState Run, FoundingReceipt? Claim, OfficeCheckpoint? Today) Government(Guid account, out CareerLink? career)
     {
         if (account == Guid.Empty || _store is not IFoundingStore store)
             throw new InvalidOperationException("Kancelář vyžaduje přihlášení.");
         lock (_gate)
         {
+            career = store.Career(account);
+            if (career is { AvailableOn: null, Role: GovernmentMarket.Executive, Seat: var seat } && career.Branch == _current.BranchId &&
+                _current.World.PlayerStates?.Find(career.Country) is { Office: not null } elected &&
+                elected.Seats?.Any(s => s.Role == GovernmentMarket.Executive && s.Id.ToString("D") == seat) == true)
+                return (_current, null, _engine.Standing(_current.World, elected.Id));
             var claim = store.Founding(account);
+            if (career is not { Role: "founder", AvailableOn: null } && claim?.Status != "Cancelled")
+                return (_current, null, null);
             if (claim == null || claim.Status != "Founded" || claim.Order.Branch != _current.BranchId ||
                 claim.World != Scenario.Id || _current.World.PlayerStates?.Find(claim.StateId)?.Office == null)
                 return (_current, claim, null);
@@ -99,8 +116,7 @@ public sealed partial class WorldRunner
             var policy = store.Rules(Scenario.Id);
             if (!policy.Enabled || policy.Version != order.Version)
                 throw new InvalidOperationException("Kreditní zásahy jsou vypnuté nebo se změnil ceník.");
-            if (store.Founding(account) is { Status: not "Cancelled" })
-                throw new InvalidOperationException("Tento účet už využil možnost založit vlastní stát.");
+            CheckFree(store, account);
             var market = FoundingMarketFor(_current, order.Draft.Region, places);
             var id = "PS-" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
             var world = market.Reserve(order, id, aliases);
@@ -113,6 +129,55 @@ public sealed partial class WorldRunner
             _speedSampleRevision++;
             _current = next;
             return receipt;
+        }
+    }
+
+    private static void CheckFree(IFoundingStore store, Guid account)
+    {
+        if (store.Career(account) is { Ready: false } career)
+            throw new InvalidOperationException(career.AvailableOn is { } day
+                ? $"Další kariéru lze zahájit od {day:d. M. yyyy} podle pražského času."
+                : "Tento účet už má aktivní postavu nebo připravuje vznik státu.");
+    }
+
+    public SeatReceipt Appoint(Guid account, SeatOrder order)
+    {
+        if (account == Guid.Empty || order == null || order.Id == Guid.Empty || string.IsNullOrEmpty(order.Country) ||
+            _store is not IFoundingStore store || Scenario.StatePriceReference == null)
+            throw new InvalidOperationException("Neplatná žádost o funkci.");
+        lock (_gate)
+        {
+            if (store.Appointment(account, order.Id) is { } known)
+                return known.Order == order ? known : throw new InvalidOperationException("Identifikátor už byl použit.");
+            if (order.Branch != _current.BranchId || _current.Paused)
+                throw new InvalidOperationException("Do funkce lze vstoupit jen v běžícím živém světě.");
+            CheckFree(store, account);
+            var offer = GovernmentMarket.Offers(Scenario, _current.World, StateTariff, order.Country).SingleOrDefault();
+            if (offer == null || !NationalTransition.Matches(offer, order))
+                throw new InvalidOperationException("Funkce není volná nebo se nabídka změnila.");
+            var receipt = new SeatReceipt(order, Guid.NewGuid(), _current.World.Date);
+            var next = _current with { World = _engine.Appoint(_current.World, receipt) };
+            store.Purchase(account, _clock.GetUtcNow(), next, receipt, offer.Name);
+            _speedSampleRevision++;
+            _current = next;
+            return receipt;
+        }
+    }
+
+    public void Retire(Guid account, CareerExit exit)
+    {
+        lock (_gate)
+        {
+            if (exit == null || _store is not IFoundingStore store ||
+                store.Career(account) is not { AvailableOn: null } current || current.Branch != _current.BranchId ||
+                current.Branch != exit.Branch || current.Country != exit.Country || current.Seat != exit.Seat)
+                throw new InvalidOperationException("Tato kariéra už není aktivní.");
+            var world = WorldEngine.Retire(_current.World, current.Country,
+                current.Role == "founder" ? null : Guid.Parse(current.Seat));
+            var next = _current with { World = world };
+            _store.Commit(next, [], []);
+            _speedSampleRevision++;
+            _current = next;
         }
     }
 }

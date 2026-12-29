@@ -219,7 +219,7 @@ internal sealed record PastContact(double WidthKm, double[] Lanes);
 internal sealed record ContactView(string Phase, double Bearing, double WidthKm, double[] Lanes,
     int Intensity, int SupplyA, int SupplyB, double? Week, double? Month, PastContact? WeekLine, PastContact? MonthLine,
     string[]? RouteA, string[]? RouteB, int Exposure, DateOnly On, int[] Hours, bool HasPositions,
-    FrontControl Control, double[] Gaps)
+    FrontControl Control, double[] Gaps, string CountryA, string? CountryB)
 {
     internal static ContactView? From(BattleState battle, DisputeState dispute, WorldState world, string? openingOwner)
     {
@@ -256,7 +256,9 @@ internal sealed record ContactView(string Phase, double Bearing, double WidthKm,
             (int)Math.Round(f.Right.Delivery * 100), Gain(7), Gain(30), Position(7), Position(30),
             f.Left.SupplyRoute, f.Right.SupplyRoute, (int)Math.Round(f.CiviliansAtRisk * 100),
             f.On, hours, Located(f.Left) || Located(f.Right),
-            FrontControl.From(world, openingOwner, dispute, battle, f), gaps);
+            FrontControl.From(world, openingOwner, dispute, battle, f), gaps,
+            battle.LocalParties?.SideA ?? dispute.SideA,
+            battle.LocalParties?.SideB ?? (dispute.DomesticOpposition == null ? dispute.SideB : null));
     }
 }
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
@@ -266,7 +268,8 @@ internal sealed record MilitaryMarkerView(string CountryId, string Country, stri
 internal sealed record JourneyView(string Id, string CountryId, string Country, string FormationId, MilitaryBranch Branch,
     int Personnel, MarchPurpose Purpose, IReadOnlyList<RouteEndpoint> Path, RouteEndpoint Destination, int LegIndex,
     double LegProgress, double DistanceKm, string? Mode, string? Waiting, int WaitingDays, int ElapsedDays, int Reroutes,
-    double Fatigue, MovementCosts Costs, string CurrencyId, double UnitsPerDollar, IReadOnlyList<TransitPermit> Transit);
+    double Fatigue, MovementCosts Costs, string CurrencyId, double UnitsPerDollar, IReadOnlyList<TransitPermit> Transit,
+    string? BattleId);
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
 internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

@@ -4,19 +4,22 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private bool ValidWarAim(WorldState world, PlayerState player, OfficialMotion motion)
+    private string? WarObstacle(WorldState world, PlayerState player, OfficialMotion motion)
     {
-        if (motion.Option is null or "limited" or "contain") return motion.Region == null;
-        if (motion.Option != "territory" || motion.Region is not { } region) return false;
-        var partner = motion.Target!;
-        if (StateFrontier.Read(_scenario, world, player.Id).With(partner)?.Across.Contains(region) != true) return false;
-        var security = world.Security!;
-        if (security.Administration?.Any(a => a.RegionId == region && a.Administrator != partner) == true ||
-            security.ContestedControl?.Any(r => r.RegionId == region) == true ||
-            security.Occupations?.Any(o => o.RegionId == region) == true) return false;
-        var old = Pair(_scenario, security, player.Id, partner);
-        return old == null || _scenario.Security!.Disputes.Any(d => d.Id == old.Id &&
-            d.Fronts.Any(f => f.RegionId == region));
+        if (motion.Target is not { } partner || partner == player.Id ||
+            !world.Countries.Any(c => c.Id == partner && c.Institutions?.HasState == true) ||
+            world.Constitution?.Order?.Status(partner)?.Lost == true) return "Vyberte jiný existující stát.";
+        if (world.Security!.Disputes.Any(d => d.Opposes(player.Id, partner))) return "S touto zemí už probíhá válka.";
+        if (world.Constitution?.Federations.Any(f => f.Members.Contains(player.Id) && f.Members.Contains(partner)) == true)
+            return "Nelze vyhlásit válku členu vlastní federace.";
+        if (motion.Option is null or "limited" or "contain")
+            return motion.Region == null ? null : "Region lze vybrat jen pro územní cíl.";
+        if (motion.Option != "territory") return "Vyberte platný válečný cíl.";
+        if (motion.Region is not { } region) return "Vyberte cílový pohraniční region.";
+        var border = StateFrontier.Read(_scenario, world, player.Id).With(partner);
+        if (border == null || !border.Across.Contains(region)) return "Vybraný region neleží na společné pozemní hranici.";
+        return border.TerritorialTargets.Contains(region) ? null :
+            "K vybranému regionu nevede volný přechod. Ověřte okupaci, správu a sporná území na obou stranách hranice.";
     }
 
     private static WarObjective? RequestedAim(OfficialMotion motion) => motion.Option switch
@@ -162,7 +165,8 @@ public sealed partial class WorldEngine
                 p.Region == motion.Region && p.Involves(signer) && p.Involves(partner)) == true)
                 return Minute(world, player, motion, "failed", "duplicate", division);
             var signed = motion.Talks?.Response == "accept";
-            if (!signed && world.PlayerStates!.Find(partner) is { Status: "Founded" } other)
+            if (!signed && world.PlayerStates!.Find(partner) is { } other &&
+                (!other.Retired || other.HasExecutive || area == null && other.Seats?.Any(s => s.Role == "Foreign affairs") == true))
                 return OfferTalks(world, player, other, motion, division, episode: war.ActiveWarId ?? war.Id, battle: area?.BattleId);
             if (draft != null) world = RemoveText(world, draft);
             var peer = world.Countries[_countryIndex[partner]];
@@ -192,7 +196,7 @@ public sealed partial class WorldEngine
                     Ceasefire: new(recipient, war.Id, first.Revision, OfferId: id)));
             }
             world = world with { Security = both.Security, Events = world.Events.AddRange(first.Events).AddRange(both.Events) };
-            if (world.PlayerStates!.Find(partner) is { Office: { } government } counterparty)
+            if (draft != null && world.PlayerStates!.Find(partner) is { Office: { } government } counterparty)
                 world = ReplaceState(world, counterparty with
                 {
                     Office = Minuted(government, new(world.Date, motion.Action, "implemented", clause,

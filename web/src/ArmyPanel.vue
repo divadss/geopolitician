@@ -76,7 +76,8 @@ const unitTypes: Record<string, string> = {
 }
 
 function canEdit(item: Formation) {
-  return !props.fleetOnly && props.canControl && props.paused && army.value?.commandable &&
+  return !props.fleetOnly && props.canControl && !props.archiveDate && props.paused && army.value?.commandable &&
+    army.value.revision === props.revision && army.value.countryId === props.countryId &&
     item.personnel > 0 && !item.movement && !item.mission && !item.equipmentCrew && !item.detachment
 }
 
@@ -90,7 +91,7 @@ function partners(item: Formation) {
 async function sendOrder(kind: 'army-split' | 'army-merge', item: Formation, fields: {
   personnel?: number; mergeWith?: string
 }) {
-  if (!props.canControl || !army.value?.commandable || !props.paused || orderPending.value) return
+  if (!army.value || !canEdit(item) || orderPending.value) return
   orderPending.value = true
   orderMessage.value = ''
   try {
@@ -112,7 +113,7 @@ async function sendOrder(kind: 'army-split' | 'army-merge', item: Formation, fie
   }
 }
 
-watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, props.revision],
+watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, props.revision, props.paused, props.canControl],
   async (keys, previous, onCleanup) => {
     const controller = new AbortController()
     onCleanup(() => controller.abort())

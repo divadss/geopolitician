@@ -143,8 +143,13 @@ internal static class MilitaryAccounting
             active is { } serving && reserves is { } available)
         {
             var preparing = state.Assembly != null && state.ActiveDaysThisMonth == 0;
-            var mobilizing = hasAuthority && !standDown && (existential || state.ActiveDaysThisMonth > 0 || preparing ||
-                state.Deployment?.Theatres.Any(t => t.Assigned > 0 && t.Interruption != "Ceasefire") == true);
+            var target = state.Orders?.ReservePercent is { } share
+                ? (int?)Math.Min(int.MaxValue, Math.Ceiling((available + (double)state.MobilizedPersonnel) * share / 100))
+                : null;
+            var mobilizing = hasAuthority && !standDown && (target != null
+                ? target > 0 && state.MobilizedPersonnel <= target
+                : existential || state.ActiveDaysThisMonth > 0 || preparing ||
+                  state.Deployment?.Theatres.Any(t => t.Assigned > 0 && t.Interruption != "Ceasefire") == true);
             if (mobilizing && state.Governance?.CanContinue != false && payroll is > 0 && state.StandingPayroll is > 0)
             {
                 level = existential || conversion >= .45 ? 4 : effort >= .6 ? 3 : preparing ? 1 : 2;
@@ -195,7 +200,7 @@ internal static class MilitaryAccounting
                         Math.Max(0, (definition.Reserves ?? 0) - available - state.MobilizedPersonnel)));
                     available += entrants;
                 }
-                if ((effort > 0 || existential || preparing || state.ActiveDaysThisMonth > 0) && composition != null)
+                if ((effort > 0 || existential || preparing || state.ActiveDaysThisMonth > 0 || target > 0) && composition != null)
                     composition = RotateReservists(composition, ref cohorts, month, true, training, depot,
                         eligible != null && !emergency && campaignDays < 30 ? 2 : 1, emergency);
                 limit = Math.Min(limit, training);
@@ -207,9 +212,10 @@ internal static class MilitaryAccounting
                 }
                 if (expeditionOnly && !existential && !preparing && state.Deployment is { } budget)
                     limit = ExpeditionCallups(budget, state.MobilizedPersonnel, limit);
+                if (target is { } cap) limit = Math.Min(limit, Math.Max(0, cap - state.MobilizedPersonnel));
                 if (state.Governance?.CanAuthorize != false)
                     callups = Math.Min(Math.Max(0, reservePool - (state.Sustainment?.PersonnelAbroad ?? 0)),
-                        Math.Min(limit, (int)room));
+                        Math.Min(available, Math.Min(limit, (int)room)));
                 if (callups > 0) cohorts = cohorts.Add(new(month, callups));
             }
             else if (!mobilizing)
@@ -224,6 +230,8 @@ internal static class MilitaryAccounting
                         : Math.Min(cohort.Personnel - cohort.Assigned, Math.Max(0, Math.Min(serving, composition?.UnassignedPersonnel ?? serving) - releases));
                     discharged = Math.Min(discharged, (int)Math.Min(int.MaxValue,
                         policy.MonthlyReleases * (standDown ? 2L : 1L)) - releases);
+                    if (target is { } keep && hasAuthority && !standDown)
+                        discharged = Math.Min(discharged, Math.Max(0, state.MobilizedPersonnel - keep - releases));
                     releases += discharged;
                     if (discharged < cohort.Personnel) remaining.Add(cohort with { Personnel = cohort.Personnel - discharged });
                 }

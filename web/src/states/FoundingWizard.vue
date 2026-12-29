@@ -283,7 +283,11 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
               :aria-pressed="form === f.model.id" :data-form="f.model.id" :disabled="!canChoose(f)"
               @click="selectGovernment(f.model.id)"
             >
-              <span><b>{{ formName(f.model.id, f.model.name) }}</b><small>{{ f.obstacle ? explain(f.obstacle) : canChoose(f) ? role(f.model) : t('Event unavailable') }}</small></span>
+              <span>
+                <small v-if="f.premium === 0">{{ tx('Keep current regime', 'Zachovat současný režim') }}</small>
+                <b>{{ formName(f.model.id, f.model.name) }}</b>
+                <small>{{ f.obstacle ? explain(f.obstacle) : canChoose(f) ? role(f.model) : t('Event unavailable') }}</small>
+              </span>
               <strong>+{{ amount(f.premium) }}</strong>
             </button>
           </div>
@@ -442,7 +446,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
           </dl>
           <p>The date is set when you confirm, within 40 game days. Changes to price or terms require a new review.</p>
           <p>Credits are reserved now and charged at independence. If the territory cannot be handed over, the reservation is released.</p>
-          <p class="state-note"><b>One state per account.</b> Losing office, annexation or a new world does not restore this right.</p>
+          <p class="state-note">{{ tx('After your career ends you can start again the next real day, Prague time.', 'Po skončení kariéry můžete začít znovu následující skutečný den podle pražského času.') }}</p>
           <p v-if="current.nuclearWithdrawal" class="state-note" data-testid="withdrawal-rule">
             The parent state retains its nuclear weapons. It withdraws the warheads and redirects incoming shipments before independence.
           </p>

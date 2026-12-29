@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CountryField from './CountryField.vue'
 import { displayCountry } from './observer/preferences'
 import { durationLabel, numberFormat } from './format'
 import { computed, ref } from 'vue'
@@ -60,10 +61,12 @@ function display(value?: number | null, format = number) {
     </template>
     <details v-if="profile.peers?.length">
       <summary>Compare countries</summary>
-      <select v-model="selected" aria-label="Compare defense with">
-        <option value="">Select a country</option>
-        <option v-for="other in profile.peers" :key="other.countryId" :value="other.countryId">{{ displayCountry({ id: other.countryId, name: other.name }) }}</option>
-      </select>
+      <CountryField>
+        <select v-model="selected" aria-label="Compare defense with">
+          <option value="">Select a country</option>
+          <option v-for="other in profile.peers" :key="other.countryId" :value="other.countryId">{{ displayCountry({ id: other.countryId, name: other.name }) }}</option>
+        </select>
+      </CountryField>
       <table v-if="peer" aria-label="Defense comparison">
         <thead><tr><th>Indicator</th><th>{{ profile.countryId }}</th><th>{{ peer.countryId }}</th></tr></thead>
         <tbody>
@@ -89,6 +92,6 @@ function display(value?: number | null, format = number) {
 .track .burden { background: var(--gold); }
 .ministry details { margin-top: 12px; }
 .scroll { overflow-x: auto; }
-.ministry select { width: 100%; margin-top: 10px; }
+.ministry .country-field { margin-top: 10px; }
 .ministry table { font-size: 12px; font-variant-numeric: tabular-nums; }
 </style>

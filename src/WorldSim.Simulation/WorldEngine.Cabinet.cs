@@ -104,6 +104,9 @@ public sealed partial class WorldEngine
                     assembly.Seats.GetValueOrDefault(office.Party) * 2 <= assembly.Seats.Values.Sum())
                 {
                     country = country with { Assembly = assembly with { ConfidenceLostOn = date, Caretaker = true } };
+                    if (player.Retired)
+                        return ReplaceState(world with { Countries = world.Countries.SetItem(index, country) },
+                            CloseVacancies(player with { Office = office, Seats = null }));
                     return EndTenure(world with { Countries = world.Countries.SetItem(index, country) },
                         player with { Office = office }, "opposition", "confidence", null);
                 }
@@ -116,7 +119,7 @@ public sealed partial class WorldEngine
                 country.PublicAccounts?.Law.Status == "Shutdown"))
                 office = Minuted(office with { IntelligenceStaff = 0, IntelligenceSpending = 0, IntelligenceSince = null },
                     new(date, "intelligence", "suspended", "funds", "law", "finance"));
-            if (office.NextPetition == null || office.NextPetition <= date)
+            if (player.HasExecutive && (office.NextPetition == null || office.NextPetition <= date))
             {
                 var petitions = Petitions(world, player, office, country);
                 if (petitions != office) office = petitions with { NextPetition = LimitDate(date, 60) };
@@ -132,11 +135,12 @@ public sealed partial class WorldEngine
             Math.Min(country.Budget.CentralConsumption,
                 country.PublicAccounts?.Months is [.., var last] ? last.Charges.Amount(BudgetChapter.Administration) : 0));
 
-    internal static FiscalPolicy CabinetBudget(FiscalPolicy plan, CountryState government, GovernmentOffice office, DateOnly month)
+    internal static FiscalPolicy CabinetBudget(FiscalPolicy plan, CountryState government, GovernmentOffice office,
+        DateOnly month, bool executive = true)
     {
         if (plan.Credit is not { } market) return plan;
         var output = OutputOf(government);
-        var limit = Math.Min(market.Limit, output * office.Policy.Borrowing / 100);
+        var limit = executive ? Math.Min(market.Limit, output * office.Policy.Borrowing / 100) : market.Limit;
         var credit = market with
         {
             Limit = limit,
