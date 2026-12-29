@@ -45,6 +45,41 @@ class RegimeAudit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing observation"):
             audit.turnover({"AAA": observations})
 
+    def test_periods_follow_the_destination_year_and_keep_prior_exposure(self):
+        # The switch of 2005 and the return of 2006 straddle a reporting boundary.
+        a = dict.fromkeys(range(1998, 2027), 1) | {1999: 2, 2005: 2, 2026: 3}
+        b = dict.fromkeys(range(2000, 2026), 0) | {2024: 2, 2025: 3}
+        table = audit.periods({"AAA": a, "BBB": b})
+        self.assertEqual(list(table), [2001, 2006, 2011, 2016, 2021])
+        for row in table.values():
+            self.assertEqual(row["countryYears"], 10)
+            self.assertEqual(row["firstYears"] + row["repeatYears"], 10)
+            self.assertEqual(row["changes"], row["firstChanges"] + row["repeatChanges"])
+            self.assertEqual(row["changes"], row["openings"] + row["closures"])
+            self.assertEqual(sum(row[i, j] for i in range(4) for j in range(4)), 10)
+        self.assertEqual(table[2001]["firstChanges"], 1)
+        self.assertEqual(table[2001]["repeatYears"], 0)
+        self.assertEqual(table[2006]["repeatYears"], 5)
+        self.assertEqual(table[2006]["followingYears"], 2)
+        self.assertEqual(table[2006]["oneYearReturns"], 1)
+        self.assertEqual(table[2006]["autocratizations"], 1)
+        self.assertEqual(table[2006][2, 1], 1)
+        self.assertEqual(table[2021]["democratizations"], 1)
+        self.assertEqual(table[2021]["repeatChanges"], 1)
+        self.assertEqual(table[2021]["oneYearReturns"], 0)  # 0 -> 2 -> 3
+        self.assertEqual(sum(row["changes"] for row in table.values()), 4)
+        with self.assertRaisesRegex(ValueError, "Invalid observation"):
+            audit.periods({"BBB": b | {2012: True}})
+
+    def test_period_median_excludes_reference_and_missing_origins_have_no_rate(self):
+        a = dict.fromkeys(range(2000, 2026), 1)
+        result = StringIO()
+        with redirect_stdout(result):
+            audit.show_periods({"reference": {"AAA": a}, 1: {"AAA": a}, 2: {"AAA": a | {2002: 2}}})
+        self.assertIn("period median 2001-2005 5.0 1.0 0.5 0.5", result.getvalue())
+        self.assertIn("origin 1 2001-2005 1 5 0 5 0 0 0.0", result.getvalue())
+        self.assertIn("origin 1 2021-2025 2 0 0 0 0 0 -", result.getvalue())
+
     def test_country_years_exclude_warmup_and_2026_and_distinguish_movement_from_reversals(self):
         observations = {y: 1 for y in range(2000, 2026)}
         observations.update({1999: 2, 2001: 2, 2003: 0, 2004: 2, 2005: 3, 2026: 0})
