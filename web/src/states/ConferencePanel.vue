@@ -8,7 +8,7 @@ const props=defineProps<{cabinet:Cabinet;busy:boolean}>()
 const emit=defineEmits<{submit:[d:Decision]}>()
 const self=computed(()=>props.cabinet.state.id)
 const guests=computed(()=>props.cabinet.counterparts??[])
-const options=['resolution','sanctions','lift','loan','aid','defenceAid','works','rebuild','alliance','contributions','peace']
+const options=['resolution','sanctions','lift','loan','aid','defenceAid','works','research','rebuild','alliance','contributions','peace']
 const kind=ref('resolution')
 const amount=ref(1)
 const months=ref(6)
@@ -28,7 +28,7 @@ const list=(ids:string[])=>ids.map(id=>place(id)).join(', ')
 const alliance=computed(()=>['alliance','contributions'].includes(kind.value))
 const pacts=computed(()=>props.cabinet.briefing?.pacts.filter(p=>p.members.every(id=>id===self.value||guests.value.includes(id)))??[])
 const members=computed(()=>alliance.value?pacts.value.find(p=>p.id===agreement.value)?.members.filter(x=>x!==self.value)??[]:guestsPicked.value)
-const money=(key:string)=>['loan','aid','works','rebuild','defenceAid','contributions'].includes(key)
+const money=(key:string)=>['loan','aid','works','research','rebuild','defenceAid','contributions'].includes(key)
 const recipients=computed(()=>kind.value==='sanctions'?(props.cabinet.choices?.partners??[]).filter(id=>id!==self.value&&!members.value.includes(id)):
   kind.value==='loan'?members.value:[self.value,...members.value])
 const available=computed(()=>{
@@ -71,7 +71,7 @@ function propose(){
     message:members.value.join(','),days:money(kind.value)||kind.value==='sanctions'?months.value:0,
     amount:money(kind.value)?amount.value:0,threshold:kind.value==='loan'?Math.round(rate.value*100):0,
     mode:kind.value==='rebuild'?'peace':kind.value==='lift'&&conditional.value?'withdrawal':undefined,
-    group:agreement.value||undefined,item:source.value?.id,area:kind.value==='works'&&target.value===self.value&&region.value?region.value:undefined})
+    group:agreement.value||undefined,item:source.value?.id,area:['works','research'].includes(kind.value)&&target.value===self.value&&region.value?region.value:undefined})
   source.value=undefined
 }
 </script>
@@ -107,7 +107,7 @@ function propose(){
           <label v-for="id in guests" :key="id"><input v-model="guestsPicked" type="checkbox" :value="id">{{ place(id) }}</label>
         </fieldset>
         <label v-if="needsTarget">{{ tx('Target country','Cílový stát') }}<select v-model="target" required :disabled="!!source"><option value="">—</option><option v-for="x in recipients" :key="x" :value="x">{{ place(x) }}</option></select></label>
-        <label v-if="kind==='works'&&target===self">{{ tx('Region','Region') }}<select v-model="region"><option value="">—</option><option v-for="x in cabinet.briefing?.districts" :key="x.id" :value="x.id">{{ place(x.id) }}</option></select></label>
+        <label v-if="['works','research'].includes(kind)&&target===self">{{ tx('Region','Region') }}<select v-model="region"><option value="">—</option><option v-for="x in cabinet.briefing?.districts" :key="x.id" :value="x.id">{{ place(x.id) }}</option></select></label>
         <label v-if="kind==='lift'"><input v-model="conditional" type="checkbox">{{ label('withdrawal') }}</label>
         <label v-if="money(kind)">{{ tx('Per payer · ‰ of monthly output','Na plátce · ‰ měsíční produkce') }}<input v-model.number="amount" type="number" min="1" max="20" required :disabled="kind==='loan'&&!!source"></label>
         <label v-if="kind==='loan'">{{ tx('Annual interest (%)','Roční úrok (%)') }}<input v-model.number="rate" type="number" min="0" max="25" step=".01" required></label>

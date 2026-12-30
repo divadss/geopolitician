@@ -69,21 +69,37 @@ public sealed partial class WorldEngine
             var total = spent ? plan.Spent : 0;
             var costs = spent ? plan.Costs : [];
             var used = costs.FirstOrDefault(c => c.Area == area)?.Cost ?? 0;
+            string? method = null;
+            var years = 1;
             if (issue.Issue == "strike")
             {
-                if (DebtRatio(country) >= remit.DebtLimit || remit.Households == 0 || remit.EffectiveRisk < 20) continue;
-                offer = (issue.Level + 1) / 2;
-                cost = (country.Budget?.PublicConsumption ?? 0) * .3 * offer / 100;
+                if (plan.Bargaining is not { } limits || country.PublicAffairs?.Unions.FirstOrDefault(b =>
+                    b.Sector == issue.Subject && b.Opened <= issue.On) is not { } branch) continue;
+                years = limits.Years;
                 var available = (country.PublicAccounts?.Law.Current.Spending ?? 0) / 12;
-                if (cost <= 0 || cost > FreeCash(country, office) || total + cost > available * plan.Scheme.Budget / 100 ||
-                    used + cost > available * ministry.Ceiling / 100 ||
-                    offer > Math.Clamp((int)((country.EconomyReport?.AnnualGrowth ?? 0) * 100 + 5), 1, 10)) continue;
+                foreach (var approach in new[] { "raise", limits.Alternative }.Where(x => x != "none")
+                    .OrderByDescending(x => ExperienceScore(plan, "strike", x, on)))
+                {
+                    if (RepeatedFailure(plan, "strike", approach, on)) continue;
+                    for (int n = 1; n <= limits.Raise; n++)
+                    {
+                        if (!AllowedSettlement(plan, country, branch, approach, n, years, on) ||
+                            !IndustrialRelations.Agreement(country, branch, approach, n, years, FreeCash(country, office))) continue;
+                        var bill = IndustrialRelations.Cost(branch, approach, n);
+                        if (bill > 0 && (country.PublicAccounts?.Law.Status == "Shutdown" ||
+                            total + bill > available * plan.Scheme.Budget / 100 || used + bill > available * ministry.Ceiling / 100)) continue;
+                        (offer, method, cost) = (n, approach, bill);
+                        break;
+                    }
+                    if (offer > 0) break;
+                }
+                if (offer == 0) continue;
             }
             var choice = issue.Issue == "warCouncil" && remit.Defence > remit.Households ? "hold" : "concede";
             var serial = CabinetId(on, index, 1700);
             var order = new PlayerOrder(serial, Guid.Empty, player.Id, office.Leader.Mandate, "standing", Confirm: true, Seat: plan.Seat)
-            { Cabinet = new("council", choice, Item: issue.Id, Amount: offer) };
-            var revised = CouncilOrder(world, player, order, plan).World with { Revision = world.Revision, Events = world.Events };
+            { Cabinet = new("council", choice, Item: issue.Id, Amount: offer, Mode: method, Days: years) };
+            var revised = CouncilOrder(world, player, order, plan, delegated: true).World with { Revision = world.Revision, Events = world.Events };
             var current = revised.PlayerStates!.Find(player.Id)!;
             var after = current.Office!.Continuity!;
             if (cost > 0) after = after with
@@ -179,8 +195,9 @@ public sealed partial class WorldEngine
         // Only a triggered explicit rule can claim the priority slot before the cabinet takes initiative.
         var priorityReserved = reserved.Contains("prioritize");
         var accepted = 0;
-        foreach (var (key, issue, _, amount) in options.OrderByDescending(c => c.Score))
+        foreach (var (key, issue, _, amount) in options.OrderByDescending(c => c.Score + 4 * ExperienceScore(plan, "outcome", c.Key, on)))
         {
+            if (issue != "restore" && key is not ("food" or "power") && RepeatedFailure(plan, "outcome", key, on)) continue;
             var action = StandingActions.First(a => a.Key == key);
             state = world.PlayerStates!.Find(id)!;
             plan = state.Office!.Continuity!;

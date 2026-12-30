@@ -108,6 +108,12 @@ internal sealed class TourismMarket
             return c.SalesRate(_regions[index].SalesTax) * compliance *
                 (1 - ContractReforms.Share(c, world.Regions[index].Id));
         }
+        var hosting = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var country in world.Countries)
+            if (country.PublicAffairs?.Archive is { IsEmpty: false } archive && archive[^1] is
+                { Status: "completed", Closed: { } closed, Kind: not ("techPark" or "scienceCentre") } eventHost &&
+                month.DayNumber - closed.DayNumber is >= 0 and < 90)
+                hosting[eventHost.Region] = eventHost.Kind switch { "games" => .30, "summit" => .04, _ => .15 };
         var alternatives = new Dictionary<(string, string), (double Lost, double Open)>();
         var permissions = data.Slice(6 * regionCount, _routes.Length);
         if (_modeled)
@@ -156,6 +162,8 @@ internal sealed class TourismMarket
             var originPriceRatio = priceIndex * Exchange(world, route.From) / _regions[route.From].ReferenceExchangeRate;
             var demandFactor = Math.Clamp(incomeRatio / originPriceRatio, 0, 3) * route.Destination.SeasonWeights[month.Month - 1];
 
+            if (hosting.Count != 0 && hosting.TryGetValue(world.Regions[route.To].Id, out var extra))
+                demandFactor *= 1 + extra;
             demandFactor *= randomEvents?.Get("tourism", route.To).Factor ?? 1;
             if (_regions[route.From].CountryId != _regions[route.To].CountryId)
                 demandFactor *= 1 - (world.Security?.NuclearAffairs?.MarketShock ?? 0);

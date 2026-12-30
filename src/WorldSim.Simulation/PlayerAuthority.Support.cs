@@ -22,7 +22,8 @@ public static partial class PlayerAuthority
             var prior = previous.FirstOrDefault(x => x.Id == id);
             var opinion = Math.Clamp(.84 * response + .16 * leader.Popularity, 0, 100);
             if (prior != null) opinion = .78 * prior.Trust + .22 * opinion;
-            list.Add(new(id, weight, opinion, demand));
+            var memory = country.PublicAffairs?.Memory.FirstOrDefault(x => x.Group == id)?.Balance ?? 0;
+            list.Add(new(id, weight, Math.Clamp(opinion + (prior == null ? 1 : .22) * memory, 0, 100), demand));
         }
 
         if (armed?.ActivePersonnel > 0)
@@ -189,6 +190,8 @@ public static partial class PlayerAuthority
                         balance += 4 + .05 * p.Credibility;
                     if (office.Continuity is { } cabinet && cabinet.Term == country.GovernmentTerm && cabinet.Mandate == motion.Mandate)
                     {
+                        if (balance >= 30 && cabinet.SideAgreements.Any(d => d.Bill == motion.Id && d.Party == p.Id &&
+                            d.Result == null && d.Exposed == null && d.Until >= motion.Review)) balance += 9;
                         if (aligned) balance -= Math.Max(0, cabinet.Politics.Dissent - 35) * .18;
                         if (balance >= 30 && cabinet.Politics.Deals.FirstOrDefault(d => d.Party == p.Id &&
                             (d.First == motion.Id || d.Second == motion.Id) && d.Until >= motion.Review) is { } deal)

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BargainingPanel from './BargainingPanel.vue'
 import RemitPanel from './RemitPanel.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { dated, decimal, place, tx } from './catalog'
@@ -142,6 +143,7 @@ function actionLabel(id: string) {
     <p v-if="!active" class="state-note">{{ tx('Only a serving executive can issue instructions.', 'Pokyny lze měnit jen ve funkci.') }}</p>
     <fieldset v-else :disabled="busy">
       <RemitPanel v-if="page==='rules'" :cabinet="cabinet" @edit="send" />
+      <BargainingPanel v-if="page==='rules'" :cabinet="cabinet" @edit="send" />
       <div v-if="page === 'rules'" class="standing-columns">
         <section>
           <h4>{{ tx('Before leaving', 'Před odchodem') }}</h4>

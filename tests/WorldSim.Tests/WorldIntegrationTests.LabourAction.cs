@@ -6,6 +6,31 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("FRA")]
+    public void LabourActionCountsInflationOnlyThroughRealWageGrowth(string id)
+    {
+        var country = RegimeCountry(id);
+        var report = country.EconomyReport!;
+        double Pressure(double inflation, double? realGrowth)
+        {
+            var state = country with
+            {
+                PublicAffairs = null,
+                EconomyReport = report with { Inflation = inflation, AnnualWageGrowth = realGrowth }
+            };
+            return IndustrialRelations.Close(state, February.Value.Date, 0, true, 0, 42)
+                .Single(b => b.Sector == "industry").Pressure;
+        }
+
+        var baseline = Pressure(0, 0);
+        Assert.Equal(baseline, Pressure(.10, 0));
+        Assert.Equal(baseline, Pressure(.10, null));
+        Assert.True(Pressure(.10, -.05) > baseline);
+        Assert.True(Pressure(.10, .05) < baseline);
+    }
+
     [Fact]
     public void LabourActionScalesWithOrganizationAndReachAcrossTheWorkplace()
     {

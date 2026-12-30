@@ -56,7 +56,7 @@ public sealed partial class WorldEngine
             new(order.Id, id, order.Action, on, item.Status, item.Kind, order.Mandate));
     }
 
-    private static bool FundedConference(string kind) => kind is "aid" or "defenceAid" or "works" or "contributions" or "rebuild";
+    private static bool FundedConference(string kind) => kind is "aid" or "defenceAid" or "works" or "research" or "contributions" or "rebuild";
     private static JointConference? OriginalMeeting(WorldState world, JointConference item) =>
         Meetings(world.PlayerStates!.Find(item.Sponsor)!).FirstOrDefault(m => m.Id == item.Parent && m.Status == "active");
 
@@ -92,7 +92,7 @@ public sealed partial class WorldEngine
                 return members.Length == 2 && target != item.Sponsor && world.Countries[_countryIndex[target!]].EconomyReport != null &&
                     world.PlayerStates!.Find(target!)!.Diplomacy!.Treaties.Any(t => t.Kind == "loan" && t.Partner == item.Sponsor &&
                         t.Credit?.Outstanding > 0) == (item.Parent != null);
-            if (item.Kind == "works") return OfficeRegions(world, _countryIndex[target!]).Any(i =>
+            if (item.Kind is "works" or "research") return OfficeRegions(world, _countryIndex[target!]).Any(i =>
                 world.Regions[i].Accounts != null && (item.Region == null || world.Regions[i].Id == item.Region));
             return item.Kind != "rebuild" || item.Condition == "peace";
         }
@@ -333,13 +333,33 @@ public sealed partial class WorldEngine
         }
         var local = total * exchange;
         beneficiary = TransferCash(beneficiary, local);
-        if (item.Kind is "works" or "rebuild")
+        if (item.Kind is "works" or "research" or "rebuild")
         {
             var region = OfficeRegions(world, to).FirstOrDefault(i => world.Regions[i].Accounts != null &&
                 (item.Region == null || world.Regions[i].Id == item.Region), -1);
             if (region == -1) return (original, item with { Status = "cancelled" });
             beneficiary = BookInvestment(beneficiary, local);
             world = CapitalGrant(world, region, local);
+            if (item.Kind == "research")
+            {
+                var place = world.Regions[region];
+                var effect = Math.Min(.004, .25 * local / OutputOf(beneficiary));
+                world = world with
+                {
+                    Regions = world.Regions.SetItem(region, place with
+                    { Technology = place.Technology * (1 + effect) })
+                };
+                foreach (var member in item.Members)
+                {
+                    var i = _countryIndex[member];
+                    var state = i == to ? beneficiary : world.Countries[i];
+                    var life = state.PublicAffairs ?? new();
+                    var benefit = i == to ? 80 * effect : .015 * item.Amount;
+                    state = state with { PublicAffairs = life with { Research = Math.Min(20, life.Research + benefit) } };
+                    if (i == to) beneficiary = state;
+                    else world = world with { Countries = world.Countries.SetItem(i, state) };
+                }
+            }
         }
         if (item.Kind is "defenceAid" or "contributions" && security.Defense.FirstOrDefault(d => d.CountryId == target) is { } unit)
         {

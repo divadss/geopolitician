@@ -59,6 +59,30 @@ V **Diplomacii** pozvi další hráčské vlády. Jednání se účastní dvě a
 * Sankční balík uvalí opatření každého signatáře vůči třetí zemi. Odvolání sankcí může čekat na stažení z okupovaných oblastí signatářů. Poválečnou obnovu lze sjednat během bojů, výplata počká na mír.
 * Společné příměří vyžaduje všechny válčící strany a používá postup pro třicetidenní příměří. Územní změny vyžadují samostatnou dohodu. V historii spolehlivosti se hodnotí plátci pomoci, dlužník u půjčky a účastníci příměří. Samotné hlasování o usnesení ani přijetí pomoci kredit důvěryhodnosti nezvyšuje.
 
+### Vyjednávací mandát a pracovní spory
+
+V části **Politika → Odbory a občanská hnutí** najdeš veřejné zaměstnance, výrobu, dopravu a služby. U každé zastoupené skupiny se zobrazuje počet členů, podíl organizovaných pracovníků, zásoba peněz přepočtená na dny mzdy a výpadek pracovní doby. Když se současně zastaví dostatečná část práce ve více odvětvích, může vypuknout generální stávka. Výpadek v dopravě omezuje železnici i přepravu zboží.
+
+Nabídku podej v **Jednání**. U zvýšení mzdy zadej celkovou změnu a počet let. Při šesti procentech na tři roky začne platit zvýšení o dva procentní body a každý další rok přibudou dva body. Alternativou je zkrácení pracovní doby v procentech, více dnů dovolené nebo snížení odvodů až o tři procentní body. Soukromý zaměstnavatel posuzuje své hospodaření. Stát nese přímé náklady zvýšení mezd ve veřejném sektoru a výpadek odvodů.
+
+V **Stálých pokynech → Řízení** povol ve strategii řešení pracovních sporů, nastav u vnitra pravidla nebo automatiku a schval vyjednávací mandát. Kabinet musí dodržet výdajový strop vlády i resortu, rezervu a podmínky mandátu. Strop na odvětvové dohody se zadává v promile měsíční produkce. Odvolání zastaví neuzavřená automatická jednání. Podepsané dohody trvají do sjednaného termínu, pokud je lze plnit. Tři po sobě jdoucí výpadky financování mohou spor znovu otevřít.
+
+U veřejné investice bez vedlejších podmínek lze omezit partnera, délku, minimální nabídku a domácí spoluúčast. Automatický resort zahraničí smí jednou odpovědět protinávrhem. Oba účastníci vidí stejné znění. Konečný podpis vyžaduje souhlas hráče. Nulové minimum prověřování vypne. U každé nové žádosti o osobní vyjádření běží nejméně 138 dní. Schválené kroky a hospodářské důsledky běží dál.
+
+Vláda uchovává výsledky jednání a po 60 dnech porovnává vývoj sledovaného ukazatele. Opakované neúspěchy snižují prioritu postupu a mohou přerušit vlastní iniciativu vlády na 180 dní. Výslovné příkazy a nouzové zásobování zůstávají dostupné. Zkušenosti přestanou ovlivňovat volbu po dvou letech bez dalšího výsledku.
+
+### Politické dohody a odpor
+
+U konkrétního návrhu zákona lze dohodnout podporu za příslib rozpočtové priority. Veřejný a neveřejný příslib téže straně u téhož hlasování nelze spojit. Neveřejná dohoda stojí osm bodů politického kapitálu, nezaručuje většinu a při úniku poškozuje důvěru. Po přijetí zákona je třeba nastavit slíbenou prioritu. Dlouhodobé vztahy se zájmovými skupinami ovlivňují další jednání i po odeznění okamžité reakce.
+
+Přetrvávající potíže v regionech mohou po několika měsících vést ke vzniku hnutí a ke společným protestům. Sleduj zapojené regiony, příčinu, podporu a odpor státní správy. Loajalita, profesionalita úřadů a korupce ovlivňují průběh veřejných projektů.
+
+### Pořadatelství a výzkum
+
+V **Programu → Pořadatelství a věda** vyber region a výši měsíční splátky. Stát připravuje jeden projekt současně. Olympijské hry, mistrovství světa, světové výstavy a summity mají společná výběrová kola. Rozhoduje způsobilost uchazečů, prestiž a zázemí regionu. Přípravy vítěze vyžadují skutečné platby. Po šesti neuhrazených etapách projekt končí. Úspěšná akce zvyšuje zájem návštěvníků, selhání poškozuje prestiž a důvěru.
+
+Vědecké centrum a technologický park lze zahájit přímo. Po dokončení rozvíjejí technologie regionu. Společný výzkum navrhni na konferenci v diplomacii. Účastníci musí souhlasit se stejnou verzí projektu a příspěvky se převádějí podle aktuálních kurzů. Přínosy vznikají až po zaplacení.
+
 ### Jednání a investice
 
 Krizová rada se zabývá zásobováním, válkou, hospodářskými potížemi, stávkou, škodami na službách, regionálními žádostmi, jednotou strany, opozicí, korupcí a rizikem převratu. Vyber kompromis, tvrdší postup nebo zachování současného stavu. Po uplynutí lhůty vláda ponechá dosavadní politiku. Obhajoba vedení podezřelého resortu může vyvolat další jednání o vyšetřování. Změny programu strany a zásahy do médií nebo voleb mají politickou cenu.

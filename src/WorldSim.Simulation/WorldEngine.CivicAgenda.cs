@@ -81,6 +81,7 @@ public sealed partial class WorldEngine
                 });
             case "concession" when motion?.Authority == "chamber" && party != null && party.Id != office.Party &&
                 cmd.Area != null && PlayerAuthority.Chapters.Contains(cmd.Area) &&
+                !plan.SideAgreements.Any(d => d.Bill == motion.Id && d.Party == party.Id) &&
                 !agenda.Compromises.Any(x => x.Bill == motion.Id && x.Party == party.Id):
                 agenda = agenda with { Compromises = agenda.Compromises.Add(new(motion.Id, party.Id, cmd.Area, LimitDate(motion.Review, 184))) };
                 status = "agreed";
@@ -227,6 +228,49 @@ public sealed partial class WorldEngine
         }
         if (monthly)
         {
+            foreach (var deal in plan.SideAgreements.Where(d => d.Result == null))
+            {
+                var passed = office.Minutes.Any(m => m.MotionId == deal.Bill && m.Result == "implemented");
+                var kept = passed && office.Policy.Priority == deal.Chapter;
+                var risk = .01 + .001 * power.Corruption + .0007 * axes.CivilLiberties;
+                var leaked = RandomEventCalendar.Sample(_scenario.EventSeed, on, "backchannel/" + deal.Party,
+                    deal.Bill.ToString("N")) < risk;
+                if (!leaked && !kept && deal.Until > on) continue;
+                var outcome = leaked ? "exposed" : kept ? "kept" : passed ? "broken" : "expired";
+                if (leaked)
+                {
+                    life = life with { Trust = Bound(life.Trust - 5) };
+                    govt = govt with { Protest = Bound(govt.Protest + 4) };
+                    world = world with
+                    {
+                        Events = world.Events.Add(new($"{player.Id}/leak/{deal.Bill:N}/{deal.Party}",
+                        "cabinet_review", on, player.Id, null, "Únik informací z parlamentu",
+                        "Na veřejnost se dostala dohoda o podpoře zákona výměnou za rozpočtový příslib.", null))
+                    };
+                }
+                if ((passed || leaked) && life.Parties.FirstOrDefault(p => p.Id == deal.Party) is { } party)
+                {
+                    life = life with
+                    {
+                        Parties = life.Parties.Replace(party, party with
+                        {
+                            Loyalty =
+                        Bound(party.Loyalty + (leaked ? -6 : kept ? 4 : -10))
+                        })
+                    };
+                    country = country with
+                    {
+                        PublicAffairs = Remember(country.PublicAffairs ?? new(), "chamber",
+                        leaked ? -6 : kept ? 2 : -5, on)
+                    };
+                }
+                plan = Logged(plan with
+                {
+                    SideAgreements = plan.SideAgreements.Replace(deal, deal with
+                    { Exposed = leaked ? on : null, Result = outcome })
+                },
+                    new(on, "backchannel", "civic", outcome, Subject: deal.Party));
+            }
             foreach (var deal in agenda.Compromises)
             {
                 var passed = office.Minutes.Any(m => m.MotionId == deal.Bill && m.Result == "implemented");

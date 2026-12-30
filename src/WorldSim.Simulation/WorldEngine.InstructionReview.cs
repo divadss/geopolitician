@@ -65,6 +65,8 @@ public sealed partial class WorldEngine
                 BeforeAttack = null
             }, new(date, "security", "restored", "completed"));
         }
+        if (plan.Bargaining?.Until <= date)
+            plan = Logged(plan with { Bargaining = null }, new(date, "bargaining", "sunset", "expired"));
         if (plan.Until <= date)
             plan = Logged(plan with { Scheme = EmptyScheme with { Forbidden = plan.Scheme.Forbidden, Budget = plan.Scheme.Budget, Ministries = PreserveCaps(EmptyScheme, plan.Scheme) }, Until = null, Deputy = null, DeputyUntil = null },
                 new(date, plan.Scheme.Name, "sunset", "expired"));
@@ -82,7 +84,10 @@ public sealed partial class WorldEngine
                 else if (item.Completed is { } executed && item.Closing == null && date.DayNumber - executed.DayNumber >= 60)
                 {
                     var follow = MeasureOffice(world, player.Id);
-                    updated = updated.Replace(item, item with { Closing = OutcomeValue(item.Key, follow) });
+                    var closing = OutcomeValue(item.Key, follow);
+                    updated = updated.Replace(item, item with { Closing = closing });
+                    if (closing != item.Opening)
+                        plan = Learn(plan, "outcome", item.Key, item.Key == "solvency" ? closing < item.Opening : closing > item.Opening, date);
                 }
             }
             if (updated != plan.Executions) plan = plan with { Executions = updated };

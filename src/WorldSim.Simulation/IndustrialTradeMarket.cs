@@ -78,6 +78,8 @@ internal sealed class IndustrialTradeMarket(
             var embargo = wars.Contains(BilateralDiplomacy.Key(exporter.Id, importer.Id));
             var shock = world.Security?.NuclearAffairs?.MarketShock ?? 0;
             var limit = embargo ? 0 : offer.Quota * (1 - shock);
+            if (limit > 0)
+                limit *= 1 - Math.Max(IndustrialRelations.FreightLoss(exporter), IndustrialRelations.FreightLoss(importer));
             if (inland?.Overseas(exporter.Id, importer.Id) == true)
                 limit *= InlandTrade.Factor(exporter, importer);
             terms.Add(offer);

@@ -280,7 +280,9 @@ internal sealed class TransportMonth
             var barged = riverWork[i] + Waterways.IndustryTkm.GetValueOrDefault(i);
             var work = freight[i] + barged;
             var share = work > 0 ? Math.Clamp((barged + local[i]) / work, 0, 1) : 0;
-            var activity = Traffic(n, carKm[i], work, share, opening.CarLitresPerKm) with { RiverSaving = .55 * share };
+            var activity = Traffic(n, carKm[i], work, share, opening.CarLitresPerKm,
+                IndustrialRelations.FreightLoss(_world.Countries[_owners[i]])) with
+            { RiverSaving = .55 * share };
             _network[i] = n with { Activity = activity };
             ref var total = ref totals[_owners[i]];
             total = new(total.Reference + opening.ReferenceTwh, total.Demand + activity.FuelLitres * TwhPerLitre);
@@ -289,10 +291,10 @@ internal sealed class TransportMonth
     }
 
     internal static TransportActivity Traffic(RegionalTransport network, double carKm, double tonneKm, double riverShare,
-        double carLitresPerKm = .092)
+        double carLitresPerKm = .092, double railLoss = 0)
     {
         var river = tonneKm * riverShare;
-        var rail = (tonneKm - river) * .55 * Rail(network);
+        var rail = (tonneKm - river) * .55 * Rail(network) * (1 - railLoss);
         var road = tonneKm - river - rail;
         var litres = (carKm * carLitresPerKm + road * .036) * RoadFuelFactor(network) + rail * .006 + river * .004;
         var activity = network.Activity ?? new TransportActivity(default, 0, 0, 0, 0, 0, 0, null, 0);

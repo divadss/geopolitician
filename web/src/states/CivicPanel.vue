@@ -11,6 +11,8 @@ const civic=computed(()=>office.value.continuity?.civic)
 const brief=computed(()=>props.cabinet.briefing)
 const factions=computed(()=>props.cabinet.people.parties?.filter(p=>p.seats && p.id!==office.value.party)??[])
 const bills=computed(()=>office.value.agenda.filter(m=>m.stage==='filed' && m.authority==='chamber'))
+const promised=computed(()=>office.value.continuity?.sideAgreements?.some(d=>d.bill===bill.value&&d.party===party.value)||
+  civic.value?.compromises.some(d=>d.bill===bill.value&&d.party===party.value))
 const denied=computed(()=>office.value.minutes.filter(m=>m.result==='rejected' && m.bill && m.motionId && ['budget','tax'].includes(m.action) && m.on>=office.value.leader.since).reverse())
 const party=ref('')
 const chapter=ref('Healthcare')
@@ -45,8 +47,11 @@ const partyName=(id:string)=>props.cabinet.people.parties?.find(p=>p.id===id)?.n
           <select v-model="bill" :aria-label="tx('Bill','Návrh')"><option value="">—</option><option v-for="m in bills" :key="m.id" :value="m.id">{{ topic(m.action) }} · {{ label(m.target) }} · {{ dated(m.review) }}</option></select>
           <select v-model="party" :aria-label="tx('Party','Strana')"><option value="">—</option><option v-for="p in factions" :key="p.id" :value="p.id">{{ p.name }}</option></select>
           <select v-model="chapter" :aria-label="tx('Concession','Ústupek')"><option v-for="k in ['Healthcare','Education','PublicOrder','Administration','Research']" :key="k" :value="k">{{ label(k) }}</option></select>
-          <button :disabled="price(6)||!bill||!party" @click="send('concession',{partner:party,item:bill,area:chapter})">{{ tx('Promise priority','Slíbit prioritu') }} · 6</button>
+          <button :disabled="price(6)||!bill||!party||promised" @click="send('concession',{partner:party,item:bill,area:chapter})">{{ tx('Promise priority','Slíbit prioritu') }} · 6</button>
+          <button :disabled="price(8)||!bill||!party||promised" @click="send('backchannel',{kind:'backchannel',partner:party,item:bill,area:chapter})">{{ label('backchannel') }} · 8</button>
+          <small>{{ tx('After passage, make this chapter a priority. A leak costs public trust and ends the agreement.', 'Po přijetí zákona nastavte slíbenou prioritu. Únik informací ukončí dohodu a sníží důvěru veřejnosti.') }}</small>
         </div>
+        <p v-for="d in office.continuity?.sideAgreements" :key="'private'+d.bill+d.party">{{ label('backchannel') }} · {{ partyName(d.party) }} · {{ label(d.chapter) }} · {{ d.result ? label(d.result) : dated(d.until) }}</p>
         <p v-for="d in civic?.compromises" :key="d.bill+d.party">{{ partyName(d.party) }} · {{ label(d.chapter) }} · {{ dated(d.until) }}</p>
         <div v-if="denied.length">
           <b>{{ tx('Revise rejected bill','Upravit zamítnutý návrh') }}</b>

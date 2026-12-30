@@ -28,7 +28,9 @@ internal static partial class RegimeCalendar
         var order = c.Institutions?.Government;
         if (order == null) return (1, damage);
         var district = region == null ? null : RegionalAuthority.Find(order, region);
-        var labour = order.StrikeMonths > 0 ? 1 - LabourAction.LostHours(c, order) : 1;
+        var labour = order.StrikeMonths > 0 && !IndustrialRelations.General(c) ? 1 - LabourAction.LostHours(c, order) : 1;
+        if (c.PublicAffairs?.Unions.FirstOrDefault(b => b.Sector == "public") is { } civil)
+            labour *= 1 - .12 * IndustrialRelations.LostTime(civil, c.PublicAffairs.Reviewed ?? default);
         if (district == null && order.Authority == Collapse) return (.82 * labour, damage);
         return (labour, district == null ? damage : Math.Max(damage, 1 - RegionalAuthority.Operations(district)));
     }
@@ -556,7 +558,8 @@ internal static partial class RegimeCalendar
                 (election && d.FirstHundred(date) ? 45 * d.Distance * d.Pressure : 0) : 0;
             var protest = Move(g.Protest, dissent + strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
             var mass = protest >= 51 && civic >= 36;
-            var strike = mass && Draw("general strike") < LabourAction.Probability(country, g, protest, civic, date);
+            var strike = country.PublicAffairs is { Unions.Length: > 0 } ? IndustrialRelations.General(country) :
+                mass && Draw("general strike") < LabourAction.Probability(country, g, protest, civic, date);
             if (mass && g.MobilizedMonths == 0) Record("Organized demonstrations");
             if (strike && g.StrikeMonths == 0) Record("General strike");
             g = g with

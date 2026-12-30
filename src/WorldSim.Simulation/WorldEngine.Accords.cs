@@ -149,7 +149,7 @@ public sealed partial class WorldEngine
         {
             var crisis = NeedsRelief(world, id);
             var offer = new CabinetAccord(CabinetId(on, _countryIndex[id], 700), crisis ? "aid" : "investment",
-                partner.Id, id, partner.Id, 1, crisis ? 1 : 6, false, on, LimitDate(on, plan.Scheme.Responses),
+                partner.Id, id, partner.Id, 1, crisis ? 1 : 6, false, on, LimitDate(on, ResponseDays(player.Office!)),
                 OtherTerm: partner.GovernmentTerm);
             plan = RecordAccord(plan, null, offer, id, on);
         }
@@ -191,7 +191,11 @@ public sealed partial class WorldEngine
             var auto = a.Status == "pending" && a.To == id && a.Proposer == peer && a.Kind == "aid" &&
                 !a.Secret && plan.ReceiveRelief && plan.Scheme.Ministries.Any(m => m.Area == "foreign" && m.Mode == "auto") &&
                 NeedsRelief(world, id);
-            if (valid && !auto && a.Due > on) continue;
+            if (valid && !auto && a.Due > on)
+            {
+                if (a.Kind == "investment" && a.Status == "pending") world = ScreenInvestment(world, player, other, a);
+                continue;
+            }
             var next = a;
             if (!valid) next = a with { Status = "cancelled" };
             else if (a.Status == "pending")
@@ -221,7 +225,7 @@ public sealed partial class WorldEngine
                             Scale = a.Scale / 2,
                             Round = a.Round + 1,
                             Offered = on,
-                            Due = LimitDate(on, plan.Scheme.Responses)
+                            Due = LimitDate(on, ResponseDays(player.Office!))
                         } :
                         a with { Status = "declined" };
                 }

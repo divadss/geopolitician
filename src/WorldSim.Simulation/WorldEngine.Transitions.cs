@@ -25,7 +25,8 @@ public sealed partial class WorldEngine
         var unrest = government.Protest + 100 - country.GovernmentSupport;
         var military = world.Security?.Defense.Any(f => f.CountryId == player.Id && f.ActivePersonnel > 0) == true;
         var split = military && (government.ArmyLoyalty < 45 || change.Route == "coup");
-        var strike = !split && unrest > 70 && country.Development?.Observation.Employment > 0;
+        var strike = !split && unrest > 70 && (country.PublicAffairs is { Unions.Length: > 0 }
+            ? IndustrialRelations.General(country) : country.Development?.Observation.Employment > 0);
         var incident = split ? "armySplit" : strike ? "generalStrike" : "protests";
         var description = split ? "Část důstojníků odmítla podpořit novou vládu. Loajalita armády poklesla." :
             strike ? "Nespokojenost se změnou režimu vyústila ve stávku. Vláda ztratila podporu a protesty zesílily." :

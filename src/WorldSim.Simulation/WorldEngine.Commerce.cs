@@ -98,6 +98,7 @@ public sealed partial class WorldEngine
         {
             if (target.Development == null || target.Institutions?.UsesMoney == false ||
                 EconomicHistory.Commerce(Origin(target.Id)) is not { Investment: > 0 } baseline) continue;
+            var standing = target.PublicAffairs is { Reviewed: not null } life ? (life.Prestige - 50) * .006 + .01 * life.Research : 0;
             var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
             // Observed flows already include opening restrictions. Apply the
             // subsequent change in financial access, including special zones.
@@ -128,7 +129,7 @@ public sealed partial class WorldEngine
                 var ties = CivilRelations.Link(target, source.Id)?.Commerce ?? 0;
                 var supplier = accounts[buyer].Investors.ContainsKey(source.Id);
                 var network = Residents(source, target.Id);
-                var priority = 6 * ties + (supplier ? 3 : 0) + Math.Min(1, network / 100000d);
+                var priority = standing + 6 * ties + (supplier ? 3 : 0) + Math.Min(1, network / 100000d);
                 // Prefer projects of a similar size when relationships are equal.
                 priority += .7 * (returns[buyer] - returns[seller]) + .45 * IndustrialCapital.CostGap(source, target, labour[seller], labour[buyer])
                     + .55 * NationalReviewModel.Influence(target, source.Id);

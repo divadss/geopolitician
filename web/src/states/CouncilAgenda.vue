@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { dated, place, tx } from './catalog'
 import { label, timeLeft } from './standing'
+import { sector, settlement } from './workplaces'
 import { term } from './actions'
 import type { Cabinet, InstructionEdit } from './model'
 
@@ -22,6 +23,7 @@ const advice = computed<Record<string, string[]>>(() => ({
   petition: [tx('Prioritise maintenance', 'Upřednostnit údržbu'), tx('Keep current priority', 'Ponechat prioritu')],
 }))
 function subject(issue: string, value: string) {
+  if (issue === 'strike') return sector(value)
   if (['petition','disaster'].includes(issue)) return place(value)
   return props.cabinet.people.parties?.find(p => p.id === value)?.name ?? term(value)
 }
@@ -51,7 +53,14 @@ const details = computed<Record<string, string>>(() => ({
 watch(actions, a => { if (!a.includes(key.value)) key.value = a[0] ?? '' }, { immediate: true })
 watch(areas, a => { if (!a.includes(area.value)) area.value = a[0] ?? '' }, { immediate: true })
 const stages = ref(0)
-const raise = ref(4)
+const offers = ref<Record<string,{mode:string;amount:number;days:number}>>({})
+function proposal(id:string, demand?:number) {
+  return offers.value[id] ??= {mode:'raise',amount:demand || 1,days:1}
+}
+function valid(id:string) {
+  const x = proposal(id)
+  return Number.isInteger(x.amount) && x.amount>=1 && x.amount<=(x.mode==='levy'?3:10)
+}
 const works = computed(() => ['industry','road','rail','port','innovation'].includes(key.value))
 function submit() {
   emit('submit', { kind:'measure', key:key.value, amount:scale.value ? amount.value : 1,
@@ -69,9 +78,17 @@ function submit() {
         <small>{{ dated(i.due) }} · {{ timeLeft(cabinet,i.due) }}</small>
       </div>
       <p v-if="i.rival">{{ tx('Competing regional request','Konkurenční žádost regionu') }} · {{ place(i.rival) }}</p>
-      <label v-if="i.level && !i.choice">{{ tx('Wage demand','Mzdový požadavek') }} · {{ i.level }} % · {{ tx('Offer','Nabídka') }}
-        <input v-model.number="raise" type="number" min="1" :max="i.level">
-      </label>
+      <template v-if="i.issue==='strike'">
+        <p>{{ tx('Wage demand','Mzdový požadavek') }} · {{ i.level }} % · {{ tx('The employer and the union must both agree.', 'Souhlasit musí zaměstnavatel i odbory.') }}</p>
+        <div v-if="!i.choice" class="offer-terms">
+          <label>{{ tx('Offer','Nabídka') }}
+            <select v-model="proposal(i.id,i.level).mode"><option v-for="k in ['raise','hours','leave','levy']" :key="k" :value="k">{{ settlement(k) }}</option></select>
+          </label>
+          <label>{{ tx('Amount','Hodnota') }}<input v-model.number="proposal(i.id).amount" type="number" min="1" :max="proposal(i.id).mode==='levy'?3:10"></label>
+          <label>{{ tx('Years','Roky') }}<select v-model.number="proposal(i.id).days"><option v-for="n in 3" :key="n">{{ n }}</option></select></label>
+        </div>
+        <small v-else-if="i.choice==='concede'">{{ settlement(i.approach??'raise') }} · {{ i.offer }} · {{ tx('Years','Roky') }} {{ i.years }}</small>
+      </template>
       <p v-else-if="i.demand && i.demand !== i.issue">{{ tx('Demand','Požadavek') }} · {{ label(i.demand) }}</p>
       <p v-if="i.choice">{{ label(i.choice) }}</p>
       <template v-else>
@@ -79,7 +96,8 @@ function submit() {
         <div class="council-buttons">
           <button
             v-for="(answer,n) in ['concede','hold','defer']" :key="answer" type="button"
-            :disabled="office.leader.capital < [6,3,0][n]!" @click="emit('submit', { kind:'council', key:answer, item:i.id, amount:i.level ? Math.min(i.level,raise) : 0 })"
+            :disabled="office.leader.capital < [6,3,0][n]! || (n===0 && i.issue==='strike' && !valid(i.id))"
+            @click="emit('submit', { kind:'council', key:answer, item:i.id, ...(n===0 && i.issue==='strike'?proposal(i.id):{}) })"
           >
             {{ advice[i.issue === 'disaster' ? 'petition' : i.issue]?.[n] ?? label(answer) }} · {{ [6,3,0][n] }}
           </button>
@@ -118,3 +136,9 @@ function submit() {
     </template>
   </div>
 </template>
+
+<style scoped>
+.offer-terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.5rem}
+.offer-terms label{display:grid;gap:.2rem;min-width:0}
+.offer-terms :is(select,input){width:100%;min-width:0}
+</style>

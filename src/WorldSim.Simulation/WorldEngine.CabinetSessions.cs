@@ -276,6 +276,10 @@ public sealed partial class WorldEngine
             {
                 var reception = Math.Clamp((interest.Trust + leader.Standing - 85) / 12, -3, 5);
                 if (task.Key == "hearing") reception = 2;
+                if (reception != 0) country = country with
+                {
+                    PublicAffairs = Remember(country.PublicAffairs ?? new(), interest.Id, reception * .5, on)
+                };
                 office = office with { Interests = office.Interests.Replace(interest, interest with { Trust = Score(interest.Trust + reception) }) };
                 if (task.Key == "campaignFocus" && life?.Parties.FirstOrDefault(p => p.Id == office.Party && p.Admitted) is { } party)
                     country = country with

@@ -432,6 +432,8 @@ public sealed partial class WorldEngine
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
         result = TerritorialControl.PreserveTitles(state, result);
+        if (result.Date.Day == 1 && (effective._scenario.GlobalCalibration || result.PlayerStates != null))
+            result = effective.For(result).ClosePublicAffairs(result);
         if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
         if (effective._scenario.GlobalCalibration)
             result = WarAccountability.OnDeclaration(effective._scenario, result);

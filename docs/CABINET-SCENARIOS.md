@@ -14,6 +14,28 @@ python3 scripts/cabinet-scenarios.py --seeds 42 2026 --read
 
 Soubory JSON najdeš v `.local/cabinet-scenarios`. Jediný běh lze zopakovat například příkazem `dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll cabinet-scenarios data/scenarios/00-world.json stress 42`. Kontrola ověřuje i délku běhu, počty zemí a mandátů, opakování pokynů a shodu sledovaných zemí při porovnání správy. Navíc ověřuje, že konflikt skutečně začal a u konferencí se zapojilo dvacet vlád a alespoň jeden závazek byl v plné výši uhrazen.
 
+## Samostatné porovnání vyjednávacích mandátů
+
+```sh
+python3 scripts/cabinet-scenarios.py --social-pair --seeds 42 --jobs 2
+python3 scripts/cabinet-scenarios.py --social-pair --seeds 42 --read
+```
+
+Obě varianty sledují stejné výchozí vlády po tři roky. V `away` mají strategii bez samostatného vyjednávacího mandátu. V `social` dostane každá vláda navíc pravidla pro vnitro, automatiku pro zahraničí a mandát na 730 dní. Horní hranicí pracovního ústupku je 6 % mzdy nebo šest dnů volna na dva roky, veřejný rozpočet omezuje strop 4 ‰ měsíční produkce. Investiční filtr připouští 2 až 4 ‰ po dobu nejvýše šesti měsíců. Po úvodních pokynech už skript nezasahuje.
+
+Sloupce `disputes` a `settled` počítají pracovní spory projednávané sledovanými kabinety a jejich přijaté dohody. Ostatní údaje zahrnují celý svět. `strikes` počítá počátky odvětvových stávek, `agreements` podpisy smluv, `general_months` a `movement_months` měsíce jednotlivých zemí s generální stávkou nebo organizovaným hnutím. Výsledky projektů zachycují uzavřené záznamy v historii zemí na konci běhu. Průběh se může lišit i následkem jiné volby resortních pravidel. Jeden pár slouží k funkční kontrole.
+
+### Kontrolní běh se semenem 42
+
+Oba světy dokončily 1 096 dní a v obou zůstalo deset původních kabinetů. Kontrola nezachytila duplicitní provedení pokynu. V obou bězích se odbory vyhodnotily ve všech 198 zemích ve všech 36 měsících.
+
+| Varianta | Spory kabinetů | Z toho dohody | Začátky stávek ve světě | Měsíce s generální stávkou | Podpisy smluv ve světě |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bez mandátu | 5 | 0 | 201 | 11 | 37 |
+| S mandátem | 3 | 3 | 194 | 13 | 38 |
+
+Bez mandátu čtyřem sporům vypršela lhůta a jeden skončil s vládou. Světy se postupně rozešly, takže nejde o srovnání pěti totožných sporů. V obou světech skončila jedna kandidatura neúspěchem ve výběru, jeden projekt uspěl a pět projektů selhalo. Souhrn slučuje selhání financování i nízkou kvalitu. Delší cykly včetně olympijských her přesahují délku běhu.
+
 ## Nastavení
 
 Výběr zahrnuje deset dostupných zemí s nejnižší a deset s nejvyšší politickou soutěží. Vlády začínají se stejnými váhami priorit (ekonomika 35, obrana 15, domácnosti 25, stabilita 15, diplomacie 10), ochotou riskovat 45 ze 100 a hranicí dluhu 90 % ročního produktu. Na každou vládu připadají dva úvodní pokyny. Po skončení mandátu se další hráč nedosazuje.
@@ -28,7 +50,7 @@ Výběr zahrnuje deset dostupných zemí s nejnižší a deset s nejvyšší pol
 
 Do hry se nepřenášejí žádné testovací šoky ani předem určené odpovědi. Skriptované reakce zastupují hráče. Výsledky vypovídají o těchto konkrétních postupech a dvou semenech.
 
-## Výsledky
+## Výsledky před přidáním odvětvových dohod
 
 Podání a provedení se vztahují k pokynům kabinetu. U případů rady jsou uvedeny celkový počet, počet automatických odpovědí, propadlé lhůty, případy přerušené koncem mandátu a otevřené věci na konci běhu. Odpověď může být později zamítnuta. Počet zbývajících mandátů sleduje původní hráčské funkce, změna držitele sama o sobě neznamená pád režimu.
 

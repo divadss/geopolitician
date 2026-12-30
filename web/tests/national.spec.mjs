@@ -362,6 +362,14 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
         await weight.fill('50')
         await expect(strategy.locator('form button[type="submit"]')).toBeDisabled()
         await weight.fill('25')
+        const mandate = panel.locator('details.mandate')
+        if (!(await mandate.evaluate(el => el.open))) await mandate.locator('summary').first().click()
+        const authorize = mandate.getByRole('button', { name: 'Schválit mandát' })
+        await expect(authorize).toBeDisabled()
+        await mandate.getByLabel('Limit ústupku').fill('4')
+        await mandate.getByLabel('Jiný ústupek').selectOption('leave')
+        await expect(authorize).toBeEnabled()
+        await expect(mandate).toContainText('Podpis zůstává na vás')
       }
       if (name === 'Investice') {
         const measures = panel.locator('.council-order')
@@ -377,6 +385,12 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
       expect(await panel.locator('.standing').evaluate(el => el.scrollWidth <= el.clientWidth + 2)).toBe(true)
     }
   }
+  await panel.locator('[data-section=programme]').click()
+  const initiative = panel.locator('details.affairs')
+  await initiative.locator('summary').first().click()
+  await initiative.getByLabel('Projekt').selectOption('scienceCentre')
+  await expect(initiative.getByRole('button', { name: /Zahájit projekt/ })).toBeDisabled()
+  await expect(initiative).toContainText('24 × 2 ‰')
   await panel.locator('.state-close').click()
   await atlas.selectOption('CZE')
   await page.locator('.territory-navigation').getByRole('button', { name: 'Diplomacie' }).click()

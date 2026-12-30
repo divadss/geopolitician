@@ -58,7 +58,8 @@ public sealed record CabinetAccord(Guid Id, string Kind, string From, string To,
     DateOnly? SignedOn = null, double Principal = 0, bool Disclosed = false);
 
 public sealed record CabinetDilemma(Guid Id, string Issue, string? Subject, DateOnly On, DateOnly Due,
-    string? Choice = null, string? Result = null, double Opening = 0, string? Demand = null, int Level = 0, string? Rival = null, int? Offer = null, int Urgency = 0, double? Current = null);
+    string? Choice = null, string? Result = null, double Opening = 0, string? Demand = null, int Level = 0, string? Rival = null, int? Offer = null, int Urgency = 0, double? Current = null,
+    string? Approach = null, int Years = 1, bool Delegated = false);
 
 public sealed record CabinetPlan(long Mandate, Guid? Seat, int Term, CabinetScheme Scheme,
     ImmutableArray<CabinetEntry> Log, ImmutableArray<CabinetScheme> Templates,
@@ -71,6 +72,9 @@ public sealed record CabinetPlan(long Mandate, Guid? Seat, int Term, CabinetSche
     public ImmutableArray<PolicyReview> Outcomes { get; init; } = [];
     public ImmutableArray<StandingReceipt> Executions { get; init; } = [];
     public CabinetRemit? Remit { get; init; }
+    public BargainingMandate? Bargaining { get; init; }
+    public ImmutableArray<CabinetExperience> Experience { get; init; } = [];
+    public ImmutableArray<SideAgreement> SideAgreements { get; init; } = [];
     public CivicAgenda Civic { get; init; } = new();
     public CabinetPolitics Politics { get; init; } = new();
     public string? BeforeAttack { get; init; }

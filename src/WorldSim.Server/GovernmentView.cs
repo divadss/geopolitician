@@ -186,6 +186,7 @@ internal static class GovernmentView
                     t.EconomyReport.Inflation,
                     Support = t.GovernmentSupport
                 }),
+            Affairs = c.PublicAffairs,
             Growth = report?.AnnualGrowth,
             Inflation = report?.Inflation,
             Unemployment = Rate(report),

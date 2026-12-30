@@ -12,12 +12,12 @@ internal static class CabinetScenarios
     internal static int Run(string[] args)
     {
         if (args.Length != 4 || !int.TryParse(args[3], out var seed) ||
-            args[2] is not ("away" or "stress" or "regimes" or "summit" or "active" or "auto" or "control")) return 2;
+            args[2] is not ("away" or "social" or "stress" or "regimes" or "summit" or "active" or "auto" or "control")) return 2;
         var mode = args[2];
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
         if (scenario.Countries.Length != 198 || !scenario.GlobalCalibration) throw new InvalidDataException("Expected full world");
         var start = scenario.Start.AddMonths(1);
-        var end = start.AddYears(mode switch { "away" or "summit" => 3, "stress" => 2, _ => 5 });
+        var end = start.AddYears(mode switch { "away" or "social" or "summit" => 3, "stress" => 2, _ => 5 });
         if (mode == "stress")
         {
             var month = start.AddMonths(1);
@@ -73,6 +73,13 @@ internal static class CabinetScenarios
             Send(offer.Country, new("preset", mode == "regimes" ? "recession" : "peace"));
             Send(offer.Country, new("remit", Threshold: 90, Amount: 45, Days: 1825,
                 Message: "35,15,25,15,10|shortage,recession,warCouncil,faction,ministerCrisis,strike,diplomacy"));
+            if (mode == "social")
+            {
+                Send(offer.Country, new("ministry", Area: "interior", Mode: "rules"));
+                Send(offer.Country, new("ministry", Area: "foreign", Mode: "auto"));
+                Send(offer.Country, new("bargaining", "6", "leave", Threshold: 4, Priority: 2, Days: 730, Amount: 6,
+                    Terms: new(Minimum: 2, Penalty: 4)));
+            }
         }
         if (mode == "stress")
         {
@@ -97,6 +104,7 @@ internal static class CabinetScenarios
         var duplicate = 0;
         var shortages = 0;
         var simultaneous = 0;
+        int strikes = 0, general = 0, movements = 0, agreements = 0, monthsWithUnions = 0;
         var warDays = 0;
         var recessions = 0;
         var interruptions = 0;
@@ -108,6 +116,16 @@ internal static class CabinetScenarios
         {
             if (world.Date.Day == 1)
             {
+                foreach (var c in world.Countries)
+                {
+                    if (c.PublicAffairs is not { } life) continue;
+                    if (life.Unions.Length > 0) monthsWithUnions++;
+                    strikes += life.Unions.Count(u => u.Months == 1);
+                    if (IndustrialRelations.General(c)) general++;
+                    if (life.Campaign?.Organized == true) movements++;
+                    agreements += life.Unions.Count(u => u.Contract is { } deal && deal.SignedOn <= world.Date &&
+                        deal.SignedOn > world.Date.AddMonths(-1));
+                }
                 var ids = roster.Where(Incumbent).ToArray();
                 if (mode == "summit")
                 {
@@ -152,7 +170,7 @@ internal static class CabinetScenarios
                         if (person.Office!.Leader.Capital >= 6 && person.Office.Continuity?.Dilemmas
                             .Where(x => x.Result == null && x.Choice == null && x.Due > world.Date)
                             .MaxBy(x => x.Urgency) is { } problem)
-                            Send(id, new("council", problem.Urgency >= 60 ? "concede" : "hold", Item: problem.Id));
+                            Send(id, new("council", problem.Urgency >= 60 ? "concede" : "hold", Amount: problem.Issue == "strike" ? Math.Max(1, problem.Level) : 0, Item: problem.Id));
                     }
                 foreach (var (i, id) in roster.Index())
                 {
@@ -241,6 +259,16 @@ internal static class CabinetScenarios
             byTopic = issues.GroupBy(x => subjects[x.Key]).ToDictionary(g => g.Key,
                 g => g.GroupBy(x => x.Value ?? "open").ToDictionary(h => h.Key, h => h.Count())),
             shortages,
+            society = new
+            {
+                countryMonthsWithUnions = monthsWithUnions,
+                strikes,
+                generalStrikeMonths = general,
+                movementMonths = movements,
+                agreements,
+                projectResults = world.Countries.SelectMany(c => c.PublicAffairs?.Archive ?? [])
+                    .GroupBy(i => i.Status).ToDictionary(g => g.Key, g => g.Count())
+            },
             simultaneous,
             recessions,
             warDays,

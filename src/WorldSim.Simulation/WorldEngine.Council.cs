@@ -13,17 +13,20 @@ public sealed partial class WorldEngine
         var plan = InstructionsFor(world, player, country);
         var life = country.Politics;
         {
+            foreach (var prior in plan.Dilemmas.Where(d => d.Issue == "strike" && d.Result == null && d.Choice == null))
+                if (country.PublicAffairs?.Unions.Any(b => b.Sector == prior.Subject && b.Opened <= prior.On) != true)
+                    plan = plan with { Dilemmas = plan.Dilemmas.Replace(prior, prior with { Result = "cancelled" }) };
             var candidates = new List<CabinetDilemma>();
             var m = MeasureOffice(world, player.Id);
             var worst = OfficeRegions(world, index).Select(i => world.Regions[i]).MinBy(r => r.Satisfaction);
             var bloc = life?.Power.Blocs.Where(b => b.Influence >= 15).MinBy(b => b.Loyalty);
-            var interest = office.Interests.MinBy(g => g.Trust);
             var minister = life?.Ministers.MinBy(x => x.Integrity);
             var opposition = life?.Parties.Where(x => PlayerAuthority.OppositionParty(country, x)).MaxBy(x => x.Poll);
             var faction = life?.Parties.FirstOrDefault(x => x.Id == office.Party);
-            void Propose(string topic, string? who, double observed)
+            void Propose(string topic, string? who, double observed, int level = 0)
             {
-                var open = plan.Dilemmas.FirstOrDefault(x => x.Issue == topic && x.Result == null);
+                var open = plan.Dilemmas.FirstOrDefault(x => x.Issue == topic && x.Result == null &&
+                    (topic != "strike" || x.Subject == who));
                 var worsening = open == null ? 0 : (topic == "warCouncil" ? observed - open.Opening : open.Opening - observed);
                 var severity = topic switch
                 {
@@ -32,19 +35,20 @@ public sealed partial class WorldEngine
                     "coupRisk" => 100 - observed / 2,
                     "recession" => country.Budget?.PaymentArrears > 0 ? 85 : 65,
                     "disaster" => 100 - observed / 2,
+                    "strike" => 100 - observed * .65,
                     "opposition" => observed,
                     _ => 75 - observed / 2
                 };
                 var urgency = (int)Math.Clamp(severity + (topic == "recession" ? 0 : Math.Clamp(worsening, -15, 20)), 1, 100);
                 if (open != null)
                 {
-                    plan = plan with { Dilemmas = plan.Dilemmas.Replace(open, open with { Urgency = urgency, Current = observed }) };
+                    plan = plan with { Dilemmas = plan.Dilemmas.Replace(open, open with { Urgency = urgency, Current = observed, Level = level }) };
                     return;
                 }
                 if (plan.Dilemmas.Any(x => x.Issue == topic && x.Subject == who &&
                     on.DayNumber - x.On.DayNumber < (urgency >= 80 ? 90 : 365))) return;
                 candidates.Add(new(CabinetId(on, index, 820 + candidates.Count), topic, who, on,
-                    LimitDate(on, plan.Scheme.Responses), Opening: observed, Urgency: urgency, Current: observed,
+                    LimitDate(on, ResponseDays(office)), Opening: observed, Urgency: urgency, Current: observed,
                     Demand: topic switch
                     {
                         "strike" => "wages",
@@ -53,7 +57,7 @@ public sealed partial class WorldEngine
                         "ministerCrisis" => "inquiry",
                         _ => topic
                     },
-                    Level: topic == "strike" ? Math.Clamp((int)((65 - observed) / 5), 1, 10) : 0,
+                    Level: level,
                     Rival: topic == "petition" ? OfficeRegions(world, index).Select(r => world.Regions[r])
                         .Where(r => r.Id != who && r.Satisfaction < 60).MinBy(r => r.Satisfaction)?.Id : null));
             }
@@ -64,8 +68,9 @@ public sealed partial class WorldEngine
                 Propose("ministerCrisis", minister.Office, minister.Integrity);
             if (country.Banking?.CapitalConstrained == true || country.Budget?.PaymentArrears > 0 ||
                 country.EconomyReport?.AnnualGrowth < -.03) Propose("recession", null, m.Cash);
-            if (life != null && interest != null && (interest.Trust < 35 || country.Development?.Pressure?.Severity > .35))
-                Propose("strike", interest.Id, interest.Trust);
+            foreach (var b in country.PublicAffairs?.Unions ?? [])
+                if (b.Opened != null && b.Contract == null)
+                    Propose("strike", b.Sector, 100 - b.Pressure, b.Demand);
             if (faction is { Cohesion: < 45 }) Propose("faction", faction.Id, faction.Cohesion);
             if (life != null && worst != null && (worst.Satisfaction < 45 || worst.Infrastructure?.Services > .1))
                 Propose(worst.Infrastructure?.Services > .1 ? "disaster" : "petition", worst.Id, worst.Satisfaction);
@@ -88,7 +93,7 @@ public sealed partial class WorldEngine
     }
 
     private (WorldState World, StateReceipt Receipt) CouncilOrder(WorldState world, PlayerState player,
-        PlayerOrder order, CabinetPlan plan)
+        PlayerOrder order, CabinetPlan plan, bool delegated = false)
     {
         var request = order.Cabinet!;
         var office = player.Office!;
@@ -102,9 +107,28 @@ public sealed partial class WorldEngine
             var issue = plan.Dilemmas.FirstOrDefault(x => x.Id == request.Item && x.Result == null &&
                 x.Choice == null && x.Due > date) ?? throw BadInstruction();
             if (key is not ("concede" or "hold" or "defer") || request.Amount is < 0 or > 10) throw BadInstruction();
+            var approach = request.Mode ?? "raise";
+            int years = request.Days == 0 ? 1 : request.Days;
+            if (issue.Issue == "strike" && key == "concede" &&
+                (approach is not ("raise" or "leave" or "hours" or "levy") || years is < 1 or > 3 ||
+                    request.Amount < 1 || approach == "levy" && request.Amount > 3 ||
+                    country.Assembly?.Caretaker == true || country.PublicAffairs?.Unions
+                        .Any(b => b.Sector == issue.Subject && b.Opened <= issue.On && b.Contract == null) != true))
+                throw BadInstruction();
             price = key == "concede" ? 6 : key == "defer" ? 0 : 3;
             due = LimitDate(date, 3);
-            plan = Logged(plan with { Dilemmas = plan.Dilemmas.Replace(issue, issue with { Choice = key, Due = due, Offer = request.Amount }) },
+            plan = Logged(plan with
+            {
+                Dilemmas = plan.Dilemmas.Replace(issue, issue with
+                {
+                    Choice = key,
+                    Due = due,
+                    Offer = request.Amount,
+                    Approach = issue.Issue == "strike" ? approach : null,
+                    Years = years,
+                    Delegated = delegated
+                })
+            },
                 new(date, issue.Issue, "council", key, Subject: issue.Subject));
         }
         else
@@ -189,7 +213,7 @@ public sealed partial class WorldEngine
                         }
                         else if (!plan.Dilemmas.Any(d => d.Issue == "inquiryVote" && d.Result == null))
                             plan = AddDilemma(plan, new(CabinetId(on, index, 811), "inquiryVote", subject, on,
-                                LimitDate(on, plan.Scheme.Responses), Opening: power.Corruption));
+                                LimitDate(on, ResponseDays(office)), Opening: power.Corruption));
                         break;
                     case "inquiryVote":
                         power = power with { Corruption = Score(power.Corruption - 2 * response) };
@@ -203,36 +227,32 @@ public sealed partial class WorldEngine
                             Patronage = Score(power.Patronage + 3 * response)
                         };
                         break;
-                    case "strike" when office.Interests.FirstOrDefault(x => x.Id == subject) is { } group:
-                        var compromise = Math.Min(issue.Level, issue.Offer ?? 0);
-                        if (cooperate && issue.Level > 0)
+                    case "strike" when country.PublicAffairs is { } society &&
+                        society.Unions.FirstOrDefault(b => b.Sector == subject && b.Opened <= issue.On && b.Contract == null) is { } branch:
+                        var offer = issue.Offer ?? 0;
+                        var kind = issue.Approach ?? "raise";
+                        var cost = IndustrialRelations.Cost(branch, kind, offer);
+                        if (cooperate && (country.Assembly?.Caretaker == true || on.Year >= 9997 ||
+                            !IndustrialRelations.Agreement(country, branch, kind, offer, issue.Years, FreeCash(country, office)) ||
+                            cost > 0 && (country.PublicAccounts?.Law.Status == "Shutdown" ||
+                                !CabinetConsent(world, player, issue.Id, "budget", "Economy", offer, cost)) ||
+                            issue.Delegated && !AllowedSettlement(plan, country, branch, kind, offer, issue.Years, on)))
                         {
-                            var affordable = Math.Clamp((int)((country.EconomyReport?.AnnualGrowth ?? 0) * 100 + 5), 1, 10);
-                            var wageBill = country.Budget?.PublicConsumption * .3 * compromise / 100 ?? 0;
-                            if (compromise * 2 < issue.Level || compromise > affordable ||
-                                wageBill > FreeCash(country, office) || wageBill <= 0 ||
-                                !CabinetConsent(world, player, issue.Id, "budget", "Economy", compromise, wageBill))
-                            {
-                                result = "rejected";
-                                response = -1;
-                                cooperate = false;
-                            }
-                            else
-                            {
-                                country = TransferCash(country, -wageBill);
-                                var budget = country.Budget! with { PublicConsumption = country.Budget.PublicConsumption + wageBill };
-                                country = country with { Budget = budget, BudgetBalance = budget.Balance };
-                                var districts = OfficeRegions(world, index).Where(i => world.Regions[i].Accounts != null).ToArray();
-                                var work = world.Regions.ToBuilder();
-                                foreach (var i in districts)
-                                {
-                                    var account = work[i].Accounts!;
-                                    work[i] = work[i] with { Accounts = account with { HouseholdSavings = account.HouseholdSavings + wageBill / districts.Length } };
-                                }
-                                world = world with { Regions = work.ToImmutable() };
-                            }
+                            result = "rejected";
+                            response = -1;
+                            cooperate = false;
                         }
-                        office = office with { Interests = office.Interests.Replace(group, group with { Trust = Score(group.Trust + 5 * response) }) };
+                        if (cooperate)
+                        {
+                            var agreed = IndustrialRelations.Sign(branch, kind, offer, issue.Years, on, office.Leader.Mandate);
+                            society = society with { Unions = society.Unions.Replace(branch, agreed) };
+                        }
+                        country = country with { PublicAffairs = Remember(society, "labour", 4 * response, on) };
+                        office = office with
+                        {
+                            Interests = [.. office.Interests.Select(g => g.Id == "labour" ?
+                            g with { Trust = Score(g.Trust + 5 * response) } : g)]
+                        };
                         power = power with { Stability = Score(power.Stability + 2 * response) };
                         break;
                     case "opposition" or "faction" when life.Parties.FirstOrDefault(p => p.Id == subject && p.Admitted) is { } side:
@@ -284,6 +304,20 @@ public sealed partial class WorldEngine
                 }
             }
             else if (result is "concede" or "hold") result = "cancelled";
+            if (issue.Delegated && result != "cancelled")
+                plan = Learn(plan, issue.Issue, issue.Approach ?? issue.Choice!, result is "hold" or "concede", on);
+            if (country.PublicAffairs is { } affairs && result is "hold" or "concede" &&
+                issue.Issue is "opposition" or "ministerCrisis" or "petition" or "coupRisk")
+            {
+                var interest = issue.Issue switch
+                {
+                    "opposition" => "chamber",
+                    "ministerCrisis" => "courts",
+                    "coupRisk" => "military",
+                    _ => "regions"
+                };
+                country = country with { PublicAffairs = Remember(affairs, interest, 3 * response, on) };
+            }
             plan = Logged(plan with { Dilemmas = plan.Dilemmas.Replace(issue, issue with { Result = result }) },
                 new(on, issue.Issue, "council", result, Subject: subject));
         }

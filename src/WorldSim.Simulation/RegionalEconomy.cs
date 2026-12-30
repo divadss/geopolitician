@@ -92,6 +92,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock,
             hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
+        var publicChange = WorkplaceTerms(authority, month, ref industry, ref services, out var reductions);
         var potential = Potential(month) * trend;
         var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
             NorthSeaEconomy.Bargaining(authority, old) * potential *
@@ -101,8 +102,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var contracted = ContractReforms.Share(authority, region.Id);
         var deduction = RevenuePlan.PayrollDeduction((assessment?.PublicMargin ?? 0) * (1 - contracted),
             privatePay, region.MonthlyOutputMillions, old.Accounts);
-        var payroll = .68 * (local + directServices) + privatePay * (1 - deduction) +
-            defense.Payroll + PublicPayroll(old, publicFinancing, authority, payShare);
+        var civilPay = PublicPayroll(old, publicFinancing, authority, payShare) * (1 + publicChange);
+        var payroll = .68 * (local + directServices) + privatePay * (1 - deduction) + defense.Payroll + civilPay;
+        var scale = privatePay * (1 - deduction) / Math.Max(.001, industry.WageBase + services.WageBase);
+        var relief = reductions.Relief(payrollContributionRate, civilPay, industry.WageBase * scale, services.WageBase * scale);
         var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
             authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate :
             assessment?.UpperBandsOnly == true ? 1 : incomeTaxRate,
@@ -117,7 +120,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             old.District?.Movement?.ControlLoss ?? 0);
         var savings = old.Accounts?.HouseholdSavings ?? OpeningSavings(authority);
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
-        var available = savings + payroll - local - incomeTax - payroll * payrollContributionRate - (old.Accounts?.UnpaidPurchases ?? 0) +
+        var available = savings + payroll - local - incomeTax - Math.Max(0, payroll * payrollContributionRate - relief * (1 - contracted)) - (old.Accounts?.UnpaidPurchases ?? 0) +
             Math.Max(region.MonthlyOutputMillions * 0.03 * flexibleTransfers, pensionPayments) + region.MonthlyOutputMillions * extraTransfers + defense.VeteranBenefits
             - energy.HouseholdUse * EnergyPriceUsd * exchangeRate * energyPriceFactor
             - Math.Max(0, (staple?.Demand ?? 1) - foodAid.Received) * FoodPrice(old, exchangeRate, staple);
@@ -207,6 +210,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         var crisis = authority?.EconomyReport?.Crisis;
         var priceLevel = crisis?.PriceMultiplier ?? 1;
+        var publicChange = WorkplaceTerms(authority, month, ref industry, ref services, out var reductions);
         var nominalBase = PriceLevel(month, false) * priceLevel;
         var wageScale = WageScale(old, nominalBase) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old) *
             ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs);
@@ -214,8 +218,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         wageScale *= PayrollAdjustment(old.Accounts, (industry.WageBase + services.WageBase) * wageScale, renewal);
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
-        var publicWages = usesMoney ? PublicPayroll(old, publicFinancing, authority, payShare) : 0;
+        var baseWages = usesMoney ? PublicPayroll(old, publicFinancing, authority, payShare) : 0;
+        var publicWages = baseWages * (1 + publicChange);
         var contracted = ContractReforms.Share(authority, region.Id);
+        var contributionRate = payrollContributionRate;
         payrollContributionRate *= 1 - contracted;
         salesTaxRate *= 1 - contracted;
         if (mining.Assessed > 0) extractionLevy ??= 0;
@@ -257,13 +263,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         incomeTax *= ContractReforms.IncomeFactor(authority, region.Id);
-        var payrollContributions = (assessment == null ? compensation : payroll) * payrollContributionRate;
+        var payrollContributions = Math.Max(0, (assessment == null ? compensation : payroll) * payrollContributionRate -
+            reductions.Relief(contributionRate, publicWages, industryWages, serviceWages) * (1 - contracted));
         double unpaidTax = 0, recoveredTax = 0, taxRelief = 0;
         if (assessment != null)
             (incomeTax, unpaidTax, recoveredTax, taxRelief) = WageTax(incomeTax, payroll, assessment);
 
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
-        var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing + publicOperatingCost + publicMaintenance;
+        var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing + publicOperatingCost + publicMaintenance + baseWages * publicChange;
         // Universal consumption stays resident based. Only discretionary cash benefits
         // distinguish citizens from other residents, without reducing pension obligations.
         var eligibility = authority?.EconomyReport?.Labour.Residents is { } groups
@@ -1042,6 +1049,55 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // The opening calibration has ended. The price and payroll bases
         // follow the same domestic trend, without replaying crisis impulses.
         return level * MarketDynamics.Indexation(priceTrend, elapsed);
+    }
+
+    private struct ContributionCuts
+    {
+        public double Public { get; set; }
+        public double Industry { get; set; }
+        public double Services { get; set; }
+
+        public readonly double Relief(double rate, double civil, double industry, double services) =>
+            Math.Min(rate, Public) * civil + Math.Min(rate, Industry) * industry + Math.Min(rate, Services) * services;
+    }
+
+    // Each region uses its own payroll. Transport is part of private services.
+    private static double WorkplaceTerms(CountryState? country, DateOnly month, ref Labor industry, ref Labor services,
+        out ContributionCuts reductions)
+    {
+        reductions = default;
+        if (country?.PublicAffairs is not { Unions.Length: > 0 } life) return 0;
+        double publicChange = 0, servicesPay = 0, absence = 0, payChange = 0;
+        foreach (var b in life.Unions)
+        {
+            if (b.Contract is { Kind: "levy" } cut && cut.Until > month && b.Payroll > 0)
+            {
+                var reduction = Math.Min(IndustrialRelations.Rate(cut, month), cut.LastPaid / b.Payroll);
+                if (b.Sector == "public") reductions.Public = reduction;
+                else if (b.Sector == "industry") reductions.Industry = reduction;
+                else reductions.Services += reduction * b.Payroll;
+            }
+            var missing = IndustrialRelations.LostTime(b, month);
+            var wages = IndustrialRelations.Wage(b, month) - b.Absent;
+            if (b.Sector == "public") publicChange = wages;
+            else if (b.Sector == "industry") industry = Apply(industry, missing, wages);
+            else
+            {
+                servicesPay += b.Payroll;
+                absence += missing * b.Payroll;
+                payChange += wages * b.Payroll;
+            }
+        }
+        if (servicesPay > 0) services = Apply(services, absence / servicesPay, payChange / servicesPay);
+        if (servicesPay > 0) reductions.Services /= servicesPay;
+        return publicChange;
+
+        static Labor Apply(Labor l, double loss, double wages) => l with
+        {
+            AvailableHours = l.AvailableHours * (1 - loss),
+            AvailableShare = l.AvailableShare * (1 - loss),
+            WageBase = l.WageBase * (1 + wages)
+        };
     }
 
     private double PublicPayroll(RegionState old, double financing, CountryState? authority, double? payShare) => civilPurchasesShare.HasValue

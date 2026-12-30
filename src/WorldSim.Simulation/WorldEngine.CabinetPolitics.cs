@@ -63,6 +63,7 @@ public sealed partial class WorldEngine
                 m.Stage == "filed" && m.Authority == "chamber" && m.Action is "budget" or "plan" or "levy" or "tax")) &&
             life.Parties.FirstOrDefault(x => x.Admitted && x.Id == cmd.Partner && x.Id != office.Party &&
                 chamber.Seats.GetValueOrDefault(x.Id) > 0) is { } partner &&
+            !plan.SideAgreements.Any(d => d.Party == partner.Id && (d.Bill == first || d.Bill == second)) &&
             !state.Deals.Any(d => d.Until >= on && (d.Party == partner.Id || d.Area == cmd.Area)))
         {
             if (cmd.Area != null)
@@ -128,6 +129,7 @@ public sealed partial class WorldEngine
             office = office with { Leader = leader with { Standing = Score(leader.Standing + change), Popularity = Score(leader.Popularity + change) } };
             country = country with
             {
+                PublicAffairs = Remember(country.PublicAffairs ?? new(), constituency, change, on),
                 GovernmentSupport = Score(country.GovernmentSupport + change),
                 CrisisInvestmentRisk = Math.Clamp(country.CrisisInvestmentRisk - change * .008, 0, .4)
             };

@@ -158,7 +158,22 @@ export type CabinetAccord = {
 export type Remit = { economy:number; defence:number; households:number; stability:number; diplomacy:number; risk:number; debtLimit:number; delegated:string[]; until:string; crisis?:string; effectiveRisk:number; history:Checkpoint[] }
 export type Meeting = { id:string; kind:string; sponsor:string; members:string[]; votes:string[]; target?:string; amount:number; rate:number; months:number; on:string; due:string; status:string; stage:number; principal:number; paid:number; parent?:string; condition?:string; region?:string; treaty?:string; misses:number }
 export type CivicCase = { id:string; kind:string; target?:string; option?:string; amount:number; on:string; due:string; result?:string; value?:number; party?:string }
+export type NationalInitiative = {
+  kind:string; region:string; status:string; started:string; due:string; stages:number; instalment:number
+  completed:number; paid:number; delays:number; closed?:string
+}
+export type PublicAffairs = {
+  prestige:number; research:number; resistance:number; reviewed?:string
+  unions:{sector:string;members:number;density:number;fundDays:number;pressure:number;months:number;demand:number;absent:number;opened?:string
+    contract?:{kind:string;amount:number;years:number;until:string;lastPaid:number;missed:number}}[]
+  campaign?:{cause:string;months:number;support:number;districts:string[];organized:boolean;coordinated:boolean}
+  memory:{group:string;balance:number;kept:number;broken:number;last:string}[]
+  initiative?:NationalInitiative; archive:NationalInitiative[]
+}
 export type Continuity = {
+  bargaining?:{raise:number;years:number;alternative:string;spending:number;investmentFloor:number;contributionLimit:number;duration:number;partner?:string;until:string}
+  experience?:{issue:string;approach:string;successes:number;failures:number;last:string}[]
+  sideAgreements?:{bill:string;party:string;chapter:string;signedOn:string;until:string;exposed?:string;result?:string}[]
   civic?: {matters:CivicCase[]; compromises:{bill:string;party:string;chapter:string;until:string}[];weights:{metric:string;importance:number}[]; distortion:number; control:number; rival?:string; successor?:string; safePassage?:string; liberalisation:number}
   executions?: {rule:string;motion:string;key:string;filed:string;opening:number;closing?:number;completed?:string}[]
   remit?:Remit
@@ -170,7 +185,7 @@ export type Continuity = {
     trust: { area:string; trust:number }[]; deals: {party:string; area:string; until:string}[]; dissent:number; challenge?:string; cases:number; leak?:string }
   receiveRelief?: boolean
   accords?: CabinetAccord[]
-  dilemmas?: { urgency?:number; current?:number; id: string; issue: string; subject?: string; on: string; due: string; choice?: string; result?: string; opening: number; level?:number; demand?:string; rival?:string; offer?:number }[]
+  dilemmas?: { approach?:string; years?:number; delegated?:boolean; urgency?:number; current?:number; id: string; issue: string; subject?: string; on: string; due: string; choice?: string; result?: string; opening: number; level?:number; demand?:string; rival?:string; offer?:number }[]
   scheme: Scheme; until?: string; deputy?: string; deputyUntil?: string; templates: Scheme[]
   opening?: Checkpoint; hundred?: Checkpoint; annual?: Checkpoint
   log: { on: string; key: string; reason: string; result: string; metric?: string; observed?: number; motion?: string; subject?: string }[]
@@ -237,7 +252,7 @@ export type BudgetSettlement = { current: BudgetPeriod; previous?: BudgetPeriod 
 export type PartnerOpinion = { towardPartner: number; fromPartner: number }
 export type Cabinet = {
   meetings?: Meeting[]
-  briefing?: { drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }
+  briefing?: { affairs?:PublicAffairs; drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }
   clock?: { speed: number; paused: boolean; phase: number; branchId: string }
   points?: { id: string; latitude: number; longitude: number }[]
   wings?: { name:string; share:number; loyalty:number }[]

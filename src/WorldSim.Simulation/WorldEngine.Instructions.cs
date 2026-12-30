@@ -11,7 +11,7 @@ public sealed partial class WorldEngine
     // At 365/4 simulated days per real day these leave at least 36, 48 or 72 hours.
     public const int PersonalReview = 138;
     internal static int ResponseDays(GovernmentOffice office) =>
-        office.Continuity is { } p && p.Mandate == office.Leader.Mandate ? p.Scheme.Responses : PersonalReview;
+        office.Continuity is { } p && p.Mandate == office.Leader.Mandate ? Math.Max(PersonalReview, p.Scheme.Responses) : PersonalReview;
 
     public static ImmutableArray<string> Departments { get; } =
         ["finance", "economy", "interior", "defence", "foreign", "cabinet"];
@@ -300,6 +300,14 @@ public sealed partial class WorldEngine
                 player.Seats?.Any(s => s.Id == command.Item && s.Role != GovernmentMarket.Executive) == true:
                 plan = plan with { Deputy = command.Item, DeputyUntil = command.Item == null ? null : LimitDate(on, command.Days) };
                 break;
+            case "bargaining":
+                plan = plan with { Bargaining = ReadBargaining(world, player.Id, command) };
+                key = "bargaining";
+                break;
+            case "initiative":
+                return ProposeInitiative(world, player, country, plan, order);
+            case "backchannel":
+                return Backchannel(world, player, country, plan, order);
             case "conference" or "ballot":
                 return ConferenceOrder(world, player, order, plan);
             case "remit":

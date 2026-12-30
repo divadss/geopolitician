@@ -3,6 +3,13 @@ import { term } from './actions'
 import { days, tx } from './catalog'
 
 const dictionary: Record<string, [string, string]> = {
+  bargaining: ['Negotiating mandate','Vyjednávací mandát'], screen: ['Investment review','Prověření investice'],
+  backchannel: ['Private agreement','Neveřejná dohoda'], qualified: ['Within mandate','Splňuje podmínky'],
+  games: ['Olympic Games','Olympijské hry'], championship: ['World championship','Mistrovství světa'],
+  expo: ['World expo','Světová výstava'], techPark: ['Technology park','Technologický park'],
+  scienceCentre: ['Research centre','Vědecké centrum'], bid: ['Bid submitted','Podaná kandidatura'],
+  building: ['In preparation','Probíhá příprava'], exposed: ['Disclosed','Únik informací'],
+  livingCosts: ['Cost of living','Životní náklady'], localServices: ['Local services','Místní služby'],
   remit: ['Cabinet strategy','Strategie vlády'],
   civic: ['Political negotiation','Politické jednání'],
   concession: ['Concession','Ústupek'],

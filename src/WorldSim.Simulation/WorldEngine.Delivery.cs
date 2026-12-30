@@ -52,7 +52,8 @@ public sealed partial class WorldEngine
             _ => ""
         };
         var reversal = plan.Outcomes.Any(x => x.Key == opposite && on.DayNumber - x.On.DayNumber < 365);
-        var resistance = (100 - plan.Civic.Control) * .004 + (1 - Delivery(country)) * .45 + (reversal ? .2 : 0);
+        var resistance = Math.Clamp(((country.PublicAffairs?.Resistance ?? 40) - 40) * .005 +
+            (100 - plan.Civic.Control) * .004 + (1 - Delivery(country)) * .45 + (reversal ? .2 : 0), 0, .9);
         var delay = task.Stages > 1 && task.Delays < 3 &&
             RandomEventCalendar.Sample(_scenario.EventSeed, on, "project/delay", task.Id.ToString("N")) < resistance;
         var freeze = works && plan.Scheme.PauseWorks && (country.Budget?.PaymentArrears > 0 ||

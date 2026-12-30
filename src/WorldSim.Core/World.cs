@@ -174,6 +174,9 @@ public sealed record CountryState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PublicAccounts? PublicAccounts { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PublicAffairs? PublicAffairs { get; init; }
+
     // Current scope of a standing defence authorization. Its presence
     // also requires explicit consent for voluntary territorial changes.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
