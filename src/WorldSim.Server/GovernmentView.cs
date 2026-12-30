@@ -187,6 +187,20 @@ internal static class GovernmentView
                     Support = t.GovernmentSupport
                 }),
             Affairs = c.PublicAffairs,
+            Rural = c.Primary is not { } farm ? null : new
+            {
+                farm.Stock,
+                farm.Balance,
+                farm.Protests,
+                farm.Emergency,
+                farm.FoodImportShare,
+                farm.FertiliserImportShare,
+                farm.TimberImportShare,
+                Policy = c.LandPolicy is { } rural && rural.Term == c.GovernmentTerm &&
+                    rural.Mandate == player.Office?.Leader.Mandate ? rural : null,
+                HasLicences = (c.PublicAccounts?.Law.Taxes.Concession is { Fleets.Length: > 0 } ||
+                    (c.PublicAccounts?.Law.Taxes.Concession == null && c.Primary?.CanLicense == true))
+            },
             Materials = c.Progress?.Minerals.Select(m =>
             {
                 var policy = c.MineralPolicy.IsDefaultOrEmpty ? null : c.MineralPolicy.FirstOrDefault(d =>

@@ -507,6 +507,8 @@ internal static partial class MaterialMarket
                 var m = minerals[k];
                 if (m.Demand > 0) raw = Math.Min(raw, sector is "Energy" or "Fertiliser" ? Essential(m) : m.CivilCoverage);
             }
+            if (sector == "Construction" && country.Primary is { } forestry)
+                raw *= .82 + .18 * forestry.Timber.Coverage;
             if (sector is "Vehicles" or "Electronics" && country.Progress?.Chains.FirstOrDefault(b => b.Sector == "Batteries") is { } cells)
                 raw *= 1 - BatteryShare(country) * (1 - cells.MaterialCoverage);
             double Capacity(CountryState c) => c.Progress?.Chains.FirstOrDefault(s => s.Sector == input)?.Capacity ?? 1;
@@ -556,6 +558,11 @@ internal static partial class MaterialMarket
             {
                 capacity = raw;
                 tonnes = Math.Min(.30 * Feed(7) / .16, Feed(21) / .16);
+                if (country.Primary?.Nitrogen is { Demand: > 0 } nitrogen)
+                {
+                    capacity *= .55 + .45 * nitrogen.Coverage;
+                    tonnes = Math.Min(tonnes, nitrogen.Used / .16);
+                }
             }
             result.Add(new(sector, raw, suppliersCovered, capacity) { ProductionTonnes = tonnes });
         }

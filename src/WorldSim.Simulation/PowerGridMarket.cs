@@ -279,6 +279,9 @@ internal sealed partial class PowerMarket
                 b.Reservoir = opening - shift;
                 potential = inflow + shift;
             }
+            // Other renewables include biomass. Constrain only the wood-fired share.
+            if (i == 7 && world.Countries[b.Index].Primary is { } primary)
+                potential = .75 * potential + Math.Min(.25 * potential, .31 * primary.Bioenergy);
             var fuelRequirement = i == 3 ? potential * 14 : 0;
             if (i == 3 && world.Countries[b.Index].Progress?.Minerals.FirstOrDefault(m => m.Mineral == "Uranium") is { } uranium)
                 potential *= MaterialMarket.Essential(uranium);

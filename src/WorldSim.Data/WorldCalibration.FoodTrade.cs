@@ -154,12 +154,13 @@ internal sealed partial class WorldCalibration
         {
             var route = routes[i];
             var buyer = _owners[route.ToRegionId].Id;
-            if ((ExporterProfile.For(buyer)?.Gulf != true && IslandEconomy.For(buyer) == null &&
-                buyer is not ("DZA" or "EGY" or "IRN" or "JPN")) || buyer == _owners[route.FromRegionId].Id ||
-                original.Contains((route.FromRegionId, route.ToRegionId))) continue;
+            // A contracted import share is a normal flow. Spare orders still
+            // compete for the same ships, working terminals and seller surpluses.
+            if (_opening.FoodSupply.GetValueOrDefault(buyer)?.Imports is not { Share: > 0 } contract ||
+                buyer == _owners[route.FromRegionId].Id || original.Contains((route.FromRegionId, route.ToRegionId))) continue;
             var profile = profiles[route.ToRegionId];
             var deficit = Math.Max(0, 1 - profile.AnnualHarvest / (12 * profile.MonthlyDemand));
-            var benchmark = _opening.FoodSupply[buyer].Imports!.Share;
+            var benchmark = contract.Share;
             var margin = route.MonthlyCapacity * (.95 + Math.Max(0, deficit - benchmark) / benchmark);
             routes[i] = route with { MonthlyCapacity = route.MonthlyCapacity + margin, FlexibleImport = true };
             if (route.Shipping?.ToPort is { } port)

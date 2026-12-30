@@ -48,7 +48,11 @@ public sealed class FoodImportTests
             Assert.Equal(annual * (1 - share), buyers.Sum(b => b.AnnualHarvest), 6);
             var incoming = market.Links.Where(l => owners[l.FromRegionId] != id && owners[l.ToRegionId] == id).ToLookup(l => l.ToRegionId);
             foreach (var buyer in buyers)
-                Assert.True(incoming[buyer.RegionId].Sum(l => l.MonthlyCapacity) >= buyer.MonthlyDemand * share - 1e-8);
+            {
+                var links = incoming[buyer.RegionId];
+                Assert.True(links.Sum(l => l.MonthlyCapacity) >= buyer.MonthlyDemand * share - 1e-8);
+                Assert.Contains(links, link => link.FlexibleImport && link.Shipping != null);
+            }
         }
     }
 

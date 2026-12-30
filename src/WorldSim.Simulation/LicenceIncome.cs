@@ -19,18 +19,29 @@ internal readonly record struct LicenceIncome(double InwardUsd, double OutwardUs
     {
         LicenceIncome[]? result = null;
         IReadOnlySet<string>? wars = null;
+        string[]? operators = null;
         for (var i = 0; i < world.Countries.Length; i++)
         {
             var coast = world.Countries[i];
-            if (coast.PublicAccounts?.Law.Taxes.Concession is not { Fleets.Length: > 0 } contract ||
-                coast.Institutions is { HasState: false } or { UsesMoney: false }) continue;
+            if (coast.Institutions is { HasState: false } or { UsesMoney: false } || coast.PublicAccounts == null) continue;
+            var contract = coast.PublicAccounts.Law.Taxes.Concession;
+            // Keep historical concessions and resort leases exclusive. Once a full season has
+            // been observed, hosts may license a small part of their marine catch to larger operators.
+            if (contract is { Fleets.Length: 0 } || (contract == null && coast.Primary?.CanLicense != true)) continue;
+            var fleets = contract?.Fleets.ToArray() ?? (operators ??= world.Countries
+                .Where(c => c.Primary is { MarineCatch: > 0 } && c.Institutions is not ({ HasState: false } or { UsesMoney: false }))
+                .OrderByDescending(c => c.Primary!.MarineCatch).ThenBy(c => c.Id, StringComparer.Ordinal)
+                .Take(4).Select(c => c.Id).ToArray());
+            if (fleets.Length == 0) continue;
             wars ??= WarCoalition.HostilePairs(world.Security);
-            var share = contract.MonthlyUsd / contract.Fleets.Length;
-            foreach (var id in contract.Fleets)
+            var ceiling = contract?.MonthlyUsd ?? coast.Primary!.MarineCatch * .00084 * .012;
+            var share = ceiling / fleets.Length * (coast.LandPolicy?.Licences ?? 100) / 100d;
+            foreach (var id in fleets)
             {
                 if (!countries.TryGetValue(id, out var j) || i == j ||
                     wars.Contains(BilateralDiplomacy.Key(coast.Id, id))) continue;
                 var fleet = world.Countries[j];
+                if (contract == null && fleet.Primary!.MarineCatch <= coast.Primary!.MarineCatch) continue;
                 if (fleet.Institutions is { HasState: false } or { UsesMoney: false }) continue;
                 var blocked = Math.Max(coast.Exposure?.PaymentBlock ?? 0, fleet.Exposure?.PaymentBlock ?? 0);
                 var funding = 1 - (fleet.EconomyReport?.Funding?.Stress ?? 0);

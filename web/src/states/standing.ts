@@ -3,6 +3,11 @@ import { term } from './actions'
 import { days, tx } from './catalog'
 
 const dictionary: Record<string, [string, string]> = {
+  rural:['Land and food','Půda a potraviny'], reserve:['Food reserve','Potravinová rezerva'], foodExport:['Food exports','Vývoz potravin'],
+  logging:['Timber harvest','Těžba dřeva'], protected:['Protected forest','Chráněný les'], licences:['Fishing licences','Rybolovné licence'],
+  subsidy:['Farm support','Podpora farem'], diesel:['Farm diesel','Zemědělská nafta'], irrigation:['Irrigation','Závlahy'],
+  machinery:['Farm machinery','Zemědělská technika'], seeds:['Improved seed','Lepší osivo'], storage:['Food storage','Sklady potravin'],
+  plant:['Afforestation','Zalesňování'], mills:['Wood processing','Zpracování dřeva'],
   mineral:['Strategic minerals','Strategické suroviny'], stock:['Reserve target','Cíl rezerv'], quota:['Export quota','Vývozní kvóta'],
   embargo:['Embargo','Embargo'], emergency:['Emergency mandate','Nouzový mandát'], nationalise:['Nationalisation','Znárodnění'],
   explore:['Geological survey','Geologický průzkum'], expand:['Mine investment','Investice do těžby'],

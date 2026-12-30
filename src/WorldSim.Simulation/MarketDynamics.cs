@@ -176,7 +176,10 @@ internal static class MarketDynamics
         Quote("Coal", .8 * energy + .2, 1 + .5 * investment);
         Quote("Iron ore", .8 * supply + .2 * energy, 1 + investment);
         Quote("Copper", .6 * supply + .4 * energy, 1 + .7 * investment + trips);
-        Quote("Timber", .9 + .1 * supply, 1 + .6 * investment);
+        var timber = countries.Where(c => c.Primary != null).Select(c => c.Primary!.Timber).ToArray();
+        if (timber.Length == 0) Quote("Timber", .9 + .1 * supply, 1 + .6 * investment);
+        else markets.Add(new("Timber", timber[0].Price, timber.Sum(t => t.Produced),
+            timber.Sum(t => t.Demand), timber.Sum(t => t.Closing)));
         Quote("Industrial materials", supply, 1 + .85 * investment);
         if (world.FoodMarket is { } food && foodBase > 0)
         {

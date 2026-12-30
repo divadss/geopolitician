@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ReviewPanel from './ReviewPanel.vue'
+import RuralPanel from './RuralPanel.vue'
 import MineralAtlas from './MineralAtlas.vue'
 import { localTerritory } from './observer/place-names'
 import { t } from './observer/locale'
@@ -138,6 +139,7 @@ const recovery = computed(()=>props.report.reconstruction)
       <p v-if="project.outputTwh > 0">Additional energy <b>{{ num(project.outputTwh,4) }} TWh</b></p>
       <p v-if="project.capacityGain > 0">Capacity growth <b>{{ pct(project.capacityGain) }}</b></p>
     </details>
+    <RuralPanel :country="country.id" :region="region?.id" :snapshot="snapshot" :scenario="scenario" :period="report.published" :atlas="atlas" />
     <details>
       <summary>Strategic minerals</summary>
       <MineralAtlas :names="report.minerals.map(m=>m.mineral)" :country="country.id" :atlas="atlas" :snapshot="snapshot" :scenario="scenario" :period="report.published" />

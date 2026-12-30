@@ -373,6 +373,9 @@ internal sealed partial class PowerMarket
         var industry = Math.Clamp(.22 + .55 * b.Industry, .2, .60);
         b.Sectors[0] = baseLoad * industry * Math.Pow(income, .15);
         b.Sectors[1] = baseLoad * .035 * (1 + .18 * (1 - b.Runoff));
+        // Reallocate part of the existing farm load to actual pumping.
+        if (world.Countries[b.Index].Primary is { } rural)
+            b.Sectors[1] = .86 * b.Sectors[1] + Math.Min(baseLoad * .028, rural.Pumping);
         b.Sectors[2] = baseLoad * .025 * Math.Sqrt(b.Technology);
         b.Sectors[3] = baseLoad * .27 * Math.Clamp(seasonal + .03 * (heat + cooling - .8), .65, 1.65);
         b.Sectors[4] = baseLoad * (.67 - industry) * (1 + .05 * (cooling - .5));

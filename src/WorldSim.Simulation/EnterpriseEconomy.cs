@@ -132,6 +132,11 @@ internal static class EnterpriseEconomy
                     - producer.Priority + .03 * supply.Integration * producer.ImportShare, .65, 1.15);
                 signal += .08 * producer.Substitution - .07 * producer.Risk;
             }
+            if (i == 0 && country.Primary is { } farms)
+            {
+                var workers = previous?.Industries.FirstOrDefault(b => b.Name == "Agriculture")?.Workers ?? 0;
+                signal -= .08 * farms.Protests + .12 * Math.Min(1, farms.FarmJobsLost / Math.Max(1, workers));
+            }
             demand[i] = capacity * Math.Clamp((previous?.DemandFactor ?? 1) + signal - .25 * (inputs - 1), .5, 1.5);
             if (previous is not null && i < previous.Industries.Length)
             {

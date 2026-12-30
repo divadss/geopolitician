@@ -141,6 +141,8 @@ public sealed record RegionState(
     // opening basket. Survives changes of government and sovereignty.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? IncomeStandard { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RuralDistrict? RuralLand { get; init; }
 }
 
 // Real stocks and nominal spending are in millions of regional currency units.
@@ -216,6 +218,10 @@ public sealed record CountryState(
     public ImmutableArray<MineralAccount> InheritedMinerals { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<MineralDirective> MineralPolicy { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RuralReport? Primary { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RuralPolicy? LandPolicy { get; init; }
 
     public double SalesRate(double reference) =>
         Institutions is { HasState: false } or { UsesMoney: false } ? 0 :

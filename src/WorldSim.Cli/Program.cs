@@ -10,6 +10,7 @@ using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
 
+if (args is ["rural-audit", ..]) return RuralAudit.Run(args);
 if (args is ["mineral-audit", ..]) return MineralAudit.Run(args);
 if (args is ["cabinet-scenarios", ..]) return CabinetScenarios.Run(args);
 if (args is ["economic-stress", ..]) return EconomicStress.Run(args);

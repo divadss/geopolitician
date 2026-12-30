@@ -8,7 +8,7 @@ internal static partial class MaterialMarket
     private readonly record struct Bid(int Supplier, int Buyer, double Amount, Path Path, bool Contract);
 
     private static void Trade(WorldState world, Dictionary<string, int> ids, Routes routes, int k, MineralAccount[] month,
-        double[] offer, double[] order, MineralDirective?[] rules)
+        double[] offer, double[] order, MineralDirective?[] rules, ImmutableArray<MineralDelivery>[]? prior = null)
     {
         var count = month.Length;
         var sellers = Enumerable.Range(0, count).Where(s => offer[s] > 0).ToArray();
@@ -58,9 +58,9 @@ internal static partial class MaterialMarket
         }
         for (var b = 0; b < count; b++)
         {
-            var old = Previous(world.Countries[b], k);
-            if (old is { Deliveries.IsDefaultOrEmpty: false })
-                foreach (var d in old.Deliveries)
+            var old = prior == null ? Previous(world.Countries[b], k)?.Deliveries ?? default : prior[b];
+            if (!old.IsDefaultOrEmpty)
+                foreach (var d in old)
                     if (d.Contract > 0 && d.Until > world.Date && ids.TryGetValue(d.Supplier, out var source) && source != b)
                     {
                         var path = Connection(source, b);

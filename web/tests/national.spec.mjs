@@ -386,6 +386,14 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
     }
   }
   await panel.locator('[data-section=programme]').click()
+  const food = panel.locator('details.land-policy')
+  await food.locator('summary').click()
+  await food.getByLabel('Dní zásob potravin').fill('90')
+  await expect(food.getByRole('button',{name:/Uplatnit/})).toBeEnabled()
+  await food.getByLabel('Trvalé opatření').selectOption('logging')
+  await expect(food.getByLabel('Podíl (%)',{exact:true})).toHaveValue('100')
+  await food.getByLabel('Jednorázová investice').selectOption('storage')
+  await expect(food.getByRole('button',{name:'Financovat opatření'})).toBeEnabled()
   const materials = panel.locator('details.materials')
   if (!(await materials.evaluate(node => node.open))) await materials.locator('summary').click()
   await materials.getByLabel('Strategická surovina', { exact: true }).selectOption('Copper')

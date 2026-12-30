@@ -62,6 +62,67 @@ internal static class RankingViews
     internal static IResult Read(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, false);
     internal static IResult Map(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, true);
 
+    internal static IResult Rural(string id, Worlds worlds, string country, DateOnly? date)
+    {
+        if (worlds.Find(id) is not { } runner) return Results.NotFound();
+        var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (run == null || country.Length > 60) return Results.NotFound();
+        var world = run.World;
+        var scenario = runner.Scenario.At(world);
+        var selected = world.Countries.FirstOrDefault(c => c.Id == country);
+        if (selected == null) return Results.NotFound();
+        var authority = (world.Security?.Administration ?? []).ToDictionary(r => r.RegionId, r => r.AccountingAuthority);
+        var regions = world.Regions.ToDictionary(r => r.Id);
+        var districts = scenario.Countries.SelectMany(c => c.Regions.Select(r =>
+            (Owner: authority.GetValueOrDefault(r.Id, c.Id), Region: regions[r.Id]))).Where(r => r.Region.RuralLand != null)
+            .ToLookup(item => item.Owner, item => item.Region);
+        var rows = world.Countries.Where(c => c.Primary != null).Select(c =>
+        {
+            var a = c.Primary!;
+            var area = districts[c.Id].Select(r => r.RuralLand!.Land).ToArray();
+            var size = Math.Max(1, area.Sum(l => l.Area));
+            var fields = area.Sum(l => l.Fields);
+            var year = a.History.TakeLast(12).ToArray();
+            var output = year.Sum(m => m.Food);
+            return new
+            {
+                c.Id,
+                Output = output,
+                Productivity = fields > 0 ? year.Sum(m => m.Crops) / fields * 1000 : 0,
+                Fertility = fields > 0 ? area.Sum(l => l.Fields * l.Fertility) / fields : 0,
+                Cover = a.Forest / size,
+                Clearing = area.Sum(l => l.BaseWoods - l.Woods),
+                a.Balance,
+                a.Stock,
+                Logs = year.Sum(m => m.Logs),
+                Fishing = year.Sum(m => m.Fish),
+                Exports = a.Timber.Exports,
+                a.FoodExports
+            };
+        });
+        var local = districts[country].Select(r =>
+        {
+            var d = r.RuralLand!;
+            return new
+            {
+                r.Id,
+                d.Land,
+                d.Farm,
+                d.Forest.Harvest,
+                d.Forest.Damage,
+                d.Forest.Hazard,
+                d.Forest.Planted,
+                d.Forest.Cleared,
+                d.Forest.CarbonChange,
+                d.Forest.Illegal,
+                d.FishTonnes,
+                d.FishingStock,
+                Need = r.Accounts?.Food?.Demand ?? 0
+            };
+        });
+        return Results.Ok(new { world.Date, Rows = rows, Report = selected.Primary, Districts = local });
+    }
+
     // Load only the selected ore and the edition being inspected, never the entire trade graph.
     internal static IResult Minerals(string id, Worlds worlds, string mineral, DateOnly? date)
     {

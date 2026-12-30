@@ -683,6 +683,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var foodConsumed = foodPurchased + donatedConsumption + homeFood;
         var storageLoss = calibratedMarket && staple.HasValue
             ? FoodMarket.StorageLoss(old.FoodStock, foodDemand, foodPurchased + homeFood + foodExports + foodAid.Sent) : 0;
+        if (old.RuralLand is { } districtStore && month.Year > start.Year)
+        {
+            var remaining = Math.Max(0, foodAvailable - foodConsumed);
+            var store = districtStore.Farm;
+            storageLoss = Math.Min(remaining, storageLoss * (1 - .6 * store.StorageQuality) +
+                Math.Max(0, remaining - store.Storage) * .009 * (1 - store.StorageQuality));
+            pantry += Math.Min(Math.Max(0, remaining - storageLoss - pantry), foodDemand * store.Panic * .22);
+        }
         var foodStock = foodAvailable - foodConsumed - storageLoss;
         // Settle local sales at this month's wholesale price. Carry forward
         // unsold imports and aid so a later resale cannot become farm income.
@@ -691,7 +699,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var lostImports = Math.Min(storageLoss, Math.Max(0, oldImports - foodPurchased - foodExports - foodAid.Sent));
         var importedStock = Math.Clamp(outsideFood - (foodConsumed - homeFood) - foodExports - foodAid.Sent - lostImports, 0, Math.Max(0, foodStock));
         var localSales = Math.Max(0, foodConsumed - homeFood + foodExports - outsideFood);
-        var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice;
+        var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice *
+            (old.RuralLand is { Farm: var farm } ? Math.Clamp(farm.Gate - .44 * (farm.Cost - 1), .5, 1.4) : 1);
         var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
         var householdConsumption = localHouseholdConsumption + travelSpending + fees;
         // In-kind transfers pass to the recipient on dispatch. Their value
@@ -876,6 +885,16 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             old.Technology, foodStock, old.EducationCoverage, old.HealthCoverage, tourism, null, accounts,
             TechnologyReference: old.TechnologyReference)
         {
+            RuralLand = old.RuralLand is { } district && staple is { } meal ? district with
+            {
+                Farm = district.Farm with
+                {
+                    Fish = meal.Fish,
+                    Animals = meal.Animals,
+                    Crops = Math.Max(0, meal.Harvest - meal.Fish - meal.Animals),
+                    StockReserve = Math.Min(Math.Max(0, foodStock - pantry), meal.Demand * district.Farm.TargetStock / 30)
+                }
+            } : old.RuralLand,
             IncomeStandard = standard
         };
     }

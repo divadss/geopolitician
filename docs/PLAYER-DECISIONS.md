@@ -250,3 +250,15 @@ dotnet run -c Release --project src/WorldSim.Cli -- intervention-audit data/scen
 Za seznam zemí můžeš přidat výběr ukazatelů, například `employment party waterStress`. Bez výběru se zpracuje celý katalog. Každý směr se zkouší v první zemi ze seznamu, ve které je daný krok možný. Pokud brání měření mez rozsahu ve všech vybraných zemích, pokusí se nástroj připravit obě větve stejným opačným zásahem. Sloupec `setupCredits` takový případ odlišuje.
 
 Výstup CSV srovnává poslední den druhého měsíce před a po zásahu (`before`, `after`) a následující uzávěrku bez zásahu a s ním (`control`, `settled`). Podíl `retained` odpovídá rozdílu po uzávěrce dělenému okamžitou změnou. Kladné číslo znamená zachovaný směr. Hodnota se může lišit od jedné, protože na ukazatel dál působí ostatní mechanismy. Návratový kód 1 označuje případy k posouzení včetně chybějícího cíle, nulového účinku a opačné reakce. Kód 2 znamená chybnou volbu parametrů. Tento test zachytí přepsání zásahu při uzávěrce. Samotné zachování směru nestačí k ověření velikosti dlouhodobého dopadu. U malých regionů může kontrola po jednom měsíci označit nulovou změnu počtu ošetření i při uložení zlomku do dalšího období. Ověř v takovém případě také `EfficiencyRemainder` služby a kumulativní počet ošetření při dalších uzávěrkách. Totéž platí pro školní místa při dalším zápisu.
+
+## Potravinová bezpečnost a lesy
+
+V programu Kanceláře vlády se po první měsíční uzávěrce objeví zásoby ve dnech, soběstačnost, závislost na dovozu a tlak farmářů. Podrobnější bilance, průběh sklizní a mapa jsou v přehledu rozvoje země pod položkou **Zemědělství, rybolov a lesy**.
+
+Vláda může stanovit cíl zásob jídla na 0 až 365 dní a omezit přeshraniční vývoz. Při zapnutém krizovém mandátu může kabinet v nouzi sám snížit kapacitu pro vývoz nejvýše na 25 % a zvýšit cíl zásob alespoň na 60 dní. Přísnější omezení zůstane v platnosti. Zásoby se doplňují z dostupných dodávek po uspokojení běžné spotřeby. Samotné zvýšení cíle žádné jídlo nepřidá.
+
+Těžbu lze nastavit od 0 do 120 % běžného výkonu, podíl chráněného lesa a rozsah rybolovných licencí od 0 do 100 %. Licenční opatření je k dispozici při platném rybolovném ujednání nebo po uzavření celé sezóny s dostatečnou mořskou produkcí. Omezení se týká legální komerční těžby. Nelegální těžba a zpracování polomů mají samostatný výpočet.
+
+Jednorázová podpora představuje 1 až 5 ‰ měsíčního výkonu země. Hradí se při schválení z volných prostředků, každý druh lze uhradit jednou za měsíc. Sklady, závlahy, osivo, zemědělské stroje, zalesnění a pily mění fyzické podmínky výroby. Provozní podpora farem a sleva na naftu pomáhají s běžnými náklady. Vypršením mandátu se ruší pravidla. Už zaplacené opatření se vypořádá v další uzávěrce.
+
+[Výpočet bilancí a kalibrace](PRIMARY-SECTOR.md)

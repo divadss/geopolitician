@@ -381,6 +381,15 @@ public sealed partial class WorldEngine
         var pressure = Math.Clamp(((Exposure.For(country.Id).Stress ?? 0) - .2) / 1.2, 0, 1);
         stress = Unit(stress + .45 * pressure + .45 * (1 - resilience.Groundwater) -
             resilience.Recycling - resilience.Irrigation - resilience.Desalination * r.EnergyCoverage * gridCoverage);
+        if (r.RuralLand is { } district)
+        {
+            var land = district.Land;
+            var draw = Unit(land.Water / Math.Max(1, land.Area * 120));
+            var loss = land.BaseWoods > 0 ? Unit(1 - land.Woods / land.BaseWoods) : 0;
+            resilience = resilience with { Groundwater = Unit(resilience.Groundwater - .0015 * draw * stress) };
+            stress = Unit(stress + .05 * draw + .04 * loss);
+            shift -= .06 * district.Farm.Failures;
+        }
         var waterStressShift = InterventionMarket.Residual(old?.WaterStressShift, stress, 1);
         stress += waterStressShift;
         var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + urbanLoad - .17 * delivery), .03);

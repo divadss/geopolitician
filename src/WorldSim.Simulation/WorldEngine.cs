@@ -668,6 +668,7 @@ public sealed partial class WorldEngine
             ReceiveMaritimeAid(state, date, accountingOwners, arrivals, aid.Regions, events);
         }
         aid.Regions = EmergencyRelief(state, date, movedRegions, aid.Regions, ref stapleCapacities, events);
+        state = PrimarySector.Prepare(state, _scenario, _regions, accountingOwners, month, seasonalLosses, randomEvents);
         var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
             harvestAdjustments: seasonalLosses, populationChanges: presence, owners: accountingOwners);
         if (food != null && state.Regions.Any(r => r.Accounts?.Food?.Nutrition?.ExportBan == true))
@@ -809,7 +810,8 @@ public sealed partial class WorldEngine
             var energyWeight = regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
             var fleet = licences?[index] ?? default;
             var rent = policy.Taxes?.RentUsd ?? 0;
-            var rights = energyWeight > 0 ? (fleet.InwardUsd + rent) / energyWeight : 0;
+            var concession = previous.Institutions?.HasState == false ? 0 : previous.Primary?.Concessions ?? 0;
+            var rights = energyWeight > 0 ? (fleet.InwardUsd + rent + concession) / energyWeight : 0;
             var projectFunds = previous.Progress?.Finance.ProjectFundingUsd ?? 0;
             var (bank, nationalSurplus) = PrepareBanking(index, regionalIndexes, regionalSurpluses, state, month, currency,
                 policy.Credit?.Limit, (randomEvents?.Get("credit", index).Factor ?? 1) * (1 - marketShock) *
@@ -1065,6 +1067,7 @@ public sealed partial class WorldEngine
             if (people > 0 && _scenario.GlobalCalibration)
                 approvalTarget -= regionalIndexes.Sum(j => Math.Max(0, _regions[j].Population + presence.GetValueOrDefault(regions[j].Id)) *
                     (18 * Nutrition.Risk(regions[j]) + 6 * (regions[j].Accounts?.Food?.Nutrition?.ExternalPressure ?? 0))) / people;
+            if (previous.Primary is { } rural) approvalTarget -= 7 * rural.Protests;
             if (securityStateForApproval.GetValueOrDefault(previous.Id) is { } strain)
                 approvalTarget -= 12 * strain.Protests + 4 * strain.Trauma;
             if (state.Security?.CivilConflicts?.FirstOrDefault(c => c.CountryId == previous.Id &&
@@ -1364,6 +1367,7 @@ public sealed partial class WorldEngine
             Europe: europe, International: state.International)
         { PlayerStates = state.PlayerStates };
         if (!_scenario.GlobalCalibration) return result;
+        if (result.Countries[0].Primary != null) result = PrimarySector.Publish(result, accountingOwners, _regionIndex);
         if (result.PlayerStates != null) result = ServiceTreatyLoans(state, result);
         var profiles = _scenario.Id == "world-2000" ? MigrationProfiles(result) : null;
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles, contracts));

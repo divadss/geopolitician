@@ -7,7 +7,7 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct FoodSupply(double Demand, double Harvest, double Imports, double Exports,
     double UnitPriceUsd, double TradePriceUsd, double ReferencePriceUsd, bool ExposedToShortfall, double Cultivation = 1,
-    double LastHarvestLoss = 0, double IslandReserveMonths = 0, double TransitChange = 0, double InTransit = 0);
+    double LastHarvestLoss = 0, double IslandReserveMonths = 0, double TransitChange = 0, double InTransit = 0, double Animals = 0, double Fish = 0);
 
 internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
 
@@ -149,6 +149,17 @@ internal sealed class FoodMarket
             }
         }
         double withheld = 0;
+        if (owners != null && world.Countries.Any(c => c.LandPolicy is { Export: < 100 } || c.Primary?.Emergency == true))
+        {
+            if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
+            foreach (var (i, route) in routes.Index())
+            {
+                if (owners[route.From] == owners[route.To]) continue;
+                var source = world.Countries[owners[route.From]];
+                var quota = Math.Min(source.LandPolicy?.Export ?? 100, source.Primary?.Emergency == true ? 25 : 100);
+                if (quota < 100) routes[i] = route with { Capacity = route.Capacity * quota / 100 };
+            }
+        }
         if (owners != null && world.Regions.Any(r => r.Accounts?.Food?.Nutrition is { Stage: >= 3 }))
         {
             var bans = ExportBans(world.Regions, owners);
@@ -236,9 +247,12 @@ internal sealed class FoodMarket
             populationChanges ??= DisplacementLedger.PresenceChanges(world.Security, world.Migration);
 
         var shortfall = shortfallEnabled && _definition.Shortfall?.Month == month ? _definition.Shortfall : null;
-        var harvestProductivity = _openingPopulation is null ? 1 :
+        // Scenarios without a land atlas retain the aggregate calibration of their crop profiles.
+        var aggregateGrowth = _openingPopulation == null || world.Countries.Any(c => c.Primary != null) ? 1 :
             Math.Pow(1.0125, Math.Clamp(month.Year - _openingYear, 0, 30)) *
             Math.Pow(1.006, Math.Clamp(month.Year - _openingYear - 30, 0, 30));
+        var animalOutput = new double[count];
+        var fishOutput = new double[count];
         // Opening harvests already incorporate the dated evidence, including the Slovak drought.
         double LocalYield(int index)
         {
@@ -251,12 +265,6 @@ internal sealed class FoodMarket
                 yield *= 1 - .58 * progress.FarmDisruption;
                 var fertiliser = progress.Chains.FirstOrDefault(s => s.Sector == "Fertiliser");
                 if (fertiliser != null) yield *= 1 - .19 * (1 - fertiliser.MaterialCoverage);
-            }
-            if (region.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(region.Id) is { Farm: > 0 } profile)
-            {
-                var mechanization = Math.Max(0, region.Technology / Math.Max(.01, region.TechnologyReference ?? 1) - 1);
-                var attrition = (.008 + Math.Max(0, -profile.AnnualPopulationTrend)) * (month.Year - _openingYear);
-                yield *= 1 - Math.Clamp(attrition - .24 * mechanization, 0, .28);
             }
             if (_openingPopulation == null || month.Year <= _openingYear + 5 || region.Accounts?.Food is not { Demand: > 0 } food)
                 return yield;
@@ -291,7 +299,7 @@ internal sealed class FoodMarket
             if (harvesting && (profile.ContinuousShare == 0 || month.Month == profile.HarvestMonth) && _openingPopulation is not null && month.Year > _openingYear &&
                 profile.AnnualHarvest > 0 && prior is { Demand: > 0 })
             {
-                var coverage = profile.AnnualHarvest * harvestProductivity * prior.Cultivation / (12 * prior.Demand);
+                var coverage = profile.AnnualHarvest * aggregateGrowth * prior.Cultivation / (12 * prior.Demand);
                 // Respond to actual lost consumption as well as today's inventory.
                 // A chronically undersupplied season needs planting before the last bag is gone.
                 var stockMonths = region.FoodStock / prior.Demand;
@@ -318,15 +326,46 @@ internal sealed class FoodMarket
             resilience *= 1 - .32 * (region.Community?.Resilience?.IrrigationShortage ?? 0);
             if (region.Accounts?.Food?.Nutrition is { } nutrition)
                 resilience *= 1 - .22 * nutrition.Wasting - .09 * nutrition.Unrest;
-            var expectedHarvest = harvesting ? fraction * profile.AnnualHarvest * resilience * harvestProductivity * cultivation[index] * LocalYield(index) : 0;
-            var harvest = expectedHarvest * (1 - (harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0));
+            var potential = harvesting ? fraction * profile.AnnualHarvest : 0;
+            var lost = harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0;
+            var expectedHarvest = potential * resilience * aggregateGrowth * cultivation[index] * LocalYield(index);
+            var harvest = expectedHarvest * (1 - lost);
+            if (region.RuralLand is { } district)
+            {
+                var herd = district.HerdShare;
+                var fish = district.FishShare;
+                if (month.Year > _openingYear)
+                {
+                    // Annual profiles are net of livestock feed. Only field production follows
+                    // the crop calendar. The other streams enter the same store every month.
+                    var farm = district.Farm;
+                    animalOutput[index] = profile.AnnualHarvest / 12 * herd * farm.Animals;
+                    fishOutput[index] = profile.AnnualHarvest / 12 * fish * farm.Fish;
+                    var acreage = district.Land.BaseFields > 0 ? district.Land.Fields / district.Land.BaseFields : 1;
+                    var fields = potential * (1 - herd - fish) * farm.Crops * resilience * LocalYield(index) *
+                        Math.Min(1.55, .7 * acreage + .3 * cultivation[index]);
+                    var other = animalOutput[index] + fishOutput[index];
+                    expectedHarvest = fields + other;
+                    harvest = fields * (1 - lost) + other;
+                }
+                else
+                {
+                    animalOutput[index] = harvest * herd;
+                    fishOutput[index] = harvest * fish;
+                }
+            }
             if (shortfall is not null && index == _shortfallIndex)
             {
                 normalHarvest = harvest;
                 harvest *= 1 - shortfall.LostShare;
+                animalOutput[index] *= 1 - shortfall.LostShare;
+                fishOutput[index] *= 1 - shortfall.LostShare;
             }
 
-            losses[index] = expectedHarvest > 0 ? Math.Clamp(1 - harvest / expectedHarvest, 0, 1) : prior?.LastHarvestLoss ?? 0;
+            // Continuous animal and fish deliveries are not a new field harvest.
+            // They cannot erase a crop loss before the next planting decision.
+            losses[index] = harvesting && expectedHarvest > 0
+                ? Math.Clamp(1 - harvest / expectedHarvest, 0, 1) : prior?.LastHarvestLoss ?? 0;
             harvests[index] = harvest;
             var humanitarian = aid?[index] ?? default;
             var available = world.Regions[index].FoodStock + harvest + humanitarian.Received - humanitarian.Sent;
@@ -337,6 +376,14 @@ internal sealed class FoodMarket
             if (owners != null && world.Countries[owners[index]] is { Directives: { } order } holder &&
                 order.Term == holder.GovernmentTerm && order.Safeguards?.Food > world.Date)
                 offers[index] = Math.Min(offers[index], Math.Max(0, available - 2 * demand[index] - humanitarian.Received));
+            if (region.RuralLand is { } sector)
+            {
+                if (owners != null && world.Countries[owners[index]] is { } gov &&
+                    (gov.LandPolicy != null || gov.Primary?.Emergency == true))
+                    offers[index] = Math.Min(offers[index], Math.Max(0, available - demand[index] *
+                        (1 + sector.Farm.TargetStock / 30d) - humanitarian.Received));
+                offers[index] *= .72 + .28 * sector.Farm.Recovery;
+            }
             if (priorReceipts != null) priorReceipts[index] = terminals!.OpeningFood(profile.RegionId);
             needs[index] = Math.Max(0, demand[index] - available - (priorReceipts?[index] ?? 0));
             totalDemand += demand[index];
@@ -419,6 +466,9 @@ internal sealed class FoodMarket
                 var extra = SeasonalClimate.ExtraReserve(profile.Island, month.Month,
                     world.Regions[index].Community?.DroughtStress ?? 0);
                 var reserve = _reserveMonths.GetValueOrDefault(index);
+                if (owners != null && world.Countries[owners[index]] is { } gov &&
+                    (gov.LandPolicy != null || gov.Primary?.Emergency == true))
+                    reserve = (world.Regions[index].RuralLand?.Farm.TargetStock ?? 30) / 30d;
                 var target = profile.ContinuousShare > 0 ? reserve + extra : Math.Max(reserve, Math.Min(2, untilHarvest) + extra);
                 if (profile.ContinuousShare is > 0 and < .7 && reserve > 0)
                     target += LeadTimeCover(profile, month.Month, demand[index], cultivation[index], 8);
@@ -482,11 +532,14 @@ internal sealed class FoodMarket
                 var crossing = island ? (.055 + .08 * lowStock) * importShare : 0;
                 localPrice *= 1 + 0.10 * lowStock + 0.65 * unmetShare + 0.06 * importShare + crossing;
             }
+            if (world.Regions[index].RuralLand is { } rural && month.Year > _openingYear)
+                localPrice *= Math.Clamp(1 + .26 * (rural.Farm.Cost - 1) + .21 * rural.Farm.Panic, .91, 1.45);
             supplies[index] = new(demand[index], harvests[index], imports[index], exports[index],
                 localPrice, price, _definition.ReferencePriceUsd,
                 normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance,
                 cultivation[index], losses[index], islandReserve[index], dispatched - imports[index],
-                recordTerminals ? terminals?.Shipping?.Transit("food", world.Regions[index].Id).Closing ?? 0 : 0);
+                recordTerminals ? terminals?.Shipping?.Transit("food", world.Regions[index].Id).Closing ?? 0 : 0,
+                animalOutput[index], fishOutput[index]);
         }
         return (routes, flows, price);
 
