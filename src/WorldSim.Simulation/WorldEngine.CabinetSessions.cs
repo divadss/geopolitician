@@ -360,6 +360,19 @@ public sealed partial class WorldEngine
                         Power = life.Power with { Corruption = Score(life.Power.Corruption - (finding ? 2 : 0)) }
                     }
                 };
+                if (finding)
+                {
+                    var linked = life.Ministers.Where(m => m.Integrity < 50)
+                        .OrderBy(m => m.Integrity).Take(3).ToArray();
+                    var trust = plan.Politics.Trust;
+                    foreach (var m in linked)
+                    {
+                        var old = trust.FirstOrDefault(t => t.Area == m.Office);
+                        trust = trust.RemoveAll(t => t.Area == m.Office).Add(new(m.Office, Math.Max(0, (old?.Trust ?? m.Integrity) - 8)));
+                        plan = Logged(plan, new(on, "inquiry", "linked", "scandal", Subject: m.Office));
+                    }
+                    plan = plan with { Politics = plan.Politics with { Cases = Math.Min(12, plan.Politics.Cases + linked.Length), Trust = trust } };
+                }
                 outcome = finding ? "scandal" : "cleared";
             }
             else if (task.Key is "purge" or "privileges" or "liberalize" or "concessions" &&

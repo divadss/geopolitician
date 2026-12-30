@@ -17,8 +17,8 @@ internal sealed record CalibrationParameters
     internal string? TerrainTrial { get; init; }
     internal int AirTechnologyYearOffset { get; init; }
 
-    public double ImportResponse { get; init; } = .14;
-    public double ExportResponse { get; init; } = .18;
+    public double ImportResponse { get; init; } = .135;
+    public double ExportResponse { get; init; } = .175;
     public double LabourMobility { get; init; } = .045;
     public double InputDependence { get; init; } = .35;
     public double ProductionResponse { get; init; } = .018;

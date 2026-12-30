@@ -6,12 +6,13 @@ import { dated, decimal, tx } from './catalog'
 import { officeName } from './offices'
 import { term, topic } from './actions'
 import { measure } from './desk'
-import type { Cabinet } from './model'
+import ProgrammePromises from './ProgrammePromises.vue'
+import type { Cabinet, Decision } from './model'
 import CoalitionBalance from './CoalitionBalance.vue'
 import ParliamentChart from './ParliamentChart.vue'
 
 const props = defineProps<{ cabinet: Cabinet; active: boolean; died: string | null }>()
-const emit = defineEmits<{ decide: [id: string, target?: string] }>()
+const emit = defineEmits<{ submit:[decision:Decision]; decide: [id: string, target?: string] }>()
 const decide = (id: string, target?: string) => emit('decide', id, target)
 const can = (id: string) => props.cabinet.powers.some(p => p.id === id)
 const office = computed(() => props.cabinet.office)
@@ -34,6 +35,7 @@ const label = (id: string | null) => people.value.parties?.find(p => p.id === id
       <button v-for="id in ['coalition','minister','reform'].filter(can)" :key="id" class="state-text" type="button" @click="decide(id)">{{ topic(id) }}</button>
     </div>
   </div>
+  <ProgrammePromises v-if="active || leader.status === 'opposition'" :cabinet="cabinet" :active="active" @submit="emit('submit',$event)" />
   <div class="state-meters">
     <template v-if="died">
       <span>Date of birth<b>{{ dated(leader.born) }}</b></span>

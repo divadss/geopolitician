@@ -3,6 +3,24 @@ import { term } from './actions'
 import { days, tx } from './catalog'
 
 const dictionary: Record<string, [string, string]> = {
+  personal: ['Personal decision', 'Osobní rozhodnutí'], forbidden: ['Prohibited action', 'Zakázaný krok'],
+  predecessor: ['Waiting for an earlier decision', 'Čeká na provedení předchozího kroku'],
+  conflict: ['Higher priority rule applied', 'Přednost má jiné pravidlo'], ceiling: ['Department limit', 'Limit resortu'],
+  guard: ['Defensive policy', 'Obranná politika'], attacked: ['Defensive war', 'Napadení země'],
+  restored: ['Prior policy restored', 'Obnovena původní politika'], undo: ['Undo edit', 'Vrácení změny'],
+  manifesto: ['Public programme','Vládní prohlášení'], bargain: ['Parliamentary support','Parlamentní podpora'],
+  wages: ['Wage settlement','Mzdová dohoda'], oversight: ['Scrutinise the government','Prověřit vládu'], outreach: ['Mobilise supporters','Oslovit voliče'],
+  linked: ['Related investigation','Související vyšetřování'], leak: ['Cabinet leak','Únik informací z vlády'],
+  resistance: ['Administrative delay','Průtahy úřadů'], reversal: ['Policy reversal','Obrat v politice'],
+  unfinished: ['Unfinished','Nedokončeno'], stage: ['Stage completed','Etapa dokončena'], fiscalHold: ['Funding suspended','Financování pozastaveno'],
+  oil: ['Crude oil','Ropa'], gas: ['Natural gas','Zemní plyn'], electricity: ['Electricity','Elektřina'],
+  protection: ['Paid protection','Ochrana za platbu'], corridor: ['Cross-border corridor','Přeshraniční koridor'],
+  tradeBloc: ['Economic bloc','Hospodářský blok'], defenceBloc: ['Defence pact','Obranná koalice'],
+  arbitration: ['Arbitration','Arbitráž'], liftSanctions: ['Conditional sanctions relief','Podmíněné zrušení sankcí'],
+  mobility: ['Goods and labour mobility','Zboží a volný pohyb pracovníků'], goods: ['Lower tariffs','Nižší cla'],
+  closed: ['Fixed membership','Uzavřené členství'], open: ['Open membership','Otevřené členství'],
+  relations: ['Non-negative relations','Nezáporné vztahy'], equal: ['50% investment','50 % investic'],
+  production: ['75% investment','75 % investic'], reliefShare: ['25% investment','25 % investic'],
   legacy: ['Existing delegation', 'Původní pověření'], warning: ['Intelligence warning confidence', 'Spolehlivost varování rozvědky'],
   coalitionSupport: ['Seek outside parliamentary support', 'Vyjednat podporu vlády'], settlement: ['Peace terms', 'Mírové podmínky'],
   recapitalize: ['Bank recapitalisation', 'Rekapitalizace bank'], cashOnly: ['Treasury', 'Státní pokladna'],
@@ -86,7 +104,10 @@ export function label(id?: string | null) {
 }
 export const comparisons: Record<string, string> = { lt: '<', le: '≤', eq: '=', ge: '≥', gt: '>' }
 export function trigger(r: StandingRule) {
-  return r.metric === 'always' ? label('always') : [label(r.metric), comparisons[r.comparison], r.threshold].join(' ')
+  const first = r.metric === 'always' ? label('always') : [label(r.metric), comparisons[r.comparison], r.threshold].join(' ')
+  const extra = r.condition
+  return !extra ? first : [first, extra.join === 'and' ? tx('and', 'a') : tx('or', 'nebo'),
+    label(extra.metric), comparisons[extra.comparison], extra.threshold].join(' ')
 }
 export function addDays(date: string, count: number) {
   return new Date(Date.parse(date) + count * 86400000).toISOString().slice(0, 10)

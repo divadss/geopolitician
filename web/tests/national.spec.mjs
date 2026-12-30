@@ -113,6 +113,17 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   await command('pause')
   const mine = async () => (await (await api.get(world + '/states/mine')).json())
   const now = await mine()
+  const visit = fields => api.post(world + '/states/briefing', { headers, data: {
+    branch: now.branchId, country: now.cabinet.state.id,
+    mandate: now.cabinet.office.leader.mandate, ...fields,
+  } })
+  expect((await visit({ branch: randomUUID(), visit: true })).status()).toBe(400)
+  expect((await visit({ mandate: -1, visit: true })).status()).toBe(400)
+  expect((await visit({ visit: true, severity: 3, digest: true, toggle: 'meeting' })).ok()).toBe(true)
+  expect(await (await visit({})).json()).toMatchObject({
+    last: { on: now.cabinet.today.on }, severity: 3, digest: true, handled: ['meeting'],
+  })
+  expect(await (await visit({ toggle: 'meeting', severity: 1, digest: false })).json()).toMatchObject({ handled: [] })
   expect(now.appointment.form).toBe('personal')
   expect(now.cabinet.transition.route).toBe('coup')
   expect(now.cabinet.state.member).toBe(true)
@@ -368,4 +379,34 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
     expectedRevision: recipient.revision, offerId: pending.offer.id } })
   expect((await diplomacy('SVK')).revision).toBe(recipient.revision)
   expect(errors).toEqual([])
+})
+
+test('closed game receives a private notification and routes clicks to the office', async ({ context, page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Service worker inspection requires Chromium')
+  await page.goto('/cabinet-worker.js')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/cabinet-worker.js')
+    await navigator.serviceWorker.ready
+  })
+  const worker = context.serviceWorkers().find(w => w.url().endsWith('/cabinet-worker.js'))
+  expect(worker).toBeTruthy()
+  await page.close()
+  // Exercise the real event handlers with a local transport stub. No push
+  // subscription, third-party request or desktop notification is involved.
+  const delivery = await worker.evaluate(async () => {
+    let notice, target, pending
+    self.registration.showNotification = async (title, options) => { notice = { title, ...options } }
+    self.clients.openWindow = url => { target = url; return Promise.resolve(null) }
+    const dispatch = async (type, extra = {}) => {
+      const event = Object.assign(new Event(type), extra, { waitUntil: p => { pending = p } })
+      self.dispatchEvent(event)
+      await pending
+    }
+    await dispatch('push')
+    await dispatch('notificationclick', { notification: { close() {} } })
+    return { notice, target }
+  })
+  expect(delivery.notice.tag).toBe('cabinet')
+  expect(delivery.notice.data).toBeUndefined()
+  expect(delivery.target).toBe('/?cabinet=1')
 })

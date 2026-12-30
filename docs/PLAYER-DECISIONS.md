@@ -17,19 +17,27 @@ Před odchodem otevři **Stálé pokyny → Řízení** a projdi termíny. Zkont
 5. Omez nové výdajové návrhy. Při překročení stropu čeká kabinet na jednotlivý souhlas. Bez něj se výjimka neprovede. Rezerva, úvěrové omezení, zákonnost a případné hlasování platí dál. Mobilizace a jiné kroky s nepřímými náklady se projeví v běžném hospodaření země.
 6. Pokud jiný hráč zastává ministerskou funkci, můžeš mu dočasně povolit podání některých bezvýdajových pokynů bez dalšího podpisu. Musí jít o automaticky řízenou oblast a o pravomoc jeho vlastní funkce. Předání celé vlády tím nevzniká.
 
+Nahoře vyber 24, 48, 72 hodin nebo týden. Přehled počítá již otevřené termíny a upozorní na krátkou lhůtu nových žádostí. Den nepřítomnosti odpovídá nejvýše 92 přechodům kalendáře, prodloužený víkend 274 a týden 639. Na týden použij delší dovolenou. Ani ta automaticky nepřijme příchozí osobní nabídku.
+
+Podmínky lze spojit pomocí **A zároveň** nebo **Nebo**. Obě podmínky týkající se bojů se vyhodnotí pro stejnou válku. Následující krok vyžaduje úspěch předchůdce. V zahraniční politice lze vybrat protistranu nebo skupinu zemí podle aktivních závazků a vztahů. U výdajů platí současně strop resortu i celé vlády. Chráněná hotovost je v pověření vlády. Hlášení uvádí důvody přeskočení pokynu. Historie umožňuje vrátit posledních osm úprav, provedená rozhodnutí zůstávají v platnosti.
+
+Víkend a dovolená načtené z uložené sady běží od načtení. Pokud by u předem povoleného kroku nezbyl čas na podání, kabinet ponechá na vyjádření alespoň 138 dní a podle možností vyhradí posledních 15 dní na vyřízení. Při blízkém konci oprávnění může pokyn vypršet bez akce. Automatická obnova časově omezených smluv začíná před koncem platnosti. Dohodnuté prodloužení běží od původního konce.
+
 ### Válka a zahraniční vztahy
 
 Reakce na délku bojů, vojenské ztráty, výdaje nebo vyčerpání se posuzuje zvlášť pro každý konflikt. Automatický postup respektuje ruční ukončení a čekání na splnění cíle. Pokyn k rychlému míru otevírá jednání, souhlas protistrany se nadále vyžaduje. Pro vyjednané dohody lze stanovit strop reparací v procentech výchozího produktu a požádat o pozorovatele. Vojenská porážka a kapitulace jsou možné i během nepřítomnosti.
 
-Stálý pokyn nemůže sám vyhlásit útočnou válku, použít jaderné zbraně, postoupit území, změnit ústavu, rozpustit stát, vystoupit z aliance ani podat demisi. Armády se pohybují podle simulace.
+V režimu obrany při napadení může pověřený resort předložit přechod na bezpečnostní strategii. Po skončení obranné války se obnoví původní strategie, pokud ji mezitím nepřepsalo jiné rozhodnutí. Stálý pokyn nemůže sám vyhlásit útočnou válku, použít jaderné zbraně, postoupit území, změnit ústavu, rozpustit stát, vystoupit z aliance ani podat demisi. Armády se pohybují podle simulace.
 
 Dopisy přes ambasádu jsou sdělení mezi hráčskými vládami. Označení důvěrnosti je součástí korespondence. Odpověď na dopis nevytvoří smlouvu ani finanční závazek. Závazné podmínky musí obě strany schválit v diplomacii.
 
-V části **Ambasáda** máš vedle dopisů samostatné návrhy dohod. Oslovit lze také vládu řízenou simulací. Protistrana může návrh přijmout, odmítnout nebo změnit velikost splátky. Po šesti kolech zůstává volba mezi přijetím a odmítnutím. Změna osobní lhůty na delší prodlouží otevřenou nabídku v obou kancelářích. Odesílatel může návrh stáhnout. Odstoupení od již plněné dohody poškozuje vztahy i autoritu vlády. U dohody dvou hráčů potřebuje každá strana souhlas podle vlastní formy vlády. Válka, sankce či ukončení mandátu mohou dohodu zrušit.
+V části **Ambasáda** máš vedle dopisů samostatné návrhy dohod. Oslovit lze také vládu řízenou simulací. Protistrana může návrh přijmout, odmítnout nebo změnit velikost splátky. Po šesti kolech zůstává volba mezi přijetím a odmítnutím. Změna osobní lhůty na delší prodlouží otevřenou nabídku v obou kancelářích. Odesílatel může návrh stáhnout. Odstoupení od již plněné dohody poškozuje vztahy i autoritu vlády. U dohody dvou hráčů potřebuje každá strana souhlas podle vlastní formy vlády. Válka nebo sankce mohou dohodu ukončit. Podepsané závazky přecházejí na další vládu. Nesouhlasící vláda je může vypovědět se smluvními důsledky. Nevyřízené návrhy a osobní korespondence na nástupce nepřecházejí.
 
 - Pomoc se vyplácí během krize, válečná pomoc během války příjemce. Automatické přijímání veřejné krizové pomoci vyžaduje samostatný souhlas a automatické řízení zahraniční politiky. Nezahrnuje výdaje přijímající vlády.
-- U společné investice přispívají obě strany stejnou částkou. V kombinovaném balíčku příjemce dorovnává polovinu převodu. Příjemce investuje do průmyslu v regionu s nejnižší zaměstnaností. Energetická prémie předpokládá skutečný dovoz po existujícím spojení.
-- Velikost jedné splátky určuje 1 až 10 promile měsíčního produktu menší ekonomiky. Přepočet používá aktuální kurzy. Plnění se kontroluje každých 31 herních dní. Třetí neuhrazená splátka poruší závazek. Utajenou dohodu může odhalit porušení nebo vysoká korupce.
+- U společné investice přispívají obě strany stejnou částkou. U kombinovaného balíčku příjemce dorovnává čtvrtinu, polovinu nebo tři čtvrtiny převodu. Cílový region s nejnižší zaměstnaností se určí při podpisu. Přeshraniční projekt vyžaduje průjezdný přechod a financuje spojení na obou stranách.
+- Dodávky ropy, plynu a elektřiny vycházejí ze skutečného vztahu s dodavatelem. Minimální odběr vstupuje do fyzického trhu. Omezení výroby, skladů, embarg a přepravy platí dál. Prémie se krátí podle dodaného objemu.
+- Hospodářský blok může snížit cla nebo doplnit pohyb pracovníků. Obranná koalice má pevné nebo otevřené členství. Třetí účastník je autonomní vláda s vlastním hlasováním. Ochrana za platbu vytváří jednostranný obranný závazek. Sankce lze podmíněně zrušit po míru nebo normalizaci vztahů.
+- Velikost jedné splátky určuje 1 až 10 promile měsíčního produktu menší ekonomiky při podpisu. Přepočet používá aktuální kurzy. Plnění se kontroluje každých 31 herních dní. Třetí selhání stejného účastníka vede k porušení závazku. Smlouva může obsahovat pokutu do čtvrtiny splátky a arbitráž, která zohlední podíl druhé strany na selhání. Úhradu omezuje chráněná rezerva. Historie plnění ovlivňuje důvěru při dalších jednáních. Riziko odhalení utajené dohody závisí na korupci, médiích, únicích a schopnostech zpravodajských služeb.
 - Ministři mohou zprostředkovat mír dvěma válčícím zemím nebo uspořádat třístranný summit s další vládou řízenou simulací. Protest a odmítnuté či prošlé ultimátum ovlivňují vztahy. O válce se rozhoduje samostatně.
 
 ### Jednání a investice
@@ -50,11 +58,15 @@ Ochrana zásob na 184 dní omezuje dostupný vývoz. Kurzovou intervenci omezuj�
 
 Pokud bankám chybí kapitál, lze předložit návrh pomoci do výše 1 až 5 % měsíčního produktu. Schválený limit platí pro jedinou měsíční uzávěrku. Lze použít hotovost nad chráněnou rezervou, zbývající úvěrovou kapacitu nebo kombinaci v tomto pořadí. Při zlepšení kapitálové přiměřenosti banka nemusí příspěvek potřebovat.
 
+U staveb a investic lze rozložit základní částku do 4, 8 nebo 12 čtvrtletních etap. Nedostatek pracovníků a materiálu i korupce zdražují provedení. Kvalita správy omezuje počet souběžných opatření a účinek každé etapy. Při pozastavení financování se provedené etapy neúčtují znovu. Kabinet kontroluje stav po roce a u dokončených investic účtuje roční údržbu po dobu až deseti let svého mandátu.
+
+V části **Politika** vyhlašuješ tři až pět měřitelných závazků na jeden až tři roky. Nedodržení, rychlý obrat v programu nebo změna vlastnictví zpět poškozují důvěru obyvatel i investorů. O podpoře dvou otevřených návrhů můžeš jednat společně a nabídnout uvolnění vlastního resortu. Nespokojenost ve straně snižuje hlasovací disciplínu. Parlamentní vláda se slabým vedením může o vedení strany přijít. U jednotlivých resortů sleduj důvěru, související kauzy a úniky. Opozice může organizovat stoupence nebo kontrolovat vládu. Při stávce se posuzuje požadovaná mzda, nabídka zaměstnavatelů a rozpočtové krytí.
+
 ### Kontrola výsledků
 
-Po návratu uvidíš změny od předchozího zavření kanceláře v témže prohlížeči. Hlášení uchovává posledních 96 záznamů, stav po prvních sto dnech pokynů a poslední výroční stav. Návrh má samostatný výsledek po hlasování a po provedení. U investice se porovnává vývoj vybraného ukazatele. Samotné zlepšení neprokazuje, že jej způsobila investice.
+Účet uchovává poslední návštěvu zvlášť pro každou větev, zemi a mandát. Časová osa řadí otevřené věci podle naléhavosti. Kliknutím otevřeš příslušné jednání nebo vyhledáš region na mapě. Označení položky jako vyřízené mění jen seznam. V historii lze porovnat skutečné výsledky jednotlivých vlád. Hlášení uchovává posledních 96 záznamů, stav po prvních sto dnech pokynů a poslední výroční stav. Návrh má samostatný výsledek po hlasování a po provedení. U investice se porovnává vývoj vybraného ukazatele. Samotné zlepšení neprokazuje, že jej způsobila investice.
 
-Upozornění zapni samostatně na každém zařízení. V podporovaných prohlížečích přes HTTPS používají Web Push a fungují i při zavřené hře. Služba dostává prázdnou zprávu. Doručení závisí na prohlížeči a systému zařízení. Pokud registrace není dostupná, rozhraní označí režim pro otevřenou kancelář. Server sleduje nejvýše pět zařízení na účet a před odesláním znovu ověřuje mandát. Provozovatel může nastavit kontakt služby pomocí `WebPush__Subject`. Při zálohování chraň databázi, obsahuje i podpisový klíč a adresy zařízení. Plnění pokynů na serveru na otevřeném okně ani přihlášení nezávisí. Nový mandát nepřebírá oprávnění předchozího kabinetu.
+Upozornění zapni samostatně na každém zařízení. Na účtu můžeš nastavit minimální závažnost a denní souhrn místo jednotlivých upozornění. V podporovaných prohlížečích přes HTTPS používají Web Push a fungují i při zavřené hře. Služba dostává prázdnou zprávu. Doručení závisí na prohlížeči a systému zařízení. Pokud registrace není dostupná, rozhraní označí režim pro otevřenou kancelář. Server sleduje nejvýše pět zařízení na účet a před odesláním znovu ověřuje mandát. Provozovatel může nastavit kontakt služby pomocí `WebPush__Subject`. Při zálohování chraň databázi, obsahuje i podpisový klíč a adresy zařízení. Plnění pokynů na serveru na otevřeném okně ani přihlášení nezávisí. Nový mandát nepřebírá oprávnění předchozího kabinetu.
 
 ## Od návrhu k výsledku
 
@@ -134,6 +146,39 @@ Párové testy drží shodný výchozí svět a čas. Při kontrole účelu výd
 - `WorldIntegrationTests.Cabinet*.cs` pokrývají reálné uzávěrky, povolení a odvolání pokynů, volná místa, školení, zdanění, obranu, objednávky, smlouvy a přístup ke službám.
 - `FoundingTests.DecisionEffects.cs` ověřuje posouzení obsahu návrhů, kontinuitu zpravodajství a zákaz překryvu nouzových programů.
 - `web/tests/offices.spec.mjs`, `national.spec.mjs` a `states.spec.mjs` používají server a oddělené účty. Sledují mimo jiné průchod jediného přesunu od ministra ke schválení, zobrazení uzávěrky a omezená oprávnění.
+
+### Kontrola zastupování a celého světa
+
+Po sestavení řešení v režimu Release lze z kořene repozitáře spustit celý svět se stejnou výchozí sadou zemí a třemi variantami obsazení. Nastavením `WORLDSIM_TEST_TMP` na existující dočasnou složku uložíš i jednotlivá měření do souborů `cabinet-*.json`.
+
+```sh
+dotnet tests/WorldSim.Tests/bin/Release/net11.0/WorldSim.Tests.dll -explicit on -parallelMode none -method '*CabinetWorldCalibration*' -method '*Offline*'
+python3 scripts/world-validation.py --years 5 --out .local/validation --baseline docs/calibration/world-baseline-2004.csv
+python3 scripts/world_metrics.py --reports .local/validation/audit.json --out .local/validation
+```
+
+Dva běhy začínají po stejné první měsíční uzávěrce. V jednom zůstávají všechny vlády simulované, ve druhém převezme dvacet různých účtů po jedné vládě a střídavě nastaví víkend a dovolenou. Následuje 276 denních kroků bez dalšího zásahu. Třetí běh vychází ze světa se dvěma nově založenými státy ve válce a trvá 640 dní. Ztráta mandátu během nepřítomnosti je možná. Údaje o činnosti vycházejí z omezeného deníku právě sloužících kabinetů.
+
+Ve srovnávacím běhu se všemi 198 zeměmi zůstalo ve funkci všech dvacet dosazených vlád. Rozdíly jsou počítány proti světu bez hráčů, produkce je součet posledního měsíčního pozorování ve společné měně.
+
+| Herní den | Rozdíl populace | Rozdíl produkce | Války v obou světech | Evidované krize kabinetů |
+| ---: | ---: | ---: | ---: | ---: |
+| 92 | 0 | −0,00013 % | 4 | 4 |
+| 184 | +1 | −0,00021 % | 4 | 6 |
+| 276 | +1 | −0,00120 % | 3 | 9 |
+
+Ve válečném běhu se 200 zeměmi byly po 92 dnech aktivní oba mandáty, po 184 dnech a na konci 640. dne jeden. Jde o kontrolu fungování při nepřítomnosti. Z jediného průběhu nelze vyvozovat četnost ztráty funkce ani dopad konkrétního pokynu.
+
+Historická kontrola běží odděleně se semenem 2000, od počátku roku 2000 do konce roku 2004. Vývoz zpracovaných výrobků omezuje dostupná pracovní síla tam, kde při vysokém podílu vývozu na produktu pracuje velký podíl lidí v drobném zemědělství. Vliv omezení roste s obchodní integrací. Nastavení odezvy dovozu 0,135 a vývozu 0,175 se použije pro všechny státy. Srovnávací řada a tolerance zůstávají stejné.
+
+| Veličina | Odchylka před změnou | Odchylka po změně |
+| --- | ---: | ---: |
+| Medián absolutní chyby dovozu 2001, 157 zemí | 14,69 % | 14,55 % |
+| Medián absolutní chyby vývozu 2002, 159 zemí | 19,65 % | 19,37 % |
+| Vývoz Tádžikistánu 2004 | +64,59 % | +40,99 % |
+| Kumulativní růst Bahrajnu 2004 | +7,71 p. b. | +8,01 p. b. |
+
+Všechny čtyři ukazatele se vejdou do existujících mezí. Tabulka ukazuje i mírné zhoršení růstu Bahrajnu. Zbývající odchylky jsou důležité pro další kalibraci.
 
 ### Zásahy za kredity
 

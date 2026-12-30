@@ -7,6 +7,9 @@ using WorldSim.Simulation;
 
 namespace WorldSim.Server;
 
+internal sealed record ReadCabinet(Guid Branch, string Country, long Mandate, bool Visit = false,
+    int? Severity = null, bool? Digest = null, string? Toggle = null);
+
 internal static class FoundingEndpoints
 {
     internal static void MapFounding(this RouteGroupBuilder world, Accounts users)
@@ -26,6 +29,18 @@ internal static class FoundingEndpoints
             context.HttpContext.Response.Headers.CacheControl = "private, no-store";
             return await next(context);
         });
+        authenticated.MapPost("/briefing", (string id, ReadCabinet input, ClaimsPrincipal user, Worlds worlds, SqliteRunStore db) =>
+        {
+            if (worlds.Find(id) is not { } runner) return Results.NotFound();
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            var (run, claim, today) = runner.Government(account, out var career);
+            var country = career?.Role == GovernmentMarket.Executive ? career.Country : claim?.StateId;
+            if (today == null || country == null || input.Branch != run.BranchId || country != input.Country ||
+                run.World.PlayerStates?.Find(country)?.Office?.Leader.Mandate != input.Mandate ||
+                input.Severity is < 1 or > 3 || input.Toggle?.Length > 120) return Results.BadRequest();
+            return Results.Ok(db.CabinetVisits(account, run.BranchId, country, input.Mandate, input.Visit ? today : null,
+                run.World.Revision, input.Severity, input.Digest, input.Toggle));
+        }).AddEndpointFilter(Accounts.ValidateCsrf);
         authenticated.MapGet("/push-key", (string id, Worlds worlds, CabinetPush push) =>
             worlds.Find(id) == null ? Results.NotFound() : Results.Ok(new { push.PublicKey }));
         authenticated.MapPost("/push", (string id, CabinetSubscription input, ClaimsPrincipal user, CabinetPush push) =>

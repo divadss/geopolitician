@@ -223,6 +223,13 @@ public sealed partial class WorldEngine
         return Math.Clamp(allowance - contracted, 0, orders);
     }
 
+    // A rapid recovery in local incomes does not immediately create export
+    // processing capacity. The wedge is largest when a small non-farm labour
+    // pool services a large gross export industry with many imported inputs.
+    internal static double ProcessingCapacity(double exports, double farmEmployment, double smallholders, double expansion) =>
+        1 - Math.Clamp(exports + farmEmployment - 1, 0, .6) * Math.Clamp(smallholders, 0, 1) *
+        Math.Clamp(expansion, 0, 1) * .55;
+
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
     {
         var month = world.Date.AddMonths(-1);
@@ -398,6 +405,8 @@ public sealed partial class WorldEngine
             var input = prior?.External.Other?.InputCoverage ?? 1;
             capacity[i] = output[i] * share.Exports * (1 + 1.19 * accession + integration * (emerging?.Exports ?? 0));
             capacity[i] *= (1 + network) * (1 - .18 * strain);
+            if (RuralProfile.For(source) is { Farm: { } farmers } rural)
+                capacity[i] *= ProcessingCapacity(share.Exports, farmers, rural.Smallholders, integration);
             capacity[i] += output[i] * newExports * (1 - .18 * strain);
             capacity[i] *= 1 - .56 * (oil?.DutchDisease ?? 0);
             if (cycle != null)

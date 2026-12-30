@@ -50,27 +50,35 @@ const details = computed<Record<string, string>>(() => ({
 }))
 watch(actions, a => { if (!a.includes(key.value)) key.value = a[0] ?? '' }, { immediate: true })
 watch(areas, a => { if (!a.includes(area.value)) area.value = a[0] ?? '' }, { immediate: true })
+const stages = ref(0)
+const raise = ref(4)
+const works = computed(() => ['industry','road','rail','port','innovation'].includes(key.value))
 function submit() {
   emit('submit', { kind:'measure', key:key.value, amount:scale.value ? amount.value : 1,
-    mode:funded.value ? mode.value : 'cash', partner:area.value || undefined })
+    days: works.value ? stages.value : 0, mode:funded.value ? mode.value : 'cash', partner:area.value || undefined })
 }
 </script>
 
 <template>
   <section v-if="politics && issues.length" class="council-issues">
     <h4>{{ label('council') }}</h4>
-    <article v-for="i in issues" :key="i.id">
+    <article v-for="i in issues" :id="i.id" :key="i.id">
       <div class="standing-line">
         <b>{{ label(i.issue) }} <span v-if="i.subject">· {{ subject(i.issue, i.subject) }}</span></b>
         <small>{{ dated(i.due) }} · {{ timeLeft(cabinet,i.due) }}</small>
       </div>
+      <p v-if="i.rival">{{ tx('Competing regional request','Konkurenční žádost regionu') }} · {{ place(i.rival) }}</p>
+      <label v-if="i.level && !i.choice">{{ tx('Wage demand','Mzdový požadavek') }} · {{ i.level }} % · {{ tx('Offer','Nabídka') }}
+        <input v-model.number="raise" type="number" min="1" :max="i.level">
+      </label>
+      <p v-else-if="i.demand && i.demand !== i.issue">{{ tx('Demand','Požadavek') }} · {{ label(i.demand) }}</p>
       <p v-if="i.choice">{{ label(i.choice) }}</p>
       <template v-else>
         <p>{{ tx('Without a reply the current policy remains in place.', 'Bez odpovědi zůstane současná politika v platnosti.') }}</p>
         <div class="council-buttons">
           <button
             v-for="(answer,n) in ['concede','hold','defer']" :key="answer" type="button"
-            :disabled="office.leader.capital < [6,3,0][n]!" @click="emit('submit', { kind:'council', key:answer, item:i.id })"
+            :disabled="office.leader.capital < [6,3,0][n]!" @click="emit('submit', { kind:'council', key:answer, item:i.id, amount:i.level ? Math.min(i.level,raise) : 0 })"
           >
             {{ advice[i.issue === 'disaster' ? 'petition' : i.issue]?.[n] ?? label(answer) }} · {{ [6,3,0][n] }}
           </button>
@@ -86,10 +94,15 @@ function submit() {
         <label v-if="areas.length">{{ tx('District', 'Region') }}<select v-model="area" required><option v-for="a in areas" :key="a" :value="a">{{ place(a) }}</option></select></label>
         <button v-if="area" type="button" class="state-text" @click="emit('locate',area)">{{ tx('Show on map', 'Ukázat na mapě') }}</button>
         <p>{{ details[key] ?? (politics ? tx('Changing the programme tests party unity.', 'Změna programu prověří soudržnost strany.') :
-          tx('One-off expenditure in the selected district. Local capacity and available funds apply.', 'Jednorázový výdaj ve vybraném regionu podle místní kapacity a dostupných prostředků.')) }}</p>
+          tx('Local capacity and available funds apply.', 'Záleží na místní kapacitě a dostupných prostředcích.')) }}</p>
       </section>
       <section>
-        <label v-if="scale">{{ tx('Ceiling in ‰ of monthly output', 'Strop v ‰ měsíčního produktu') }}<input v-model.number="amount" type="number" min="1" max="10" required></label>
+        <p v-if="cabinet.choices">{{ tx('Administrative capacity','Kapacita správy') }} · {{ cabinet.choices.capacity }} {{ tx('projects','projektů') }} · {{ Math.round(cabinet.choices.effectiveness * 100) }} %</p>
+        <template v-if="works">
+          <label>{{ tx('Construction stages','Etapy výstavby') }}<select v-model.number="stages"><option :value="0">{{ tx('Single payment','Jednorázově') }}</option><option v-for="n in [4,8,12]" :key="n" :value="n">{{ n }} × {{ tx('quarter','čtvrtletí') }}</option></select></label>
+          <p>{{ tx('Shortages, delays and corruption can increase costs. Annual upkeep is 2.5% of the investment.', 'Nedostatek pracovníků a materiálu, zpoždění i korupce mohou zvýšit náklady. Roční údržba stojí 2,5 % investice.') }}</p>
+        </template>
+        <label v-if="scale">{{ tx('Base amount in ‰ of monthly output', 'Základní částka v ‰ měsíčního produktu') }}<input v-model.number="amount" type="number" min="1" max="10" required></label>
         <label v-if="funded">{{ tx('Funding', 'Financování') }}<select v-model="mode">
           <option value="cash">{{ tx('Treasury', 'Státní pokladna') }}</option><option value="mixed">{{ tx('Cash first, then bonds', 'Nejdřív hotovost, pak dluhopisy') }}</option>
           <option value="bonds">{{ tx('Domestic bonds', 'Domácí dluhopisy') }}</option></select></label>

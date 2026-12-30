@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
@@ -137,6 +138,18 @@ public sealed partial class WorldEngine
             { Seat = seat.Id };
             world = Reform(world, player, transition, new(true, entry.Id), entry);
             player = world.PlayerStates!.Find(player.Id)!;
+        }
+        if (seat.Role == GovernmentMarket.Executive)
+        {
+            var inherited = ledger.States.Where(s => !s.Obligations.IsDefaultOrEmpty).SelectMany(s => s.Obligations)
+                .Where(a => a.From == player.Id || a.To == player.Id).DistinctBy(a => a.Id).ToImmutableArray();
+            if (!inherited.IsEmpty)
+            {
+                player = player with { Obligations = inherited };
+                var plan = InstructionsFor(world, player, world.Countries[index]);
+                player = player with { Office = player.Office! with { Continuity = plan with { Accords = inherited } } };
+                world = ReplaceState(world, player);
+            }
         }
         world = AssignAuthority(world, player);
         return player.Status == "Cabinet" ? ReviewRelations(world, player) : world;

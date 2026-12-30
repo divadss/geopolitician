@@ -352,6 +352,21 @@ const playerCountries = computed(() => new Set(world.value?.constitution?.states
 const selectedAuthority = computed(() => world.value && country.value
   ? territoryAuthority(world.value, playerCountries.value, country.value, region.value?.id) : undefined)
 const playerRegion = computed(() => !!selectedAuthority.value?.protectedArea)
+function openFromNotification() {
+  try { sessionStorage.setItem('open-cabinet-notice','1') } catch { /* Storage is optional. */ }
+  openState()
+}
+function cabinetMessage(event: MessageEvent) {
+  if (event.data?.type === 'cabinet-open' && !stateWindow.value) openFromNotification()
+}
+const fromNotice = new URL(location.href).searchParams.get('cabinet') === '1'
+watch([world, balance], ([current, signedIn]) => {
+  if (!fromNotice || !current || signedIn == null || !new URL(location.href).searchParams.has('cabinet')) return
+  const url = new URL(location.href)
+  url.searchParams.delete('cabinet')
+  history.replaceState(history.state, '', url.href)
+  openFromNotification()
+})
 function openState(polity?: string) {
   stateWindow.value = { polity, initial: region.value?.id ?? '', country: selectedAuthority.value?.sovereign ?? '' }
 }
@@ -1574,6 +1589,7 @@ watch([
 })
 
 onMounted(async () => {
+  navigator.serviceWorker?.addEventListener('message', cabinetMessage)
   // Leave room for both control bars when labels wrap or the archive opens.
   controlsObserver = new ResizeObserver(entries => {
     const shell = controls.value?.parentElement
@@ -1630,6 +1646,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  navigator.serviceWorker?.removeEventListener('message', cabinetMessage)
   stopped = true
   cancelPreview()
   controlsObserver?.disconnect()

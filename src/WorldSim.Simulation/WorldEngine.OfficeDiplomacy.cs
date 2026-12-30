@@ -92,7 +92,10 @@ public sealed partial class WorldEngine
             "union" => position.Recognition && interest >= 60 && CompatibleCrowns(country, peer),
             _ => unilateral
         };
-        if (action == "guarantee" ? !CanGuarantee(world, player, partner, area!) : office.Active(action, partner, date))
+        var renewal = action is "banking" or "transit" or "embassy" && motion.Talks is { Years: > 0 } ?
+            office.Treaties.FirstOrDefault(t => t.Kind == action && t.Partner == partner && t.InForce(date) &&
+                t.Expires <= LimitDate(date, 310)) : null;
+        if (action == "guarantee" ? !CanGuarantee(world, player, partner, area!) : renewal == null && office.Active(action, partner, date))
             return Deny("duplicate");
         if (joint)
         {
@@ -126,6 +129,8 @@ public sealed partial class WorldEngine
         string? pactId = null;
         var until = motion.Talks is { Years: > 0 } terms ?
             date.Year <= 9999 - terms.Years ? date.AddYears(terms.Years) : DateOnly.MaxValue : (DateOnly?)null;
+        if (renewal?.Expires is { } expiry && motion.Talks is { Years: > 0 } period)
+            until = expiry.Year <= 9999 - period.Years ? expiry.AddYears(period.Years) : DateOnly.MaxValue;
         var order = constitution.Order;
         var status = order?.Status(player.Id);
         var proposal = "state-agreement-" + (draft?.Id ?? motion.Id).ToString("N");
@@ -207,11 +212,12 @@ public sealed partial class WorldEngine
         if (action != "lift")
             office = office with
             {
-                Treaties = office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd, Subject: area) { Credit = claim, Pact = pactId })
+                Treaties = renewal != null ? office.Treaties.Replace(renewal, renewal with { Expires = until }) :
+                    office.Treaties.Add(new(action, partner, date, until, AmountUsd: usd, Subject: area) { Credit = claim, Pact = pactId })
             };
         var relations = security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         var key = BilateralDiplomacy.Key(player.Id, partner);
-        var shift = action == "settlement" ? 42 : action is "sanctions" or "embargo" ? -18 : 6;
+        var shift = renewal != null ? 0 : action == "settlement" ? 42 : action is "sanctions" or "embargo" ? -18 : 6;
         security = security with { DiplomaticRelations = relations.SetItem(key, relations.GetValueOrDefault(key).Shift(shift)) };
         var notice = new WorldEvent(proposal, "diplomatic_agreement", date, player.Id, area,
             action is "embargo" or "sanctions" ? "Omezení spolupráce" : "Změna vzájemných vztahů",
@@ -235,7 +241,12 @@ public sealed partial class WorldEngine
             var entry = new ForeignAgreement(mirror, player.Id, date, until, AmountUsd: usd, Subject: area) { Pact = pactId };
             counterpart = counterpart with
             {
-                Diplomacy = other with { Treaties = other.Treaties.Add(entry) },
+                Diplomacy = other with
+                {
+                    Treaties = renewal != null && other.Treaties.FirstOrDefault(t => t.Kind == mirror &&
+                        t.Partner == player.Id && t.InForce(date)) is { } prior ?
+                        other.Treaties.Replace(prior, prior with { Expires = until }) : other.Treaties.Add(entry)
+                },
                 FederalPartner = action == "federation" ? player.Id : counterpart.FederalPartner,
                 PreviousEvent = notice.Id
             };

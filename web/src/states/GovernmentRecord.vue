@@ -47,6 +47,21 @@ watch(query, () => {
 
 <template>
   <h3>Terms of office</h3>
+  <details v-if="office.terms.length > 1">
+    <summary>{{ tx('Compare governments','Porovnat vlády') }}</summary>
+    <div class="term-compare">
+      <table>
+        <thead><tr><th>{{ tx('Term','Období') }}</th><th>Δ {{ tx('Approval','Podpora') }}</th><th>Δ {{ tx('Debt','Dluh') }}</th><th>Δ {{ tx('Population','Populace') }}</th><th>{{ tx('Kept / broken','Splněno / porušeno') }}</th></tr></thead>
+        <tbody><tr v-for="(a,i) in office.terms" :key="i">
+          <td>{{ label(a.party) }} · {{ dated(a.opening.on) }}</td>
+          <td>{{ decimal((a.closing ?? cabinet.today).approval - a.opening.approval) }}</td>
+          <td>{{ decimal((a.closing ?? cabinet.today).debt - a.opening.debt) }}</td>
+          <td>{{ decimal((a.closing ?? cabinet.today).residents - a.opening.residents) }}</td>
+          <td>{{ a.kept }} / {{ a.broken }}</td>
+        </tr></tbody>
+      </table>
+    </div>
+  </details>
   <article v-for="(a, i) in office.terms.slice().reverse()" :key="i" class="state-file">
     <div class="state-row">
       <b>{{ cabinet.templates.find(g => g.id === a.form)?.role && role(cabinet.templates.find(g => g.id === a.form)!) }} · {{ label(a.party) }}</b>
@@ -138,4 +153,7 @@ watch(query, () => {
   }
   .state-minutes .record-latest td:last-child { grid-column:1/-1 }
 }
+</style>
+<style scoped>
+.term-compare { overflow:auto; max-width:100%; font-variant-numeric:tabular-nums }
 </style>

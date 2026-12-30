@@ -106,7 +106,7 @@ const queues = computed(() => [
           <h4 v-if="queue.entries.length" class="office-rule">{{ tx('In progress', 'V jednání') }}</h4>
         </template>
         <template v-for="entry in queue.entries" :key="entry.key">
-          <small v-if="entry.needsReview" class="office-deadline">{{ tx('Real time left', 'Zbývá v reálném čase') }} · {{ timeLeft(cabinet, entry.on) }}</small>
+          <small v-if="entry.needsReview" :id="entry.key" class="office-deadline">{{ tx('Real time left', 'Zbývá v reálném čase') }} · {{ timeLeft(cabinet, entry.on) }}</small>
           <AgendaMotion
             v-if="'motion' in entry" :m="entry.motion" :cabinet="cabinet" :active="active" :today="current.on"
             :currency="currency" :busy="busy" @submit="emit('submit', $event)"

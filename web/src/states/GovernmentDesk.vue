@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { request } from '../api'
+import type { CabinetVisit } from './model'
+import CabinetTimeline from './CabinetTimeline.vue'
 import { registerCabinet } from './cabinetPush'
 import { durationLabel } from '../format'
 import { flagAsset } from '../map-assets'
@@ -47,6 +50,30 @@ const died = computed(() => leader.value.status === 'deceased' ? leader.value.de
 const inbox = computed(() => agenda(props.cabinet))
 const visitKey = computed(() => ['cabinet.visit', props.cabinet.clock?.branchId, state.value.id, leader.value.mandate].join('.'))
 const last = shallowRef<Checkpoint>()
+const preferences = ref<CabinetVisit>({severity:1,digest:false,handled:[]})
+const timeline = ref<InstanceType<typeof CabinetTimeline>>()
+const focus = ref<{ page: string; id: string }>()
+async function briefing(fields: { visit?: boolean; severity?: number; digest?: boolean; toggle?: string }) {
+  if (!props.cabinet.clock) return
+  const key = visitKey.value
+  try {
+    const data = await request<CabinetVisit>('/' + encodeURIComponent(props.world) + '/states/briefing',{
+      method:'POST', headers:{ 'Content-Type':'application/json' },keepalive:true,
+      body:JSON.stringify({ branch:props.cabinet.clock.branchId,country:state.value.id,mandate:leader.value.mandate,...fields }),
+    })
+    if (visitKey.value !== key) return
+    preferences.value = data
+    if (fields.visit && data.last && data.last.on <= props.cabinet.today.on && (!last.value || last.value.on < data.last.on)) last.value = data.last
+  } catch { if (!fields.visit) alertError.value = tx('Could not save your settings','Nastavení se nepodařilo uložit') }
+}
+function jump(page: string,id: string) {
+  focus.value = { page,id }
+  if (page === 'desk') {
+    document.getElementById(id)?.scrollIntoView({block:'center'})
+    return
+  }
+  navigate(page === 'history' ? 'history' : 'standing')
+}
 const notifications = ref(false)
 const background = ref(false)
 const registering = ref(false)
@@ -54,6 +81,9 @@ const alertError = ref('')
 const canNotify = typeof Notification === 'function'
 watch(visitKey, id => {
   last.value = undefined
+  preferences.value = {severity:1,digest:false,handled:[]}
+  focus.value = undefined
+  void briefing({ visit:true })
   try {
     const saved = JSON.parse(localStorage.getItem(id) ?? 'null') as Checkpoint | null
     if (saved && saved.on <= props.cabinet.today.on) last.value = saved
@@ -91,14 +121,44 @@ async function alerts() {
     localStorage.setItem(key + '.alerts', push ? 'push' : enable ? 'yes' : 'no')
   } finally { registering.value = false }
 }
+function openNotice() {
+  navigate('desk')
+  void nextTick(() => {
+    const row = timeline.value?.first()
+    if (row) jump(row.page,row.id)
+  })
+}
+function handleNotice(e:MessageEvent) {
+  if (e.data?.type==='cabinet-open') openNotice()
+}
+onMounted(() => {
+  navigator.serviceWorker?.addEventListener('message',handleNotice)
+  try {
+    if (sessionStorage.getItem('open-cabinet-notice')) {
+      sessionStorage.removeItem('open-cabinet-notice')
+      openNotice()
+    }
+  } catch { /* Storage is optional. */ }
+})
+let lastDigest = ''
 watch(() => inbox.value.count, (count, before) => {
   if (notifications.value && !background.value && count > before && document.hidden && Notification.permission === 'granted') {
-    try { new Notification(countryName.value, { body: tx('Decisions awaiting you', 'Čeká na vaše rozhodnutí') + ' · ' + count, tag: visitKey.value }) }
+    const date = new Date().toISOString().slice(0,10)
+    if (preferences.value.digest && lastDigest === date) return
+    const issue = timeline.value?.first()
+    if ((issue?.level ?? 1) < preferences.value.severity) return
+    try {
+      const note = new Notification(countryName.value, { body: tx('Decisions awaiting you', 'Čeká na vaše rozhodnutí') + ' · ' + count, tag: visitKey.value })
+      lastDigest = date
+      note.onclick = () => { window.focus();openNotice() }
+    }
     catch { /* Notification delivery is optional. */ }
   }
 })
 onBeforeUnmount(() => {
+  navigator.serviceWorker?.removeEventListener('message',handleNotice)
   if (active.value) {
+    void briefing({ visit:true })
     try { localStorage.setItem(visitKey.value, JSON.stringify(props.cabinet.today)) } catch { /* No local storage. */ }
   }
 })
@@ -183,21 +243,30 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         </button>
       </nav>
       <div ref="page" class="state-scroll office-page" role="region" :aria-label="tabs.find(t => t.id === tab)?.title">
+        <CabinetTimeline v-if="tab === 'desk' && active" ref="timeline" :cabinet="cabinet" :since="last?.on ?? cabinet.office.checkpoint.on" :settings="preferences" @toggle="briefing({toggle:$event})" @jump="jump" @locate="emit('locate',$event)" />
         <GovernmentOverview
           v-if="tab === 'desk'" :last="last" :cabinet="cabinet" :inbox="inbox" :commitments="commitments" :active="active"
           :dissolved="dissolved" :busy="busy" :currency="currency" @submit="emit('submit', $event)"
           @locate="emit('locate', $event)" @navigate="navigate" @decide="decide"
         />
         <StandingOrders
-          v-else-if="tab === 'standing'" :cabinet="cabinet" :busy="busy" :active="active"
+          v-else-if="tab === 'standing'" :focus="focus" :cabinet="cabinet" :busy="busy" :active="active"
           @submit="emit('submit', $event)" @locate="emit('locate', $event)" @decide="decide"
         />
+        <div v-if="tab === 'standing' && canNotify && active" class="standing-line">
+          <label>{{ tx('Notify me about','Upozornění') }}
+            <select :value="preferences.severity" @change="briefing({severity:Number(($event.target as HTMLSelectElement).value)})">
+              <option :value="1">{{ tx('Everything','Vše') }}</option><option :value="2">{{ tx('Decisions','Rozhodnutí') }}</option><option :value="3">{{ tx('Urgent only','Pouze naléhavé') }}</option>
+            </select>
+          </label>
+          <label><input type="checkbox" :checked="preferences.digest" @change="briefing({digest:!preferences.digest})">{{ tx('Daily digest', 'Denní souhrn') }}</label>
+        </div>
         <button v-if="tab === 'standing' && canNotify && active" type="button" class="state-text" :aria-pressed="notifications" :disabled="registering" @click="alerts">
           {{ notifications ? tx('Disable notifications', 'Vypnout upozornění') : tx('Enable notifications on this device', 'Zapnout upozornění na tomto zařízení') }}
         </button>
         <small v-if="tab === 'standing' && (notifications || alertError)" role="status">{{ alertError ||
           (background ? tx('Also when the game is closed', 'I při zavřené hře') : tx('Only while this office is open', 'Pouze při otevřené kanceláři')) }}</small>
-        <GovernmentPolitics v-if="tab === 'politics'" :cabinet="cabinet" :active="active" :died="died" @decide="decide" />
+        <GovernmentPolitics v-if="tab === 'politics'" :cabinet="cabinet" :active="active" :died="died" @decide="decide" @submit="emit('submit',$event)" />
         <GovernmentProgramme
           v-else-if="tab === 'programme'" :cabinet="cabinet" :commitments="commitments" :currency="currency"
           @locate="emit('locate', $event)" @decide="decide"

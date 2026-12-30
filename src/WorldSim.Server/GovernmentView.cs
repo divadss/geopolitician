@@ -188,6 +188,10 @@ internal static class GovernmentView
         {
             State = Public(world, player, map),
             Opinions = Opinions(world, player, map.At(world)),
+            Points = map.At(world).Countries.First(x => x.Id == player.Id).Regions.Select(r => new { r.Id, r.Latitude, r.Longitude }),
+            Reliability = player.Reliability.IsDefault ? [] : player.Reliability,
+            Wings = c.Politics?.Parties.FirstOrDefault(p => p.Id == office.Party)?.Organization?.Wings
+                .Select(w => new { w.Name, w.Share, w.Loyalty }),
             Defence = player.HasExecutive ? Defence(world, map, player.Id, true) : null,
             FlagId = player.Status == "Cabinet" ? map.At(world).Countries.First(x => x.Id == player.Id).Flag : null,
             Currency = map.At(world).Countries.First(x => x.Id == player.Id).CurrencyId,

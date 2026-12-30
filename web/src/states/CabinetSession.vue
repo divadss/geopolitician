@@ -240,7 +240,7 @@ watch(project, () => { region.value = ''; if (proposal.value.chapter === source.
     </form>
     <section>
       <h4>{{ tx('Correspondence', 'Korespondence') }}</h4>
-      <article v-for="n in [...records?.letters ?? []].reverse()" :key="n.id">
+      <article v-for="n in [...records?.letters ?? []].reverse()" :id="n.id" :key="n.id">
         <small>{{ dated(n.on) }} · {{ place(n.sender) }} → {{ place(n.recipient) }}</small>
         <b>{{ label(n.topic) }} {{ n.confidential ? tx('· Confidential', '· Důvěrné') : '' }}</b>
         <p>{{ n.body }}</p><small>{{ n.reply ? label(n.reply) : timeLeft(cabinet, n.expires) }}</small>
@@ -250,11 +250,20 @@ watch(project, () => { region.value = ''; if (proposal.value.chapter === source.
       </article>
     </section>
   </div>
+  <section v-if="page === 'projects' && records?.outcomes?.length">
+    <h4>{{ tx('Annual review', 'Roční vyhodnocení') }}</h4>
+    <article v-for="(r,i) in records.outcomes" :key="i">
+      <b>{{ label(r.key) }} · {{ dated(r.on) }}</b>
+      <span>{{ decimal(r.initial) }} → {{ r.closing != null ? decimal(r.closing) : dated(r.due) }}</span>
+      <small v-if="r.nextService">{{ label('maintenance') }} · {{ decimal(r.annualService) }} {{ cabinet.currency }} · {{ dated(r.nextService) }}</small>
+    </article>
+  </section>
   <section v-if="page !== 'letters' && records?.assignments.length">
     <h4>{{ tx('Recent business', 'Poslední jednání') }}</h4>
     <article v-for="x in [...records.assignments].reverse().slice(0,12)" :key="x.id">
       <b>{{ label(x.key) }} · {{ x.status ? label(x.status) : dated(x.review) }}</b>
       <small v-if="!x.status">{{ timeLeft(cabinet, x.review) }}</small>
+      <small v-if="x.stages > 1">{{ x.completed }} / {{ x.stages }} · {{ label(x.hold) }} <progress :value="x.completed" :max="x.stages" /></small>
       <small v-if="x.paid > 0">{{ decimal(x.paid) }} {{ cabinet.currency }}</small>
     </article>
   </section>

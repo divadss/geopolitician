@@ -49,27 +49,35 @@ internal sealed class CabinetPush(SqliteRunStore store, Worlds worlds, TimeProvi
         var id = career?.Role == GovernmentMarket.Executive ? career.Country : claim?.StateId;
         if (today == null || id == null || run.World.PlayerStates?.Find(id) is not
             { InOffice: true, HasExecutive: true, Office: { } office }) return null;
+        var settings = store.CabinetVisits(account, run.BranchId, id, office.Leader.Mandate);
         var items = new List<string>();
+        void Add(string token, int level, DateOnly? deadline = null)
+        {
+            if (deadline is { } due && due.DayNumber - run.World.Date.DayNumber <= 92) level = 3;
+            if (level >= settings.Severity) items.Add(token);
+        }
         foreach (var m in office.Agenda)
-            if (m.Stage is "request" or "clearance" or "assent") items.Add($"{m.Id:N}/{m.Stage}");
+            if (m.Stage is "request" or "clearance" or "assent") Add($"{m.Id:N}/{m.Stage}", 2, m.Review);
         foreach (var p in run.World.PlayerStates.Proposals ?? [])
-            if (p.Recipient.Country == id && !office.Agenda.Any(m => m.Talks?.Offer == p.Id)) items.Add($"{p.Id:N}/{p.Round}");
-        if (office.Agreement?.ConfidenceOn is { } vote) items.Add("confidence" + vote.DayNumber);
+            if (p.Recipient.Country == id && !office.Agenda.Any(m => m.Talks?.Offer == p.Id)) Add($"{p.Id:N}/{p.Round}", 2, p.Expires);
+        if (office.Agreement?.ConfidenceOn is { } vote) Add("confidence" + vote.DayNumber, 3);
         if (office.Continuity is { } plan)
         {
             foreach (var r in plan.Scheme.Rules)
-                if (r.Asked != null) items.Add($"{r.Id:N}/{r.Asked.Value.DayNumber}");
+                if (r.Asked != null) Add($"{r.Id:N}/{r.Asked.Value.DayNumber}", 2, r.ReplyBy);
             foreach (var d in plan.Dilemmas)
-                if (d.Choice == null && d.Result == null) items.Add(d.Id.ToString("N"));
+                if (d.Choice == null && d.Result == null) Add(d.Id.ToString("N"), d.Issue is "coupRisk" or "warCouncil" ? 3 : 2, d.Due);
             foreach (var a in plan.Accords)
-                if (a.Proposer != id && a.Status == "pending") items.Add($"{a.Id:N}/{a.Round}");
+                if (a.Proposer != id && a.Status == "pending") Add($"{a.Id:N}/{a.Round}", 2, a.Due);
             foreach (var n in plan.Letters)
-                if (n.Recipient == id && n.Reply == null) items.Add(n.Id.ToString("N"));
+                if (n.Recipient == id && n.Reply == null) Add(n.Id.ToString("N"), 1, n.Expires);
         }
         foreach (var conflict in run.World.Security?.Disputes ?? [])
             if (conflict.WarSince is { } start && conflict.PeaceOn == null && (conflict.SideA == id || conflict.SideB == id))
                 items.Add($"war/{conflict.Id}/{start.DayNumber}");
-        return new(endpoint, account, scenario, run.BranchId, id, office.Leader.Mandate, string.Join('|', items));
+        // One private, aggregated reminder per UTC day while decisions remain.
+        var marker = settings.Digest && items.Count > 0 ? $"digest/{clock.GetUtcNow():yyyyMMdd}" : string.Join('|', items);
+        return new(endpoint, account, scenario, run.BranchId, id, office.Leader.Mandate, marker);
     }
 
     internal bool Change(string scenario, Guid account, CabinetSubscription input)

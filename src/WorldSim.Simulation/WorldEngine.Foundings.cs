@@ -128,10 +128,15 @@ public sealed partial class WorldEngine
             if ((!player.Retired || player.HasExecutive) && world.PlayerStates!.States[i].Office?.Agreement != null)
                 world = active.ReviewCoalition(world, world.PlayerStates.States[i]);
             if (monthly && world.PlayerStates!.States[i] is { HasExecutive: true, InOffice: true } incumbent)
+            {
                 world = active.ConveneCouncil(world, incumbent);
+                world = active.ReviewProgrammePolitics(world, world.PlayerStates!.States[i]);
+            }
             if (world.PlayerStates!.States[i].Office?.Continuity != null)
                 world = active.ReviewInstructions(world, world.PlayerStates.States[i]);
         }
+        if (world.PlayerStates!.States.Any(s => !s.Obligations.IsDefaultOrEmpty))
+            world = (active ?? For(world)).ServiceObligations(world);
         // A vote near the end of the loop can start a war with a government
         // already reviewed today. Refresh both sides before publishing the day.
         if (ChangedBelligerents(security, world.Security!) is { } changedWars)

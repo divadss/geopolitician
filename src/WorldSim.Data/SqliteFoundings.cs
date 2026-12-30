@@ -51,6 +51,13 @@ public sealed partial class SqliteRunStore
             CREATE TABLE IF NOT EXISTS cabinet_push_key (
                 singleton INTEGER PRIMARY KEY CHECK(singleton=1), seed BLOB NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS cabinet_visits (
+                account TEXT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
+                branch TEXT NOT NULL, polity TEXT NOT NULL, mandate INTEGER NOT NULL,
+                snapshot TEXT, revision INTEGER NOT NULL DEFAULT -1,
+                severity INTEGER NOT NULL DEFAULT 1, digest INTEGER NOT NULL DEFAULT 0, handled TEXT NOT NULL DEFAULT '[]',
+                PRIMARY KEY(account,branch,polity,mandate)
+            );
             CREATE TABLE IF NOT EXISTS cabinet_devices (
                 endpoint TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
                 scenario TEXT NOT NULL, branch TEXT NOT NULL, polity TEXT NOT NULL, mandate INTEGER NOT NULL,

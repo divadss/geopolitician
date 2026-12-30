@@ -10,6 +10,8 @@ self.addEventListener('notificationclick', event => {
   event.notification.close()
   event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const open = list.find(c => new URL(c.url).origin === self.location.origin)
-    return open ? open.focus() : self.clients.openWindow('/')
+    if (!open) return self.clients.openWindow('/?cabinet=1')
+    open.postMessage({ type: 'cabinet-open' })
+    return open.focus()
   }))
 })

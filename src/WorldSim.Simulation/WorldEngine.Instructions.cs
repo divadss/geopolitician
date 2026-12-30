@@ -75,7 +75,7 @@ public sealed partial class WorldEngine
         if (player.Office!.Continuity is { } existing && CurrentPlan(player, country, existing)) return existing;
         return new(player.Office.Leader.Mandate, player.Seats?.FirstOrDefault(s => s.Role == GovernmentMarket.Executive)?.Id,
             country.GovernmentTerm, EmptyScheme with { Name = "legacy" }, [], [], [], [])
-        { Opening = MeasureOffice(world, player.Id) };
+        { Opening = MeasureOffice(world, player.Id), Accords = player.Obligations.IsDefault ? [] : player.Obligations };
     }
 
     private static CabinetPlan Logged(CabinetPlan plan, CabinetEntry entry) => plan with
@@ -121,11 +121,19 @@ public sealed partial class WorldEngine
         return scheme with
         {
             Name = key,
+            Duration = key switch { "weekend" => 276, "vacation" => 730, _ => 0 },
+            Guard = key is "peace" or "weekend" or "vacation",
             Rules = rules.ToImmutable(),
             Responses = key is "weekend" or "vacation" ? 276 : 138,
             Ministries = [.. scheme.Ministries.Select(m => m with { Mode = m.Area == "foreign" && key != "war" ? "ask" : "rules" })]
         };
     }
+
+    private static StandingRule CleanRule(StandingRule r) => r with
+    { Asked = null, Declined = false, Subject = null, ReplyBy = null, Last = null, Filed = null, Consumed = null };
+
+    private static ImmutableArray<MinistryInstruction> PreserveCaps(CabinetScheme incoming, CabinetScheme current) =>
+        [.. incoming.Ministries.Select(m => m with { Ceiling = Math.Min(m.Ceiling, current.Ministries.Single(x => x.Area == m.Area).Ceiling) })];
 
     private static bool PermitsFallback(PlayerState state, OfficialMotion motion, WorldState world)
     {
@@ -151,7 +159,10 @@ public sealed partial class WorldEngine
             command.Metric?.Length > 32 || command.Mode?.Length > 32 || command.Comparison?.Length > 4)
             throw BadInstruction();
         var plan = InstructionsFor(world, player, country);
-        var scheme = plan.Scheme;
+        // Keep current response and execution records when editing a guarded plan.
+        var scheme = plan.Peace is { } peace ? peace with { Rules = plan.Scheme.Rules.RemoveAt(0) } : plan.Scheme;
+        if (command.Kind is not ("preset" or "save" or "load" or "ministry" or "limits" or "ceiling" or "guard" or "hold" or
+            "forbid" or "permit" or "add" or "remove" or "undo")) scheme = plan.Scheme;
         var key = command.Key ?? "";
         var rule = scheme.Rules.FirstOrDefault(r => r.Id == command.Item);
         var on = world.Date;
@@ -163,21 +174,41 @@ public sealed partial class WorldEngine
                 scheme = (key == "manual" ? EmptyScheme : Preset(key, on, id)) with
                 {
                     Forbidden = scheme.Forbidden,
-                    Budget = Math.Min(2, scheme.Budget)
+                    Budget = Math.Min(2, scheme.Budget),
+                    Ministries = PreserveCaps(key == "manual" ? EmptyScheme : Preset(key, on, id), scheme)
                 };
-                plan = plan with { Until = key switch { "weekend" => LimitDate(on, 276), "vacation" => LimitDate(on, 730), _ => null } };
+                plan = plan with { Until = scheme.Duration > 0 ? LimitDate(on, scheme.Duration) : null };
                 break;
             case "save" when key is "A" or "B" or "C" or "D":
-                plan = plan with { Templates = plan.Templates.RemoveAll(t => t.Name == key).Add(scheme with { Name = key }) };
+                plan = plan with { Templates = plan.Templates.RemoveAll(t => t.Name == key).Add(scheme with { Name = key, Rules = [.. scheme.Rules.Select(CleanRule)] }) };
+                break;
+            case "undo" when !plan.History.IsEmpty:
+                var previous = plan.History[^1];
+                scheme = previous.Scheme;
+                if (previous.Until <= on) throw BadInstruction();
+                plan = plan with { History = plan.History.RemoveAt(plan.History.Length - 1), Until = previous.Until };
+                scheme = scheme with { Rules = [.. scheme.Rules.Where(r => r.Until == null || r.Until > on).Select(CleanRule)] };
+                break;
+            case "ceiling" when command.Amount is >= 0 and <= 10 && Departments.Contains(key):
+                var department = scheme.Ministries.Single(m => m.Area == key);
+                scheme = scheme with { Ministries = scheme.Ministries.Replace(department, department with { Ceiling = command.Amount }) };
+                break;
+            case "guard" when command.Mode is "on" or "off":
+                scheme = scheme with { Guard = command.Mode == "on" };
+                break;
+            case "hold" when command.Mode is "on" or "off":
+                scheme = scheme with { PauseWorks = command.Mode == "on" };
                 break;
             case "load" when plan.Templates.FirstOrDefault(t => t.Name == key) is { } template:
                 scheme = template with
                 {
                     Forbidden = [.. template.Forbidden.Union(scheme.Forbidden)],
+                    Ministries = PreserveCaps(template, scheme),
+                    Budget = Math.Min(template.Budget, scheme.Budget),
                     Rules = [.. template.Rules.Where(r => r.Until == null || r.Until > on)
-                    .Select(r => r with { Asked = null, Declined = false, Subject = null })]
+                    .Select(CleanRule)]
                 };
-                plan = plan with { Until = null };
+                plan = plan with { Until = scheme.Duration == 0 ? null : LimitDate(on, scheme.Duration) };
                 break;
             case "ministry" when command.Area != null && Departments.Contains(command.Area) && command.Mode is "manual" or "ask" or "rules" or "auto":
                 var area = scheme.Ministries.Single(m => m.Area == command.Area);
@@ -207,14 +238,22 @@ public sealed partial class WorldEngine
                 command.Days is >= 0 and <= 3650 && command.Amount >= action.Min && command.Amount <= action.Max &&
                 (key != "intelligence" || command.Amount is 10 or 25) &&
                 (command.Partner == null || command.Partner != player.Id && _countryIndex.ContainsKey(command.Partner) && action.Area == "foreign") &&
+                (command.Group == null || command.Group is "ally" or "neutral" or "rival" && action.Area == "foreign" && command.Partner == null) &&
+                (command.Condition == null || command.Condition is
+                {
+                    Join: "and" or "or", Comparison: "lt" or "gt" or "eq" or "le" or "ge",
+                    Threshold: >= 0 and <= 100000000
+                } test && Indicators.Contains(test.Metric)) &&
+                (command.After == null || scheme.Rules.Any(r => r.Id == command.After)) &&
                 !scheme.Rules.Any(r => r.Id == order.Id):
                 scheme = scheme with
                 {
                     Rules = scheme.Rules.Add(new(order.Id, key, command.Metric, command.Comparison,
-                    command.Threshold, command.Priority, command.Days == 0 ? null : LimitDate(on, command.Days), command.Amount, command.Partner))
+                    command.Threshold, command.Priority, command.Days == 0 ? null : LimitDate(on, command.Days), command.Amount, command.Partner,
+                    Condition: command.Condition, After: command.After, Group: command.Group))
                 };
                 break;
-            case "remove" when rule != null:
+            case "remove" when rule != null && !scheme.Rules.Any(r => r.After == rule.Id):
                 scheme = scheme with { Rules = scheme.Rules.Remove(rule) };
                 break;
             case "decline" when rule?.Asked != null:
@@ -239,6 +278,8 @@ public sealed partial class WorldEngine
                 player.Seats?.Any(s => s.Id == command.Item && s.Role != GovernmentMarket.Executive) == true:
                 plan = plan with { Deputy = command.Item, DeputyUntil = command.Item == null ? null : LimitDate(on, command.Days) };
                 break;
+            case "manifesto" or "bargain":
+                return PoliticalOrder(world, player, order, plan);
             case "accord" or "answer" or "reliefPolicy":
                 return NegotiateAccord(world, player, order, plan);
             case "council" or "measure":
@@ -246,6 +287,18 @@ public sealed partial class WorldEngine
             default:
                 return CabinetSession(world, player, country, order, plan);
         }
+        var prior = office.Continuity ?? InstructionsFor(world, player, country);
+        var editing = command.Kind is "preset" or "load" or "ministry" or "limits" or "ceiling" or "guard" or "hold" or "forbid" or "permit" or "add" or "remove" or "undo";
+        if (editing)
+        {
+            if (command.Kind != "undo")
+                plan = plan with
+                {
+                    History = (plan.History.Length < 8 ? plan.History : plan.History.RemoveAt(0))
+                    .Add(new(on, prior.Peace ?? prior.Scheme, prior.Until))
+                };
+        }
+        else if (command.Kind == "save") scheme = plan.Scheme;
         if (scheme != plan.Scheme)
         {
             if (scheme.Name == "legacy" && command.Kind is "ministry" or "add" or "forbid")
@@ -253,6 +306,11 @@ public sealed partial class WorldEngine
             // Personal response periods already running can only be extended.
             if (scheme.Responses > ResponseDays(office))
             {
+                scheme = scheme with
+                {
+                    Rules = [.. scheme.Rules.Select(r => r.Asked is { } asked &&
+                    r.ReplyBy < LimitDate(asked, scheme.Responses) ? r with { ReplyBy = LimitDate(asked, scheme.Responses) } : r)]
+                };
                 (world, plan) = ExtendCabinetReplies(world, player.Id, plan, scheme.Responses);
                 office = office with
                 {
@@ -268,6 +326,13 @@ public sealed partial class WorldEngine
                         StandingActions.Any(a => a.Key == r.Key && a.Area == m.Area))) ?
                         r with { Asked = null, Subject = null } : r)]
                 };
+            // The temporary defence instruction is not part of a template or an
+            // undo snapshot. A change to another ministry must not reset its origin.
+            if (editing && prior.Peace != null)
+            {
+                plan = plan with { Peace = scheme };
+                scheme = scheme with { Rules = scheme.Rules.Insert(0, prior.Scheme.Rules[0]) };
+            }
             plan = plan with { Scheme = scheme };
         }
         plan = Logged(plan, new(on, key, command.Kind, result, Subject: command.Area));

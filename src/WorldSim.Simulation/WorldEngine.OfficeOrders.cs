@@ -35,6 +35,8 @@ public sealed partial class WorldEngine
         }
         else if (player.Retired || player.Status != "Founded")
             throw new InvalidOperationException("Zakladatel už nemá mandát.");
+        if (order.Cabinet is { Kind: "opposition" } && !minister)
+            return OppositionCampaign(world, player, order);
         if (order.Action == "standing") return InstructCabinet(world, player, country, order, minister);
         var legal = PlayerAuthority.Powers(world, player, country, _scenario);
         var before = world.Date;

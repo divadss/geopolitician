@@ -184,9 +184,37 @@ public static partial class PlayerAuthority
                         plan.Assignments.Any(x => x.Status == null && x.Key == "negotiate" && x.Target == p.Id &&
                             x.Option == motion.Id.ToString("D")))
                         balance += 3 + .04 * p.Loyalty;
+                    if (office.Continuity is { } cabinet && cabinet.Term == country.GovernmentTerm && cabinet.Mandate == motion.Mandate)
+                    {
+                        if (aligned) balance -= Math.Max(0, cabinet.Politics.Dissent - 35) * .18;
+                        if (balance >= 30 && cabinet.Politics.Deals.FirstOrDefault(d => d.Party == p.Id &&
+                            (d.First == motion.Id || d.Second == motion.Id) && d.Until >= motion.Review) is { } deal)
+                            balance += deal.Area.Length > 0 && life.Ministers.Any(m => m.Office == deal.Area && life.MinistryParty(m)?.Id == p.Id) ? 14 : 7;
+                    }
                     // Lobbying only shifts undecided groups, never a principled veto.
                     if (balance is >= 40 and < 56) balance += lobby * (.55 + .0045 * (100 - p.Cohesion));
                     var share = balance >= 50 ? .55 + .004 * p.Cohesion : .45 - .004 * p.Cohesion;
+                    // An unpopular bill can lose one wing without losing the entire
+                    // caucus. Use the same groups that elect the party leadership.
+                    if (aligned && office.Continuity?.Politics.Reviewed != null &&
+                        p.Organization?.Wings is { Count: > 0 } wings && wings.Sum(w => w.Share) is > 0 and var weight)
+                    {
+                        var backing = 0d;
+                        for (var i = 0; i < wings.Count; i++)
+                        {
+                            var wing = wings[i];
+                            var leaning = i switch
+                            {
+                                0 when motion.Action == "reform" => 6,
+                                1 when motion.Action == "reform" => -6,
+                                2 when motion.Region != null => 4,
+                                _ => 0
+                            };
+                            var position = balance + leaning + .25 * (wing.Loyalty - p.Loyalty);
+                            backing += wing.Share * Math.Clamp(.5 + (position - 50) / 40, 0, 1);
+                        }
+                        share += .30 * (backing / weight - share);
+                    }
                     votes += (int)Math.Round(total * share);
                 }
                 return votes;

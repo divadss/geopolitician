@@ -2,7 +2,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-public sealed record CabinetOptions(Dictionary<string, string[]> Measures, string[] Partners, string[] Suppliers);
+public sealed record CabinetOptions(Dictionary<string, string[]> Measures, string[] Partners, string[] Suppliers, int Capacity, double Effectiveness,
+    Dictionary<string, string[]> Energy, string[] Restricted, double MonthlyOutput);
 
 public sealed partial class WorldEngine
 {
@@ -32,8 +33,15 @@ public sealed partial class WorldEngine
         for (var i = 0; i < Math.Min(engine._energyRoutes.Length, world.EnergyFlows.Length); i++)
             if (world.EnergyFlows[i] > 0 && domestic.Contains(engine._energyRoutes[i].To))
                 suppliers.Add(engine._energyRoutes[i].From);
+        var sources = new Dictionary<string, string[]>();
+        foreach (var (fuel, carrier) in new[] { ("oil", 0), ("gas", 1), ("electricity", 4) })
+            sources[fuel] = world.Power?.Countries.GetValueOrDefault(player.Id)?.Purchases
+                .Where(x => x.Carrier == carrier && x.Volume > 0 && partners.Contains(x.Supplier))
+                .Select(x => x.Supplier).Distinct().ToArray() ?? [];
         return new(measures, partners, suppliers.Count == 0 ? [] : partners.Where(p =>
-            engine.OfficeRegions(world, engine._countryIndex[p]).Any(suppliers.Contains)).ToArray());
+            engine.OfficeRegions(world, engine._countryIndex[p]).Any(suppliers.Contains)).ToArray(),
+            CapacityOf(country), Delivery(country), sources, player.Diplomacy?.Treaties.Where(t =>
+                t.Kind == "sanctions" && t.InForce(world.Date)).Select(t => t.Partner).ToArray() ?? [], OutputOf(country));
     }
 
     private bool ValidMeasure(WorldState world, CountryState country, string key, string? target, bool domestic = false)
@@ -122,7 +130,12 @@ public sealed partial class WorldEngine
         var office = player.Office!;
         if (!ValidMeasure(world, state, key, task.Target) || state.Assembly?.Caretaker == true)
             return (world, "cancelled", 0);
-        var figure = OutputOf(state) * task.Amount / 1000;
+        var works = CapitalWorks(key);
+        var baseCost = task.Contract > 0 ? task.Contract / task.Stages : OutputOf(state) * task.Amount / 1000;
+        var labour = task.Target == null ? 0 : Math.Clamp((world.Regions[_regionIndex[task.Target]].Employment - 95) / 5, 0, 1);
+        var materials = Math.Clamp((world.Commodities?.MaterialCost ?? 1) - 1, 0, 1);
+        var overrun = works ? .12 * labour + .15 * materials + .0015 * (state.Politics?.Power.Corruption ?? 0) : 0;
+        var figure = baseCost * (1 + overrun);
         var political = key is "platformSecurity" or "platformSocial" or "platformMarket" or "electionBias" or "media";
         var expenditure = key is "road" or "rail" or "port" or "industry" or "rescue" or "innovation" or "nationalize" or "priceCap" or "evacuate";
         var cost = expenditure ? figure : 0;
@@ -161,7 +174,8 @@ public sealed partial class WorldEngine
         }
         if (local != null && key is not "evacuate")
         {
-            var share = cost / Math.Max(.001, local.NominalOutput);
+            var effective = works ? cost * Delivery(state) / (1 + overrun) : cost;
+            var share = effective / Math.Max(.001, local.NominalOutput);
             var network = local.Transport;
             var accounts = local.Accounts!;
             var prices = accounts.NextPrices;
@@ -182,7 +196,7 @@ public sealed partial class WorldEngine
                 _ => local
             };
             world = world with { Regions = world.Regions.SetItem(regionIndex, revised) };
-            if (key is "industry" or "rescue") world = CapitalGrant(world, regionIndex, cost);
+            if (key is "industry" or "rescue") world = CapitalGrant(world, regionIndex, effective);
         }
         else if (key is "foodReserve" or "powerReserve" or "exchange" or "evacuate")
         {

@@ -27,7 +27,18 @@ public sealed partial class WorldEngine
                 if (plan.LastCouncil == on || plan.Dilemmas.Any(x => x.Issue == topic &&
                     (x.Result == null || on.DayNumber - x.On.DayNumber < 365))) return;
                 plan = AddDilemma(plan, new(CabinetId(on, index, 810), topic, who, on,
-                    LimitDate(on, plan.Scheme.Responses), Opening: observed));
+                    LimitDate(on, plan.Scheme.Responses), Opening: observed,
+                    Demand: topic switch
+                    {
+                        "strike" => "wages",
+                        "petition" or "disaster" => "maintenance",
+                        "faction" => "confidence",
+                        "ministerCrisis" => "inquiry",
+                        _ => topic
+                    },
+                    Level: topic == "strike" ? Math.Clamp((int)((65 - observed) / 5), 1, 10) : 0,
+                    Rival: topic == "petition" ? OfficeRegions(world, index).Select(r => world.Regions[r])
+                        .Where(r => r.Id != who && r.Satisfaction < 60).MinBy(r => r.Satisfaction)?.Id : null));
             }
             if (m.Fronts > 0) Propose("warCouncil", null, m.Fronts);
             if (bloc is { Loyalty: < 38 } && life?.Power.Stability < 55) Propose("coupRisk", bloc.Name, bloc.Loyalty);
@@ -70,16 +81,18 @@ public sealed partial class WorldEngine
         {
             var issue = plan.Dilemmas.FirstOrDefault(x => x.Id == request.Item && x.Result == null &&
                 x.Choice == null && x.Due > date) ?? throw BadInstruction();
-            if (key is not ("concede" or "hold" or "defer")) throw BadInstruction();
+            if (key is not ("concede" or "hold" or "defer") || request.Amount is < 0 or > 10) throw BadInstruction();
             price = key == "concede" ? 6 : key == "defer" ? 0 : 3;
             due = LimitDate(date, 3);
-            plan = Logged(plan with { Dilemmas = plan.Dilemmas.Replace(issue, issue with { Choice = key, Due = due }) },
+            plan = Logged(plan with { Dilemmas = plan.Dilemmas.Replace(issue, issue with { Choice = key, Due = due, Offer = request.Amount }) },
                 new(date, issue.Issue, "council", key, Subject: issue.Subject));
         }
         else
         {
             var target = request.Partner;
             if (country.Assembly?.Caretaker == true || !ValidMeasure(world, country, key, target) ||
+                request.Days != 0 && (!CapitalWorks(key) || request.Days is not (4 or 8 or 12)) ||
+                plan.Assignments.Count(x => x.Status == null && x.Option.StartsWith("fund/", StringComparison.Ordinal)) >= CapacityOf(country) ||
                 request.Amount is < 1 or > 10 || request.Mode is not ("cash" or "bonds" or "mixed") ||
                 plan.Assignments.Any(x => x.Id == order.Id || x.Key == key && (x.Status == null || date.DayNumber - x.On.DayNumber < 90)) ||
                 plan.Assignments.Count(x => x.Status == null) >= 8 || plan.Assignments.Count(x => x.On == date) >= 3)
@@ -87,7 +100,10 @@ public sealed partial class WorldEngine
             price = key is "electionBias" or "nationalize" or "privatize" ? 15 : 6;
             if (key is "electionBias" or "media" && player.Charter.Chambers > 0) throw BadInstruction();
             if (key == "evacuate") due = LimitDate(date, 1);
-            plan = AddAssignment(plan, new(order.Id, key, target, "fund/" + request.Mode, date, due, request.Amount),
+            var stages = Math.Max(1, request.Days);
+            plan = AddAssignment(plan, new(order.Id, key, target, "fund/" + request.Mode, date, due, request.Amount,
+                Opening: ReadOutcome(world, country, key, target), Stages: stages,
+                Contract: CapitalWorks(key) ? OutputOf(country) * request.Amount / 1000 : 0),
                 new(date, key, "measure", "filed", Subject: target));
         }
         if (office.Leader.Capital < price) throw new InvalidOperationException("Nezbývá dost politického kapitálu.");
@@ -154,6 +170,34 @@ public sealed partial class WorldEngine
                         };
                         break;
                     case "strike" when office.Interests.FirstOrDefault(x => x.Id == subject) is { } group:
+                        var compromise = Math.Min(issue.Level, issue.Offer ?? 0);
+                        if (cooperate && issue.Level > 0)
+                        {
+                            var affordable = Math.Clamp((int)((country.EconomyReport?.AnnualGrowth ?? 0) * 100 + 5), 1, 10);
+                            var wageBill = country.Budget?.PublicConsumption * .3 * compromise / 100 ?? 0;
+                            if (compromise * 2 < issue.Level || compromise > affordable ||
+                                wageBill > FreeCash(country, office) || wageBill <= 0 ||
+                                !CabinetConsent(world, player, issue.Id, "budget", "Economy", compromise, wageBill))
+                            {
+                                result = "rejected";
+                                response = -1;
+                                cooperate = false;
+                            }
+                            else
+                            {
+                                country = TransferCash(country, -wageBill);
+                                var budget = country.Budget! with { PublicConsumption = country.Budget.PublicConsumption + wageBill };
+                                country = country with { Budget = budget, BudgetBalance = budget.Balance };
+                                var districts = OfficeRegions(world, index).Where(i => world.Regions[i].Accounts != null).ToArray();
+                                var work = world.Regions.ToBuilder();
+                                foreach (var i in districts)
+                                {
+                                    var account = work[i].Accounts!;
+                                    work[i] = work[i] with { Accounts = account with { HouseholdSavings = account.HouseholdSavings + wageBill / districts.Length } };
+                                }
+                                world = world with { Regions = work.ToImmutable() };
+                            }
+                        }
                         office = office with { Interests = office.Interests.Replace(group, group with { Trust = Score(group.Trust + 5 * response) }) };
                         power = power with { Stability = Score(power.Stability + 2 * response) };
                         break;
@@ -176,6 +220,16 @@ public sealed partial class WorldEngine
                             Regions = world.Regions.SetItem(district,
                             area with { Satisfaction = Score(area.Satisfaction + 2 * response) })
                         };
+                        if (cooperate && issue.Rival != null && _regionIndex.TryGetValue(issue.Rival, out var competitor) &&
+                            OfficeRegions(world, index).Contains(competitor))
+                        {
+                            var neglected = world.Regions[competitor];
+                            world = world with
+                            {
+                                Regions = world.Regions.SetItem(competitor,
+                                neglected with { Satisfaction = Score(neglected.Satisfaction - 1) })
+                            };
+                        }
                         if (cooperate) office = office with { Policy = office.Policy with { Priority = "Maintenance" } };
                         break;
                     default: result = "cancelled"; break;
@@ -203,10 +257,7 @@ public sealed partial class WorldEngine
         foreach (var task in plan.Assignments.Where(x => x.Status == null && x.Review <= on &&
             x.Option.StartsWith("fund/", StringComparison.Ordinal)))
         {
-            var (changed, status, paid) = SettleMeasure(world, player, task);
-            world = changed;
-            plan = Logged(plan with { Assignments = plan.Assignments.Replace(task, task with { Paid = paid, Status = status }) },
-                new(on, task.Key, "measure", status, "cash", paid, Subject: task.Target));
+            (world, plan, office) = AdvanceMeasure(world, player, plan, office, task);
         }
         return ReplaceState(world, player with { Office = office with { Continuity = plan } });
     }
