@@ -54,10 +54,10 @@ V části **Ambasáda** máš vedle dopisů samostatné návrhy dohod. Oslovit l
 
 V **Diplomacii** pozvi další hráčské vlády. Jednání se účastní dvě až dvacet zemí včetně navrhovatele. Účastníci dostávají nejdelší osobní lhůtu ze všech pozvaných vlád. K podpisu je třeba souhlas každého účastníka a po týdnu také schválení příslušnými domácími institucemi. Mlčení vede k vypršení nabídky. Dohoda se zapisuje všem stranám pod společným identifikátorem.
 
-* U společné pomoci a investic urči příjemce, podíl měsíčního produktu každého přispěvatele v promile a počet splátek. Po třech neprovedených splátkách se závazek označí jako porušený. Příspěvky a hlasování v alianci vyžadují účast všech jejích členů.
+* U společné pomoci a investic urči příjemce, podíl měsíčního produktu každého přispěvatele v promile a počet splátek. Při přípravě a schvalování se zobrazí vlastní platba a dostupná hotovost po odečtení chráněných rezerv. Pokud některý přispěvatel při schvalování nemá na první platbu, dohoda nevstoupí v platnost. U platné dohody se celá splátka provede najednou, nebo se odloží. Po třech neprovedených splátkách se závazek označí jako porušený. Příspěvky a hlasování v alianci vyžadují účast všech jejích členů.
 * U úvěru vyber jednoho dlužníka, splatnost jednoho až dvanácti měsíců a roční úrok. Jistina je v měně dlužníka. Dodatek dovoluje přesunout splatnost a změnit sazbu bez opakované výplaty jistiny. Změnu musí znovu schválit obě strany.
 * Sankční balík uvalí opatření každého signatáře vůči třetí zemi. Odvolání sankcí může čekat na stažení z okupovaných oblastí signatářů. Poválečnou obnovu lze sjednat během bojů, výplata počká na mír.
-* Společné příměří vyžaduje všechny válčící strany a používá postup pro třicetidenní příměří. Územní změny vyžadují samostatnou dohodu. Plnění a porušení dohod se zaznamenávají do diplomatické historie.
+* Společné příměří vyžaduje všechny válčící strany a používá postup pro třicetidenní příměří. Územní změny vyžadují samostatnou dohodu. V historii spolehlivosti se hodnotí plátci pomoci, dlužník u půjčky a účastníci příměří. Samotné hlasování o usnesení ani přijetí pomoci kredit důvěryhodnosti nezvyšuje.
 
 ### Jednání a investice
 
@@ -177,6 +177,8 @@ Párové testy drží shodný výchozí svět a čas. Při kontrole účelu výd
 - `web/tests/offices.spec.mjs`, `national.spec.mjs` a `states.spec.mjs` používají server a oddělené účty. Sledují mimo jiné průchod jediného přesunu od ministra ke schválení, zobrazení uzávěrky a omezená oprávnění.
 
 ### Kontrola zastupování a celého světa
+
+[Pět scénářů rozhodování vlád](CABINET-SCENARIOS.md) porovnává dlouhou nepřítomnost, souběh krizí, různé režimy, společná jednání a aktivní zásahy ve světě se stejnou výchozí sadou zemí. Zahrnuje opakování se dvěma semeny a ověření výsledků. Následující kratší kontrola slouží ke srovnání se starší verzí hry.
 
 Po sestavení řešení v režimu Release lze z kořene repozitáře spustit celý svět se stejnou výchozí sadou zemí a třemi variantami obsazení. Nastavením `WORLDSIM_TEST_TMP` na existující dočasnou složku uložíš i jednotlivá měření do souborů `cabinet-*.json`.
 
