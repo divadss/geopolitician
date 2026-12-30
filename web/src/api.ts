@@ -1202,8 +1202,13 @@ export interface CountryProgress {
   minerals: { worldPrice?: number; mineral: string; reserves: number; extracted: number; discovery: number; unitCost: number
     depletion?: number; capacity?: number
     demand: number; imported: number; exported: number; inventory: number; used: number
-    documentedOutput: boolean; documentedReserves: boolean }[]
-  chains: { sector: string; materialCoverage: number; supplierCoverage: number; capacity: number }[]
+    processing?: { refiningCapacity:number; recycled:number; substituted:number; strategicStock:number; targetDays:number; released:number
+      criticalDemand:number; criticalUsed:number; defenceDemand:number; defenceDelivered:number; componentOutput:number; shortageMonths:number
+      coordinatedCut?:boolean; quota?:number; emergency?:boolean }
+    sites?: { region:string; economic:number; geological:number; grade:number; output:number; pollution:number; opposition:number
+      buildMonths:number; capacity:number; investor?:string; foreignShare:number; nationalised:boolean; occupied:boolean; modernisation:number }[]
+    deliveries?: { supplier:string; delivered:number; contract:number; spot:number; until:string; route:string; diverted:number }[] }[]
+  chains: { sector: string; productionTonnes?:number; materialCoverage: number; supplierCoverage: number; capacity: number }[]
   finance: {
     capitalUsd: number; contagion: number; financialCentre?: string; shiftedUsd: number; hostedUsd: number
     loanBalanceUsd: number; aidUsd: number; projectFundingUsd?: number; serviceUsd: number; investmentAppeal: number; netBorrowingUsd: number

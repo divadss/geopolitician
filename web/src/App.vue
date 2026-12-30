@@ -2405,7 +2405,7 @@ onUnmounted(() => {
                   :routes="world?.healthcareRoutes ?? []" @cause="openCause"
                 />
                 <DevelopmentPanel
-                  v-else-if="tab === 'development' && country.progress" :report="country.progress"
+                  v-else-if="tab === 'development' && country.progress" :report="country.progress" :atlas="atlasCountries" :snapshot="date" :scenario="scenario?.id"
                   :country="country" :region="region" :countries="world?.countries ?? []" @select="tab = $event" @locate="locateRecovery"
                 />
                 <p v-else-if="tab === 'development'" class="comparison-note">The first report is published after the monthly close.</p>

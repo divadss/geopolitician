@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import ReviewPanel from './ReviewPanel.vue'
+import MineralAtlas from './MineralAtlas.vue'
+import { localTerritory } from './observer/place-names'
+import { t } from './observer/locale'
+import { tx } from './states/catalog'
 import LongTermPanel from './LongTermPanel.vue'
 import { computed } from 'vue'
 import { numberFormat, dateFormat, percentLabel as pct } from './format'
-import type { Country, CountryProgress, Region } from './api'
+import type { AtlasCountry, Country, CountryProgress, Region } from './api'
 import { displayCountry } from './observer/preferences'
 import { formatMoney } from './money'
 
-const props = defineProps<{ country:Country; report:CountryProgress; countries:Country[]; region?:Region }>()
+const props = defineProps<{ country:Country; report:CountryProgress; countries:Country[]; region?:Region; atlas:AtlasCountry[]; snapshot:string; scenario?:string }>()
 const names = computed(()=>new Map(props.countries.map(c=>[c.id,displayCountry(c)])))
 const insurance = computed(() => props.region?.district?.insurance)
 const domestic = (value: number) => formatMoney(value, props.country.currency, props.country.unitsPerDollar)
@@ -136,8 +140,9 @@ const recovery = computed(()=>props.report.reconstruction)
     </details>
     <details>
       <summary>Strategic minerals</summary>
+      <MineralAtlas :names="report.minerals.map(m=>m.mineral)" :country="country.id" :atlas="atlas" :snapshot="snapshot" :scenario="scenario" :period="report.published" />
       <details v-for="m in report.minerals" :key="m.mineral">
-        <summary>{{ m.mineral }} · {{ tonnes(m.reserves) }}</summary>
+        <summary>{{ t(m.mineral) }} · {{ tonnes(m.reserves) }} <span v-if="m.demand && m.processing && m.processing.componentOutput < .85*m.demand" class="state-negative"> · {{ tx('Shortage','Nedostatek') }}</span></summary>
         <p>Extracted / discovered <b>{{ tonnes(m.extracted) }} / {{ tonnes(m.discovery) }}</b></p>
         <p v-if="m.capacity">Monthly extraction capacity <b>{{ tonnes(m.capacity) }}</b></p>
         <p v-if="m.depletion">Deposit depletion <b>{{ pct(m.depletion) }}</b></p>
@@ -146,17 +151,42 @@ const recovery = computed(()=>props.report.reconstruction)
         <p>Imports / exports <b>{{ tonnes(m.imported) }} / {{ tonnes(m.exported) }}</b></p>
         <p>Used / required <b>{{ tonnes(m.used) }} / {{ tonnes(m.demand) }}</b></p>
         <template v-if="m.demand>0">
-          <p>Demand covered <b>{{ pct(m.used / m.demand) }}</b></p>
+          <p>Demand covered <b>{{ pct((m.processing?.componentOutput ?? m.used) / m.demand) }}</b></p>
           <p>Demand beyond domestic extraction <b>{{ pct(Math.max(0, 1 - m.extracted / m.demand)) }}</b></p>
         </template>
         <p>Inventory <b>{{ tonnes(m.inventory) }}</b></p>
+        <p v-if="m.demand">{{ tx('Days of consumption','Dny spotřeby') }} <b>{{ num(30*m.inventory/m.demand) }}</b></p>
+        <template v-if="m.processing">
+          <p>{{ tx('State reserve within stocks','Z toho státní rezerva') }} <b>{{ tonnes(m.processing.strategicStock) }}</b></p>
+          <p v-if="m.processing.released">{{ tx('Released from reserve','Uvolněno z rezervy') }} <b>{{ tonnes(m.processing.released) }}</b></p>
+          <p>{{ tx('Processing capacity','Kapacita zpracování') }} <b>{{ tonnes(m.processing.refiningCapacity) }}</b></p>
+          <p v-if="m.mineral==='Bauxite'">{{ tx('Primary aluminium','Primární hliník') }} <b>{{ tonnes(m.used/4) }}</b></p>
+          <p>{{ tx('Recovered / substituted','Recyklace / náhrady') }} <b>{{ tonnes(m.processing.recycled) }} / {{ tonnes(m.processing.substituted) }}</b></p>
+          <p v-if="m.processing.defenceDemand">{{ tx('Defence orders filled','Pokrytí zbrojní výroby') }} <b>{{ pct(m.processing.defenceDelivered/m.processing.defenceDemand) }}</b></p>
+          <p v-if="m.processing.coordinatedCut">{{ tx('Joint export restraint','Společné omezení vývozu') }}</p>
+        </template>
+        <article v-for="(s,i) in m.sites" :key="s.region+i">
+          <strong>{{ localTerritory(s.region) }} · {{ s.occupied ? tx('Occupied','Okupováno') : s.buildMonths ? tx('Construction','Výstavba') : s.capacity ? tx('Active','V provozu') : tx('Closed','Uzavřeno') }}</strong>
+          <p>{{ tx('In ground / recoverable','Geologické / vytěžitelné zásoby') }} <b>{{ tonnes(s.geological) }} / {{ tonnes(s.economic) }}</b></p>
+          <p>{{ tx('Grade index / extraction','Index kvality / těžba') }} <b>{{ num(s.grade,2) }} / {{ tonnes(s.output) }}</b></p>
+          <p>{{ tx('Pollution / opposition','Znečištění / odpor obyvatel') }} <b>{{ pct(s.pollution) }} / {{ pct(s.opposition) }}</b></p>
+          <p v-if="s.investor">{{ localTerritory(s.investor) }} <b>{{ pct(s.foreignShare) }}</b></p>
+          <p v-if="s.nationalised">{{ tx('Nationalised','Znárodněno') }}</p>
+        </article>
+        <article v-for="d in m.deliveries" :key="d.supplier">
+          <strong>{{ localTerritory(d.supplier) }} · {{ m.imported?pct(d.delivered/m.imported):'—' }}</strong>
+          <p>{{ tx('Deliveries / spot','Dodávky / z toho spot') }} <b>{{ tonnes(d.delivered) }} / {{ tonnes(d.spot) }}</b></p>
+          <p v-if="d.contract">{{ tx('Contract until','Smlouva do') }} {{ d.until }} <b>{{ tonnes(d.contract) }}</b></p>
+          <p v-if="d.diverted">{{ tx('Indirect trade','Nepřímý obchod') }} <b>{{ tonnes(d.diverted) }}</b></p>
+        </article>
       </details>
     </details>
     <details>
       <summary>Industrial supply chains</summary>
       <button class="overview-link" @click="emit('select','economy')">Open economy</button>
       <article v-for="chain in report.chains" :key="chain.sector">
-        <p><strong>{{ chain.sector }}</strong><b>{{ pct(chain.capacity) }}</b></p>
+        <p><strong>{{ t(chain.sector) }}</strong><b>{{ pct(chain.capacity) }}</b></p>
+        <p v-if="chain.productionTonnes">{{ tx('Monthly production','Měsíční výroba') }} <b>{{ tonnes(chain.productionTonnes) }}</b></p>
         <p>Materials / components <b>{{ pct(chain.materialCoverage) }} / {{ pct(chain.supplierCoverage) }}</b></p>
       </article>
     </details>

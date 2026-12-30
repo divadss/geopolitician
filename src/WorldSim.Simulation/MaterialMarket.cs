@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 // Physical satellite of industrial trade. Tonnes, ore for iron and phosphate, contained material otherwise.
 // Supplier access is limited by settled contracts. No second invoice for the same inputs.
-internal static class MaterialMarket
+internal static partial class MaterialMarket
 {
     private sealed record Ore(string Name, double WorldTonnes, double Cost, double Years, string Producers);
     private static readonly Ore[] Ores =
@@ -19,10 +19,25 @@ internal static class MaterialMarket
         new("Rare earths", 84000, 4100, 82, "CHN USA IND MYS BRA"),
         new("Phosphate rock", 132e6, 25, 60, ""),
         // Keep indices stable for existing worlds. Rough diamonds use tonnes (5 million carats).
-        new("Platinum group", 380, 12e6, 85, "ZAF RUS CAN USA ZWE FIN"),
+        new("Platinum group", 212, 12e6, 85, ""),
         new("Chromite", 15e6, 60, 55, "ZAF KAZ IND TUR ZWE FIN BRA"),
         new("Manganese", 7.6e6, 560, 60, "ZAF AUS GAB CHN BRA IND UKR"),
-        new("Diamonds", 22.3, 290e6, 32, "")
+        new("Diamonds", 22.3, 290e6, 32, ""),
+        new("Cobalt", 34000, 24600, 70, "FRA"),
+        new("Bauxite", 139e6, 22, 90, "SRB"),
+        new("Graphite", 2.06e6, 440, 62, ""),
+        new("Tungsten", 30400, 5400, 52, ""),
+        new("Titanium minerals", 10.385e6, 82, 62, ""),
+        new("Zinc", 8.8e6, 960, 24, ""),
+        new("Tin", 249000, 5350, 32, ""),
+        new("Silver", 18179, 159000, 28, ""),
+        new("High-purity silicon", 21500, 37000, 110, "USA DEU JPN ITA CHN NOR"),
+        new("Potash", 26.9e6, 127, 105, ""),
+        new("Gallium", 98, 475000, 65, "DEU KAZ FRA JPN RUS CHN HUN"),
+        new("Germanium", 65, 1100000, 40, "FRA DEU RUS ITA"),
+        new("Tantalum", 1100, 125000, 48, "AUS BRA CAN RWA COD ETH NGA BDI"),
+        new("Molybdenum", 136000, 5400, 48, ""),
+        new("Palladium", 238.45, 20500000, 65, "")
     ];
 
     // BGS 2000 mine output and USGS 2000 reserve edition, converted to tonnes.
@@ -71,7 +86,239 @@ internal static class MaterialMarket
         [(7, "THA")] = (3260, null),
         [(7, "UZB")] = (169800, null),
         [(7, "VNM")] = (791000, null),
-        [(7, "AUS")] = (977146, null)
+        [(7, "AUS")] = (977146, null),
+        // BGS World Mineral Production 1999–2003, calendar 2000, see docs/STRATEGIC-MATERIALS.md.
+        [(8, "RUS")] = (49.9, null),
+        [(8, "ZAF")] = (150.952, null),
+        [(8, "ZWE")] = (.544, null),
+        [(8, "CAN")] = (6.6, null),
+        [(8, "USA")] = (3.11, null),
+        [(8, "COL")] = (.339, null),
+        [(8, "AUS")] = (.171, null),
+        [(12, "RUS")] = (4100, null),
+        [(12, "BWA")] = (308, null),
+        [(12, "COD")] = (7000, null),
+        [(12, "MAR")] = (1001, null),
+        [(12, "ZAF")] = (397, null),
+        [(12, "ZMB")] = (3342, null),
+        [(12, "ZWE")] = (79, null),
+        [(12, "CAN")] = (5298, null),
+        [(12, "CUB")] = (2900, null),
+        [(12, "BRA")] = (4100, null),
+        [(12, "CHN")] = (411, null),
+        [(12, "IDN")] = (650, null),
+        [(12, "AUS")] = (1726, null),
+        [(13, "BIH")] = (20700, null),
+        [(13, "FRA")] = (185000, null),
+        [(13, "GRC")] = (1965561, null),
+        [(13, "HUN")] = (1046470, null),
+        [(13, "RUS")] = (5089000, null),
+        [(13, "TUR")] = (458537, null),
+        [(13, "GHA")] = (503824, null),
+        [(13, "GIN")] = (17991900, null),
+        [(13, "MOZ")] = (8130, null),
+        [(13, "JAM")] = (11126524, null),
+        [(13, "USA")] = (200000, null),
+        [(13, "BRA")] = (13974480, null),
+        [(13, "GUY")] = (2689451, null),
+        [(13, "SUR")] = (3610381, null),
+        [(13, "VEN")] = (4360720, null),
+        [(13, "CHN")] = (7900000, null),
+        [(13, "IND")] = (7992782, null),
+        [(13, "IDN")] = (1150776, null),
+        [(13, "IRN")] = (485130, null),
+        [(13, "KAZ")] = (3729600, null),
+        [(13, "MYS")] = (123270, null),
+        [(13, "PAK")] = (10377, null),
+        [(13, "VNM")] = (16000, null),
+        [(13, "AUS")] = (53802000, null),
+        [(14, "AUT")] = (669, null),
+        [(14, "CZE")] = (23000, null),
+        [(14, "DEU")] = (3414, null),
+        [(14, "NOR")] = (8392, null),
+        [(14, "ROU")] = (1251, null),
+        [(14, "RUS")] = (20125, null),
+        [(14, "SWE")] = (5602, null),
+        [(14, "UKR")] = (7431, null),
+        [(14, "MDG")] = (40328, null),
+        [(14, "ZWE")] = (11838, null),
+        [(14, "CAN")] = (22610, null),
+        [(14, "MEX")] = (30330, null),
+        [(14, "BRA")] = (71208, null),
+        [(14, "CHN")] = (1650000, null),
+        [(14, "IND")] = (124790, null),
+        [(14, "PRK")] = (30000, null),
+        [(14, "KOR")] = (65, null),
+        [(14, "LKA")] = (5902, null),
+        [(15, "AUT")] = (1237, null),
+        [(15, "PRT")] = (743, null),
+        [(15, "RUS")] = (3500, null),
+        [(15, "RWA")] = (144, null),
+        [(15, "BOL")] = (393, null),
+        [(15, "BRA")] = (18, null),
+        [(15, "CHN")] = (23453, null),
+        [(15, "PRK")] = (500, null),
+        [(15, "KGZ")] = (100, null),
+        [(15, "MNG")] = (52, null),
+        [(15, "MMR")] = (74, null),
+        [(15, "THA")] = (28, null),
+        [(15, "UZB")] = (192, null),
+        [(16, "NOR")] = (690900, null),
+        [(16, "UKR")] = (709266, null),
+        [(16, "EGY")] = (66000, null),
+        [(16, "ZAF")] = (1976000, null),
+        [(16, "CAN")] = (2400000, null),
+        [(16, "USA")] = (400000, null),
+        [(16, "BRA")] = (288122, null),
+        [(16, "CHN")] = (600000, null),
+        [(16, "IND")] = (448681, null),
+        [(16, "KOR")] = (168664, null),
+        [(16, "MYS")] = (124801, null),
+        [(16, "VNM")] = (130000, null),
+        [(16, "AUS")] = (2390000, null),
+        [(17, "BGR")] = (10100, null),
+        [(17, "FIN")] = (16100, null),
+        [(17, "GEO")] = (1000, null),
+        [(17, "GRC")] = (16834, null),
+        [(17, "IRL")] = (263000, null),
+        [(17, "MKD")] = (25000, null),
+        [(17, "POL")] = (156900, null),
+        [(17, "ROU")] = (27452, null),
+        [(17, "RUS")] = (136000, null),
+        [(17, "ESP")] = (202360, null),
+        [(17, "SWE")] = (176788, null),
+        [(17, "TUR")] = (48000, null),
+        [(17, "DZA")] = (5500, null),
+        [(17, "COD")] = (200, null),
+        [(17, "MAR")] = (105082, null),
+        [(17, "NAM")] = (32937, null),
+        [(17, "ZAF")] = (62703, null),
+        [(17, "TUN")] = (41200, null),
+        [(17, "CAN")] = (1002242, null),
+        [(17, "HND")] = (43064, null),
+        [(17, "MEX")] = (392791, null),
+        [(17, "USA")] = (851900, null),
+        [(17, "ARG")] = (34858, null),
+        [(17, "BOL")] = (149134, null),
+        [(17, "BRA")] = (100254, null),
+        [(17, "CHL")] = (31403, null),
+        [(17, "PER")] = (910303, null),
+        [(17, "CHN")] = (1780300, null),
+        [(17, "IND")] = (198800, null),
+        [(17, "IRN")] = (102000, null),
+        [(17, "JPN")] = (63480, null),
+        [(17, "KAZ")] = (322100, null),
+        [(17, "PRK")] = (34000, null),
+        [(17, "KOR")] = (11500, null),
+        [(17, "MMR")] = (400, null),
+        [(17, "SAU")] = (3047, null),
+        [(17, "THA")] = (16400, null),
+        [(17, "VNM")] = (22000, null),
+        [(17, "AUS")] = (1419000, null),
+        [(18, "PRT")] = (1246, null),
+        [(18, "RUS")] = (6600, null),
+        [(18, "NGA")] = (2760, null),
+        [(18, "RWA")] = (400, null),
+        [(18, "BOL")] = (12503, null),
+        [(18, "BRA")] = (13773, null),
+        [(18, "PER")] = (37410, null),
+        [(18, "CHN")] = (99400, null),
+        [(18, "IDN")] = (51629, null),
+        [(18, "KAZ")] = (500, null),
+        [(18, "LAO")] = (560, null),
+        [(18, "MYS")] = (6307, null),
+        [(18, "MMR")] = (180, null),
+        [(18, "THA")] = (1700, null),
+        [(18, "VNM")] = (4500, null),
+        [(18, "AUS")] = (9106, null),
+        [(19, "BGR")] = (54.534, null),
+        [(19, "FRA")] = (7.239, null),
+        [(19, "GRC")] = (30.644, null),
+        [(19, "IRL")] = (16.7, null),
+        [(19, "ITA")] = (1, null),
+        [(19, "MKD")] = (10, null),
+        [(19, "POL")] = (1164.7, null),
+        [(19, "PRT")] = (20.43, null),
+        [(19, "ROU")] = (18, null),
+        [(19, "RUS")] = (400, null),
+        [(19, "ESP")] = (114.537, null),
+        [(19, "SWE")] = (328.737, null),
+        [(19, "TUR")] = (193, null),
+        [(19, "DZA")] = (1.5, null),
+        [(19, "ETH")] = (1.018, null),
+        [(19, "GHA")] = (2.1, null),
+        [(19, "MAR")] = (289, null),
+        [(19, "NAM")] = (9.3, null),
+        [(19, "ZAF")] = (144.1, null),
+        [(19, "TUN")] = (3.7, null),
+        [(19, "ZMB")] = (6, null),
+        [(19, "ZWE")] = (3.799, null),
+        [(19, "CAN")] = (1212.386, null),
+        [(19, "HND")] = (52.485, null),
+        [(19, "MEX")] = (2620.495, null),
+        [(19, "NIC")] = (1.589, null),
+        [(19, "PAN")] = (2, null),
+        [(19, "USA")] = (1980.1, null),
+        [(19, "ARG")] = (78.271, null),
+        [(19, "BOL")] = (433.59, null),
+        [(19, "BRA")] = (10, null),
+        [(19, "CHL")] = (1242.194, null),
+        [(19, "COL")] = (7.97, null),
+        [(19, "PER")] = (2437.706, null),
+        [(19, "CHN")] = (1569.145, null),
+        [(19, "IND")] = (46.15, null),
+        [(19, "IDN")] = (314.032, null),
+        [(19, "IRN")] = (20, null),
+        [(19, "JPN")] = (103.587, null),
+        [(19, "KAZ")] = (895.077, null),
+        [(19, "PRK")] = (50, null),
+        [(19, "MYS")] = (.004, null),
+        [(19, "MNG")] = (21, null),
+        [(19, "MMR")] = (2.019, null),
+        [(19, "PHL")] = (23.569, null),
+        [(19, "SAU")] = (9.39, null),
+        [(19, "UZB")] = (60, null),
+        [(19, "AUS")] = (2059, null),
+        [(19, "FJI")] = (1.475, null),
+        [(19, "NZL")] = (22.886, null),
+        [(19, "PNG")] = (79.197, null),
+        [(19, "SLB")] = (.7, null),
+        [(21, "BLR")] = (3786000, null),
+        [(21, "FRA")] = (321000, null),
+        [(21, "DEU")] = (3407467, null),
+        [(21, "RUS")] = (3716000, null),
+        [(21, "ESP")] = (521984, null),
+        [(21, "UKR")] = (84700, null),
+        [(21, "GBR")] = (600800, null),
+        [(21, "CAN")] = (9202000, null),
+        [(21, "USA")] = (1300000, null),
+        [(21, "BRA")] = (351748, null),
+        [(21, "CHL")] = (413000, null),
+        [(21, "CHN")] = (275000, null),
+        [(21, "ISR")] = (1747800, null),
+        [(21, "JOR")] = (1161593, null),
+        [(23, "USA")] = (23, null),
+        [(23, "CHN")] = (14, null),
+        [(23, "JPN")] = (2, null),
+        [(25, "ARM")] = (3082, null),
+        [(25, "RUS")] = (3700, null),
+        [(25, "CAN")] = (7457, null),
+        [(25, "MEX")] = (6886, null),
+        [(25, "USA")] = (40900, null),
+        [(25, "CHL")] = (33639, null),
+        [(25, "PER")] = (7205, null),
+        [(25, "CHN")] = (28755, null),
+        [(25, "IRN")] = (2000, null),
+        [(25, "KAZ")] = (2159, null),
+        [(25, "KGZ")] = (250, null),
+        [(25, "MNG")] = (1336, null),
+        [(25, "UZB")] = (348, null),
+        [(26, "RUS")] = (161.7, null),
+        [(26, "ZAF")] = (55.818, null),
+        [(26, "ZWE")] = (.36, null),
+        [(26, "CAN")] = (9.5, null),
+        [(26, "USA")] = (10.26, null),
+        [(26, "AUS")] = (.812, null),
     };
 
     private readonly record struct Survey(MineralDeposit? Deposit, bool Output = false, bool Reserves = false);
@@ -115,7 +362,7 @@ internal static class MaterialMarket
         {
             var producers = ore.Producers.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             var distribution = producers.Select((id, i) => (id, w: index == 6 && i == 0 ? 6 : 1 / Math.Pow(i + 1, .78))).ToDictionary();
-            if (index is >= 8 and <= 10) distribution["ZAF"] = index switch { 8 => 2.45, 9 => 1.65, _ => .68 };
+            if (index is 9 or 10) distribution["ZAF"] = index switch { 9 => 1.65, _ => .68 };
             var weight = distribution.Values.Sum();
             foreach (var (id, fraction) in distribution)
                 if (!mines.ContainsKey(id)) Estimate(id, remaining * fraction / weight);
@@ -127,6 +374,26 @@ internal static class MaterialMarket
     {
         var items = country.Progress?.Minerals ?? country.InheritedMinerals;
         if (items.IsDefaultOrEmpty) return null;
+        // Earlier ledgers included palladium in platinum-group stocks. Divide the original
+        // physical balances on first load, retaining the aggregate rather than seeding another deposit.
+        if (k is 8 or 26 && items.Length < 27 && items.FirstOrDefault(m => m.Mineral == "Platinum group") is { Processing: null } group &&
+            !items.Any(m => m.Mineral == "Palladium"))
+        {
+            var baseMetals = Surveys[8].GetValueOrDefault(country.Id).Deposit?.AnnualTonnes ?? 0;
+            var palladium = Surveys[26].GetValueOrDefault(country.Id).Deposit?.AnnualTonnes ?? 0;
+            var fraction = palladium + baseMetals > 0 ? palladium / (palladium + baseMetals) : .53;
+            if (k == 8) fraction = 1 - fraction;
+            return group with
+            {
+                Mineral = Ores[k].Name,
+                Reserves = group.Reserves * fraction,
+                Inventory = group.Inventory * fraction,
+                Extracted = group.Extracted * fraction,
+                Demand = group.Demand * fraction,
+                Capacity = group.Capacity * fraction,
+                Deposit = group.Deposit is { } old ? old with { InitialTonnes = old.InitialTonnes * fraction, AnnualTonnes = old.AnnualTonnes * fraction } : null
+            };
+        }
         if (items.Length > k && items[k].Mineral == Ores[k].Name) return items[k];
         foreach (var m in items)
             if (m.Mineral == Ores[k].Name) return m;
@@ -138,7 +405,7 @@ internal static class MaterialMarket
         double gross = 0;
         for (var k = 0; k < Ores.Length; k++)
         {
-            var mine = Previous(country, k)?.Deposit ?? Surveys[k].GetValueOrDefault(country.Id).Deposit;
+            var mine = Previous(country, k) is { } account ? account.Deposit : Surveys[k].GetValueOrDefault(country.Id).Deposit;
             if (mine != null) gross += mine.AnnualTonnes * Ores[k].Cost * mine.Quality;
         }
         return gross / 1e6;
@@ -148,7 +415,7 @@ internal static class MaterialMarket
     // unprocessed inventories, in-ground reserves and installed throughput,
     // with the same quality on both sides. A split cannot make a new find.
     internal static (ImmutableArray<MineralAccount> Retained, ImmutableArray<MineralAccount> Released)
-        Partition(CountryState parent, double portion)
+        Partition(CountryState parent, double portion, HashSet<string> districts)
     {
         var rows = parent.Progress?.Minerals ?? parent.InheritedMinerals;
         if (rows.IsDefaultOrEmpty) return (rows, rows);
@@ -162,19 +429,32 @@ internal static class MaterialMarket
                 var index = Array.FindIndex(Ores, x => x.Name == m.Mineral);
                 if (index >= 0) deposit = Surveys[index].GetValueOrDefault(parent.Id).Deposit;
             }
-            MineralAccount Stock(double fraction) => m with
+            MineralAccount Stock(double fraction, bool child)
             {
-                Reserves = m.Reserves * fraction,
-                Inventory = m.Inventory * fraction,
-                Capacity = m.Capacity * fraction,
-                Deposit = deposit == null ? null : deposit with
+                var mapped = !m.Sites.IsDefaultOrEmpty;
+                var sites = mapped ? m.Sites.Where(s => districts.Contains(s.Region) == child).ToImmutableArray() : default;
+                return m with
                 {
-                    AnnualTonnes = deposit.AnnualTonnes * fraction,
-                    InitialTonnes = deposit.InitialTonnes * fraction
-                }
-            };
-            retained.Add(Stock(1 - portion));
-            released.Add(Stock(portion) with
+                    Sites = sites.IsDefaultOrEmpty ? default : sites,
+                    Reserves = mapped ? sites.Sum(s => s.Economic) : m.Reserves * fraction,
+                    Inventory = m.Inventory * fraction,
+                    Capacity = mapped ? sites.Sum(s => s.Capacity) : m.Capacity * fraction,
+                    Deposit = deposit == null ? null : deposit with
+                    {
+                        AnnualTonnes = mapped ? sites.Sum(s => s.Annual) : deposit.AnnualTonnes * fraction,
+                        InitialTonnes = mapped ? sites.Sum(s => s.Initial) : deposit.InitialTonnes * fraction
+                    },
+                    Processing = m.Processing is { } mill ? mill with
+                    {
+                        RefiningCapacity = mill.RefiningCapacity * fraction,
+                        StrategicStock = mill.StrategicStock * fraction,
+                        ComponentOutput = mill.ComponentOutput * fraction
+                    } : null,
+                    Deliveries = child ? default : m.Deliveries
+                };
+            }
+            retained.Add(Stock(1 - portion, false));
+            released.Add(Stock(portion, true) with
             {
                 Extracted = 0,
                 Discovery = 0,
@@ -204,96 +484,12 @@ internal static class MaterialMarket
         return (.36 + .64 * (count == 0 ? 1 : rail / count)) / (1 + Math.Min(3, queue));
     }
 
-    internal static ImmutableArray<MineralAccount>[] Clear(WorldState world, Scenario scenario)
-    {
-        var corridor = Corridor(world);
-        var countries = world.Countries;
-        var count = countries.Length;
-        var rows = countries.Select(_ => ImmutableArray.CreateBuilder<MineralAccount>(Ores.Length)).ToArray();
-        var industrial = countries.Select(c => c.EconomyReport?.History.LastOrDefault()?.IndustrialOutput ?? 0).ToArray();
-        var worldBase = scenario.Countries.Sum(c => c.Regions.Sum(r => r.MonthlyOutputMillions * .77 * r.IndustrialShare) /
-            scenario.Currencies.First(x => x.Id == c.CurrencyId).UnitsPerDollar);
-        var elapsed = Math.Max(0, world.Date.Year - scenario.Start.Year);
-        foreach (var (k, ore) in Ores.Index())
-        {
-            // A sustained shortage encourages development of existing deposits.
-            double requestedLast = 0, producedLast = 0;
-            foreach (var c in countries)
-                if (Previous(c, k) is { } item)
-                {
-                    requestedLast += item.Demand;
-                    producedLast += item.Extracted;
-                }
-            var tightness = Math.Clamp(requestedLast / Math.Max(1, producedLast) - 1, 0, 1);
-            var price = ore.Cost * (1 + .65 * tightness);
-            var offer = new double[count];
-            var order = new double[count];
-            var stocks = new double[count];
-            for (var i = 0; i < count; i++)
-            {
-                var country = countries[i];
-                var old = Previous(country, k);
-                var survey = old?.Deposit != null
-                    ? new Survey(old.Deposit, old.DocumentedOutput, old.DocumentedReserves)
-                    : Surveys[k].GetValueOrDefault(country.Id);
-                var yearly = survey.Deposit?.AnnualTonnes ?? 0;
-                var initial = survey.Deposit?.InitialTonnes ?? 0;
-                var opening = old?.Reserves ?? initial;
-                var technology = Math.Clamp(1 + .05 * (country.Development?.Milestones.Length ?? 0) +
-                    .25 * ((country.Development?.Education ?? .6) - .6), .75, 1.8);
-                var depth = initial > 0 ? Math.Clamp(1 - opening / initial, 0, 1) : 0;
-                var cost = ore.Cost * (1 + 1.6 * depth) / technology;
-                var exploration = RandomEventCalendar.Sample(scenario.EventSeed, world.Date, ore.Name, country.Id);
-                var discovery = survey.Deposit?.Finite == false && exploration < .004 * technology ? yearly * (1 + 3 * technology) : 0;
-                var coverage = country.Development?.Observation.EnergyCoverage ?? 0;
-                // Grow installed throughput gradually. Thin seams retire equipment faster
-                // than it can be replaced. A new find only becomes accessible next month.
-                var baseCapacity = yearly / 12;
-                var prior = old is { Capacity: > 0 } ? old.Capacity : baseCapacity;
-                var target = baseCapacity * Math.Min(3, 1 + elapsed * .024 + .48 * tightness);
-                var stress = Math.Clamp(country.EconomyReport?.Funding?.Stress ?? 0, 0, 1);
-                var replacement = Math.Min(.004 * baseCapacity, Math.Max(0, target - prior)) * (1 - stress);
-                var capacity = opening <= 0 ? 0 : (prior + replacement) * (1 - .04 * Math.Max(0, depth - .70));
-                var extracted = Math.Min(opening, capacity * Math.Clamp(coverage, 0, 1) * Math.Clamp(price / cost, .25, 1));
-                var closing = opening - extracted + discovery;
-                var depletion = initial > 0 ? Math.Clamp(1 - closing / initial, 0, 1) : 0;
-                var demand = ore.WorldTonnes / 12 * .93 * Math.Max(0, industrial[i]) / Math.Max(1, worldBase);
-                demand /= Math.Pow(1.011, Math.Min(70, elapsed));
-                if (k == 4) demand = (world.Power?.Countries.GetValueOrDefault(country.Id)?.Plants[3].Output ?? 0) * 14;
-                if (k == 2 || k == 6) demand *= 1 + .08 * (country.Development?.Milestones.Length ?? 0);
-                stocks[i] = (old?.Inventory ?? demand * 1.5) + extracted;
-                offer[i] = Math.Max(0, stocks[i] - demand * 1.2);
-                // Strategic export restrictions reduce the offer before clearing. Unsold material remains in inventory.
-                if (ore.Name is "Rare earths" or "Lithium" or "Nickel" && country.Exposure is { PaymentBlock: > .1 } sanctions)
-                    offer[i] *= 1 - .6 * sanctions.PaymentBlock;
-                if (country.Id == "ZAF") offer[i] = Math.Min(offer[i], 1.3 * capacity * corridor);
-                var access = Math.Clamp(country.Development?.InputCoverage ?? 0, 0, 1);
-                order[i] = Math.Max(0, demand * 1.2 - stocks[i]) * access;
-                rows[i].Add(new(ore.Name, closing, extracted, discovery,
-                    cost, demand, 0, 0, 0, 0, survey.Output, survey.Reserves, depletion, capacity)
-                { WorldPrice = price, Deposit = survey.Deposit });
-            }
-            var supply = offer.Sum();
-            var requested = order.Sum();
-            var traded = Math.Min(supply, requested);
-            for (var i = 0; i < count; i++)
-            {
-                var exports = supply > 0 ? offer[i] * (traded / supply) : 0;
-                var imports = requested > 0 ? order[i] * (traded / requested) : 0;
-                var available = stocks[i] + imports - exports;
-                var row = rows[i][k];
-                var used = Math.Min(available, row.Demand);
-                rows[i][k] = row with { Imported = imports, Exported = exports, Used = used, Inventory = available - used };
-            }
-        }
-        return [.. rows.Select(b => b.MoveToImmutable())];
-    }
-
     private static readonly (string Sector, string? Input, int[] Minerals)[] Recipes =
     [
-        ("Metals",null,[0,3,9,10]), ("Chemicals",null,[2,7]), ("Machinery","Metals",[0,1,11]),
-        ("Electronics","Chemicals",[1,5,6]), ("Vehicles","Electronics",[0,2,3,8]),
-        ("Construction","Metals",[0,1]), ("Textiles","Chemicals",[]), ("Energy",null,[4])
+        ("Metals",null,[0,3,9,10,13,16,17,25]), ("Chemicals",null,[7,21]), ("Machinery","Metals",[0,1,11,15,16,25]),
+        ("Electronics","Chemicals",[1,5,6,18,19,20,22,23,24]), ("Vehicles","Electronics",[0,3,8,13,26]),
+        ("Construction","Metals",[0,1,13,17]), ("Textiles","Chemicals",[]), ("Energy",null,[4]),
+        ("Aluminium",null,[13]), ("Batteries",null,[2,3,12,14]), ("Fertiliser",null,[7,21])
     ];
 
     internal static ImmutableArray<SupplyChain> Chains(CountryState country, ImmutableArray<MineralAccount> minerals,
@@ -309,8 +505,10 @@ internal static class MaterialMarket
             {
                 if (k >= minerals.Length) continue; // Pre-phosphate saves.
                 var m = minerals[k];
-                if (m.Demand > 0) raw = Math.Min(raw, m.Used / m.Demand);
+                if (m.Demand > 0) raw = Math.Min(raw, sector is "Energy" or "Fertiliser" ? Essential(m) : m.CivilCoverage);
             }
+            if (sector is "Vehicles" or "Electronics" && country.Progress?.Chains.FirstOrDefault(b => b.Sector == "Batteries") is { } cells)
+                raw *= 1 - BatteryShare(country) * (1 - cells.MaterialCoverage);
             double Capacity(CountryState c) => c.Progress?.Chains.FirstOrDefault(s => s.Sector == input)?.Capacity ?? 1;
             var cross = ordered <= 0 ? 1 : Math.Min(1, contracts.Sum(p => p.DeliveredUsd *
                 (suppliers.TryGetValue(p.Supplier, out var source) ? Capacity(source) : 0)) / ordered);
@@ -336,7 +534,30 @@ internal static class MaterialMarket
             var components = domestic + imported * (cross * parts);
             var reliance = sector == "Energy" ? .10 : sector == "Chemicals" ? .12 : .42;
             var exposure = benchmark?.Intensity ?? .45;
-            result.Add(new(sector, raw, suppliersCovered, (1 - reliance * (1 - raw)) * (1 - exposure * (1 - components))));
+            var capacity = (1 - reliance * (1 - raw)) * (1 - exposure * (1 - components));
+            double Feed(int index) => index < minerals.Length ? minerals[index].Demand * minerals[index].CivilCoverage : 0;
+            double tonnes = 0;
+            if (sector == "Batteries")
+            {
+                // Approximate contained mass in the rechargeable mix. Only the allocated
+                // fractions of nickel, cobalt and graphite can enter the battery line.
+                var share = BatteryShare(country);
+                var cathode = Math.Min(Feed(2) * (.18 + share) / .025, Feed(3) * (.014 + .24 * share) / .12);
+                var anode = Math.Min(Feed(12) * (.14 + share) / .06, Feed(14) * (.015 + .14 * share) / .20);
+                capacity = raw * components;
+                tonnes = Math.Min(cathode, anode) * components;
+            }
+            if (sector == "Aluminium" && minerals.Length > 13)
+            {
+                capacity = raw;
+                tonnes = minerals[13].Used / 4;
+            }
+            if (sector == "Fertiliser")
+            {
+                capacity = raw;
+                tonnes = Math.Min(.30 * Feed(7) / .16, Feed(21) / .16);
+            }
+            result.Add(new(sector, raw, suppliersCovered, capacity) { ProductionTonnes = tonnes });
         }
         return result.ToImmutable();
     }

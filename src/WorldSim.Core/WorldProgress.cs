@@ -40,7 +40,7 @@ public sealed record MigrationCommunity(string Host, long Residents, long Qualif
 // its quality, while spot prices and energy access remain market-dependent.
 public sealed record MineralDeposit(double AnnualTonnes, double InitialTonnes, double Quality = 1, bool Finite = false);
 
-public sealed record MineralAccount(string Mineral, double Reserves, double Extracted, double Discovery,
+public sealed partial record MineralAccount(string Mineral, double Reserves, double Extracted, double Discovery,
     double UnitCost, double Demand, double Imported, double Exported, double Inventory, double Used,
     bool DocumentedOutput, bool DocumentedReserves,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double Depletion = 0,
@@ -57,7 +57,11 @@ public sealed record MineralAccount(string Mineral, double Reserves, double Extr
 public sealed record IndustrialProject(string Name, string Sector, double Progress, double OperatingShare,
     double InvestmentUsd, double SpentUsd, double OutputTwh, double CapacityGain, double BudgetUsd,
     double AddedCapacity, double NewDepositTwh);
-public sealed record SupplyChain(string Sector, double MaterialCoverage, double SupplierCoverage, double Capacity);
+public sealed record SupplyChain(string Sector, double MaterialCoverage, double SupplierCoverage, double Capacity)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ProductionTonnes { get; init; }
+}
 public sealed record InvestmentLink(string Partner, double CapitalUsd, double NewInvestmentUsd, double ExposureUsd,
     double Stress, double Influence);
 public sealed record DevelopmentProgram(string Recipient, DateOnly Started, string Purpose, double OutstandingUsd,

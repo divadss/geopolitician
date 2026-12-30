@@ -246,7 +246,12 @@ internal sealed class FoodMarket
             if (month.Year == _openingYear) return crops;
             var region = world.Regions[index];
             var yield = (region.Community?.HarvestFactor ?? 1) * crops;
-            if (owners != null) yield *= 1 - .58 * (world.Countries[owners[index]].Progress?.FarmDisruption ?? 0);
+            if (owners != null && world.Countries[owners[index]].Progress is { } progress)
+            {
+                yield *= 1 - .58 * progress.FarmDisruption;
+                var fertiliser = progress.Chains.FirstOrDefault(s => s.Sector == "Fertiliser");
+                if (fertiliser != null) yield *= 1 - .19 * (1 - fertiliser.MaterialCoverage);
+            }
             if (region.Id.StartsWith("JP-", StringComparison.Ordinal) && RegionalProfile.For(region.Id) is { Farm: > 0 } profile)
             {
                 var mechanization = Math.Max(0, region.Technology / Math.Max(.01, region.TechnologyReference ?? 1) - 1);

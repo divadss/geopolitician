@@ -99,6 +99,17 @@ internal static class NationalReviewModel
         foreach (var x in c.EconomyReport!.Suppliers)
             values[x.Supplier] = (values.GetValueOrDefault(x.Supplier).Economy +
                 .32 * x.DeliveredUsd / Math.Max(.001, c.EconomyReport.External.ImportsUsd), 0);
+        foreach (var ore in p.Minerals)
+        {
+            if (ore.Deliveries.IsDefaultOrEmpty || ore.Demand <= 0) continue;
+            foreach (var d in ore.Deliveries)
+            {
+                var leverage = d.Delivered / Math.Max(ore.Demand, ore.Imported);
+                if (leverage < .38) continue;
+                var premium = ore.Critical ? .022 : .007;
+                values[d.Supplier] = (values.GetValueOrDefault(d.Supplier).Economy + premium * leverage * leverage, 0);
+            }
+        }
         foreach (var id in allies)
             if (countries.TryGetValue(id, out var ally) && ally.Development != null)
             {

@@ -217,7 +217,7 @@ internal sealed partial class InternationalReview
             var denied = embargo[id].Concat(restrictions[id]).Distinct().Where(suppliers.ContainsKey)
                 .Sum(hub => Weight(suppliers[hub]) * (1 - disruptions[hub]));
             var shortage = (c.Progress?.Minerals ?? []).Where(m => m.Mineral == "Rare earths" && m.Demand > 0)
-                .Sum(m => Unit(1 - m.Used / m.Demand));
+                .Sum(m => 1 - m.Coverage);
             var sensitive = economy.Industries.Where(b => b.Name is "Electronics" or "Vehicles" or "Machinery" or "IT and communications")
                 .Sum(b => b.ValueAdded) / Math.Max(.001, economy.Industries.Sum(b => b.ValueAdded));
             var dependence = digital * (.25 + .75 * Unit(sensitive / .24));

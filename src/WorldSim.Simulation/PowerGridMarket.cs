@@ -279,9 +279,12 @@ internal sealed partial class PowerMarket
                 b.Reservoir = opening - shift;
                 potential = inflow + shift;
             }
+            var fuelRequirement = i == 3 ? potential * 14 : 0;
+            if (i == 3 && world.Countries[b.Index].Progress?.Minerals.FirstOrDefault(m => m.Mineral == "Uranium") is { } uranium)
+                potential *= MaterialMarket.Essential(uranium);
             b.Plants[i] = new(site, capacity, potential, age, capacity * outage, retired, project, progress, costs[i],
                 capacity * (i is 5 or 6 ? 265 : 510) + project * 1550)
-            { MaintenanceBacklog = backlog };
+            { MaintenanceBacklog = backlog, FuelRequirement = fuelRequirement };
         }
         if (b.Id is "BRA" or "PRY" && b.Origin.Generation[4] > 0) DispatchBasins(b, world, month);
         var planned = Math.Max(b.Need[4], b.Origin.Generation.Sum() / 12);

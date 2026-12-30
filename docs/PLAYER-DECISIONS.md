@@ -8,6 +8,10 @@ Výchozí tempo nového světa odpovídá 91,25 herního dne za 24 hodin. Jeden 
 
 Před odchodem otevři **Stálé pokyny → Řízení** a projdi termíny. Zkontroluj také války, volby a případné požadavky ministrů. Nové žádosti o osobní vyjádření dostávají ve výchozím nastavení 138 herních dní, tedy přes 36 reálných hodin při čtvrtletním tempu. Delší volby jsou 184 a 276 dní. U nabídek pro resort v režimu dotazu je navíc prostor na podání odpovědi a hlasování. Počítá se čas zbývající od aktuální fáze dne. Znovuotevření okna nic neprodlužuje. Dříve podaná žádost může vypršet dříve.
 
+### Jak zajistit suroviny
+
+Otevři **Program → Strategické suroviny**. U každé položky vidíš pokrytí spotřeby, sklad včetně státních zásob a hlavního dodavatele. Nastav počet dní státní rezervy a případně vývozní kvótu. Po schválení krizového mandátu může kabinet v době nedostatku nakupovat i při vyšší ceně a omezit vývoz přebytků na nejvýše 20 %. Při změně mandátu se pověření ruší. Podrobnosti o dodavatelích, dolech, vynaložených prostředcích a možnostech zásahu popisuje [přehled strategických surovin](STRATEGIC-MATERIALS.md).
+
 ### Jak nastavit zastupování
 
 1. Ulož si případnou vlastní sadu do pozice A až D. Předvolba nahradí pravidla. Zachová výslovné zákazy a přísnější výdajový limit.

@@ -187,6 +187,37 @@ internal static class GovernmentView
                     Support = t.GovernmentSupport
                 }),
             Affairs = c.PublicAffairs,
+            Materials = c.Progress?.Minerals.Select(m =>
+            {
+                var policy = c.MineralPolicy.IsDefaultOrEmpty ? null : c.MineralPolicy.FirstOrDefault(d =>
+                    d.Mineral == m.Mineral && d.Term == c.GovernmentTerm && d.Mandate == player.Office!.Leader.Mandate);
+                var main = m.Deliveries.IsDefaultOrEmpty ? null : m.Deliveries.MaxBy(d => d.Delivered);
+                return new
+                {
+                    m.Mineral,
+                    m.Coverage,
+                    m.StockDays,
+                    m.Critical,
+                    m.Dependence,
+                    m.Demand,
+                    Supplier = main?.Delivered > 0 ? main.Supplier : null,
+                    StrategicDays = m.Demand > 0 ? (m.Processing?.StrategicStock ?? 0) * 30 / m.Demand : 0,
+                    Target = policy?.TargetDays ?? m.Processing?.TargetDays ?? 0,
+                    Quota = policy?.ExportPercent ?? 100,
+                    Embargo = policy?.Embargo,
+                    Emergency = policy?.EmergencyMandate ?? false,
+                    Triggered = m.Processing?.Emergency == true,
+                    m.Exported,
+                    m.Extracted,
+                    Mines = !m.Sites.IsDefaultOrEmpty && m.Sites.Any(s => !s.Occupied && s.Geological > 0),
+                    Survey = !m.Sites.IsDefaultOrEmpty && m.Sites.Any(s => !s.Occupied && !s.Finite && s.Geological > s.Economic),
+                    Foreign = !m.Sites.IsDefaultOrEmpty && m.Sites.Any(s => !s.Occupied && s.Investor != null),
+                    PaidSurvey = policy?.ExplorationUsd > 0,
+                    PaidMine = policy?.ExpansionUsd > 0,
+                    Takeover = policy?.Takeover == true
+                };
+            }),
+            TradingPartners = world.Countries.Where(t => t.Id != c.Id).Select(t => t.Id),
             Growth = report?.AnnualGrowth,
             Inflation = report?.Inflation,
             Unemployment = Rate(report),

@@ -304,6 +304,8 @@ public sealed partial class WorldEngine
                 plan = plan with { Bargaining = ReadBargaining(world, player.Id, command) };
                 key = "bargaining";
                 break;
+            case "mineral":
+                return MineralInstruction(world, player, country, plan, order);
             case "initiative":
                 return ProposeInitiative(world, player, country, plan, order);
             case "backchannel":

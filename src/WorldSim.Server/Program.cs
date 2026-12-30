@@ -233,6 +233,7 @@ world.MapGet("/infrastructure", (string id, Worlds worlds) =>
 });
 world.MapGet("/journal", JournalViews.Read);
 world.MapGet("/rankings", RankingViews.Read);
+world.MapGet("/minerals", RankingViews.Minerals);
 world.MapGet("/institutions", ConstitutionalReport.Compare);
 world.MapGet("/atlas", RankingViews.Map);
 world.MapGet("/chronicle", JournalViews.Chronicle);

@@ -208,7 +208,7 @@ public sealed partial class WorldEngine
             Issues = [.. s.Issues.Where(i => ids.Contains(i.RegionId) == child)]
         };
         var bonds = BondMaturities.Reconcile(parent.Maturities, parent.EconomyReport?.Treasury);
-        var mines = MaterialMarket.Partition(parent, fundShare);
+        var mines = MaterialMarket.Partition(parent, fundShare, ids);
         var remaining = parent with
         {
             Progress = parent.Progress is { } progress ? progress with { Minerals = mines.Retained } : null,

@@ -386,6 +386,12 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
     }
   }
   await panel.locator('[data-section=programme]').click()
+  const materials = panel.locator('details.materials')
+  if (!(await materials.evaluate(node => node.open))) await materials.locator('summary').click()
+  await materials.getByLabel('Strategická surovina', { exact: true }).selectOption('Copper')
+  await materials.getByLabel('Cíl ve dnech').fill('120')
+  await expect(materials.getByRole('button', { name: 'Nastavit rezervu' })).toBeEnabled()
+  await expect(materials.getByText('Povolit krizový postup')).toBeVisible()
   const initiative = panel.locator('details.affairs')
   await initiative.locator('summary').first().click()
   await initiative.getByLabel('Projekt').selectOption('scienceCentre')

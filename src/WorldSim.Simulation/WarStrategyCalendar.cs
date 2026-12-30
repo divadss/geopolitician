@@ -346,6 +346,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     (true, _) => "Protect ally",
                     (_, false) => existential ? "National survival" : "Defend territory",
                     _ when feasible < 22 => "Limited action",
+                    _ when !partner && MaterialMarket.ResourceObjective(govt, opponent, region) => "Resource access",
                     _ when grievance.Contains("economic", StringComparison.OrdinalIgnoreCase) => "Economic concessions",
                     _ when partner && border => "Regional influence",
                     _ when (naval || partner && major && main == null) && force != null &&

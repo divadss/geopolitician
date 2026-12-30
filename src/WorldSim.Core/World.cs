@@ -214,6 +214,8 @@ public sealed record CountryState(
     // Stocks from a division of territory, up to the first monthly report.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ImmutableArray<MineralAccount> InheritedMinerals { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<MineralDirective> MineralPolicy { get; init; }
 
     public double SalesRate(double reference) =>
         Institutions is { HasState: false } or { UsesMoney: false } ? 0 :

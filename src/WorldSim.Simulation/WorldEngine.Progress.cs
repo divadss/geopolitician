@@ -11,6 +11,8 @@ public sealed partial class WorldEngine
         var regions = world.Regions.ToBuilder();
         var events = world.Events.ToBuilder();
         var minerals = MaterialMarket.Clear(world, _scenario);
+        var mineDamage = minerals.SelectMany(rows => rows).Where(m => !m.Sites.IsDefaultOrEmpty)
+            .SelectMany(m => m.Sites).GroupBy(s => s.Region).ToDictionary(g => g.Key, g => Math.Min(.32, g.Sum(s => .16 * s.Pollution)));
         var personnel = (world.Security?.Defense ?? []).ToDictionary(x => x.CountryId, x => x.Burden);
         var jobs = (world.Security?.Stations?.Sites ?? []).ToLookup(x => x.Region);
         var autonomyTerms = (world.Security?.Disputes ?? []).Where(x => x.Chronicle?.Agreement?.Autonomy == true)
@@ -130,7 +132,7 @@ public sealed partial class WorldEngine
                 var concentration = Math.Min(.1, jobs[r.Id].Sum(s => (double)s.CivilJobs) / Math.Max(1, population[j]));
                 var strain = personnel.GetValueOrDefault(c.Id);
                 var rent = (r.Housing?.RentBurden ?? .23) + .4 * concentration;
-                var clean = 1 - (r.Community?.Pollution ?? .1);
+                var clean = Math.Max(0, 1 - (r.Community?.Pollution ?? .1) - mineDamage.GetValueOrDefault(r.Id));
                 var gap = Math.Clamp(.96 * (before?.Divergence ?? 0) + .04 * Math.Log(ratio), -1, 1);
                 var identityBase = autonomy.TryGetValue(r.Id, out var movement) ? 42 + .48 * movement : 24;
                 var identity = Math.Clamp(.985 * (before?.Identity ?? identityBase) + .015 *
@@ -291,6 +293,9 @@ public sealed partial class WorldEngine
                 .08 * o.Shortfall + .05 * (e.Funding?.Stress ?? 0) + (e.Treasury.Rating == "D" ? .04 : 0), 0, 1);
             var reputation = prior?.Reputation ?? 50;
             var change = c.Society?.Office?.PublicChange ?? 0;
+            var seizures = minerals[i].Where(m => !m.Sites.IsDefaultOrEmpty).SelectMany(m => m.Sites).Count(s => s.Nationalised)
+                - (prior?.Minerals ?? []).Where(m => !m.Sites.IsDefaultOrEmpty).SelectMany(m => m.Sites).Count(s => s.Nationalised);
+            change -= Math.Min(3, Math.Max(0, seizures) * .65);
             reputation = Math.Clamp(reputation + change + .003 * (50 - reputation) +
                 Math.Min(.08, links[i].Programs.Sum(p => p.GrantUsd) / income * 100) - .1 * help.Count(p => p.Arrears > 0), 0, 100);
             var moves = (long)Math.Round(people * .8 * e.Households.Mobility);
@@ -305,6 +310,7 @@ public sealed partial class WorldEngine
             {
                 GovernmentSupport = Math.Max(0, c.GovernmentSupport - disasterPenalty),
                 InheritedMinerals = default,
+                MineralPolicy = MaterialMarket.AfterClose(c, world),
                 Progress = new(world.Date, networks[i], minerals[i], chains, links[i], reputation,
                 shockMemory, skills[i], Weighted(r => Math.Abs(r.Divergence)), expectancy, Weighted(r => r.HouseholdSize),
                 Weighted(r => r.HealthBurden), Weighted(r => r.Damage), moves, moves, streak, industry)

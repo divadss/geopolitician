@@ -3,6 +3,9 @@ import { term } from './actions'
 import { days, tx } from './catalog'
 
 const dictionary: Record<string, [string, string]> = {
+  mineral:['Strategic minerals','Strategické suroviny'], stock:['Reserve target','Cíl rezerv'], quota:['Export quota','Vývozní kvóta'],
+  embargo:['Embargo','Embargo'], emergency:['Emergency mandate','Nouzový mandát'], nationalise:['Nationalisation','Znárodnění'],
+  explore:['Geological survey','Geologický průzkum'], expand:['Mine investment','Investice do těžby'],
   bargaining: ['Negotiating mandate','Vyjednávací mandát'], screen: ['Investment review','Prověření investice'],
   backchannel: ['Private agreement','Neveřejná dohoda'], qualified: ['Within mandate','Splňuje podmínky'],
   games: ['Olympic Games','Olympijské hry'], championship: ['World championship','Mistrovství světa'],

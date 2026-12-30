@@ -62,6 +62,32 @@ internal static class RankingViews
     internal static IResult Read(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, false);
     internal static IResult Map(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, true);
 
+    // Load only the selected ore and the edition being inspected, never the entire trade graph.
+    internal static IResult Minerals(string id, Worlds worlds, string mineral, DateOnly? date)
+    {
+        if (worlds.Find(id) is not { } runner) return Results.NotFound();
+        var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (run == null || mineral.Length > 60) return Results.NotFound();
+        var rows = run.World.Countries.Select(c => (c.Id, Account: c.Progress?.Minerals.FirstOrDefault(m => m.Mineral == mineral)))
+            .Where(item => item.Account != null).Select(item =>
+            {
+                var m = item.Account!;
+                return new
+                {
+                    item.Id,
+                    m.Extracted,
+                    m.Exported,
+                    m.Reserves,
+                    m.Inventory,
+                    Sites = m.Sites.IsDefaultOrEmpty ? null : m.Sites.GroupBy(s => s.Region)
+                        .Select(g => new { Region = g.Key, Economic = g.Sum(s => s.Economic), Output = g.Sum(s => s.Output) }),
+                    Flows = m.Deliveries.IsDefaultOrEmpty ? null : m.Deliveries.Where(d => d.Delivered > 0)
+                        .Select(d => new { d.Supplier, d.Delivered, d.Route })
+                };
+            });
+        return Results.Ok(new { run.World.Date, Rows = rows });
+    }
+
     private static IResult ReadEdition(string id, Worlds worlds, DateOnly? date, bool map)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();

@@ -23,6 +23,7 @@ import GovernmentProgramme from './GovernmentProgramme.vue'
 import GovernmentBudget from './GovernmentBudget.vue'
 import GovernmentPolitics from './GovernmentPolitics.vue'
 import PublicAffairsPanel from './PublicAffairsPanel.vue'
+import MaterialPolicy from './MaterialPolicy.vue'
 import CivicPanel from './CivicPanel.vue'
 import ConferencePanel from './ConferencePanel.vue'
 import GovernmentSecurity from './GovernmentSecurity.vue'
@@ -33,6 +34,7 @@ const StateRelations = stateView(() => import('./StateRelations.vue'))
 const props = defineProps<{ cabinet: Cabinet; busy: boolean; world: string }>()
 const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string]; map: [] }>()
 const tab = ref<Section>('desk')
+const risks=computed(()=>props.cabinet.briefing?.materials?.filter(m=>m.critical)??[])
 const statement = shallowRef<StatementReview>()
 const page = ref<HTMLElement>()
 const requested = ref('')
@@ -252,6 +254,9 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         </button>
       </nav>
       <div ref="page" class="state-scroll office-page" role="region" :aria-label="tabs.find(t => t.id === tab)?.title">
+        <button v-if="tab==='desk' && active && risks.length" type="button" class="state-text state-negative" @click="navigate('programme')">
+          {{ tx('Critical material supplies','Ohrožené dodávky surovin') }} · {{ risks.length }} →
+        </button>
         <ReturnBrief v-if="tab==='desk' && active" :cabinet="cabinet" :last="last" @decide="decide" @jump="jump" />
         <CabinetTimeline v-if="tab === 'desk' && active" ref="timeline" :cabinet="cabinet" :since="last?.on ?? cabinet.office.checkpoint.on" :settings="preferences" @toggle="(toggle,status)=>briefing({toggle,status})" @jump="jump" @locate="emit('locate',$event)" />
         <GovernmentOverview
@@ -276,6 +281,7 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         </button>
         <small v-if="tab === 'standing' && (notifications || alertError)" role="status">{{ alertError ||
           (background ? tx('Also when the game is closed', 'I při zavřené hře') : tx('Only while this office is open', 'Pouze při otevřené kanceláři')) }}</small>
+        <MaterialPolicy v-if="tab==='programme' && active && cabinet.briefing?.materials?.length" :cabinet="cabinet" :busy="busy" @submit="emit('submit',$event)" />
         <PublicAffairsPanel v-if="(tab==='politics'||tab==='programme') && active && cabinet.briefing" :projects="tab==='programme'" :cabinet="cabinet" :busy="busy" @locate="emit('locate',$event)" @submit="emit('submit',$event)" />
         <CivicPanel v-if="tab==='politics' && active && cabinet.briefing" :cabinet="cabinet" :busy="busy" @decide="decide" @submit="emit('submit',$event)" />
         <ConferencePanel v-if="tab==='diplomacy' && active && cabinet.briefing" :cabinet="cabinet" :busy="busy" @submit="emit('submit',$event)" />
