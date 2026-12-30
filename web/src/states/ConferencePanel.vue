@@ -2,6 +2,7 @@
 import { computed,ref,watch } from 'vue'
 import { dated, decimal, place, tx } from './catalog'
 import { label } from './standing'
+import { fiscalSpace } from './transfers'
 import type { Cabinet, Decision, InstructionEdit, Meeting } from './model'
 const props=defineProps<{cabinet:Cabinet;busy:boolean}>()
 const emit=defineEmits<{submit:[d:Decision]}>()
@@ -30,6 +31,22 @@ const members=computed(()=>alliance.value?pacts.value.find(p=>p.id===agreement.v
 const money=(key:string)=>['loan','aid','works','rebuild','defenceAid','contributions'].includes(key)
 const recipients=computed(()=>kind.value==='sanctions'?(props.cabinet.choices?.partners??[]).filter(id=>id!==self.value&&!members.value.includes(id)):
   kind.value==='loan'?members.value:[self.value,...members.value])
+const available=computed(()=>{
+  const {finances,office}=props.cabinet
+  return finances.status==='Shutdown'?0:fiscalSpace(finances,office.policy).cash
+})
+function contribution(key:string,recipient:string|null|undefined,share:number,amendment=false){
+  if(!money(key)||!recipient||recipient===self.value||!share||(key==='loan'&&amendment))return ''
+  const monthly=props.cabinet.finances.output
+  const cash=available.value
+  if(monthly==null||cash==null)return tx('Payment capacity unavailable','Dostupnou částku nelze určit')
+  const cost=monthly*share/1000
+  const unit=props.cabinet.currency??''
+  const shortfall=cost>cash?tx(' · Not covered',' · Nedostatečné krytí'):''
+  return tx(`Our payment ${decimal(cost)} · Available now ${decimal(cash)} million ${unit}`,
+    `Naše platba ${decimal(cost)} · Nyní k dispozici ${decimal(cash)} mil. ${unit}`)+shortfall
+}
+const quote=computed(()=>contribution(kind.value,target.value,amount.value,!!source.value))
 const needsTarget=computed(()=>money(kind.value)||['sanctions','lift'].includes(kind.value))
 const possible=computed(()=>members.value.length>0&&members.value.length<=19&&
   (kind.value!=='loan'||members.value.length===1)&&(!needsTarget.value||recipients.value.includes(target.value))&&
@@ -71,6 +88,7 @@ function propose(){
         <template v-else> · {{ tx('Instalments','Splátky') }} {{ m.stage }}/{{ m.months }}</template>
       </p>
       <p v-if="m.months">{{ m.months }} {{ tx('months','měsíců') }} <template v-if="m.paid"> · {{ tx('Paid','Uhrazeno') }} {{ decimal(m.paid) }} {{ m.kind==='loan'?tx('in borrower currency','v měně dlužníka'):'mil. USD' }}</template></p>
+      <p v-if="money(m.kind)&&m.target!==self&&!(m.kind==='loan'&&(m.parent||m.stage))" class="funds">{{ contribution(m.kind,m.target,m.amount) }}</p>
       <template v-if="m.status==='pending'&&!m.votes.includes(self)">
         <button :disabled="busy" @click="send({kind:'ballot',item:m.id,mode:'yes'})">{{ tx('Vote in favour','Hlasovat pro') }}</button>
         <button :disabled="busy" @click="send({kind:'ballot',item:m.id,mode:'no'})">{{ tx('Reject','Odmítnout') }}</button>
@@ -94,6 +112,7 @@ function propose(){
         <label v-if="money(kind)">{{ tx('Per payer · ‰ of monthly output','Na plátce · ‰ měsíční produkce') }}<input v-model.number="amount" type="number" min="1" max="20" required :disabled="kind==='loan'&&!!source"></label>
         <label v-if="kind==='loan'">{{ tx('Annual interest (%)','Roční úrok (%)') }}<input v-model.number="rate" type="number" min="0" max="25" step=".01" required></label>
         <label v-if="money(kind)||kind==='sanctions'">{{ tx('Months','Měsíce') }}<input v-model.number="months" type="number" min="1" max="12" required></label>
+        <output v-if="quote" class="funds">{{ quote }}</output>
         <button type="submit" :disabled="busy||!possible">{{ source?tx('Submit amendment','Předložit dodatek'):tx('Open vote','Zahájit hlasování') }}</button>
         <button v-if="source" type="button" @click="source=undefined">{{ tx('Cancel','Zrušit') }}</button>
       </form>
@@ -110,6 +129,7 @@ form,fieldset,header{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end}
 header{justify-content:space-between}
 details{margin:.65rem 0}
 fieldset{width:100%;min-width:0}
+.funds{flex-basis:100%;font-weight:600;font-variant-numeric:tabular-nums}
 form>label{display:grid;min-width:0;gap:.2rem}
 input[type=number]{width:7rem}
 select,input,button{max-width:100%}

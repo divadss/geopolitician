@@ -109,6 +109,14 @@ public sealed partial class WorldEngine
         };
     }
 
+    private bool CannotContribute(WorldState world, JointConference meeting, string from)
+    {
+        if (from == meeting.Target) return false;
+        var payer = world.Countries[_countryIndex[from]];
+        return world.PlayerStates!.Find(from)?.Office is not { } office || payer.Budget == null ||
+            payer.PublicAccounts?.Law.Status == "Shutdown" || FreeCash(payer, office) < OutputOf(payer) * meeting.Amount / 1000;
+    }
+
     private WorldState ReviewConferences(WorldState world)
     {
         var on = world.Date;
@@ -133,6 +141,9 @@ public sealed partial class WorldEngine
                                 OutputOf(world.Countries[_countryIndex[id]]) * item.Amount / 1000);
                     }
                     if (!ValidConference(world, item) || !item.Members.All(Approves)) item = item with { Status = "rejected" };
+                    else if ((FundedConference(item.Kind) || item.Kind == "loan" && item.Parent == null) &&
+                        item.Members.Any(x => CannotContribute(world, item, x)))
+                        item = item with { Status = "unfunded" };
                     else item = item with { Status = "active" };
                 }
                 if (item.Status == "active")
@@ -149,18 +160,22 @@ public sealed partial class WorldEngine
                     }
                 }
                 world = PublishConference(world, item);
-                if (item.Status is not ("fulfilled" or "breached")) continue;
+                if (item.Status is not ("fulfilled" or "breached") ||
+                    !FundedConference(item.Kind) && item.Kind is not ("loan" or "peace")) continue;
                 foreach (var id in item.Members)
                 {
+                    // Only the party responsible for performance earns or loses trust.
+                    if (item.Kind == "loan" ? id != item.Target : id == item.Target) continue;
+                    if (item.Status == "breached" && item.Kind != "loan" && !CannotContribute(world, item, id)) continue;
                     var side = world.PlayerStates!.Find(id)!;
                     var history = side.Reliability.IsDefault ? ImmutableArray<DiplomaticRecord>.Empty : side.Reliability;
                     if (history.Length >= 36) history = history.RemoveAt(0);
                     var score = item.Status == "fulfilled" ? 1 : -2;
-                    if (item.Status == "breached" && id == item.Target && item.Kind != "loan") continue;
                     world = ReplaceState(world, side with
                     {
                         Reliability = history.Add(new(on,
-                        item.Members.First(x => x != id), item.Kind, item.Status, score))
+                            item.Kind == "loan" ? item.Sponsor : item.Target ?? item.Members.First(x => x != id),
+                            item.Kind, item.Status, score))
                     });
                 }
             }
@@ -255,6 +270,7 @@ public sealed partial class WorldEngine
                     Paid = credit.Interest + credit.Repaid
                 });
             }
+            if (on.Year >= 9999) return (world, item with { Status = "cancelled" });
             var date = new DateOnly(on.Year, on.Month, 1).AddMonths(item.Months);
             var schedule = beneficiary.Maturities;
             var lender = _countryIndex[item.Sponsor];
@@ -285,8 +301,10 @@ public sealed partial class WorldEngine
             }
             else
             {
-                if (world.PlayerStates!.Find(item.Sponsor)?.Office is not { } bureau || payer.Budget == null ||
-                    FreeCash(payer, bureau) < cost || beneficiary.EconomyReport == null || on.Year >= 9999) return (world, missed);
+                if (security.Disputes.Any(w => w.Opposes(item.Sponsor, target)))
+                    return (world, item with { Status = "cancelled" });
+                if (CannotContribute(world, item, item.Sponsor) || beneficiary.EconomyReport == null)
+                    return (world, item with { Status = "unfunded" });
                 beneficiary = DrawTreatyLoan(beneficiary, principal, item.Months);
                 world = world with { Countries = world.Countries.SetItem(lender, TransferCash(payer, -cost)) };
                 office = office with
@@ -305,9 +323,11 @@ public sealed partial class WorldEngine
             var i = _countryIndex[from];
             var payer = world.Countries[i];
             var amount = OutputOf(payer) * item.Amount / 1000;
-            if (world.PlayerStates!.Find(from)?.Office is not { } office || payer.Budget == null ||
-                payer.PublicAccounts?.Law.Status == "Shutdown" || FreeCash(payer, office) < amount ||
-                security.Disputes.Any(w => w.Opposes(from, target))) return (original, missed);
+            if (security.Disputes.Any(w => w.Opposes(from, target)) ||
+                world.PlayerStates!.Find(from)!.Diplomacy!.Active("sanctions", target, on) ||
+                world.PlayerStates.Find(target)!.Diplomacy!.Active("sanctions", from, on))
+                return (original, item with { Status = "cancelled" });
+            if (CannotContribute(world, item, from)) return (original, missed);
             world = world with { Countries = world.Countries.SetItem(i, payer.PayGrant(amount)) };
             total += amount / world.Currencies[_countryCurrencies[i]].UnitsPerDollar;
         }
@@ -317,7 +337,7 @@ public sealed partial class WorldEngine
         {
             var region = OfficeRegions(world, to).FirstOrDefault(i => world.Regions[i].Accounts != null &&
                 (item.Region == null || world.Regions[i].Id == item.Region), -1);
-            if (region == -1) return (original, missed);
+            if (region == -1) return (original, item with { Status = "cancelled" });
             beneficiary = BookInvestment(beneficiary, local);
             world = CapitalGrant(world, region, local);
         }

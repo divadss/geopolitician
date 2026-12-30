@@ -78,6 +78,7 @@ public sealed partial class FoundingTests
         var plan = office.Continuity!;
         world = ChangeOffice(world, office with
         {
+            Policy = office.Policy with { Priority = "Education" },
             Continuity = plan with
             { Executions = [new(plan.Scheme.Rules[0].Id, Guid.NewGuid(), "health", world.Date, "Healthcare")] }
         });
@@ -125,11 +126,70 @@ public sealed partial class FoundingTests
         });
         var manual = Direct(engine, world, new("ministry", Area: "economy", Mode: "manual"));
         Assert.Null(Office(Calendar(engine, manual)).Continuity!.Dilemmas[0].Choice);
+        WorldState WithHealthRule(int threshold)
+        {
+            var office = Office(world);
+            var plan = office.Continuity!;
+            var rule = new StandingRule(Guid.NewGuid(), "health", "approval", "le", threshold, 5, null, 0, null);
+            return ChangeOffice(world, office with
+            { Continuity = plan with { Scheme = plan.Scheme with { Rules = [rule] } } });
+        }
+        Assert.Equal("concede", Office(Calendar(engine, WithHealthRule(-1))).Continuity!.Dilemmas[0].Choice);
+        Assert.Null(Office(Calendar(engine, WithHealthRule(100))).Continuity!.Dilemmas[0].Choice);
         var next = Calendar(engine, world);
         var issues = Office(next).Continuity!.Dilemmas;
         Assert.Equal("concede", issues[0].Choice);
         Assert.Null(issues[1].Choice);
         Assert.Equal("concede", Office(Calendar(engine, next, 3)).Continuity!.Dilemmas[0].Result);
+    }
+
+    [Theory]
+    [InlineData("Independent")]
+    [InlineData("Lead")]
+    public void OfflineCabinetCanReplaceIndependentAndPartyMinisters(string party)
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = Direct(engine, ParliamentOfHundred(engine), new("preset", "peace"));
+        var country = world.Countries[^1];
+        var life = country.Politics!;
+        var post = life.Ministers[0] with { Party = party, Integrity = 1 };
+        country = country with { Politics = life with { Ministers = life.Ministers.SetItem(0, post) } };
+        world = world with { Countries = world.Countries.SetItem(world.Countries.Length - 1, country) };
+        var id = Guid.NewGuid();
+        var office = Office(world);
+        world = ChangeOffice(world, office with
+        {
+            Continuity = office.Continuity! with
+            {
+                Dilemmas = [new(id, "ministerCrisis", post.Office, world.Date, world.Date.AddDays(138))]
+            }
+        });
+        var choice = Direct(engine, world, new("council", "concede", Item: id));
+        var result = Calendar(engine, choice, 3);
+        Assert.Equal("concede", Office(result).Continuity!.Dilemmas.Single(d => d.Id == id).Result);
+        var replacement = result.Countries[^1].Politics!.Ministers.Single(x => x.Office == post.Office);
+        Assert.Equal(party, replacement.Party);
+        Assert.True(replacement.Integrity > 1);
+    }
+
+    [Fact]
+    public void OfflineCivicNegotiationTakesTimeAndCannotBeRepeatedDuringTheSameDispute()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = ParliamentOfHundred(engine);
+        var district = world.Countries[^1].Politics!.Regions[0];
+        var request = new CabinetCommand("civic", "local", Partner: district.Id);
+        Assert.Throws<InvalidOperationException>(() => Direct(engine, world, request with { Partner = "absent" }));
+        var filed = Direct(engine, world, request);
+        var matter = Assert.Single(Office(filed).Continuity!.Civic.Matters);
+        Assert.Equal(world.Date.AddDays(45), matter.Due);
+        Assert.Equal(Office(world).Leader.Capital - 6, Office(filed).Leader.Capital);
+        Assert.Throws<InvalidOperationException>(() => Direct(engine, filed, request));
+        var waiting = Calendar(engine, filed, 44);
+        Assert.Null(Office(waiting).Continuity!.Civic.Matters.Single(x => x.Id == matter.Id).Result);
+        var resolved = Calendar(engine, waiting);
+        Assert.True(Office(resolved).Continuity!.Civic.Matters.Single(x => x.Id == matter.Id).Result is "completed" or "declined");
+        Assert.Throws<InvalidOperationException>(() => Direct(engine, resolved, request));
     }
 
     [Fact]
@@ -150,8 +210,56 @@ public sealed partial class FoundingTests
         var closed = Calendar(engine, approved, 7);
         var result = Assert.Single(closed.PlayerStates!.Find("PS-A")!.Conferences);
         Assert.Equal("fulfilled", result.Status);
+        Assert.All(closed.PlayerStates.States, p => Assert.True(p.Reliability.IsDefaultOrEmpty));
         Assert.Equal(result, Assert.Single(closed.PlayerStates.Find("PS-B")!.Conferences));
         Assert.Equal(result, Assert.Single(Calendar(engine, closed).PlayerStates!.Find("PS-B")!.Conferences));
+    }
+
+    [Fact]
+    public void OfflineConferenceChecksFundsBeforeSigningAndDoesNotPunishAnInnocentRecipient()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = NeighbouringStates.Value;
+        var donor = world.Countries.First(c => c.Id == "PS-A");
+        world = world with
+        {
+            Countries = world.Countries.Replace(donor, donor with
+            { Budget = donor.Budget! with { Cash = donor.Budget.StabilizationFund } })
+        };
+        var proposed = Negotiate(engine, world, donor.Id, new("conference", "aid", Partner: "PS-B", Message: "PS-B", Amount: 1, Days: 3));
+        var id = Assert.Single(proposed.PlayerStates!.Find(donor.Id)!.Conferences).Id;
+        var vote = Negotiate(engine, proposed, "PS-B", new("ballot", Mode: "yes", Item: id));
+        var settled = Calendar(engine, vote, 7);
+        Assert.All(settled.PlayerStates!.States, p =>
+        {
+            var record = Assert.Single(p.Conferences);
+            Assert.Equal("unfunded", record.Status);
+            Assert.Equal(0, record.Paid);
+            Assert.True(p.Reliability.IsDefaultOrEmpty);
+        });
+    }
+
+    [Fact]
+    public void OfflineFundedConferencePaysExactlyOnceAndCreditsOnlyTheDonor()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = NeighbouringStates.Value;
+        var payer = world.Countries.First(c => c.Id == "PS-A");
+        var funded = payer with { Budget = payer.Budget! with { Cash = payer.Budget.StabilizationFund + 1000000 } };
+        world = world with { Countries = world.Countries.Replace(payer, funded) };
+        var proposed = Negotiate(engine, world, payer.Id, new("conference", "aid", Partner: "PS-B", Message: "PS-B", Amount: 1, Days: 1));
+        var proposal = Assert.Single(proposed.PlayerStates!.Find(payer.Id)!.Conferences);
+        var vote = Negotiate(engine, proposed, "PS-B", new("ballot", Mode: "yes", Item: proposal.Id));
+        var settled = Calendar(engine, vote, 7);
+        var donor = settled.PlayerStates!.Find(payer.Id)!;
+        var record = Assert.Single(donor.Conferences);
+        Assert.Equal("fulfilled", record.Status);
+        Assert.True(record.Paid > 0);
+        Assert.Equal(1, Assert.Single(donor.Reliability).Change);
+        Assert.True(settled.PlayerStates.Find("PS-B")!.Reliability.IsDefaultOrEmpty);
+        var budget = settled.Countries.First(c => c.Id == payer.Id).Budget!;
+        Assert.True(budget.Cash < funded.Budget.Cash);
+        Assert.Equal(budget.Cash, Calendar(engine, settled).Countries.First(c => c.Id == payer.Id).Budget!.Cash);
     }
 
     [Fact]

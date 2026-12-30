@@ -87,8 +87,10 @@ internal static class CabinetScenarios
         var executions = new HashSet<Guid>();
         var completed = new HashSet<Guid>();
         var proposals = new Dictionary<Guid, string>();
+        var paid = new HashSet<Guid>();
         var issues = new Dictionary<Guid, string?>();
         var problemOwners = new Dictionary<Guid, string>();
+        var subjects = new Dictionary<Guid, string>();
         var decisions = new HashSet<Guid>();
         var joined = new HashSet<string>();
         var recent = new Dictionary<(string, string, string?), DateOnly>();
@@ -111,10 +113,21 @@ internal static class CabinetScenarios
                 {
                     ids = [.. ids.Where(id => world.Countries.First(c => c.Id == id).Assembly?.Caretaker != true &&
                         world.PlayerStates!.Find(id)!.Diplomacy != null)];
-                    for (int i = 0; i + 2 < ids.Length; i += 3)
+                    // Try to pair a recipient with willing, liquid donors. Never fund them from the driver.
+                    double Liquidity(string id)
                     {
-                        var team = ids.Skip(i).Take(3).ToArray();
-                        var kind = ((rounds + i / 3) % 4) switch
+                        var c = world.Countries.First(x => x.Id == id);
+                        if (c.Budget == null || c.PublicAccounts?.Law.Status == "Shutdown") return double.NegativeInfinity;
+                        var monthly = Math.Max(.000001, c.PublicAccounts?.Law.ReferenceOutput / 12 ?? c.Budget.Revenue * 3);
+                        return c.Budget.GrantCapacity / monthly - world.PlayerStates!.Find(id)!.Office!.Policy.Reserve / 100d;
+                    }
+                    var queue = ids.OrderByDescending(Liquidity).ToArray();
+                    for (int group = 0; group < queue.Length / 3; group++)
+                    {
+                        // Rotate unsorted invitations periodically, including governments with little free cash.
+                        var team = rounds % 3 == 0 ? ids.Skip(3 * group).Take(3).ToArray() :
+                            [queue[2 * group], queue[2 * group + 1], queue[^(group + 1)]];
+                        var kind = ((rounds + group) % 4) switch
                         {
                             0 => "resolution",
                             1 => "aid",
@@ -163,12 +176,17 @@ internal static class CabinetScenarios
             {
                 if (!tokens.ContainsKey(state.Id)) continue;
                 if (!state.Conferences.IsDefault)
-                    foreach (var item in state.Conferences) proposals[item.Id] = item.Status;
+                    foreach (var item in state.Conferences)
+                    {
+                        proposals[item.Id] = item.Status;
+                        if (item.Paid > 0) paid.Add(item.Id);
+                    }
                 if (state.Office?.Continuity is not { } plan) continue;
                 foreach (var issue in plan.Dilemmas)
                 {
                     issues[issue.Id] = issue.Result;
                     problemOwners[issue.Id] = state.Id;
+                    subjects[issue.Id] = issue.Issue;
                 }
                 foreach (var action in plan.Log)
                     if (action.Reason == "initiative" && action.Motion is { } motion &&
@@ -216,8 +234,12 @@ internal static class CabinetScenarios
             issues = issues.Count,
             delegated = decisions.Count,
             negotiating = joined.Count,
+            paid = paid.Count,
+            paidInFull = paid.Count(id => proposals[id] == "fulfilled"),
             open = issues.Count(x => x.Value == null),
             outcomes = issues.Values.GroupBy(x => x ?? "open").ToDictionary(g => g.Key, g => g.Count()),
+            byTopic = issues.GroupBy(x => subjects[x.Key]).ToDictionary(g => g.Key,
+                g => g.GroupBy(x => x.Value ?? "open").ToDictionary(h => h.Key, h => h.Count())),
             shortages,
             simultaneous,
             recessions,
@@ -229,6 +251,6 @@ internal static class CabinetScenarios
             seconds = clock.Elapsed.TotalSeconds
         }));
         return world.Date != end || duplicate != 0 || mode == "stress" && warDays == 0 ||
-            mode == "summit" && !proposals.Values.Contains("fulfilled") ? 1 : 0;
+            mode == "summit" && !proposals.ContainsValue("fulfilled") ? 1 : 0;
     }
 }

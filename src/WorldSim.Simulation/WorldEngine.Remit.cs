@@ -30,7 +30,8 @@ public sealed partial class WorldEngine
         };
     }
 
-    private WorldState DelegateCouncil(WorldState world, PlayerState player, CabinetPlan plan, CabinetRemit remit)
+    private WorldState DelegateCouncil(WorldState world, PlayerState player, CabinetPlan plan, CabinetRemit remit,
+        bool priorityReserved)
     {
         var office = player.Office!;
         var on = world.Date;
@@ -55,8 +56,9 @@ public sealed partial class WorldEngine
             var ministry = plan.Scheme.Ministries.FirstOrDefault(x => x.Area == area);
             if (ministry == null || ministry.Mode is "manual" or "ask") continue;
             if (issue.Issue is "shortage" or "recession" or "warCouncil" &&
-                (plan.Scheme.Forbidden.Contains("relief") || plan.Scheme.Rules.Any(r =>
-                    StandingActions.Any(a => a.Key == r.Key && a.Action == "prioritize")) ||
+                (priorityReserved || plan.Scheme.Forbidden.Contains("relief") ||
+                    plan.Scheme.Rules.Any(r => (r.Asked != null || r.Declined) &&
+                        StandingActions.Any(a => a.Key == r.Key && a.Action == "prioritize")) ||
                     office.Agenda.Any(m => m.Action is "prioritize" or "delegation"))) continue;
             if (issue.Issue == "ministerCrisis" && (remit.EffectiveRisk < 30 ||
                 player.Seats?.Any(s => s.Role == issue.Subject) == true || office.Agreement != null)) continue;
@@ -174,6 +176,8 @@ public sealed partial class WorldEngine
             EffectiveRisk = risk,
             Crisis = options.Count == 0 ? null : options.MaxBy(x => x.Score).Issue
         };
+        // Only a triggered explicit rule can claim the priority slot before the cabinet takes initiative.
+        var priorityReserved = reserved.Contains("prioritize");
         var accepted = 0;
         foreach (var (key, issue, _, amount) in options.OrderByDescending(c => c.Score))
         {
@@ -205,6 +209,6 @@ public sealed partial class WorldEngine
         state = world.PlayerStates!.Find(id)!;
         plan = state.Office!.Continuity! with { Remit = policy };
         world = StorePlan(world, state, plan);
-        return DelegateCouncil(world, world.PlayerStates!.Find(id)!, plan, policy);
+        return DelegateCouncil(world, world.PlayerStates!.Find(id)!, plan, policy, priorityReserved);
     }
 }

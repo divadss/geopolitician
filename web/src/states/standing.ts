@@ -23,6 +23,8 @@ const dictionary: Record<string, [string, string]> = {
   contributions: ['Defence contributions','Příspěvky na obranu'],
   peaceConference: ['Joint ceasefire · 30 days','Společné příměří · 30 dní'],
   amended: ['Amended','Změněno dodatkem'],
+  unfunded: ['Insufficient funds for the first payment','Chybí peníze na první platbu'],
+  declined: ['Declined by a participant','Odmítnuto účastníkem'],
   withdrawal: ['Withdrawal from occupied territories','Stažení z okupovaných území'],
   lost: ['Defeated','Prohra'],
   military: ['Military','Armáda'],

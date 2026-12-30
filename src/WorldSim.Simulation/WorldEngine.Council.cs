@@ -165,11 +165,25 @@ public sealed partial class WorldEngine
                 var leader = office.Leader;
                 switch (issue.Issue)
                 {
-                    case "ministerCrisis" when life.Ministers.FirstOrDefault(x => x.Office == subject) is { } post &&
-                        life.MinistryParty(post) is { } party:
+                    case "ministerCrisis" when life.Ministers.FirstOrDefault(x => x.Office == subject) is { } post:
                         if (cooperate)
                         {
-                            life = life with { Ministers = life.Ministers.Replace(post, CoalitionPolitics.Appoint(post, party, power.Corruption)) };
+                            Minister replacement;
+                            if (post.Party == "Independent")
+                            {
+                                double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, on,
+                                    "minister/" + key, id + "/" + post.Office);
+                                replacement = PoliticalMonth.IndependentMinister(post.Office, 20 + 60 * Draw("experience"),
+                                    country.Society?.Administration ?? power.Legitimacy, power.Patronage, Draw("integrity"));
+                            }
+                            else if (life.MinistryParty(post) is { } party)
+                                replacement = CoalitionPolitics.Appoint(post, party, power.Corruption);
+                            else
+                            {
+                                result = "cancelled";
+                                break;
+                            }
+                            life = life with { Ministers = life.Ministers.Replace(post, replacement) };
                             office = office with { ProcurementCases = Math.Max(0, office.ProcurementCases - 1) };
                             power = power with { Corruption = Score(power.Corruption - 2) };
                         }

@@ -43,6 +43,9 @@ internal sealed partial class PoliticalMonth
             ? PowerSharing.Distribute(rules, ministers, assembly, parties) : ministers;
     }
 
+    internal static Minister IndependentMinister(string office, double experience, double capacity, double patronage, double draw) =>
+        new(office, "Independent", "", Score(.7 * experience + .3 * capacity), Score(86 - .45 * patronage + 20 * (draw - .5)));
+
     private ImmutableArray<Minister> Appoint(ImmutableArray<PoliticalParty> parties, PowerBalance power, AssemblyState? update)
     {
         var chamber = update ?? state.Assembly;
@@ -81,11 +84,8 @@ internal sealed partial class PoliticalMonth
         if (members.Length == 0)
         {
             var capacity = state.Society?.Administration ?? power.Legitimacy;
-            return [.. offices.Select(office =>
-            {
-                return new Minister(office, "Independent", "", Score(.7 * Experience(office + " independent") + .3 * capacity),
-                    Score(86 - .45 * power.Patronage + 20 * (Draw(office) - .5)));
-            })];
+            return [.. offices.Select(office => IndependentMinister(office, Experience(office + " independent"),
+                capacity, power.Patronage, Draw(office)))];
         }
         var assigned = new Dictionary<string, int>();
         return [.. offices.Select(office =>

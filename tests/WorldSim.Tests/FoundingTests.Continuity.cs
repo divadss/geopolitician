@@ -55,6 +55,9 @@ public sealed partial class FoundingTests
         var world = Direct(engine, Presidential.Value, new("preset", "weekend"));
         world = Direct(engine, world, new("ministry", Area: "finance", Mode: "ask"));
         world = Direct(engine, world, new("add", "health", Metric: "always", Comparison: "eq", Threshold: 1));
+        // Reaffirming the incumbent healthcare priority must not generate a redundant request.
+        Assert.Null(Office(Calendar(engine, world)).Continuity!.Scheme.Rules.Single(x => x.Key == "health").ReplyBy);
+        world = ChangeOffice(world, Office(world) with { Policy = Office(world).Policy with { Priority = "Education" } });
         var request = Calendar(engine, world);
         var rule = Office(request).Continuity!.Scheme.Rules.Single(x => x.Key == "health");
         Assert.InRange(rule.ReplyBy!.Value.DayNumber - request.Date.DayNumber, 138, 261);

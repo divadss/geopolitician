@@ -98,7 +98,7 @@ function problems(r: typeof rules.value[number]) {
   const a = impossible(r.metric,r.comparison,r.threshold)
   const b = r.condition && impossible(r.condition.metric,r.condition.comparison,r.condition.threshold)
   if (r.condition?.join === 'or' ? a && b : a || b) warnings.push(tx('Threshold cannot be reached', 'Nedosažitelná hranice'))
-  if (r.after && !rules.value.some(x => x.id === r.after)) warnings.push(tx('Previous rule expired','Předchozí pokyn vypršel'))
+  if (r.after && !rules.value.some(x => x.id === r.after) && !plan.value?.executions?.some(x=>x.rule===r.after && x.completed && x.motion!==r.consumed)) warnings.push(tx('Previous rule expired','Předchozí pokyn vypršel'))
   if (currentMode(action.area) === 'manual') warnings.push(label('personal'))
   if (rules.value.some(x => x.id !== r.id && x.priority >= r.priority && !x.after && !r.after &&
     props.cabinet.standingActions.some(s => s.key === x.key && s.action === action.action && (s.action !== 'emergency' || s.key === action.key)) &&

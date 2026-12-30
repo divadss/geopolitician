@@ -141,7 +141,7 @@ export type InstructionEdit = {
   metric?: string; comparison?: string; threshold?: number; priority?: number; partner?: string; item?: string; message?: string
 }
 export type StandingRule = {
-  condition?: Condition; after?: string; group?: string
+  condition?: Condition; after?: string; group?: string; consumed?: string
   id: string; key: string; metric: string; comparison: string; threshold: number; priority: number
   until?: string; amount: number; partner?: string; last?: string; asked?: string; replyBy?: string; declined?: boolean; subject?: string
 }
