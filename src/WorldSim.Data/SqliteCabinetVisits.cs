@@ -3,15 +3,15 @@ using WorldSim.Core;
 
 namespace WorldSim.Data;
 
-public sealed record CabinetVisit(OfficeCheckpoint? Last, int Severity, bool Digest, string[] Handled);
+public sealed record CabinetVisit(OfficeCheckpoint? Last, int Severity, bool Digest, string[] Handled, string? Notice = null, string? Draft = null);
 public sealed partial class SqliteRunStore
 {
     public CabinetVisit CabinetVisits(Guid account, Guid branch, string country, long mandate,
         OfficeCheckpoint? checkpoint = null, long revision = -1, int? severity = null, bool? digest = null,
-        string? toggle = null)
+        string? toggle = null, string? draft = null, string? notice = null, string? status = null)
     {
         using var db = Open(enforceForeignKeys: true);
-        var write = checkpoint != null || severity != null || digest != null || toggle != null;
+        var write = draft != null || notice != null || checkpoint != null || severity != null || digest != null || toggle != null;
         using var tx = write ? db.BeginTransaction() : null;
         void Bind(Microsoft.Data.Sqlite.SqliteCommand c)
         {
@@ -39,12 +39,38 @@ public sealed partial class SqliteRunStore
                 handled = JsonSerializer.Deserialize<List<string>>(row.GetString(4))!;
             }
         }
-        if (toggle != null && !handled.Remove(toggle))
+        if (toggle != null)
         {
-            handled.Add(toggle);
-            if (handled.Count > 120) handled.RemoveAt(0);
+            var wasHandled = handled.Contains(toggle);
+            handled.RemoveAll(key => key == toggle || key == "read/" + toggle || key == "later/" + toggle);
+            if (status is "read" or "later") handled.Add(status + "/" + toggle);
+            else if (status == "done" || !wasHandled && status == null) handled.Add(toggle);
+            if (handled.Count > 240) handled.RemoveAt(0);
         }
-        var result = new CabinetVisit(last, severity ?? 1, digest ?? false, [.. handled]);
+        if (draft != null || notice != null)
+        {
+            using var save = Create(db, """
+                INSERT INTO cabinet_notes(account,branch,polity,mandate,draft,notice)
+                VALUES($account,$branch,$country,$mandate,$draft,$notice)
+                ON CONFLICT(account,branch,polity,mandate) DO UPDATE SET
+                    draft=COALESCE(excluded.draft,cabinet_notes.draft), notice=COALESCE(excluded.notice,cabinet_notes.notice)
+                """, tx);
+            Bind(save);
+            save.Parameters.AddWithValue("$draft", (object?)draft ?? DBNull.Value);
+            save.Parameters.AddWithValue("$notice", (object?)notice ?? DBNull.Value);
+            save.ExecuteNonQuery();
+        }
+        using var notes = Create(db, """
+            SELECT draft,notice FROM cabinet_notes WHERE account=$account AND branch=$branch AND polity=$country AND mandate=$mandate
+            """, tx);
+        Bind(notes);
+        using (var row = notes.ExecuteReader())
+            if (row.Read())
+            {
+                draft = row.IsDBNull(0) ? null : row.GetString(0);
+                notice = row.IsDBNull(1) ? null : row.GetString(1);
+            }
+        var result = new CabinetVisit(last, severity ?? 1, digest ?? false, [.. handled], notice, draft);
         if (write)
         {
             using var upsert = Create(db, """

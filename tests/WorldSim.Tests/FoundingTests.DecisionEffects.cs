@@ -146,9 +146,12 @@ public sealed partial class FoundingTests
         var active = ChangeOffice(world, Office(world) with { Emergency = "food", EmergencyUntil = date, MonthlyEmergency = 1 });
         var player = active.PlayerStates!.States[0];
         var law = PlayerAuthority.Powers(active, player, active.Countries[^1]).Single(p => p.Id == "emergency");
-        Assert.NotNull(law.Obstacle);
-        Assert.Throws<InvalidOperationException>(() => new WorldEngine(Scenario).Govern(active,
-            Submit(active, "emergency", option: "services", value: 3)));
+        Assert.Null(law.Obstacle);
+        var engine = new WorldEngine(Scenario);
+        Assert.Throws<InvalidOperationException>(() => engine.Govern(active,
+            Submit(active, "emergency", option: "food", value: 3)));
+        var submitted = engine.Govern(active, Submit(active, "emergency", option: "power", value: 3)).World;
+        Assert.Contains(Office(submitted).Agenda, m => m.Action == "emergency" && m.Option == "power");
         var expired = PlayerAuthority.Powers(active with { Date = date }, player, active.Countries[^1]);
         Assert.Null(expired.Single(p => p.Id == "emergency").Obstacle);
     }

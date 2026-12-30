@@ -23,8 +23,8 @@ import { groupPowers } from './powers'
 import { officeName } from './offices'
 import { funded, validTransfer } from './transfers'
 
-const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean }>()
-const emit = defineEmits<{ submit: [decision: Decision] }>()
+const props = defineProps<{ cabinet: Cabinet; requested?: string; partner?: string; busy: boolean; draft?:string }>()
+const emit = defineEmits<{ submit: [decision: Decision]; save:[draft:string] }>()
 const choicesPanel = ref<HTMLDivElement>()
 const detail = ref<HTMLFormElement>()
 const action = ref('')
@@ -299,6 +299,26 @@ function changeSubject() {
   if (action.value === 'peace') option.value = peaceChoices.value[0] ?? ''
   if (action.value === 'war') option.value = 'limited'
 }
+const editable = ['budget','tax','prioritize','emergency','levy','intelligence','minister','treaty','delegation','peace','war','pledge']
+function saveDraft() {
+  emit('save',JSON.stringify({ action:action.value, target:target.value, option:option.value,
+    value:value.value, peaceMode:peaceMode.value, policy:policy.value }))
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(props.draft ?? '')
+    if(!d || !editable.includes(d.action) || !props.cabinet.powers.some(p=>p.id===d.action) ||
+      typeof d.target!=='string' || typeof d.option!=='string' || !Number.isFinite(d.value)) return
+    query.value=''; readyOnly.value=false
+    choose(d.action,d.target)
+    option.value=d.option
+    target.value=d.target
+    value.value=d.value
+    if(['automatic','manual','objective','urgent'].includes(d.peaceMode)) peaceMode.value=d.peaceMode
+    if(d.action==='delegation' && d.policy && typeof d.policy==='object') policy.value={...policy.value,...d.policy}
+    confirm.value=false; lobby.value=false
+  } catch { /* An unsupported draft cannot trigger a submission. */ }
+}
 function submit() {
   if (!listed.value || law.value?.choices || disable.value) return
   if (action.value === 'plan' && plan.value) {
@@ -325,6 +345,10 @@ function submit() {
       <div class="office-heading">
         <h3>{{ tx('Decisions', 'Rozhodnutí') }}</h3>
         <small>{{ count }} / {{ cabinet.powers.length }}</small>
+      </div>
+      <div v-if="draft" class="standing-line">
+        <button type="button" class="state-text" @click="loadDraft">{{ tx('Resume draft','Otevřít koncept') }}</button>
+        <button type="button" class="state-text" @click="emit('save','')">{{ tx('Delete','Smazat') }}</button>
       </div>
       <label class="office-search">
         <OfficeIcon name="search" />
@@ -637,6 +661,7 @@ function submit() {
           <template v-else>I confirm this decision and its consequences.</template>
         </label>
         <div class="state-actions decision-send">
+          <button v-if="editable.includes(action)" type="button" class="state-text" @click="saveDraft">{{ tx('Save draft','Uložit koncept') }}</button>
           <button type="submit" class="primary" :disabled="disable">{{ law.power === 'Decide' ? 'Issue instruction' : 'Submit proposal' }}</button>
           <small v-if="unchangedInstructions">{{ tx('These instructions are already in effect.', 'Tyto pokyny už platí.') }}</small>
           <button v-else-if="action === 'delegation'" type="button" class="state-text office-link" @click="policy = { ...cabinet.office.policy }">

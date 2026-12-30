@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RemitPanel from './RemitPanel.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { dated, decimal, place, tx } from './catalog'
 import { term } from './actions'
@@ -26,6 +27,9 @@ const deadlines = computed(() => [
   ...letters.value.map(l => l.expires),
   ...proposals.value.map(a => a.due),
   ...council.value.map(i => i.due),
+  ...(plan.value?.civic?.matters?.filter(x=>x.kind==='demand'&&!x.result).map(x=>x.due)??[]),
+  ...(props.cabinet.meetings?.filter(m=>m.status==='pending'&&!m.votes.includes(props.cabinet.state.id)).map(m=>m.due)??[]),
+  ...(plan.value?.remit ? [plan.value.remit.until] : []),
   ...requests.value.map(r => r.replyBy ?? addDays(r.asked!, scheme.value!.responses)),
   ...(plan.value?.until ? [plan.value.until] : []),
 ].sort())
@@ -97,7 +101,7 @@ function problems(r: typeof rules.value[number]) {
   if (r.after && !rules.value.some(x => x.id === r.after)) warnings.push(tx('Previous rule expired','Předchozí pokyn vypršel'))
   if (currentMode(action.area) === 'manual') warnings.push(label('personal'))
   if (rules.value.some(x => x.id !== r.id && x.priority >= r.priority && !x.after && !r.after &&
-    props.cabinet.standingActions.some(s => s.key === x.key && s.action === action.action) &&
+    props.cabinet.standingActions.some(s => s.key === x.key && s.action === action.action && (s.action !== 'emergency' || s.key === action.key)) &&
     (x.metric === 'always' || trigger(x) === trigger(r)) && (!x.partner || x.partner === r.partner))) warnings.push(label('conflict'))
   if (action.action === 'emergency' && r.amount > Math.min(scheme.value!.budget,
     scheme.value!.ministries.find(m => m.area === action.area)?.ceiling ?? 10)) warnings.push(tx('Over spending limit','Nad výdajovým limitem'))
@@ -137,6 +141,7 @@ function actionLabel(id: string) {
     </div>
     <p v-if="!active" class="state-note">{{ tx('Only a serving executive can issue instructions.', 'Pokyny lze měnit jen ve funkci.') }}</p>
     <fieldset v-else :disabled="busy">
+      <RemitPanel v-if="page==='rules'" :cabinet="cabinet" @edit="send" />
       <div v-if="page === 'rules'" class="standing-columns">
         <section>
           <h4>{{ tx('Before leaving', 'Před odchodem') }}</h4>

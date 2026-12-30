@@ -70,6 +70,23 @@ public sealed partial class WorldEngine
                 new(date, plan.Scheme.Name, "sunset", "expired"));
         if (plan.DeputyUntil <= date || plan.Deputy != null && player.Seats?.Any(s => s.Id == plan.Deputy) != true)
             plan = Logged(plan with { Deputy = null, DeputyUntil = null }, new(date, "deputy", "sunset", "expired"));
+        if (!plan.Executions.IsEmpty)
+        {
+            var updated = plan.Executions;
+            foreach (var item in plan.Executions)
+            {
+                if (item.Completed == null && (office.Minutes.Any(m => m.MotionId == item.Motion &&
+                    m.Result is "implemented" or "approved" or "signed") ||
+                    plan.Log.Any(m => m.Motion == item.Motion && m.Result is "completed" or "implemented")))
+                    updated = updated.Replace(item, item with { Completed = date });
+                else if (item.Completed is { } executed && item.Closing == null && date.DayNumber - executed.DayNumber >= 60)
+                {
+                    var follow = MeasureOffice(world, player.Id);
+                    updated = updated.Replace(item, item with { Closing = OutcomeValue(item.Key, follow) });
+                }
+            }
+            if (updated != plan.Executions) plan = plan with { Executions = updated };
+        }
         if (plan.Scheme.Rules.Any(r => r.Until <= date))
         {
             foreach (var old in plan.Scheme.Rules.Where(r => r.Until <= date))
@@ -98,7 +115,7 @@ public sealed partial class WorldEngine
         if (!plan.Accords.IsEmpty)
             world = ReviewAccords(world, player.Id);
         plan = world.PlayerStates!.Find(player.Id)!.Office!.Continuity!;
-        if (plan.Scheme.Rules.IsEmpty || plan.Reviewed is { } previous && date.DayNumber - previous.DayNumber < 3) return world;
+        if (plan.Scheme.Rules.IsEmpty && plan.Remit == null || plan.Reviewed is { } previous && date.DayNumber - previous.DayNumber < 3) return world;
         var state = world.PlayerStates!.Find(player.Id)!;
         plan = plan with { Reviewed = date };
         world = StorePlan(world, state, plan);
@@ -113,7 +130,7 @@ public sealed partial class WorldEngine
             var next = ApplyInstruction(world, state, current, rule, false, snapshot, reserved);
             if (next != world) world = next;
         }
-        return world;
+        return plan.Remit != null ? ReviewRemit(world, player.Id, snapshot, reserved) : world;
     }
 
     private static bool Meets(StandingRule r, double value) => double.IsFinite(value) && r.Comparison switch
@@ -127,7 +144,7 @@ public sealed partial class WorldEngine
     };
 
     private WorldState ApplyInstruction(WorldState world, PlayerState player, CabinetPlan plan,
-        StandingRule rule, bool authorized, OfficeCheckpoint? today = null, HashSet<string>? reserved = null)
+        StandingRule rule, bool authorized, OfficeCheckpoint? today = null, HashSet<string>? reserved = null, bool initiative = false)
     {
         var scheme = plan.Scheme;
         var action = StandingActions.First(a => a.Key == rule.Key);
@@ -142,12 +159,16 @@ public sealed partial class WorldEngine
             return StorePlan(world, player, plan with { Log = notes.Insert(at, new(on, rule.Key, reason, "skipped", rule.Metric)) });
         }
         if (scheme.Forbidden.Contains(action.Key)) return Skip("forbidden");
+        if (initiative && area.Mode == "ask") return Skip("personal");
         if (area.Mode == "manual") return Skip("personal");
         if (rule.Until <= on || plan.Until <= on) return world;
         var preceding = scheme.Rules.FirstOrDefault(x => x.Id == rule.After);
-        if (rule.After != null && (preceding?.Filed is not { } prior || prior == rule.Consumed ||
-            !player.Office!.Minutes.Any(m => m.MotionId == prior && m.Result is "implemented" or "approved" or "signed") &&
-            !plan.Log.Any(m => m.Motion == prior && m.Result is "completed" or "implemented"))) return Skip("predecessor");
+        var success = rule.After == null ? null :
+            plan.Executions.LastOrDefault(x => x.Rule == rule.After && x.Completed != null)?.Motion;
+        if (success == null && preceding?.Filed is { } previous &&
+            player.Office!.Minutes.Any(m => m.MotionId == previous && m.Result is "implemented" or "approved" or "signed"))
+            success = previous;
+        if (rule.After != null && (success == null || success == rule.Consumed)) return Skip("predecessor");
         var index = _countryIndex[player.Id];
         var country = world.Countries[index];
         var office = player.Office!;
@@ -267,6 +288,8 @@ public sealed partial class WorldEngine
         WorldState Update(StandingRule next, CabinetEntry? entry = null)
         {
             if (authorized) return world;
+            // A cabinet initiative is ephemeral. It was never inserted in the player's rule list.
+            if (initiative) return entry == null ? world : Skip(entry.Reason);
             var changed = plan with { Scheme = scheme with { Rules = scheme.Rules.Replace(rule, next) } };
             return StorePlan(world, player, entry == null ? changed : Logged(changed, entry));
         }
@@ -277,10 +300,19 @@ public sealed partial class WorldEngine
             return Update(rule with { Asked = null, Subject = null, Declined = false });
         if (rule.Declined || authorized && rule.Asked is { } asked && (rule.ReplyBy ?? LimitDate(asked, scheme.Responses)) <= on)
             return world;
-        if (reserved?.Add(action.Action) == false) return Skip("conflict");
-        if (plan.Peace != null && rule == scheme.Rules[0] && country.Directives?.Strategy == "Security") return world;
-        if (!authorized && rule.Last is { } date && on.DayNumber - date.DayNumber < 30 ||
-            office.Agenda.Any(m => m.Action == action.Action && m.Stage != "request")) return world;
+        var slot = action.Action == "emergency" ? action.Key : action.Action;
+        if (reserved?.Contains(slot) == true) return Skip("conflict");
+        if (plan.Peace != null && rule == scheme.Rules[0] && country.Directives?.Strategy == "Security" ||
+            action.Action == "prioritize" && office.Policy.Priority == target ||
+            action.Action == "strategy" && country.Directives?.Strategy == action.Option)
+        {
+            reserved?.Add(slot);
+            return world;
+        }
+        if (rule.Last is { } date && on.DayNumber - date.DayNumber < 30 ||
+            plan.Executions.Any(x => x.Key == rule.Key && x.Subject == subject && on.DayNumber - x.Filed.DayNumber < 30) ||
+            office.Agenda.Any(m => m.Action == action.Action && m.Stage != "request" &&
+                (m.Action != "emergency" || m.Option == action.Option))) return world;
         var spent = plan.SpentOn is { } day && day.Month == on.Month && day.Year == on.Year ? plan.Spent : 0;
         var cost = MotionCost(country, action.Action, rule.Amount);
         var costs = plan.SpentOn is { } billed && billed.Year == on.Year && billed.Month == on.Month ? plan.Costs : [];
@@ -291,6 +323,10 @@ public sealed partial class WorldEngine
         foreach (var limit in new[] { plan.Until, rule.Until, renewal?.Expires, offer?.Expires })
             if (limit is { } sunset && sunset.DayNumber - on.DayNumber >= PersonalReview + 15 &&
                 deadline.DayNumber > sunset.DayNumber - 15) deadline = sunset.AddDays(-15);
+        if (initiative && over) return Skip("limit");
+        if (plan.Remit is { } ceiling && ceiling.Until > on && cost > 0 &&
+            DebtRatio(country) >= ceiling.DebtLimit && action.Key is not ("power" or "food" or "services"))
+            return Skip("debt");
         if (!authorized && (over || area.Mode == "ask"))
         {
             if (rule.Asked == null)
@@ -316,20 +352,23 @@ public sealed partial class WorldEngine
             Target = null,
             Cabinet = new("session", "campaignFocus", Partner: target)
         };
-        var done = rule with { Asked = null, Subject = null, Last = on, ReplyBy = null, Filed = serial, Consumed = preceding?.Filed };
+        var done = rule with { Asked = null, Subject = null, Last = on, ReplyBy = null, Filed = serial, Consumed = success };
         try
         {
             var submitted = Govern(world, order);
+            reserved?.Add(slot);
             var revised = submitted.World with { Revision = world.Revision, Events = world.Events };
             var applied = revised.PlayerStates!.Find(player.Id)!.Office!.Continuity!;
             var updated = applied with
             {
-                Scheme = scheme with { Rules = scheme.Rules.Replace(rule, done) },
+                Scheme = initiative ? scheme : scheme with { Rules = scheme.Rules.Replace(rule, done) },
+                Executions = Remember(applied, new(rule.Id, action.Action == "assent" ? Guid.Parse(target!) : serial,
+                    rule.Key, on, subject, Opening: OutcomeValue(rule.Key, snapshot))),
                 SpentOn = on,
                 Costs = costs.RemoveAll(m => m.Area == area.Area).Add(new(area.Area, used + cost)),
                 Spent = spent + cost
             };
-            var recorded = Logged(updated, new(on, rule.Key, authorized ? "authorized" : rule.Asked != null ? "fallback" : "condition",
+            var recorded = Logged(updated, new(on, rule.Key, initiative ? "initiative" : authorized ? "authorized" : rule.Asked != null ? "fallback" : "condition",
                 submitted.Receipt.Result, rule.Metric, observed, action.Action == "assent" ? Guid.Parse(target!) : serial, subject));
             return StorePlan(revised, revised.PlayerStates!.Find(player.Id)!, recorded);
         }

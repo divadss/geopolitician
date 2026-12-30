@@ -71,6 +71,7 @@ watch(query, () => {
       <template v-if="a.departure"> · {{ term(a.departure) }}</template>
     </small>
     <p>{{ 'Fulfilled' }} {{ a.kept }} · {{ 'Missed' }} {{ a.broken }} · {{ 'Crises' }} {{ a.crises }}</p>
+    <p v-if="a.closing && a.kept+a.broken">{{ 'Fulfilled' }} · <b>{{ Math.round(100*a.kept/(a.kept+a.broken)) }} %</b> <meter min="0" max="1" :value="a.kept/(a.kept+a.broken)" /></p>
     <p v-if="a.closing">{{ 'Approval' }} {{ decimal(a.opening.approval) }} → {{ decimal(a.closing.approval) }} %
       · {{ 'Public debt' }} {{ change(a.closing.debt - a.opening.debt) }} {{ 'million' }} {{ currency }}</p>
   </article>

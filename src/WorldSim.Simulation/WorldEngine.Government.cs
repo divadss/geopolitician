@@ -57,14 +57,16 @@ public sealed partial class WorldEngine
                 reason = "transfer";
                 break;
             case "emergency":
-                if (cabinet.EmergencyUntil > date) return Denied("emergency");
+                var existing = cabinet.ReliefAt(date).ToArray();
+                if (existing.Any(x => x.Kind == choice)) return Denied("emergency");
                 var amount = MotionCost(country, motion.Action, motion.Value);
                 var available = FreeCash(country, cabinet);
                 var headroom = AvailableCredit(country, cabinet);
-                if (amount <= 0 || amount > available + headroom || basis!.Status == "Shutdown")
+                if (amount <= 0 || amount + existing.Sum(x => x.Monthly) > available + headroom || basis!.Status == "Shutdown")
                     return Denied("funds");
                 cabinet = cabinet with
                 {
+                    AdditionalRelief = existing.Length == 0 ? default : [.. existing],
                     Emergency = choice,
                     EmergencyUntil = date.Year == 9999 && date.Month >= 11 ? DateOnly.MaxValue :
                         new DateOnly(date.Year, date.Month, 1).AddMonths(2).AddDays(1),
@@ -213,6 +215,21 @@ public sealed partial class WorldEngine
                         Parties = transition.Parties.Replace(signatory, signatory with { Credibility = Math.Min(100, signatory.Credibility + 2) })
                     };
                     world = world with { Countries = world.Countries.SetItem(index, country with { Politics = transition }) };
+                }
+                if (cabinet.Continuity?.Civic.SafePassage >= date && world.Countries[index].Politics is { } parties)
+                {
+                    var current = world.Countries[index] with
+                    {
+                        Politics = parties with
+                        {
+                            Power = parties.Power with
+                            {
+                                Stability = Math.Min(100, parties.Power.Stability + 5),
+                                ReformPressure = Math.Max(0, parties.Power.ReformPressure - 4)
+                            }
+                        }
+                    };
+                    world = world with { Countries = world.Countries.SetItem(index, current) };
                 }
                 return EndTenure(world, player, "opposition", "resignation", null);
             case "inherit":

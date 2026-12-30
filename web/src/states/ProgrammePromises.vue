@@ -17,6 +17,7 @@ const monthly = props.cabinet.choices?.monthlyOutput ?? today.output
 const targets = ref<Record<string,number>>({approval:Math.min(100,Math.ceil(today.approval+3)),food:100,power:100,
   debt:Math.max(0, Math.floor(100*today.debt/Math.max(.001,12*monthly))),cash:Math.max(5,Math.min(100,Math.ceil(100*today.cash/Math.max(.001,monthly))))})
 const duration = ref(730)
+const main=ref('')
 const bills = computed(() => office.value.agenda.filter(m => m.stage === 'filed' && m.authority === 'chamber' && ['budget','tax','plan','levy'].includes(m.action)))
 const first = ref('')
 const second = ref('')
@@ -24,7 +25,7 @@ const faction = ref('')
 const portfolio = ref('')
 const send = (cabinet:InstructionEdit) => emit('submit',{action:'standing',confirm:true,cabinet})
 function publish() {
-  send({kind:'manifesto',days:duration.value,message:selected.value.map(m => m+'='+targets.value[m]).join(',')})
+  send({kind:'manifesto',key:selected.value.includes(main.value)?main.value:undefined,days:duration.value,message:selected.value.map(m => m+'='+targets.value[m]).join(',')})
 }
 </script>
 <template>
@@ -49,6 +50,9 @@ function publish() {
       <p>{{ tx('Missing a target costs public trust and credibility. Debt is a ceiling. Cash is measured against monthly output.', 'Nesplnění slibu snižuje důvěru obyvatel i investorů. Dluh je horní hranice vůči HDP. Hotovost je podíl na měsíčním produktu.') }}</p>
       <label v-for="k in choices" :key="k"><input v-model="selected" type="checkbox" :value="k">{{ label(k) }}
         <input v-if="selected.includes(k)" v-model.number="targets[k]" type="number" min="0" :max="['cash','debt'].includes(k)?500:100" required> %
+      </label>
+      <label>{{ tx('Key pledge · double political impact','Hlavní slib · dvojnásobný politický dopad') }}
+        <select v-model="main"><option value="">{{ tx('Equal weight','Stejná váha') }}</option><option v-for="k in selected" :key="k" :value="k">{{ label(k) }}</option></select>
       </label>
       <select v-model.number="duration" :aria-label="tx('Deadline','Termín')"><option v-for="y in [1,2,3]" :key="y" :value="365*y">{{ y*365 }} d</option></select>
       <button type="submit" :disabled="selected.length<3 || office.leader.capital<8">{{ tx('Publish','Zveřejnit') }} · 8</button>

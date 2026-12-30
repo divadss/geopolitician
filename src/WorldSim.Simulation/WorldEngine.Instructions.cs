@@ -129,6 +129,28 @@ public sealed partial class WorldEngine
         };
     }
 
+    private static double OutcomeValue(string key, OfficeCheckpoint state) => key switch
+    {
+        "food" => state.Food * 100,
+        "power" => state.Power * 100,
+        "solvency" => state.Debt,
+        "growth" or "recovery" => state.Output,
+        "security" or "mobilize" or "readiness" => state.Personnel,
+        _ => state.Approval
+    };
+
+    private static ImmutableArray<StandingReceipt> Remember(CabinetPlan plan, StandingReceipt item)
+    {
+        var entries = plan.Executions;
+        if (entries.Length >= 160)
+        {
+            var pinned = plan.Scheme.Rules.Where(r => r.After != null).Select(r =>
+                entries.LastOrDefault(e => e.Rule == r.After && e.Completed != null)?.Motion).ToHashSet();
+            entries = entries.Remove(entries.First(e => !pinned.Contains(e.Motion)));
+        }
+        return entries.Add(item);
+    }
+
     private static StandingRule CleanRule(StandingRule r) => r with
     { Asked = null, Declined = false, Subject = null, ReplyBy = null, Last = null, Filed = null, Consumed = null };
 
@@ -278,6 +300,13 @@ public sealed partial class WorldEngine
                 player.Seats?.Any(s => s.Id == command.Item && s.Role != GovernmentMarket.Executive) == true:
                 plan = plan with { Deputy = command.Item, DeputyUntil = command.Item == null ? null : LimitDate(on, command.Days) };
                 break;
+            case "conference" or "ballot":
+                return ConferenceOrder(world, player, order, plan);
+            case "remit":
+                plan = plan with { Remit = ReadRemit(command, on, plan.Remit) };
+                break;
+            case "civic":
+                return CivicOrder(world, player, order, plan, country);
             case "manifesto" or "bargain":
                 return PoliticalOrder(world, player, order, plan);
             case "accord" or "answer" or "reliefPolicy":

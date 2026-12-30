@@ -23,6 +23,16 @@ Podmínky lze spojit pomocí **A zároveň** nebo **Nebo**. Obě podmínky týka
 
 Víkend a dovolená načtené z uložené sady běží od načtení. Pokud by u předem povoleného kroku nezbyl čas na podání, kabinet ponechá na vyjádření alespoň 138 dní a podle možností vyhradí posledních 15 dní na vyřízení. Při blízkém konci oprávnění může pokyn vypršet bez akce. Automatická obnova časově omezených smluv začíná před koncem platnosti. Dohodnuté prodloužení běží od původního konce.
 
+### Strategie vlády
+
+V části **Stálé pokyny → Řízení → Strategie vlády** rozděl 100 bodů mezi ekonomiku, obranu, domácnosti, stabilitu a diplomacii. Nastav dobu platnosti, ochotu riskovat, strop dluhu vůči ročnímu produktu a jednotlivé druhy krizí. Rozdělení bodů mění pořadí posuzovaných kroků. Výdaje dál podléhají schválenému rozpočtu, dostupným penězům i omezením resortu. Před odchodem zkontroluj seznam nepokrytých oblastí. V režimu **Ručně** či **Nejdřív se zeptat** kabinet vlastní iniciativu nepodá.
+
+Kabinet nejprve projde výslovná pravidla. Nepřípustný krok nechá místo dalšímu návrhu. Úspěch již provedeného kroku lze použít i po vypršení původního pravidla. Při načtení sady zůstává v platnosti třicetidenní odstup stejné akce se stejným cílem. Mimořádná pomoc s jídlem, elektřinou a službami může běžet souběžně. Každý program má vlastní vypršení, při nedostatku peněz se pomoc krátí poměrně.
+
+Strategie sleduje měsíční změny, dostupnost potravin a energie, financování, bojové fronty, veřejnou podporu a další podněty. Schopnosti ministrů upravují ochotu riskovat. Po odmítnutí návrhu může vláda zkusit jiný povolený postup. Při zlepšení poměrů se může vrátit k původní strategii nebo zrušit příděly, pokud mezitím nepřišel nový pokyn. Do hlášení se ukládá výsledek provedení a stav ukazatele po 60 dnech. Během tohoto období se mění i další okolnosti.
+
+V pověřených případech smí vláda za politický kapitál reagovat na radu. Nejdříve po sedmi dnech u naléhavé věci, jinak po měsíci. U stávky prověřuje cenu ústupku i rozpočtové limity. U ministra respektuje obsazení funkce hráčem a koaliční smlouvu. Osobní rozhodnutí včetně vyhlášení války, změny ústavy, odstoupení a přijetí mezinárodní dohody zůstávají na hráči.
+
 ### Válka a zahraniční vztahy
 
 Reakce na délku bojů, vojenské ztráty, výdaje nebo vyčerpání se posuzuje zvlášť pro každý konflikt. Automatický postup respektuje ruční ukončení a čekání na splnění cíle. Pokyn k rychlému míru otevírá jednání, souhlas protistrany se nadále vyžaduje. Pro vyjednané dohody lze stanovit strop reparací v procentech výchozího produktu a požádat o pozorovatele. Vojenská porážka a kapitulace jsou možné i během nepřítomnosti.
@@ -39,6 +49,15 @@ V části **Ambasáda** máš vedle dopisů samostatné návrhy dohod. Oslovit l
 - Hospodářský blok může snížit cla nebo doplnit pohyb pracovníků. Obranná koalice má pevné nebo otevřené členství. Třetí účastník je autonomní vláda s vlastním hlasováním. Ochrana za platbu vytváří jednostranný obranný závazek. Sankce lze podmíněně zrušit po míru nebo normalizaci vztahů.
 - Velikost jedné splátky určuje 1 až 10 promile měsíčního produktu menší ekonomiky při podpisu. Přepočet používá aktuální kurzy. Plnění se kontroluje každých 31 herních dní. Třetí selhání stejného účastníka vede k porušení závazku. Smlouva může obsahovat pokutu do čtvrtiny splátky a arbitráž, která zohlední podíl druhé strany na selhání. Úhradu omezuje chráněná rezerva. Historie plnění ovlivňuje důvěru při dalších jednáních. Riziko odhalení utajené dohody závisí na korupci, médiích, únicích a schopnostech zpravodajských služeb.
 - Ministři mohou zprostředkovat mír dvěma válčícím zemím nebo uspořádat třístranný summit s další vládou řízenou simulací. Protest a odmítnuté či prošlé ultimátum ovlivňují vztahy. O válce se rozhoduje samostatně.
+
+### Konference vlád
+
+V **Diplomacii** pozvi další hráčské vlády. Jednání se účastní dvě až dvacet zemí včetně navrhovatele. Účastníci dostávají nejdelší osobní lhůtu ze všech pozvaných vlád. K podpisu je třeba souhlas každého účastníka a po týdnu také schválení příslušnými domácími institucemi. Mlčení vede k vypršení nabídky. Dohoda se zapisuje všem stranám pod společným identifikátorem.
+
+* U společné pomoci a investic urči příjemce, podíl měsíčního produktu každého přispěvatele v promile a počet splátek. Po třech neprovedených splátkách se závazek označí jako porušený. Příspěvky a hlasování v alianci vyžadují účast všech jejích členů.
+* U úvěru vyber jednoho dlužníka, splatnost jednoho až dvanácti měsíců a roční úrok. Jistina je v měně dlužníka. Dodatek dovoluje přesunout splatnost a změnit sazbu bez opakované výplaty jistiny. Změnu musí znovu schválit obě strany.
+* Sankční balík uvalí opatření každého signatáře vůči třetí zemi. Odvolání sankcí může čekat na stažení z okupovaných oblastí signatářů. Poválečnou obnovu lze sjednat během bojů, výplata počká na mír.
+* Společné příměří vyžaduje všechny válčící strany a používá postup pro třicetidenní příměří. Územní změny vyžadují samostatnou dohodu. Plnění a porušení dohod se zaznamenávají do diplomatické historie.
 
 ### Jednání a investice
 
@@ -62,7 +81,17 @@ U staveb a investic lze rozložit základní částku do 4, 8 nebo 12 čtvrtletn
 
 V části **Politika** vyhlašuješ tři až pět měřitelných závazků na jeden až tři roky. Nedodržení, rychlý obrat v programu nebo změna vlastnictví zpět poškozují důvěru obyvatel i investorů. O podpoře dvou otevřených návrhů můžeš jednat společně a nabídnout uvolnění vlastního resortu. Nespokojenost ve straně snižuje hlasovací disciplínu. Parlamentní vláda se slabým vedením může o vedení strany přijít. U jednotlivých resortů sleduj důvěru, související kauzy a úniky. Opozice může organizovat stoupence nebo kontrolovat vládu. Při stávce se posuzuje požadovaná mzda, nabídka zaměstnavatelů a rozpočtové krytí.
 
+### Politická jednání
+
+V **Politice** můžeš spojit podporu při konkrétním hlasování se slibem rozpočtové priority. Po schválení zákona máš na splnění ústupku přibližně půl roku. Zamítnuté přesuny a daně lze s upravenou hodnotou předložit znovu. Platí běžný postup včetně schvalování, ústavního přezkumu a případného veta. U programu můžeš jednomu slibu přidělit dvojnásobnou váhu. Nesplnění zasáhne také důvěru skupiny, které se slib týká.
+
+Referenda o prioritě vyžadují odpovídající ústavní oprávnění. Zohledňují účast a případnou regionální většinu. Předčasné volby z podnětu vlády podléhají pravidlům pro rozpuštění parlamentu. Občanské iniciativy mohou požadovat změnu priority. Ve straně lze obhajovat vedení nebo při splnění podmínek odejít a samostatně založit hnutí. Ztráta vedení v parlamentním systému může ukončit mandát.
+
+V uzavřených režimech sleduj loajalitu mocenských skupin, nástupnické soupeření a kontrolu úřadů. Podpora armády, podnikatelů nebo bezpečnostních složek ovlivní i vztah s dalšími skupinami. Závislost úředníků a cenzura mohou zkreslit jejich zprávy o stabilitě, korupci a loajalitě. Audit toto riziko dočasně snižuje. Přípravu politického otevření lze zahájit na dvanáct měsíců. Následnou ústavní reformu musíš podat zvlášť. Vyjednané záruky odchodu lze využít při vlastní rezignaci.
+
 ### Kontrola výsledků
+
+Úvodní přehled porovnává pět největších změn od poslední návštěvy. Grafy používají uzavřená měsíční data. U srovnání zemí se vybírají čtyři další státy s podobným počtem obyvatel a reálnou produkcí na osobu. Kalendář zahrnuje volby, hlasování, schůze, splátky a konce pověření. U podporovaných rozhodnutí je možné uložit jeden koncept pro daný účet, větev, stát a mandát. Obnovení konceptu vyžaduje nové potvrzení. Označení položky jako přečtené, vyřízené nebo odložené nemění rozhodnutí ve světě ani jeho lhůtu.
 
 Účet uchovává poslední návštěvu zvlášť pro každou větev, zemi a mandát. Časová osa řadí otevřené věci podle naléhavosti. Kliknutím otevřeš příslušné jednání nebo vyhledáš region na mapě. Označení položky jako vyřízené mění jen seznam. V historii lze porovnat skutečné výsledky jednotlivých vlád. Hlášení uchovává posledních 96 záznamů, stav po prvních sto dnech pokynů a poslední výroční stav. Návrh má samostatný výsledek po hlasování a po provedení. U investice se porovnává vývoj vybraného ukazatele. Samotné zlepšení neprokazuje, že jej způsobila investice.
 

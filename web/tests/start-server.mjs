@@ -45,7 +45,7 @@ export default async function startServer(config, prepareDatabase) {
   }
 
   try {
-    const deadline = Date.now() + 60000
+    const deadline = Date.now() + (Number(process.env.WORLDSIM_TEST_STARTUP_MS) || 60_000)
     while (Date.now() < deadline) {
       if (launchError || child.exitCode !== null || child.signalCode !== null) {
         throw new Error('The local test server exited before startup. ' + (launchError ?? output))

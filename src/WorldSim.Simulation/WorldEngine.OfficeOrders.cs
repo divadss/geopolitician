@@ -233,7 +233,9 @@ public sealed partial class WorldEngine
                 target != choice && value is >= 1 and <= 20 && country.PublicAccounts?.Law is { Status: not "Shutdown" } law &&
                 law.Current.Chapters[(int)Enum.Parse<BudgetChapter>(choice!)].Total > 0,
             "prioritize" => choice == null && PlayerAuthority.Chapters.Contains(target),
-            "emergency" => target == null && choice is "power" or "food" or "services" && value is >= 1 and <= 5,
+            "emergency" => target == null && choice is "power" or "food" or "services" && value is >= 1 and <= 5 &&
+                !player.Office!.ReliefAt(world.Date).Any(p => p.Kind == choice) &&
+                !player.Office.Agenda.Any(m => m.Id != motion.Id && m.Stage != "request" && m.Action == "emergency" && m.Option == choice),
             "intelligence" => blank && value is 0 or 10 or 25 or 50,
             "minister" => country.Politics is { } life && life.Ministers.Any(m => m.Office == target) &&
                 life.Parties.Any(p => p.Admitted && p.Id == choice) &&
@@ -336,6 +338,11 @@ public sealed partial class WorldEngine
             var enactmentDays = awaitingSignature ? authority!.EnactmentDays : PlayerAuthority.EnactmentDelay(request.Action);
             if (!enacted && !bypass && enactmentDays > 0)
             {
+                if (ReturnedByCourt(state, country, request, ballot))
+                {
+                    world = Minute(world, state, request, "rejected", "review", ballot);
+                    continue;
+                }
                 if (request.Action == "reform" && !Ratifiable(state, country, request, out var objection))
                 {
                     world = Minute(world, state, request, "rejected", objection, ballot);

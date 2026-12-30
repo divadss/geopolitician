@@ -134,7 +134,7 @@ export type Note = { peaceMode?: PeaceMode; counterparty?: string; motionId?: st
 export type CoalitionSeat = { party: string; outside: boolean; portfolio?: string; pledge?: string }
 export type Condition = { join: string; metric: string; comparison: string; threshold: number }
 export type PactOptions = { member?: string; clause?: string; minimum?: number; penalty?: number; arbitration?: boolean; region?: string; across?: string }
-export type CabinetVisit = { last?: Checkpoint; severity: number; digest: boolean; handled: string[] }
+export type CabinetVisit = { notice?:string; draft?:string; last?: Checkpoint; severity: number; digest: boolean; handled: string[] }
 export type InstructionEdit = {
   condition?: Condition; after?: string; group?: string; terms?: PactOptions
   kind: string; key?: string; area?: string; mode?: string; amount?: number; days?: number
@@ -155,7 +155,13 @@ export type CabinetAccord = {
   id: string; kind: string; from: string; to: string; proposer: string; scale: number; months: number; secret: boolean
   offered: string; due: string; round: number; status: string; delivered: number; paidUsd: number; missed: number; third?: string
 }
+export type Remit = { economy:number; defence:number; households:number; stability:number; diplomacy:number; risk:number; debtLimit:number; delegated:string[]; until:string; crisis?:string; effectiveRisk:number; history:Checkpoint[] }
+export type Meeting = { id:string; kind:string; sponsor:string; members:string[]; votes:string[]; target?:string; amount:number; rate:number; months:number; on:string; due:string; status:string; stage:number; principal:number; paid:number; parent?:string; condition?:string; region?:string; treaty?:string; misses:number }
+export type CivicCase = { id:string; kind:string; target?:string; option?:string; amount:number; on:string; due:string; result?:string; value?:number; party?:string }
 export type Continuity = {
+  civic?: {matters:CivicCase[]; compromises:{bill:string;party:string;chapter:string;until:string}[];weights:{metric:string;importance:number}[]; distortion:number; control:number; rival?:string; successor?:string; safePassage?:string; liberalisation:number}
+  executions?: {rule:string;motion:string;key:string;filed:string;opening:number;closing?:number;completed?:string}[]
+  remit?:Remit
   history?: { on: string; scheme: Scheme; until?: string }[]
   costs?: { area: string; cost: number }[]
   peace?: Scheme
@@ -164,7 +170,7 @@ export type Continuity = {
     trust: { area:string; trust:number }[]; deals: {party:string; area:string; until:string}[]; dissent:number; challenge?:string; cases:number; leak?:string }
   receiveRelief?: boolean
   accords?: CabinetAccord[]
-  dilemmas?: { id: string; issue: string; subject?: string; on: string; due: string; choice?: string; result?: string; opening: number; level?:number; demand?:string; rival?:string; offer?:number }[]
+  dilemmas?: { urgency?:number; current?:number; id: string; issue: string; subject?: string; on: string; due: string; choice?: string; result?: string; opening: number; level?:number; demand?:string; rival?:string; offer?:number }[]
   scheme: Scheme; until?: string; deputy?: string; deputyUntil?: string; templates: Scheme[]
   opening?: Checkpoint; hundred?: Checkpoint; annual?: Checkpoint
   log: { on: string; key: string; reason: string; result: string; metric?: string; observed?: number; motion?: string; subject?: string }[]
@@ -189,7 +195,8 @@ export type Office = {
     deadline: string; status: string; mandate: number; decision: string | null; originalTarget: number | null; decidedOn: string | null
     interruptions: number; delivered: number; paid: number; routes: number }[]
   auditDue: string | null; procurementCases: number; intelligenceDirected?: boolean; intelligenceStaff: number; intelligenceSpending: number
-  appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
+  movement?:string; appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
+  additionalRelief?: {kind:string;until:string;monthly:number}[]
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
 }
 export type Approval = { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null }
@@ -229,6 +236,8 @@ export type BudgetPeriod = {
 export type BudgetSettlement = { current: BudgetPeriod; previous?: BudgetPeriod | null }
 export type PartnerOpinion = { towardPartner: number; fromPartner: number }
 export type Cabinet = {
+  meetings?: Meeting[]
+  briefing?: { drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }
   clock?: { speed: number; paused: boolean; phase: number; branchId: string }
   points?: { id: string; latitude: number; longitude: number }[]
   wings?: { name:string; share:number; loyalty:number }[]

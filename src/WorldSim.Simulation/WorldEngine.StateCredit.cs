@@ -4,19 +4,18 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    internal static CountryState DrawTreatyLoan(CountryState borrower, double amount)
+    internal static CountryState DrawTreatyLoan(CountryState borrower, double amount, int months = 12)
     {
         var report = borrower.EconomyReport!;
         var book = report.Treasury;
         var calendar = BondMaturities.Reconcile(borrower.Maturities, book)!;
-        // A one-year domestic-currency note. It participates in the existing
-        // floating sovereign coupon and matures with the twelfth close.
+        // Short notes use the same local-currency calendar as other public debt.
         return TransferCash(borrower, amount) with
         {
             Debt = borrower.Debt + amount,
             Maturities = calendar with
             {
-                ShortTerm = calendar.ShortTerm.SetItem(11, calendar.ShortTerm[11] + amount)
+                ShortTerm = calendar.ShortTerm.SetItem(months - 1, calendar.ShortTerm[months - 1] + amount)
             },
             EconomyReport = report with
             {
@@ -79,7 +78,27 @@ public sealed partial class WorldEngine
                 var redemption = mature && due > 0 ? loan.Outstanding * (cash / due) : 0;
                 if (additional > 0) redemption += (loan.Outstanding - redemption) * (additional / (claims - cash));
                 var haircut = surviving > 0 ? (loan.Outstanding - redemption) * (loss / surviving) : 0;
-                var updated = ServiceCredit(loan, date, redemption, loan.Outstanding * coupon, haircut, mature);
+                var interest = loan.Outstanding * coupon;
+                if (agreement.CouponBps is { } bps && bill.PaymentArrears <= 0)
+                {
+                    // The general close has already charged the floating rate. Settle only the difference.
+                    var treasury = closed.Countries[index];
+                    var adjustment = Math.Min(loan.Outstanding * bps / 120000d - interest,
+                        Math.Max(0, treasury.Budget!.Cash - treasury.Budget.StabilizationFund));
+                    treasury = TransferCash(treasury, -adjustment);
+                    var adjusted = treasury.Budget! with
+                    {
+                        Interest = treasury.Budget.Interest + adjustment,
+                        InterestPaid = treasury.Budget.InterestPaid + adjustment
+                    };
+                    closed = closed with
+                    {
+                        Countries = closed.Countries.SetItem(index, treasury with
+                        { Budget = adjusted, BudgetBalance = adjusted.Balance })
+                    };
+                    interest += adjustment;
+                }
+                var updated = ServiceCredit(loan, date, redemption, interest, haircut, mature);
                 var amount = updated.LatestInterest + updated.Repaid - loan.Repaid;
                 var lender = _countryIndex[agreement.Partner];
                 if (amount > 0 && closed.Countries[lender] is { Budget: not null } creditor)

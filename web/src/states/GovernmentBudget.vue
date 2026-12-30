@@ -47,6 +47,7 @@ const can = (id: string) => props.cabinet.powers.some(p => p.id === id)
         <div><dt>New borrowing</dt><dd>{{ money(budget.issued) }}</dd></div>
         <div><dt>{{ tx('Available credit', 'Zbývá k čerpání') }}</dt><dd>{{ money(room.credit) }}</dd></div>
         <div><dt>Income tax</dt><dd>{{ ratio(budget.incomeTaxRate) }}</dd></div>
+        <div v-for="item in office.additionalRelief" :key="item.kind"><dt>{{ term(item.kind) }} · {{ dated(item.until) }}</dt><dd>{{ decimal(item.monthly) }}</dd></div>
         <div v-if="office.emergency"><dt>{{ term(office.emergency) }} · {{ dated(office.emergencyUntil) }}</dt><dd>{{ decimal(office.monthlyEmergency) }}</dd></div>
       </dl>
       <div class="office-shortcuts">

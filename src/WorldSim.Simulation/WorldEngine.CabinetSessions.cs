@@ -134,14 +134,13 @@ public sealed partial class WorldEngine
                 price = key == "speech" ? 5 : 3;
                 due = LimitDate(on, key == "speech" ? 1 : 14);
                 break;
-            case "referendum" when politics != null && country.Assembly is { Seats.Count: > 0 } &&
+            case "referendum" when politics != null && PetitionRules(country) is { RepealOnly: false } && country.Assembly is { Seats.Count: > 0 } &&
                 target != null && PlayerAuthority.Chapters.Contains(target):
                 price = 12;
                 due = LimitDate(on, 90);
                 break;
             case "election" when country is { ElectionCycle.EarlyElectionCalledOn: null, Assembly: { Caretaker: false, Seats.Count: > 0 } } &&
-                country.NextElection != DateOnly.MaxValue && country.NextElection > LimitDate(on, 200) &&
-                country.Institutions?.Government?.Charter?.Executive == ExecutiveModel.Parliamentary:
+                country.NextElection != DateOnly.MaxValue && country.NextElection > LimitDate(on, 200) && MayDissolve(country):
                 price = 15;
                 break;
             case "recapitalize" when country.Banking is { CapitalConstrained: true } && on.Year < 9999 &&
@@ -264,6 +263,14 @@ public sealed partial class WorldEngine
                     _ => null
                 };
                 if (observation == null) outcome = "unavailable";
+                else if (plan.Civic.Distortion > 0 && task.Target is "corruption" or "loyalty" or "stability")
+                {
+                    // Reports from dependent officials drift toward favourable readings.
+                    // Measured national statistics and the actual public accounts are unchanged.
+                    var bias = plan.Civic.Distortion / 400d;
+                    var favourable = task.Target == "corruption" ? 0 : 100;
+                    observation += (favourable - observation) * bias;
+                }
             }
             else if (task.Key is "speech" or "hearing" or "campaignFocus" && interest != null)
             {
@@ -287,8 +294,8 @@ public sealed partial class WorldEngine
             {
                 // A consultative vote produces a public commitment. It cannot change
                 // the constitution, appropriate money or replace a legislative vote.
-                var publicVote = Score(.45 * country.GovernmentSupport + .35 * life.Trust + .2 * leader.Popularity);
-                if (publicVote > 50) office = office with { Policy = office.Policy with { Priority = task.Target! } };
+                var publicVote = 0d;
+                if (PetitionRules(country) is { RepealOnly: false } rules && RatifyPriority(country, office, rules, out publicVote)) office = office with { Policy = office.Policy with { Priority = task.Target! } };
                 else outcome = "rejected";
                 observation = publicVote;
             }
@@ -296,7 +303,7 @@ public sealed partial class WorldEngine
             {
                 Assembly: { Caretaker: false } chamber,
                 ElectionCycle: { EarlyElectionCalledOn: null } cycle
-            } && country.NextElection > LimitDate(on, 138))
+            } && country.NextElection > LimitDate(on, 138) && MayDissolve(country))
             {
                 var votes = chamber.Seats.Where(s => s.Key == office.Party || chamber.Cabinet?.Contains(s.Key) == true).Sum(s => s.Value);
                 var total = chamber.Seats.Values.Sum();

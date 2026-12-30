@@ -184,9 +184,9 @@ watch(project, () => { region.value = ''; if (proposal.value.chapter === source.
           <select v-model="chapter"><option v-for="c in ['Healthcare','Education','Benefits','Defence','Economy','Maintenance']" :key="c" :value="c">{{ term(c) }}</option></select>
         </label>
         <div class="standing-line">
-          <button type="button" :disabled="!ready('referendum')" @click="session('referendum', chapter)">{{ label('referendum') }} · 12</button>
+          <button v-if="cabinet.briefing?.referendum" type="button" :disabled="!ready('referendum')" @click="session('referendum', chapter)">{{ label('referendum') }} · 12</button>
           <button type="button" :disabled="!ready('inquiry')" @click="session('inquiry')">{{ label('inquiry') }} · 6</button>
-          <button v-if="cabinet.poll" type="button" :disabled="!ready('election')" @click="session('election')">{{ label('election') }} · 15</button>
+          <button v-if="cabinet.poll && cabinet.briefing?.dissolution" type="button" :disabled="!ready('election')" @click="session('election')">{{ label('election') }} · 15</button>
         </div>
       </template>
     </section>

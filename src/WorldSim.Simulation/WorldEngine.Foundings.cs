@@ -115,7 +115,8 @@ public sealed partial class WorldEngine
                 };
                 world = ReplaceState(world, player with { Office = reviewed });
             }
-            if (monthly || office.AuditDue <= world.Date || office.EmergencyUntil <= world.Date)
+            if (monthly || office.AuditDue <= world.Date || office.EmergencyUntil <= world.Date ||
+                !office.AdditionalRelief.IsDefaultOrEmpty && office.AdditionalRelief.Any(x => x.Until <= world.Date))
                 world = active.CabinetMeeting(world, world.PlayerStates!.States[i], monthly);
             foreach (var motion in world.PlayerStates!.States[i].Office!.Agenda)
             {
@@ -132,9 +133,14 @@ public sealed partial class WorldEngine
                 world = active.ConveneCouncil(world, incumbent);
                 world = active.ReviewProgrammePolitics(world, world.PlayerStates!.States[i]);
             }
+            if (world.PlayerStates!.States[i] is { HasExecutive: true, InOffice: true, Office.Continuity: { } plan } current &&
+                (monthly || plan.Civic.Matters.Any(x => x.Result == null && x.Due <= world.Date)))
+                world = active.ReviewCivic(world, current, monthly);
             if (world.PlayerStates!.States[i].Office?.Continuity != null)
                 world = active.ReviewInstructions(world, world.PlayerStates.States[i]);
         }
+        if (world.PlayerStates!.States.Any(s => !s.Conferences.IsDefaultOrEmpty))
+            world = (active ?? For(world)).ReviewConferences(world);
         if (world.PlayerStates!.States.Any(s => !s.Obligations.IsDefaultOrEmpty))
             world = (active ?? For(world)).ServiceObligations(world);
         // A vote near the end of the loop can start a war with a government

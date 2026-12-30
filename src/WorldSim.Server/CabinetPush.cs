@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
+using WorldSim.Application;
 using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
@@ -42,7 +43,7 @@ internal sealed class CabinetPush(SqliteRunStore store, Worlds worlds, TimeProvi
         }
     }
 
-    private CabinetDevice? Current(string scenario, Guid account, string endpoint)
+    private CabinetDevice? Current(string scenario, Guid account, string endpoint, List<string>? targets = null)
     {
         if (worlds.Find(scenario) is not { } runner) return null;
         var (run, claim, today) = runner.Government(account, out var career);
@@ -51,30 +52,43 @@ internal sealed class CabinetPush(SqliteRunStore store, Worlds worlds, TimeProvi
             { InOffice: true, HasExecutive: true, Office: { } office }) return null;
         var settings = store.CabinetVisits(account, run.BranchId, id, office.Leader.Mandate);
         var items = new List<string>();
+        var rate = run.Speed == SimulationClock.Quarter ? 365d / 5760 : run.Speed;
+        var phase = Math.Min(1d, (double)run.ClockRemainder / SimulationClock.Day);
         void Add(string token, int level, DateOnly? deadline = null)
         {
-            if (deadline is { } due && due.DayNumber - run.World.Date.DayNumber <= 92) level = 3;
-            if (level >= settings.Severity) items.Add(token);
+            if (deadline is { } due && !run.Paused && due.DayNumber - run.World.Date.DayNumber - phase <= rate * 1440)
+                level = 3;
+            var key = token.Split('~')[0];
+            if (settings.Handled.Contains(key) || level < 3 && settings.Handled.Contains("later/" + key)) return;
+            if (level < settings.Severity) return;
+            items.Add(token + "/" + level);
+            targets?.Add(key);
         }
         foreach (var m in office.Agenda)
-            if (m.Stage is "request" or "clearance" or "assent") Add($"{m.Id:N}/{m.Stage}", 2, m.Review);
+            if (m.Stage is "request" or "clearance" or "assent") Add($"motion-{m.Action}-{m.Id:D}~{m.Stage}", 2, m.Review);
         foreach (var p in run.World.PlayerStates.Proposals ?? [])
-            if (p.Recipient.Country == id && !office.Agenda.Any(m => m.Talks?.Offer == p.Id)) Add($"{p.Id:N}/{p.Round}", 2, p.Expires);
-        if (office.Agreement?.ConfidenceOn is { } vote) Add("confidence" + vote.DayNumber, 3);
+            if (p.Recipient.Country == id && !office.Agenda.Any(m => m.Talks?.Offer == p.Id)) Add($"offer-{p.Id:D}~{p.Round}", 2, p.Expires);
+        if (office.Agreement?.ConfidenceOn is { } vote) Add("confidence~" + vote.DayNumber, 3);
         if (office.Continuity is { } plan)
         {
+            foreach (var problem in plan.Civic.Matters)
+                if (problem.Kind == "demand" && problem.Result == null) Add(problem.Id.ToString("D"), 2, problem.Due);
             foreach (var r in plan.Scheme.Rules)
-                if (r.Asked != null) Add($"{r.Id:N}/{r.Asked.Value.DayNumber}", 2, r.ReplyBy);
+                if (r.Asked != null) Add($"{r.Id:D}~{r.Asked.Value.DayNumber}", 2, r.ReplyBy);
             foreach (var d in plan.Dilemmas)
-                if (d.Choice == null && d.Result == null) Add(d.Id.ToString("N"), d.Issue is "coupRisk" or "warCouncil" ? 3 : 2, d.Due);
+                if (d.Choice == null && d.Result == null) Add(d.Id.ToString("D"), d.Urgency >= 75 || d.Issue is "coupRisk" or "warCouncil" ? 3 : 2, d.Due);
             foreach (var a in plan.Accords)
-                if (a.Proposer != id && a.Status == "pending") Add($"{a.Id:N}/{a.Round}", 2, a.Due);
+                if (a.Proposer != id && a.Status == "pending") Add($"{a.Id:D}~{a.Round}", 2, a.Due);
             foreach (var n in plan.Letters)
-                if (n.Recipient == id && n.Reply == null) Add(n.Id.ToString("N"), 1, n.Expires);
+                if (n.Recipient == id && n.Reply == null) Add(n.Id.ToString("D"), 1, n.Expires);
         }
+        var incumbent = run.World.PlayerStates.Find(id)!;
+        if (!incumbent.Conferences.IsDefault)
+            foreach (var item in incumbent.Conferences)
+                if (item.Status == "pending" && !item.Votes.Contains(id)) Add(item.Id.ToString("D"), 2, item.Due);
         foreach (var conflict in run.World.Security?.Disputes ?? [])
             if (conflict.WarSince is { } start && conflict.PeaceOn == null && (conflict.SideA == id || conflict.SideB == id))
-                items.Add($"war/{conflict.Id}/{start.DayNumber}");
+                Add($"war-{conflict.Id}~{start.DayNumber}", 3);
         // One private, aggregated reminder per UTC day while decisions remain.
         var marker = settings.Digest && items.Count > 0 ? $"digest/{clock.GetUtcNow():yyyyMMdd}" : string.Join('|', items);
         return new(endpoint, account, scenario, run.BranchId, id, office.Leader.Mandate, marker);
@@ -142,7 +156,8 @@ internal sealed class CabinetPush(SqliteRunStore store, Worlds worlds, TimeProvi
             {
                 foreach (var saved in store.Devices())
                 {
-                    var current = Current(saved.Scenario, saved.Account, saved.Endpoint);
+                    var targets = new List<string>();
+                    var current = Current(saved.Scenario, saved.Account, saved.Endpoint, targets);
                     if (current == saved) continue;
                     void Save(string? marker) => store.UpdateDevice(saved.Account, saved.Endpoint, marker, saved.Branch, saved.Mandate);
                     if (current == null || saved with { Marker = current.Marker } != current || Endpoint(saved.Endpoint) is not { } uri)
@@ -154,6 +169,10 @@ internal sealed class CabinetPush(SqliteRunStore store, Worlds worlds, TimeProvi
                     {
                         try
                         {
+                            var tokens = current.Marker.Split('|');
+                            var index = Array.FindIndex(tokens, t => !saved.Marker.Split('|').Contains(t));
+                            var target = targets.ElementAtOrDefault(index);
+                            if (target != null) store.CabinetVisits(saved.Account, saved.Branch, saved.Country, saved.Mandate, notice: target);
                             using var request = Notification(uri);
                             using var result = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stoppingToken);
                             if (result.StatusCode is HttpStatusCode.Gone or HttpStatusCode.NotFound) { Save(null); continue; }

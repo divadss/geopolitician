@@ -41,6 +41,15 @@ public sealed partial class WorldEngine
                 promises.Add(new(metric, start, value, LimitDate(on, cmd.Days)));
             }
             if (promises.Count is < 3 or > 5) throw BadInstruction();
+            if (cmd.Key != null && !promises.Any(p => p.Metric == cmd.Key)) throw BadInstruction();
+            plan = plan with
+            {
+                Civic = plan.Civic with
+                {
+                    Weights = [.. promises.Select(p =>
+                new PromiseWeight(p.Metric, p.Metric == cmd.Key ? 2 : 1))]
+                }
+            };
             state = state with { Promises = promises.ToImmutable() };
             world = world with
             {
@@ -100,7 +109,21 @@ public sealed partial class WorldEngine
         {
             var achieved = PledgeValue(MeasureOffice(world, player.Id), country, promise.Metric);
             var met = promise.Metric == "debt" ? achieved <= promise.Target : achieved >= promise.Target;
-            var change = met ? 1 : -2;
+            var importance = plan.Civic.Weights.FirstOrDefault(x => x.Metric == promise.Metric)?.Importance ?? 1;
+            var change = (met ? 1 : -2) * importance;
+            var constituency = promise.Metric switch
+            {
+                "food" => "labour",
+                "power" => "regions",
+                "debt" => "business",
+                "cash" => "chamber",
+                _ => "media"
+            };
+            office = office with
+            {
+                Interests = [.. office.Interests.Select(x => x.Id == constituency
+                ? x with { Trust = Score(x.Trust + 2 * change) } : x)]
+            };
             var leader = office.Leader;
             office = office with { Leader = leader with { Standing = Score(leader.Standing + change), Popularity = Score(leader.Popularity + change) } };
             country = country with

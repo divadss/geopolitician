@@ -7,7 +7,7 @@ import { topic } from './actions'
 import { agenda } from './desk'
 
 const props = defineProps<{ cabinet: Cabinet; since: string; settings: CabinetVisit }>()
-const emit = defineEmits<{ jump: [page: string, id: string]; toggle: [id: string]; locate: [id: string] }>()
+const emit = defineEmits<{ jump: [page: string, id: string]; toggle: [id: string, status:string]; locate: [id: string] }>()
 const show = ref(false)
 const recentOnly = ref(true)
 type Row = { id: string; page: string; on: string; text: string; level: number; due?: string; region?: string }
@@ -21,19 +21,26 @@ const entries = computed(() => {
   }
   for (const item of agenda(c).required) add(item.key,'desk',c.today.on,'motion' in item ? topic(item.motion.action) :
     'offer' in item ? tx('Offer','Nabídka') + ' · ' + place(item.offer.sender.country) : label('confidence'), item.on)
+  for (const w of c.wars) add('war-'+w.id,'war',w.warSince,tx('War','Válka')+' · '+place(w.sideA===c.state.id?w.sideB:w.sideA),undefined,undefined,true)
+  for (const d of p?.civic?.matters ?? []) if (d.kind==='demand'&&!d.result) add(d.id,'petition',d.on,label(d.kind)+' · '+label(d.target),d.due)
+  for (const m of c.meetings ?? []) if (m.status==='pending' && !m.votes.includes(c.state.id)) add(m.id,'meetings',m.on,tx('Conference','Konference')+' · '+place(m.sponsor),m.due)
   for (const r of p?.scheme.rules ?? []) if (r.asked) add(r.id, 'build', r.asked, label(r.key), r.replyBy)
   for (const a of p?.accords ?? []) if (a.status === 'pending' && a.proposer !== c.state.id)
     add(a.id, 'letters', a.offered, label(a.kind) + ' · ' + place(a.proposer), a.due)
   for (const n of p?.letters ?? []) if (n.recipient === c.state.id && !n.reply) add(n.id, 'letters', n.on, place(n.sender), n.expires)
   for (const i of p?.dilemmas ?? []) if (!i.choice && !i.result) add(i.id, 'session', i.on, label(i.issue), i.due,
-    c.points?.some(r => r.id === i.subject) ? i.subject : undefined, ['coupRisk','warCouncil'].includes(i.issue))
+    c.points?.some(r => r.id === i.subject) ? i.subject : undefined, (i.urgency ?? 0)>=75 || ['coupRisk','warCouncil'].includes(i.issue))
   for (const n of c.office.minutes) add([n.on,n.action,n.result,n.region,n.target].join('/').slice(0,120), 'history', n.on, topic(n.action) + ' · ' + label(n.result), undefined,n.region)
   for (const n of p?.log ?? []) add([n.on,n.key,n.reason,n.result,n.subject].join('/').slice(0,120), 'report', n.on,
     label(n.key) + ' · ' + label(n.reason) + ' · ' + label(n.result), undefined, n.reason === 'measure' ? n.subject : undefined)
   return rows.sort((a,b) => b.level - a.level || (a.due && b.due ? a.due.localeCompare(b.due) : b.on.localeCompare(a.on)))
 })
-const groups = computed(() => [3,2,1].map(level => entries.value.filter(x => x.level === level && (show.value || !props.settings.handled.includes(x.id)))))
-defineExpose({ first: () => groups.value.flat().find(r=>r.due) })
+const groups = computed(() => [3,2,1].map(level => entries.value.filter(x => x.level === level && (show.value || !props.settings.handled.includes(x.id) && (level===3 || !props.settings.handled.includes('later/'+x.id))))))
+function status(id:string){
+  const flags=props.settings.handled
+  return flags.includes(id)?'done':flags.includes('later/'+id)?'later':flags.includes('read/'+id)?'read':'open'
+}
+defineExpose({ first: (id?:string) => id ? entries.value.find(r=>r.id===id) : groups.value.flat().find(r=>r.due || r.level===3) })
 const points = computed(() => {
   const places = props.cabinet.points ?? []
   const changed = new Set(entries.value.map(e => e.region))
@@ -60,9 +67,12 @@ const points = computed(() => {
       <h4 v-if="rows.length">{{ [tx('Urgent','Naléhavé'),tx('For decision','K rozhodnutí'),tx('Record','Záznam')][i] }} · {{ rows.length }}</h4>
       <div v-for="(r,j) in rows" :key="r.id+j" class="timeline-row">
         <time>{{ dated(r.on) }}</time>
-        <button type="button" class="state-text" @click="emit('jump',r.page,r.id)">{{ r.text }} <b v-if="r.due">{{ timeLeft(cabinet,r.due) }}</b> →</button>
+        <button type="button" class="state-text" @click="status(r.id)==='open' && emit('toggle',r.id,'read'); emit('jump',r.page,r.id)">{{ r.text }} <b v-if="r.due">{{ timeLeft(cabinet,r.due) }}</b> →</button>
         <button v-if="r.region" type="button" @click="emit('locate',r.region)">{{ place(r.region) }}</button>
-        <button type="button" @click="emit('toggle',r.id)">{{ settings.handled.includes(r.id) ? tx('Reopen','Vrátit') : tx('Handled','Vyřízeno') }}</button>
+        <select :aria-label="tx('Status','Stav')+' · '+r.text" :value="status(r.id)" @change="emit('toggle',r.id,($event.target as HTMLSelectElement).value)">
+          <option value="open">{{ tx('Unread','Nepřečteno') }}</option><option value="read">{{ tx('Read','Přečteno') }}</option>
+          <option value="later">{{ tx('Until urgent','Do naléhavosti') }}</option><option value="done">{{ tx('Handled','Vyřízeno') }}</option>
+        </select>
       </div>
     </template>
     <p v-if="groups.every(g => !g.length)">{{ tx('Nothing outstanding','Žádné nevyřízené položky') }}</p>

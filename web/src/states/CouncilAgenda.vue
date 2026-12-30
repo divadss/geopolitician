@@ -8,7 +8,7 @@ import type { Cabinet, InstructionEdit } from './model'
 const props = defineProps<{ cabinet: Cabinet; politics: boolean }>()
 const emit = defineEmits<{ submit: [value: InstructionEdit]; locate: [id: string] }>()
 const office = computed(() => props.cabinet.office)
-const issues = computed(() => office.value.continuity?.dilemmas?.filter(i => !i.result) ?? [])
+const issues = computed(() => office.value.continuity?.dilemmas?.filter(i => !i.result).sort((a,b)=>(b.urgency??0)-(a.urgency??0)) ?? [])
 const advice = computed<Record<string, string[]>>(() => ({
   warCouncil: [tx('Prioritise civilian relief', 'Upřednostnit civilní pomoc'), tx('Prioritise defence', 'Upřednostnit obranu')],
   shortage: [tx('Fund emergency relief', 'Upřednostnit krizovou pomoc'), tx('Prioritise repairs', 'Upřednostnit opravy')],
@@ -63,6 +63,7 @@ function submit() {
   <section v-if="politics && issues.length" class="council-issues">
     <h4>{{ label('council') }}</h4>
     <article v-for="i in issues" :id="i.id" :key="i.id">
+      <small v-if="i.urgency" :class="{ 'state-negative':i.urgency>=75 }">{{ tx('Urgency','Naléhavost') }} {{ i.urgency }}/100</small>
       <div class="standing-line">
         <b>{{ label(i.issue) }} <span v-if="i.subject">· {{ subject(i.issue, i.subject) }}</span></b>
         <small>{{ dated(i.due) }} · {{ timeLeft(cabinet,i.due) }}</small>

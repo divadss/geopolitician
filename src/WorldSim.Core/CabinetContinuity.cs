@@ -58,7 +58,7 @@ public sealed record CabinetAccord(Guid Id, string Kind, string From, string To,
     DateOnly? SignedOn = null, double Principal = 0, bool Disclosed = false);
 
 public sealed record CabinetDilemma(Guid Id, string Issue, string? Subject, DateOnly On, DateOnly Due,
-    string? Choice = null, string? Result = null, double Opening = 0, string? Demand = null, int Level = 0, string? Rival = null, int? Offer = null);
+    string? Choice = null, string? Result = null, double Opening = 0, string? Demand = null, int Level = 0, string? Rival = null, int? Offer = null, int Urgency = 0, double? Current = null);
 
 public sealed record CabinetPlan(long Mandate, Guid? Seat, int Term, CabinetScheme Scheme,
     ImmutableArray<CabinetEntry> Log, ImmutableArray<CabinetScheme> Templates,
@@ -69,6 +69,9 @@ public sealed record CabinetPlan(long Mandate, Guid? Seat, int Term, CabinetSche
     public ImmutableArray<CabinetVersion> History { get; init; } = [];
     public ImmutableArray<DepartmentCost> Costs { get; init; } = [];
     public ImmutableArray<PolicyReview> Outcomes { get; init; } = [];
+    public ImmutableArray<StandingReceipt> Executions { get; init; } = [];
+    public CabinetRemit? Remit { get; init; }
+    public CivicAgenda Civic { get; init; } = new();
     public CabinetPolitics Politics { get; init; } = new();
     public string? BeforeAttack { get; init; }
     public CabinetScheme? Peace { get; init; }
@@ -97,6 +100,16 @@ public sealed partial record PlayerState
 
 public sealed partial record GovernmentOffice
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<ReliefProgramme> AdditionalRelief { get; init; }
+    public IEnumerable<ReliefProgramme> ReliefAt(DateOnly on)
+    {
+        if (Emergency != null && EmergencyUntil is { } end && end > on)
+            yield return new(Emergency, end, MonthlyEmergency);
+        if (!AdditionalRelief.IsDefaultOrEmpty)
+            foreach (var item in AdditionalRelief)
+                if (item.Until > on) yield return item;
+    }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CabinetPlan? Continuity { get; init; }
 }

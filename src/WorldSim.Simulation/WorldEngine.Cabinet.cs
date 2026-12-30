@@ -71,9 +71,17 @@ public sealed partial class WorldEngine
         var index = _countryIndex[player.Id];
         var country = world.Countries[index];
         var date = world.Date;
-        if (office.EmergencyUntil <= date)
+        if (office.EmergencyUntil <= date || !office.AdditionalRelief.IsDefaultOrEmpty && office.AdditionalRelief.Any(x => x.Until <= date))
         {
-            office = Minuted(office with { Emergency = null, EmergencyUntil = null, MonthlyEmergency = 0 },
+            var active = office.ReliefAt(date).ToArray();
+            var primary = active.FirstOrDefault();
+            office = Minuted(office with
+            {
+                Emergency = primary?.Kind,
+                EmergencyUntil = primary?.Until,
+                MonthlyEmergency = primary?.Monthly ?? 0,
+                AdditionalRelief = active.Length < 2 ? default : [.. active.Skip(1)]
+            },
                 new(date, "emergency", "expired", "sunset", "law", "finance"));
         }
         if (office.AuditDue <= date)
@@ -154,27 +162,34 @@ public sealed partial class WorldEngine
         if (plan.Credit is not { } market) return plan;
         var output = OutputOf(government);
         var limit = executive ? Math.Min(market.Limit, output * office.Policy.Borrowing / 100) : market.Limit;
+        if (executive && office.Continuity?.Remit is { } mandate && mandate.Until > month)
+            limit = Math.Min(limit, Math.Max(0, output * 12 * mandate.DebtLimit / 100 - government.Debt));
         var credit = market with
         {
             Limit = limit,
             FundLimit = Math.Max(0, market.FundLimit - (market.Limit - limit))
         };
         plan = plan with { Credit = credit };
-        if (office.EmergencyUntil is not { } until || until <= month || until.DayNumber - month.DayNumber <= 1 ||
-            office.MonthlyEmergency <= 0 || government.PublicAccounts?.Law.Status == "Shutdown") return plan;
+        if (office.EmergencyUntil == null || government.PublicAccounts?.Law.Status == "Shutdown") return plan;
         var room = Math.Max(0, FreeCash(government, office) + limit - market.OpeningArrears);
-        var amount = Math.Min(room, office.MonthlyEmergency);
-        // Use the same price and currency weights as the receiving districts.
-        // Changes in nominal GDP must not resize a signed instalment.
+        var programmes = office.ReliefAt(month).Where(x => x.Until.DayNumber - month.DayNumber > 1 && x.Monthly > 0).ToArray();
+        var total = programmes.Sum(x => x.Monthly);
+        if (total <= 0) return plan;
+        var scale = Math.Min(1, room / total);
         var resources = transferBase ?? output;
         var indexed = serviceBase ?? resources;
-        return office.Emergency switch
+        foreach (var item in programmes)
         {
-            "food" when resources > 0 => plan with { ExtraTransfers = plan.ExtraTransfers + amount / resources },
-            "power" when resources > 0 => plan with { EnergyEquipmentShare = amount / resources },
-            "services" when indexed > 0 => plan with { CivilFunding = plan.CivilFunding + amount / (.20 * indexed) },
-            _ => plan
-        };
+            var amount = item.Monthly * scale;
+            plan = item.Kind switch
+            {
+                "food" when resources > 0 => plan with { ExtraTransfers = plan.ExtraTransfers + amount / resources },
+                "power" when resources > 0 => plan with { EnergyEquipmentShare = plan.EnergyEquipmentShare + amount / resources },
+                "services" when indexed > 0 => plan with { CivilFunding = plan.CivilFunding + amount / (.20 * indexed) },
+                _ => plan
+            };
+        }
+        return plan;
     }
 
     private GovernmentOffice Petitions(WorldState world, PlayerState player, GovernmentOffice office, CountryState country)

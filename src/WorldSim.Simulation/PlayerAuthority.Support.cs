@@ -184,6 +184,9 @@ public static partial class PlayerAuthority
                         plan.Assignments.Any(x => x.Status == null && x.Key == "negotiate" && x.Target == p.Id &&
                             x.Option == motion.Id.ToString("D")))
                         balance += 3 + .04 * p.Loyalty;
+                    if (office.Continuity is { } cabinetPlan && cabinetPlan.Mandate == motion.Mandate &&
+                        cabinetPlan.Civic.Compromises.Any(x => x.Bill == motion.Id && x.Party == p.Id && x.Until >= motion.Review))
+                        balance += 4 + .05 * p.Credibility;
                     if (office.Continuity is { } cabinet && cabinet.Term == country.GovernmentTerm && cabinet.Mandate == motion.Mandate)
                     {
                         if (aligned) balance -= Math.Max(0, cabinet.Politics.Dissent - 35) * .18;

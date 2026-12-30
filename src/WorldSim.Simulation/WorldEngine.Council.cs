@@ -12,9 +12,8 @@ public sealed partial class WorldEngine
         var office = player.Office!;
         var plan = InstructionsFor(world, player, country);
         var life = country.Politics;
-        if (plan.Dilemmas.Count(x => x.Result == null) < 3 &&
-            (plan.LastCouncil == null || on.DayNumber - plan.LastCouncil.Value.DayNumber >= 60))
         {
+            var candidates = new List<CabinetDilemma>();
             var m = MeasureOffice(world, player.Id);
             var worst = OfficeRegions(world, index).Select(i => world.Regions[i]).MinBy(r => r.Satisfaction);
             var bloc = life?.Power.Blocs.Where(b => b.Influence >= 15).MinBy(b => b.Loyalty);
@@ -24,10 +23,28 @@ public sealed partial class WorldEngine
             var faction = life?.Parties.FirstOrDefault(x => x.Id == office.Party);
             void Propose(string topic, string? who, double observed)
             {
-                if (plan.LastCouncil == on || plan.Dilemmas.Any(x => x.Issue == topic &&
-                    (x.Result == null || on.DayNumber - x.On.DayNumber < 365))) return;
-                plan = AddDilemma(plan, new(CabinetId(on, index, 810), topic, who, on,
-                    LimitDate(on, plan.Scheme.Responses), Opening: observed,
+                var open = plan.Dilemmas.FirstOrDefault(x => x.Issue == topic && x.Result == null);
+                var worsening = open == null ? 0 : (topic == "warCouncil" ? observed - open.Opening : open.Opening - observed);
+                var severity = topic switch
+                {
+                    "warCouncil" => 78 + 3 * observed,
+                    "shortage" => 55 + 1.4 * (85 - observed),
+                    "coupRisk" => 100 - observed / 2,
+                    "recession" => country.Budget?.PaymentArrears > 0 ? 85 : 65,
+                    "disaster" => 100 - observed / 2,
+                    "opposition" => observed,
+                    _ => 75 - observed / 2
+                };
+                var urgency = (int)Math.Clamp(severity + (topic == "recession" ? 0 : Math.Clamp(worsening, -15, 20)), 1, 100);
+                if (open != null)
+                {
+                    plan = plan with { Dilemmas = plan.Dilemmas.Replace(open, open with { Urgency = urgency, Current = observed }) };
+                    return;
+                }
+                if (plan.Dilemmas.Any(x => x.Issue == topic && x.Subject == who &&
+                    on.DayNumber - x.On.DayNumber < (urgency >= 80 ? 90 : 365))) return;
+                candidates.Add(new(CabinetId(on, index, 820 + candidates.Count), topic, who, on,
+                    LimitDate(on, plan.Scheme.Responses), Opening: observed, Urgency: urgency, Current: observed,
                     Demand: topic switch
                     {
                         "strike" => "wages",
@@ -54,6 +71,9 @@ public sealed partial class WorldEngine
                 Propose(worst.Infrastructure?.Services > .1 ? "disaster" : "petition", worst.Id, worst.Satisfaction);
             if (opposition != null && opposition.Poll > 20 && m.Approval < 45)
                 Propose("opposition", opposition.Id, opposition.Poll);
+            foreach (var item in candidates.OrderByDescending(c => c.Urgency))
+                if (item.Urgency >= 75 || plan.Dilemmas.Count(x => x.Result == null) < 3)
+                    plan = AddDilemma(plan, item);
         }
         world = StorePlan(world, player, plan);
         return InvitePartner(world, world.PlayerStates!.Find(player.Id)!);
@@ -62,7 +82,7 @@ public sealed partial class WorldEngine
     private static CabinetPlan AddDilemma(CabinetPlan plan, CabinetDilemma issue)
     {
         var list = plan.Dilemmas;
-        if (list.Length >= 20) list = list.Remove(list.First(x => x.Result != null));
+        if (list.Length >= 20 && list.FirstOrDefault(x => x.Result != null) is { } oldest) list = list.Remove(oldest);
         return Logged(plan with { LastCouncil = issue.On, Dilemmas = list.Add(issue) },
             new(issue.On, issue.Issue, "council", "received", Observed: issue.Opening, Subject: issue.Subject));
     }

@@ -109,6 +109,7 @@ public sealed partial class WorldEngine
                 LastReview = world.Date,
                 AuditDue = office?.AuditDue,
                 LastAudit = office?.LastAudit,
+                AdditionalRelief = office?.AdditionalRelief ?? default,
                 Emergency = office?.Emergency,
                 EmergencyUntil = office?.EmergencyUntil,
                 MonthlyEmergency = office?.MonthlyEmergency ?? 0

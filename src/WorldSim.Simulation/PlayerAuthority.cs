@@ -145,7 +145,7 @@ public static partial class PlayerAuthority
                 approval = new(body, members, Threshold(id, members), senate,
                     senate is { } count ? Threshold(id, count) : null);
             }
-            if (office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
+            if (id != "emergency" && office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
             if (id is "delegation" or "prioritize" && office.Agenda.Any(m =>
                 m.Stage != "request" && m.Action != id && m.Action is "delegation" or "prioritize"))
                 reason ??= "Vyčkejte na vyřízení pokynu k výdajové prioritě.";
@@ -232,7 +232,7 @@ public static partial class PlayerAuthority
         Add("budget", powers.Budget, "finance", closed);
         Add("plan", powers.Budget, "finance", noBudget);
         Add("emergency", powers.Budget, "interior", closed ??
-            (office.EmergencyUntil > world.Date ? "Mimořádná pomoc už probíhá." : null));
+            (office.ReliefAt(world.Date).Count() >= 3 ? "Všechny druhy pomoci už probíhají." : null));
         Add("minister", powers.Cabinet, "cabinet", country.Politics?.Ministers.IsEmpty != false ? "Kabinet se sestavuje." : null);
         Add("audit", Power.Decide, "court", office.AuditDue != null ? "Kontrola už probíhá." : null);
         Add("intelligence", powers.Budget, "interior", noBudget);

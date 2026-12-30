@@ -58,6 +58,12 @@ public sealed partial class SqliteRunStore
                 severity INTEGER NOT NULL DEFAULT 1, digest INTEGER NOT NULL DEFAULT 0, handled TEXT NOT NULL DEFAULT '[]',
                 PRIMARY KEY(account,branch,polity,mandate)
             );
+            CREATE TABLE IF NOT EXISTS cabinet_notes (
+                account TEXT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
+                branch TEXT NOT NULL, polity TEXT NOT NULL, mandate INTEGER NOT NULL,
+                draft TEXT, notice TEXT,
+                PRIMARY KEY(account,branch,polity,mandate)
+            );
             CREATE TABLE IF NOT EXISTS cabinet_devices (
                 endpoint TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
                 scenario TEXT NOT NULL, branch TEXT NOT NULL, polity TEXT NOT NULL, mandate INTEGER NOT NULL,

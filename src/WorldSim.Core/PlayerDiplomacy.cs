@@ -36,6 +36,8 @@ public sealed record ForeignAgreement(string Kind, string Partner, DateOnly On, 
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StateCredit? Credit { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? CouponBps { get; init; }
 
     public bool InForce(DateOnly at) => !Suspended && On <= at && (Ended == null || Ended > at) &&
         (Expires == null || Expires > at || Credit is { Outstanding: > 0 });

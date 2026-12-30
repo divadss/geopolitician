@@ -52,10 +52,11 @@ public sealed partial class WorldEngine
             _ => ""
         };
         var reversal = plan.Outcomes.Any(x => x.Key == opposite && on.DayNumber - x.On.DayNumber < 365);
-        var resistance = (1 - Delivery(country)) * .45 + (reversal ? .2 : 0);
+        var resistance = (100 - plan.Civic.Control) * .004 + (1 - Delivery(country)) * .45 + (reversal ? .2 : 0);
         var delay = task.Stages > 1 && task.Delays < 3 &&
             RandomEventCalendar.Sample(_scenario.EventSeed, on, "project/delay", task.Id.ToString("N")) < resistance;
         var freeze = works && plan.Scheme.PauseWorks && (country.Budget?.PaymentArrears > 0 ||
+            plan.Remit is { } mandate && mandate.Until > on && DebtRatio(country) >= mandate.DebtLimit ||
             country.PublicAccounts?.Law.Status == "Shutdown" || country.Banking?.CapitalConstrained == true && FreeCash(country, office) <= 0);
         var (changed, status, paid) = freeze || delay ? (world, freeze ? "fiscalHold" : "resistance", 0d) :
             SettleMeasure(world, player with { Office = office }, task);

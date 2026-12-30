@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { request } from '../api'
 import type { CabinetVisit } from './model'
+import ReturnBrief from './ReturnBrief.vue'
 import CabinetTimeline from './CabinetTimeline.vue'
 import { registerCabinet } from './cabinetPush'
 import { durationLabel } from '../format'
@@ -21,6 +22,8 @@ import GovernmentActions from './GovernmentActions.vue'
 import GovernmentProgramme from './GovernmentProgramme.vue'
 import GovernmentBudget from './GovernmentBudget.vue'
 import GovernmentPolitics from './GovernmentPolitics.vue'
+import CivicPanel from './CivicPanel.vue'
+import ConferencePanel from './ConferencePanel.vue'
 import GovernmentSecurity from './GovernmentSecurity.vue'
 import GovernmentRecord from './GovernmentRecord.vue'
 
@@ -53,7 +56,7 @@ const last = shallowRef<Checkpoint>()
 const preferences = ref<CabinetVisit>({severity:1,digest:false,handled:[]})
 const timeline = ref<InstanceType<typeof CabinetTimeline>>()
 const focus = ref<{ page: string; id: string }>()
-async function briefing(fields: { visit?: boolean; severity?: number; digest?: boolean; toggle?: string }) {
+async function briefing(fields: { visit?: boolean; severity?: number; digest?: boolean; toggle?: string; status?:string; draft?:string }) {
   if (!props.cabinet.clock) return
   const key = visitKey.value
   try {
@@ -63,11 +66,15 @@ async function briefing(fields: { visit?: boolean; severity?: number; digest?: b
     })
     if (visitKey.value !== key) return
     preferences.value = data
+
     if (fields.visit && data.last && data.last.on <= props.cabinet.today.on && (!last.value || last.value.on < data.last.on)) last.value = data.last
+    return data
   } catch { if (!fields.visit) alertError.value = tx('Could not save your settings','Nastavení se nepodařilo uložit') }
 }
 function jump(page: string,id: string) {
   focus.value = { page,id }
+  if (page === 'war') { decide('peace',id.slice(4)); return }
+  if (page === 'meetings'||page==='petition') { navigate(page==='petition'?'politics':'diplomacy'); void nextTick(()=>document.getElementById(id)?.scrollIntoView({block:'center'})); return }
   if (page === 'desk') {
     document.getElementById(id)?.scrollIntoView({block:'center'})
     return
@@ -121,12 +128,13 @@ async function alerts() {
     localStorage.setItem(key + '.alerts', push ? 'push' : enable ? 'yes' : 'no')
   } finally { registering.value = false }
 }
-function openNotice() {
+async function openNotice(id?:string) {
   navigate('desk')
-  void nextTick(() => {
-    const row = timeline.value?.first()
-    if (row) jump(row.page,row.id)
-  })
+  const target = id ?? (await briefing({}))?.notice
+  await nextTick()
+  const row = timeline.value?.first(target)
+  if (row) jump(row.page,row.id)
+  else if (target) alertError.value = tx('The original item is no longer open.', 'Původní záležitost už není otevřená.')
 }
 function handleNotice(e:MessageEvent) {
   if (e.data?.type==='cabinet-open') openNotice()
@@ -150,7 +158,7 @@ watch(() => inbox.value.count, (count, before) => {
     try {
       const note = new Notification(countryName.value, { body: tx('Decisions awaiting you', 'Čeká na vaše rozhodnutí') + ' · ' + count, tag: visitKey.value })
       lastDigest = date
-      note.onclick = () => { window.focus();openNotice() }
+      note.onclick = () => { window.focus();void openNotice(issue?.id) }
     }
     catch { /* Notification delivery is optional. */ }
   }
@@ -243,7 +251,8 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         </button>
       </nav>
       <div ref="page" class="state-scroll office-page" role="region" :aria-label="tabs.find(t => t.id === tab)?.title">
-        <CabinetTimeline v-if="tab === 'desk' && active" ref="timeline" :cabinet="cabinet" :since="last?.on ?? cabinet.office.checkpoint.on" :settings="preferences" @toggle="briefing({toggle:$event})" @jump="jump" @locate="emit('locate',$event)" />
+        <ReturnBrief v-if="tab==='desk' && active" :cabinet="cabinet" :last="last" @decide="decide" @jump="jump" />
+        <CabinetTimeline v-if="tab === 'desk' && active" ref="timeline" :cabinet="cabinet" :since="last?.on ?? cabinet.office.checkpoint.on" :settings="preferences" @toggle="(toggle,status)=>briefing({toggle,status})" @jump="jump" @locate="emit('locate',$event)" />
         <GovernmentOverview
           v-if="tab === 'desk'" :last="last" :cabinet="cabinet" :inbox="inbox" :commitments="commitments" :active="active"
           :dissolved="dissolved" :busy="busy" :currency="currency" @submit="emit('submit', $event)"
@@ -266,6 +275,8 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         </button>
         <small v-if="tab === 'standing' && (notifications || alertError)" role="status">{{ alertError ||
           (background ? tx('Also when the game is closed', 'I při zavřené hře') : tx('Only while this office is open', 'Pouze při otevřené kanceláři')) }}</small>
+        <CivicPanel v-if="tab==='politics' && active && cabinet.briefing" :cabinet="cabinet" :busy="busy" @decide="decide" @submit="emit('submit',$event)" />
+        <ConferencePanel v-if="tab==='diplomacy' && active && cabinet.briefing" :cabinet="cabinet" :busy="busy" @submit="emit('submit',$event)" />
         <GovernmentPolitics v-if="tab === 'politics'" :cabinet="cabinet" :active="active" :died="died" @decide="decide" @submit="emit('submit',$event)" />
         <GovernmentProgramme
           v-else-if="tab === 'programme'" :cabinet="cabinet" :commitments="commitments" :currency="currency"
@@ -301,8 +312,8 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         <GovernmentRecord v-else-if="tab === 'history'" :cabinet="cabinet" :currency="currency" @review="review" />
         <KeepAlive :key="editorVersion">
           <GovernmentActions
-            v-if="tab === 'actions'" :cabinet="cabinet" :requested="requested || undefined" :partner="subject || undefined"
-            :busy="busy" @submit="emit('submit', $event)"
+            v-if="tab === 'actions'" :draft="preferences.draft" :cabinet="cabinet" :requested="requested || undefined" :partner="subject || undefined" :busy="busy"
+            @save="draft=>briefing({draft})" @submit="emit('submit', $event)"
           />
         </KeepAlive>
       </div>

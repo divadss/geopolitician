@@ -11,7 +11,7 @@ const use = { baseURL: 'http://127.0.0.1:5191', storageState: join(tmpdir(), 'na
 let stop, database
 test.use({ ...use, hasTouch: true })
 test.beforeAll(async () => {
-  test.setTimeout(120_000)
+  test.setTimeout(2 * (Number(process.env.WORLDSIM_TEST_STARTUP_MS) || 60_000))
   stop = await startServer({ projects: [{ use }] }, (_, file) => { database = file })
 })
 test.afterAll(async () => { await stop?.() })
@@ -124,6 +124,15 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
     last: { on: now.cabinet.today.on }, severity: 3, digest: true, handled: ['meeting'],
   })
   expect(await (await visit({ toggle: 'meeting', severity: 1, digest: false })).json()).toMatchObject({ handled: [] })
+  const draft = JSON.stringify({ action: 'tax', value: 27 })
+  for (const [status, key] of [['read', 'read/meeting'], ['later', 'later/meeting'], ['done', 'meeting']]) {
+    expect(await (await visit({ toggle: 'meeting', status, draft })).json()).toMatchObject({ handled: [key], draft })
+  }
+  expect(await (await visit({})).json()).toMatchObject({ draft })
+  expect((await visit({ draft: 'x'.repeat(4097) })).status()).toBe(400)
+  expect((await visit({ status: 'invalid' })).status()).toBe(400)
+  expect(await (await visit({ toggle: 'meeting', status: 'open', draft: '' })).json()).toMatchObject({ handled: [], draft: '' })
+  expect(now.cabinet.briefing.peers).toHaveLength(4)
   expect(now.appointment.form).toBe('personal')
   expect(now.cabinet.transition.route).toBe('coup')
   expect(now.cabinet.state.member).toBe(true)
@@ -345,6 +354,15 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
       await section.click()
       await expect(section).toHaveAttribute('aria-pressed', 'true')
       await expect(panel.locator('.standing fieldset')).toBeVisible()
+      if (name === 'Řízení') {
+        const strategy = panel.locator('.remit')
+        if (!(await strategy.evaluate(el => el.open))) await strategy.locator('summary').click()
+        await expect(strategy).toContainText('100 / 100')
+        const weight = strategy.locator('input[type="number"]').first()
+        await weight.fill('50')
+        await expect(strategy.locator('form button[type="submit"]')).toBeDisabled()
+        await weight.fill('25')
+      }
       if (name === 'Investice') {
         const measures = panel.locator('.council-order')
         await expect(measures).toBeVisible()

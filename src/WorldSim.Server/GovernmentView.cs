@@ -161,6 +161,67 @@ internal static class GovernmentView
         }, StringComparer.Ordinal);
     }
 
+    private static object Briefing(WorldState world, PlayerState player, CountryState c, IEnumerable<string> districts)
+    {
+        static double Rate(EconomicReport? report) => report?.Labour is { Workforce: > 0 } labour ?
+            100 * labour.Unemployed / labour.Workforce : 0;
+        var report = c.EconomyReport;
+        var population = Math.Max(1, c.Development?.Observation.Population ?? 0);
+        var income = Math.Max(.01, report?.RealPerCapita ?? 0);
+        double Distance(CountryState other) =>
+            Math.Abs(Math.Log(Math.Max(1, other.Development?.Observation.Population ?? 0) / (double)population)) +
+            Math.Abs(Math.Log(Math.Max(.01, other.EconomyReport!.RealPerCapita) / income));
+        var regionIds = districts.ToHashSet(StringComparer.Ordinal);
+        var series = report?.History.TakeLast(12).ToArray() ?? [];
+        static double? Change(double current, double previous) => previous > 0 ? current / previous - 1 : null;
+        var government = c.Institutions?.Government;
+        return new
+        {
+            Peers = world.Countries.Where(t => t.Id != c.Id && t.EconomyReport != null && t.Institutions?.HasState == true)
+                .OrderBy(Distance).Take(4).Select(t => new
+                {
+                    t.Id,
+                    Growth = t.EconomyReport!.AnnualGrowth,
+                    Unemployment = Rate(t.EconomyReport),
+                    t.EconomyReport.Inflation,
+                    Support = t.GovernmentSupport
+                }),
+            Growth = report?.AnnualGrowth,
+            Inflation = report?.Inflation,
+            Unemployment = Rate(report),
+            Vacancies = report?.Labour.Vacancies ?? 0,
+            Workers = report?.Labour.Workforce ?? 0,
+            Drivers = series.Length < 2 || report == null ? null : new
+            {
+                Energy = Change(series[^1].Energy, series[^2].Energy),
+                Harvest = Change(series[^1].Harvest, series[^2].Harvest),
+                Inputs = Change(series[^1].ImportedInputs, series[^2].ImportedInputs),
+                Employment = series[^1].EmployedPeople - series[^2].EmployedPeople,
+                report.Labour.Retrained,
+                report.Labour.Automated
+            },
+            Physical = series.Select(t => t.Real),
+            Prices = series.Select(t => t.Prices),
+            Jobs = series.Select(t => t.EmployedPeople),
+            Factors = report?.Contributions.OrderByDescending(g => Math.Abs(g.Points)).Take(3) ?? Enumerable.Empty<GrowthContribution>(),
+            Dates = (player.Diplomacy?.Treaties ?? []).Where(t => t.Expires > world.Date && t.Ended == null)
+                .Select(t => new { t.Kind, On = t.Expires, Peer = t.Partner }),
+            Pacts = (world.Security?.DefensePacts ?? []).Where(t => t.Members.Contains(c.Id) && t.DissolvedOn == null)
+                .Select(t => new { t.Id, t.Members }),
+            Districts = world.Regions.Where(r => regionIds.Contains(r.Id)).Select(r => new { r.Id, Support = r.Satisfaction }),
+            Electoral = government?.PermitsElections(c) == true,
+            Assembly = c.Assembly is { Seats.Count: > 0, Caretaker: false },
+            Independent = c.Institutions?.Practice.Axes.ExecutiveChecks >= 40,
+            Guarded = c.Institutions?.Practice.Axes.Competition < 55 || government?.Suspended == true,
+            Referendum = government?.Charter?.Civic is { RepealOnly: false } ||
+                government?.Charter?.Civic == null && c.Institutions?.Statutes?.Referenda == true,
+            Dissolution = government?.Charter is { } rules && ConstitutionalProcedure.For(rules).Dissolution is
+                DissolutionRule.CabinetAdvice or DissolutionRule.Discretionary,
+            Transition = c.Institutions?.Transition != null,
+            Groups = (c.Politics?.Power.Blocs ?? []).Select(g => new { Id = g.Name, g.Loyalty, g.Influence })
+        };
+    }
+
     internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today, Scenario map, CabinetOptions? choices = null)
     {
         var c = world.Countries.First(x => x.Id == player.Id);
@@ -189,6 +250,8 @@ internal static class GovernmentView
             State = Public(world, player, map),
             Opinions = Opinions(world, player, map.At(world)),
             Points = map.At(world).Countries.First(x => x.Id == player.Id).Regions.Select(r => new { r.Id, r.Latitude, r.Longitude }),
+            Meetings = player.Conferences.IsDefault || !player.InOffice ? [] : player.Conferences,
+            Briefing = player.InOffice && player.HasExecutive ? Briefing(world, player, c, frontier.Districts.Select(d => d.Region)) : null,
             Reliability = player.Reliability.IsDefault ? [] : player.Reliability,
             Wings = c.Politics?.Parties.FirstOrDefault(p => p.Id == office.Party)?.Organization?.Wings
                 .Select(w => new { w.Name, w.Share, w.Loyalty }),
@@ -213,7 +276,7 @@ internal static class GovernmentView
                 leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
             Choices = choices,
             Safeguards = c.Directives?.Term == c.GovernmentTerm ? c.Directives.Safeguards : null,
-            Counterparts = world.PlayerStates?.States.Where(p => p.HasExecutive && p.Id != c.Id).Select(p => p.Id),
+            Counterparts = world.PlayerStates?.States.Where(p => p.InOffice && p.HasExecutive && p.Id != c.Id).Select(p => p.Id),
             BankShortfall = c.Banking?.CapitalConstrained == true,
             PeaceLimits = player.InOffice && c.Directives?.Term == c.GovernmentTerm ? c.Directives.Settlement : null,
             StandingActions = WorldEngine.StandingActions,

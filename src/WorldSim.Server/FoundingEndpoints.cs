@@ -8,7 +8,7 @@ using WorldSim.Simulation;
 namespace WorldSim.Server;
 
 internal sealed record ReadCabinet(Guid Branch, string Country, long Mandate, bool Visit = false,
-    int? Severity = null, bool? Digest = null, string? Toggle = null);
+    int? Severity = null, bool? Digest = null, string? Toggle = null, string? Status = null, string? Draft = null);
 
 internal static class FoundingEndpoints
 {
@@ -37,9 +37,10 @@ internal static class FoundingEndpoints
             var country = career?.Role == GovernmentMarket.Executive ? career.Country : claim?.StateId;
             if (today == null || country == null || input.Branch != run.BranchId || country != input.Country ||
                 run.World.PlayerStates?.Find(country)?.Office?.Leader.Mandate != input.Mandate ||
-                input.Severity is < 1 or > 3 || input.Toggle?.Length > 120) return Results.BadRequest();
+                input.Severity is < 1 or > 3 || input.Toggle?.Length > 120 || input.Draft?.Length > 4096 ||
+                input.Status is not (null or "read" or "later" or "done" or "open")) return Results.BadRequest();
             return Results.Ok(db.CabinetVisits(account, run.BranchId, country, input.Mandate, input.Visit ? today : null,
-                run.World.Revision, input.Severity, input.Digest, input.Toggle));
+                run.World.Revision, input.Severity, input.Digest, input.Toggle, input.Draft, status: input.Status));
         }).AddEndpointFilter(Accounts.ValidateCsrf);
         authenticated.MapGet("/push-key", (string id, Worlds worlds, CabinetPush push) =>
             worlds.Find(id) == null ? Results.NotFound() : Results.Ok(new { push.PublicKey }));

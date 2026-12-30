@@ -4,6 +4,35 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    // A chamber majority does not override a separate constitutional reviewer.
+    private bool ReturnedByCourt(PlayerState state, CountryState country, OfficialMotion bill, Division vote)
+    {
+        if (bill.Authority != "chamber" || bill.Action is not ("tax" or "budget" or "plan" or "levy" or "reform") ||
+            country.Politics is not { } politics || country.Institutions?.Government?.Charter is not { } rules ||
+            country.Assembly is not { } assembly) return false;
+        var members = assembly.Seats.Values.Sum();
+        if (members == 0) return false;
+        var yes = vote.Votes ?? 0;
+        var topic = bill.Action == "reform" ? "Electoral safeguards" : bill.Action;
+        if (rules.Procedure.GuardianReview)
+        {
+            double Draw(string phase) => RandomEventCalendar.Sample(_scenario.EventSeed, bill.Filed,
+                "cabinet/court/" + phase + "/" + bill.Action, state.Id);
+            var proposed = new Bill(topic, bill.Filed, null, yes, members, "Passed", 0);
+            if (PoliticalMonth.ConstitutionalReview(proposed, politics.Power, yes, members, Draw("review"), Draw("mediation")) == "Returned")
+                return true;
+        }
+        if (rules.Procedure.Assent != AssentRule.Judicial && state.Charter.Assent != "court") return false;
+        var checks = country.Institutions.Practice.Axes;
+        if (checks.ExecutiveChecks < 40) return false;
+        if (bill.Action == "reform" && FoundingCatalog.Forms.FirstOrDefault(f => f.Id == bill.Target) is { } model &&
+            model.Id != state.Office!.Leader.Form && (model.Checks < checks.ExecutiveChecks - 20 ||
+            model.Liberties < checks.CivilLiberties - 20)) return true;
+        // A contested levy or cut cannot evade an entrenched minority veto or double majority.
+        return vote.Chambers is { } result && (result.LowerVotes < result.LowerRequired ||
+            result.UpperVotes < result.UpperRequired);
+    }
+
     private static bool Ratifiable(PlayerState state, CountryState country, OfficialMotion reform, out string objection)
     {
         var life = country.Politics;
