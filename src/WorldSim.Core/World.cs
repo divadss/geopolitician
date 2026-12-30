@@ -38,10 +38,19 @@ public sealed record OpeningStatistics(double Employment, double LaborForceShare
     public static OpeningStatistics Default { get; } = new(0.94, 0.50, 100, 65, 0.90, 0.93, 58);
 }
 
-public sealed record CurrencyDefinition(string Id, string Name, double ReferenceRate, double UnitsPerDollar, CurrencyPeg? Peg = null);
+public sealed record CurrencyDefinition(string Id, string Name, double ReferenceRate, double UnitsPerDollar, CurrencyPeg? Peg = null)
+{
+    // Foreign notes circulate at par. A legacy unit can instead be an
+    // irrevocable denomination of the issuer's money at a different ratio.
+    [JsonIgnore] public string? PolicyRateIssuer => Peg is { SharesPolicyRate: true } ? Peg.Anchor : IslandEconomy.Issuer(Id);
+}
 public sealed record MonetaryMandate(double? EuroParity = null, double Width = .0225, double? ManagedShare = null,
     double? Official = null, double? Commercial = null, int ConvergenceMonths = 0);
-public sealed record CurrencyPeg(string Anchor, double Ratio);
+public sealed record CurrencyPeg(string Anchor, double Ratio)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SharesPolicyRate { get; init; }
+}
 public sealed record EnergyLink(string FromRegionId, string ToRegionId, double MonthlyUnits);
 public sealed record EnergyShock(string SourceCountryId, DateOnly Start, DateOnly End, double LostShare);
 public sealed record EnergyExportCut(string Exporter, string Importer, double UnitsRetained, double Pressure, DateOnly Month);
@@ -175,6 +184,18 @@ public sealed record CountryState(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DomesticOrders? Directives { get; init; }
+
+    // Limited domestic restrictions in economies without a full access
+    // profile do not confer exchange controls, patronage or state ownership.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AccessState? DomesticAccess { get; init; }
+
+    [JsonIgnore]
+    public AccessState? CivicAccess => Access ?? DomesticAccess;
+
+    [JsonIgnore]
+    public AccessState? TravelAccess => Access ?? (DomesticAccess is { Entry: > 0 } or { Exit: > 0 } or { Residence: > 0 }
+        ? DomesticAccess : null);
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BudgetChapter? CabinetPriority { get; init; }

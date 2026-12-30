@@ -5,12 +5,15 @@ namespace WorldSim.Simulation;
 
 internal static class EquipmentPurchasing
 {
+    internal static double Cost(EquipmentOffer offer, int quality, int quantity, double unitsPerDollar) =>
+        offer.UnitPrice(quality) * quantity * unitsPerDollar;
+
     public static WorldState Order(Scenario scenario, WorldState world, WorldCommand command)
     {
         var order = command.Equipment!;
         if (world.Revision != order.ExpectedRevision)
             throw new InvalidOperationException("The world advanced. Review the current budget and crew before ordering.");
-        var country = scenario.Countries.FirstOrDefault(item => item.Id == order.CountryId);
+        var country = scenario.At(world).Countries.FirstOrDefault(item => item.Id == order.CountryId);
         var government = world.Countries.FirstOrDefault(item => item.Id == order.CountryId);
         var offer = EquipmentMarket.Offers.FirstOrDefault(item => item.Type == order.Type);
         if (world.Date is { Year: 9999, Month: 12 } || world.Security is not { } security || country is null || government is null || offer is null ||
@@ -20,14 +23,16 @@ internal static class EquipmentPurchasing
         if (force?.Composition is not { } composition || force.Governance?.CanAuthorize == false ||
             government.Institutions is { HasState: false } or { UsesMoney: false })
             throw new InvalidOperationException("The government cannot authorize equipment orders.");
+        if (order.TechPower > EquipmentMarket.QualityLimit(scenario, world, force, offer))
+            throw new InvalidOperationException("The selected technology is unavailable from domestic industry and current suppliers.");
         var controller = ArmyFormations.Controllers(security).GetValueOrDefault(order.RegionId);
         var ownsRegion = country.Regions.Any(region => region.Id == order.RegionId);
         if ((controller is null ? !ownsRegion : controller != country.Id) ||
             !EquipmentMarket.CanStation(composition, offer.Branch, order.RegionId))
             throw new InvalidOperationException("Choose a region under this government's control with facilities for this service.");
         var currency = world.Currencies.Single(item => item.Id == country.CurrencyId);
-        var cost = offer.UnitPrice(order.TechPower) * order.Quantity * currency.UnitsPerDollar;
-        if (cost > EquipmentMarket.AvailableBudget(force) + 1e-9)
+        var cost = Cost(offer, order.TechPower, order.Quantity, currency.UnitsPerDollar);
+        if (cost / offer.Instalments > EquipmentMarket.AvailableBudget(force, government.PublicAccounts?.Law) + 1e-9)
             throw new InvalidOperationException("The order exceeds the available defense investment budget.");
         if (order.Quantity * offer.CrewPerUnit > EquipmentMarket.AvailableCrew(force, order.CrewSource, order.RegionId))
             throw new InvalidOperationException("The selected personnel pool cannot staff this order.");
@@ -38,7 +43,8 @@ internal static class EquipmentPurchasing
             throw new InvalidOperationException("The order exceeds the inventory capacity.");
 
         var purchase = new EquipmentPurchase(command.Id, order.Type, order.Quantity, order.TechPower, order.RegionId,
-            order.CrewSource, offer.CrewPerUnit, cost, world.Date);
+            order.CrewSource, offer.CrewPerUnit, cost, world.Date)
+        { Instalments = offer.Instalments };
         var next = force with { EquipmentPurchases = (force.EquipmentPurchases ?? []).Add(purchase) };
         return world with
         {
@@ -62,23 +68,37 @@ internal static class EquipmentPurchasing
         {
             var purchase = settled[index];
             if (purchase.Status != ProcurementStatus.Pending) continue;
+            var months = (date.Year - purchase.OrderedOn.Year) * 12 + date.Month - purchase.OrderedOn.Month;
+            if (months <= purchase.Paid) continue;
+            var stages = Math.Max(1, purchase.Instalments);
+            var paid = purchase.Paid;
+            var payment = paid + 1 == stages ? purchase.CostMillions - paid * purchase.MonthlyPayment : purchase.MonthlyPayment;
             var offer = EquipmentMarket.Offers.Single(item => item.Type == purchase.Type);
             var crew = purchase.Quantity * purchase.CrewPerUnit;
             var reason = !hasAuthority || force.Governance?.CanAuthorize == false ? "The government could not authorize delivery."
                 : composition is null || !controlsRegion(purchase.RegionId) ||
                     !EquipmentMarket.CanStation(composition, offer.Branch, purchase.RegionId) ? "The receiving base became unavailable."
-                : purchase.CostMillions > budget - spent + 1e-9 ? "The settled investment budget is too low."
+                : payment > budget - spent + 1e-9 ? "The settled investment budget is too low."
                 : EquipmentMarket.CrewAvailable(composition, purchase.CrewSource, purchase.RegionId) < crew
                     ? "The personnel pool no longer has enough members." : null;
             if (reason is null)
             {
+                // The paid stages are sunk investment. The crew stays with
+                // its old unit and no equipment joins the roster before handover.
+                spent += payment;
+                paid++;
+                if (paid < stages)
+                {
+                    settled[index] = purchase with { Paid = paid };
+                    continue;
+                }
                 composition = AssignCrew(composition!, purchase, offer.Branch, crew, date);
-                spent += purchase.CostMillions;
             }
             settled[index] = purchase with
             {
                 Status = reason is null ? ProcurementStatus.Delivered : ProcurementStatus.Cancelled,
                 SettledOn = date,
+                Paid = paid,
                 Reason = reason
             };
             events.Add(new($"equipment-{purchase.Id:N}-settlement",

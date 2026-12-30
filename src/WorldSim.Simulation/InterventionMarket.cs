@@ -203,6 +203,17 @@ public sealed partial class InterventionMarket
             .SetItem(_definitions[i].Id, effect)
     };
 
+    // Composite scores are rebuilt from fundamentals every month. A one-off
+    // change in perceptions loses half its strength in six settlements. Never
+    // bank a hidden excess above a hard limit to spend on a later reversal.
+    private static readonly double MonthlyRetention = Math.Pow(.5, 1d / 6);
+    internal static double Residual(double? prior, double baseline, double maximum = 100)
+    {
+        if (prior is null or 0) return 0;
+        var retained = Math.Clamp(prior.Value * MonthlyRetention, -baseline, maximum - baseline);
+        return Math.Abs(retained) < 1e-8 ? 0 : retained;
+    }
+
     private static double Valid(double value, double min = 0, double max = double.MaxValue)
     {
         if (!double.IsFinite(value) || value < min || value > max) throw Invalid();
@@ -250,7 +261,6 @@ public sealed partial class InterventionMarket
             case "schoolPlaces":
             case "medicalStaff":
             case "beds":
-            case "attractiveness":
                 RegionalCapacity();
                 break;
             case "grid":

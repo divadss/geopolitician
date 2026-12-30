@@ -61,10 +61,10 @@ internal sealed partial class PoliticalMonth
             68 - .65 * axes.ExecutiveChecks + .22 * capture - 14 * (economy.Funding?.Stress ?? 0), .06);
         var control = Adjust(old?.MediaControl ?? 100 - axes.CivilLiberties,
             100 - .7 * axes.CivilLiberties - .3 * competition + stress * 8, .12);
-        var access = state.Access;
+        var access = state.Access ?? (state.DomesticAccess is { Censorship: > 0 } ? state.DomesticAccess : null);
+        control = AccessModel.MediaControl(state, control);
         var cult = regime is "Dynastic personalism" or "Personalist rule" ?
-            (access?.Censorship ?? control / 100) * (1 - competition / 100) : 0;
-        if (access != null) control = Score(.65 * control + 35 * access.Censorship);
+            (state.Access?.Censorship ?? control / 100) * (1 - competition / 100) : 0;
         var scandal = Draw("disclosure") < (.001 + (old?.Corruption ?? 20) / 4000) * (1 - control / 125);
         var interests = InterestPolitics.Close(economy, state.Institutions!, prior, scandal);
         if (interests.Oligarchic != (old?.Interests?.Oligarchic == true))
@@ -170,6 +170,8 @@ internal sealed partial class PoliticalMonth
         var authority = prior?.Regions.Average(r => r.Authority) ?? 70;
         var stability = Score(.39 * legitimacy + .41 * support + .2 * authority - stress * 20 +
             6 * (access?.Fear ?? 0) - 24 * (access?.Grievance ?? 0));
+        var stabilityShift = InterventionMarket.Residual(old?.StabilityShift, stability);
+        stability += stabilityShift;
         var crisis = stability < 34 || support < 30 || state.Assembly?.ConfidenceLostOn is not null
             ? (old?.CrisisMonths ?? 0) + 1 : 0;
         if (crisis == 1) Record("Leadership crisis", $"Support for {pillar} is under strain.", true);
@@ -286,9 +288,13 @@ internal sealed partial class PoliticalMonth
         var reform = Score(.32 * society.Education * 100 + .35 * (100 - legitimacy) + .23 * competition +
             .1 * (100 - control) + 25 * stress +
             (competition < 55 ? .32 * ((wings.Count > 0 ? wings[0].Share : 33) - 33) : 0));
+        var reformShift = InterventionMarket.Residual(old?.ReformShift, reform);
+        reform += reformShift;
         return new(regime, pillar, legitimacy, support, stability, control, patronage, corruption, approval,
             declared, competition, blocs, lobby, leader, crisis, reform, contest)
         {
+            StabilityShift = stabilityShift,
+            ReformShift = reformShift,
             Interests = interests,
             CharterMonths = old?.CharterMonths ?? 0,
             CharterAdopted = old?.CharterAdopted

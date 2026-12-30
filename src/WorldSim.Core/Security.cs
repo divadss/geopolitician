@@ -373,6 +373,9 @@ public sealed partial record DefenseState(string CountryId, int? ActivePersonnel
     public WarReadiness? Sustainment { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DefenceOrders? Orders { get; init; }
+    // Preserve the ordinary system underneath a temporary cabinet instruction.
+    [JsonIgnore]
+    public string? EffectiveService => Orders?.Service ?? ServiceSystem;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CommandCycle? Command { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -436,6 +439,8 @@ public sealed record DisputeState(string Id, string Name, string SideA, string S
     public ImmutableArray<DeploymentBlock>? FrontReview { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DeploymentConsent? OpeningConsent { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarResponsibility? Responsibility { get; init; }
 }
 
 public sealed partial record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,

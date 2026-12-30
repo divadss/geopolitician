@@ -17,6 +17,16 @@ public sealed record FoundingLedger(ImmutableArray<PlayerState> States)
         return null;
     }
 
+    // Either party can impose restrictions. Removing one's own measures
+    // must not lift those still in force on the other side.
+    public (bool Sanctions, bool Embargo) Restrictions(string first, string second, DateOnly at)
+    {
+        var a = Find(first)?.Diplomacy;
+        var b = Find(second)?.Diplomacy;
+        return (a?.Active("sanctions", second, at) == true || b?.Active("sanctions", first, at) == true,
+            a?.Active("embargo", second, at) == true || b?.Active("embargo", first, at) == true);
+    }
+
     public bool Protected(string id) => Find(id) is { Status: "Founded", Retired: false } or { Seats.Length: > 0 };
 
     public bool Reserved(string parent)

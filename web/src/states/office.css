@@ -1,0 +1,451 @@
+/* The public profile and the founding wizard share the outer dialog only. */
+:root[data-theme] dialog.state-panel.government-window {
+  --office-blue: #326272;
+  --office-wash: color-mix(in srgb, var(--raised) 70%, var(--panel));
+  --office-active: color-mix(in srgb, var(--mint) 9%, var(--panel));
+  --office-gap: clamp(18px, 2.2vw, 32px);
+  --state-pad: clamp(18px, 2vw, 28px);
+  width: min(1190px, 96vw);
+  height: min(880px, 94dvh);
+  background: var(--panel);
+  border: 0;
+  box-shadow: 0 15px 65px #07182055;
+}
+:root:not([data-theme=light]) dialog.state-panel.government-window { --office-blue: #90b8c5 }
+.government-window .office-icon { flex: none; width: 1.25em; height: 1.25em; vertical-align: middle }
+.government-window .office-link, .government-window button.state-text.office-link {
+  display: inline-flex; gap: .45em; align-items: center;
+}
+.government-window .office-links { display: flex; flex-wrap: wrap; align-items: center; gap: .3em 1.25em }
+.government-window .office-links button.state-text, .government-window .office-link.state-text {
+  font-size: .94em; font-weight: 600;
+}
+.government-window .state-heading {
+  background: var(--ink); color: var(--ivory); gap: 6px; border-bottom: 1px solid #ffffff24;
+  padding: 11px var(--state-pad); flex: none;
+}
+.government-window .state-heading :is(h2, time, span) { display: flex; align-items: center; gap: .52em; color: inherit }
+.government-window .state-heading h2 { font-size: 1.57em; font-weight: 600 }
+.government-window .state-heading h2 .office-icon { color: var(--brass); stroke-width: 1.45 }
+.government-window .state-heading > span { padding-inline: 1em; color: var(--brass); white-space: nowrap }
+.government-window .state-heading time { color: #e2e8e7; white-space: nowrap }
+.government-window .state-heading .state-reload { margin: 0 }
+:root .state-panel.government-window .state-heading button {
+  color: inherit; border: 1px solid transparent; width: 36px; min-height: 36px;
+  padding: 0; background: transparent; outline-color: var(--brass);
+}
+:root .state-panel.government-window .state-heading button:is(:hover, :focus-visible) { background: #2d4953; color: var(--brass) }
+:root .state-panel.government-window .state-heading .career-exit {
+  width: auto; max-width: none; display: inline-flex; gap: .55em; padding-inline: 1em;
+  margin: 0 4px; min-height: 26px; border-left: 1px solid #ffffff42; border-radius: 0;
+  color: #e2e8e7; font-size: .9em; line-height: 1.25; white-space: nowrap;
+}
+:root .state-panel.government-window .state-heading .state-close { font-size: 1.65em; line-height: 1; background: #ffffff10 }
+.government-window > .state-row, .government-window > .state-error { max-height: 19dvh; overflow: auto; flex: none }
+.government-window > [role=status] { border-left-color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--panel)) }
+
+.government-window .state-office-banner {
+  display: grid; align-items: center; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) repeat(2, minmax(165px, .7fr));
+  border-bottom: 1px solid var(--line); padding: 14px var(--state-pad); gap: 1.5em; flex: none;
+}
+.office-country > div { min-width: 0 }
+.office-country { display: flex; align-items: center; gap: 1em; min-width: 0 }
+.office-country > svg { width: 56px; height: 42px; flex: none; box-shadow: 0 0 0 1px #132f3826 }
+:root .government-window .office-country h3 { margin: 0; font-size: 1.38em }
+:root .government-window .office-country button.office-link { font-size: .88em; font-weight: 400; gap: .2em; min-height: 23px }
+.office-country button .office-icon { width: 1.08em; height: 1.08em }
+.office-holder { border-inline: 1px solid var(--line); padding: 0 1.5em }
+.office-holder b { font-size: 1.08em }
+.office-holder small { margin-top: 3px }
+.office-stat { min-width: 0; display: flex; flex-wrap: wrap; gap: .4em; justify-content: space-between; align-items: baseline }
+.office-stat b { white-space: nowrap }
+.office-stat meter {
+  appearance: none; border: none; display: block; flex: 1 1 100%; width: 100%; min-width: 0;
+  height: 6px; border-radius: 2px; background: var(--line); --fill: var(--ok);
+}
+.office-capital meter { --fill: var(--gold) }
+.office-stat meter::-webkit-meter-bar { background: var(--line); border: none; border-radius: 2px }
+.office-stat meter::-webkit-meter-optimum-value { background: var(--fill); border-radius: 2px }
+.office-stat meter::-moz-meter-bar { background: var(--fill); border-radius: 2px }
+.government-window .state-desk-tabs {
+  flex: none; display: flex; flex-direction: column; width: clamp(184px, 17vw, 210px);
+  min-height: 0; background: var(--office-wash); border-right: 1px solid var(--line); padding-top: 12px;
+  overflow: auto; scrollbar-width: thin;
+}
+:root .state-panel.government-window .state-desk-tabs button {
+  display: flex; align-items: center; gap: .8em; padding: 12px 1.25em; min-height: 44px;
+  border: none; background: transparent; border-radius: 0; text-align: left;
+  color: var(--text); line-height: 1.3; flex: none;
+}
+:root .state-panel.government-window .state-desk-tabs button:is([data-section=politics],[data-section=diplomacy],[data-section=history]) {
+  margin-top: 10px; padding-top: 13px; border-top: 1px solid var(--line);
+}
+.state-desk-tabs .desk-short { display: none }
+.state-desk-tabs .office-icon { color: var(--muted); width: 1.36em; height: 1.36em }
+:root .state-panel.government-window .state-desk-tabs button[aria-current] {
+  background: var(--office-active); color: var(--mint); font-weight: 650; box-shadow: inset 3px 0 var(--mint);
+}
+:root .state-panel.government-window .state-desk-tabs button[aria-current] .office-icon { color: inherit }
+:root .state-panel.government-window .state-desk-tabs button:enabled:hover { background: var(--hover) }
+.state-desk-tabs b {
+  margin-left: auto; border-radius: 10px; min-width: 1.6em; padding: .12em .34em;
+  background: var(--mint); color: var(--panel); font-size: .84em; text-align: center;
+}
+.office-page { container: office-page / inline-size; padding: var(--office-gap) var(--state-pad) }
+.office-page :is(.state-file, section, article) { min-width: 0 }
+.office-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: var(--office-gap); align-items: start }
+.office-layout.office-single { grid-template-columns: minmax(0, 1fr) }
+.government-window .office-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; min-height: 36px; gap: 8px 14px;
+}
+:root .government-window .office-heading h3, :root .government-window .office-page > h3 { font-size: 1.46em; margin: 0 }
+:root .government-window .office-rule { margin: 1.4em 0 .7em; display: flex; align-items: center; gap: .9em }
+:root .government-window h4.office-rule { font-size: 1.13em }
+.government-window :is(h4,h3).office-rule::after { content: ''; height: 1px; background: var(--line); flex: 1 }
+.government-window .office-brief { padding-left: var(--office-gap); border-left: 1px solid var(--line) }
+.office-brief .office-heading { margin-bottom: 6px }
+:root .government-window .office-brief .office-heading h3 { font-size: 1.26em }
+.office-heading time { color: var(--muted); font-size: .92em }
+.office-brief h4 { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 4px }
+.office-brief h4 small { font-weight: normal }
+.government-window dl.office-ledger { margin: 0; font-size: .97em }
+.government-window dl.office-ledger > div {
+  display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line);
+  padding-block: 8px; align-items: baseline;
+}
+.office-ledger dt { color: var(--muted); min-width: 0 }
+.office-ledger dd { margin: 0; text-align: right }
+.office-ledger small { font-weight: 400 }
+.government-window .office-checkpoint { margin-top: 0; border-top: 0; font-size: .92em }
+.office-checkpoint button { margin: 8px 0 }
+.office-brief .office-recent { margin: 20px 0 6px }
+.office-clear {
+  display: flex; align-items: center; gap: .65em; border-block: 1px solid var(--line);
+  padding: 14px 0; color: var(--muted);
+}
+.office-clear .office-icon { color: var(--ok); border-radius: 50%; border: 1.5px solid; width: 1.4em; height: 1.4em; padding: 2px; stroke-width: 2.4 }
+.office-motion .state-row { margin: 0; gap: 4px 12px }
+.office-motion .state-row h4 { margin: 0; font-size: 1.07em }
+.office-motion .state-row time { display: flex; align-items: center; gap: .35em; font-size: .9em; color: var(--muted) }
+.office-motion .state-row time.state-negative { color: var(--bad) }
+.office-motion > small { margin: 6px 0 }
+.office-motion .state-actions { margin: 12px 0 0 }
+.office-preview, .office-calendar { margin-top: 1.65em }
+.office-preview .goal-gauge { margin-top: 1.14em }
+.office-calendar h3 { margin-bottom: 10px }
+:root .government-window .office-calendar button {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; width: 100%; gap: .8em;
+  align-items: center; text-align: left; padding: 11px 0; border: 0; border-top: 1px solid var(--line);
+  border-radius: 0; background: transparent; font-size: .96em;
+}
+:root .government-window .office-calendar button:hover { background: var(--office-wash) }
+.office-calendar time { font-weight: 600 }
+.office-calendar .office-icon { color: var(--gold) }
+.office-calendar small { text-align: right }
+.office-search { position: relative; display: block }
+.office-search .office-icon { position: absolute; top: 50%; left: .65em; transform: translateY(-50%); pointer-events: none }
+.government-window .office-search input[type=search] { padding-left: 2.4em; background: var(--panel); border-color: var(--line) }
+.government-window .office-search input:focus { border-color: var(--gold) }
+@container office-page (max-width: 678px) {
+  .office-layout { grid-template-columns: minmax(0, 1fr) }
+  .government-window .office-brief { padding: 1.5em 0 0; border: 0; border-top: 1px solid var(--line) }
+}
+@container office-page (max-width: 410px) {
+  :root .government-window .office-calendar button { grid-template-columns: auto 1fr auto; gap: 4px 10px }
+  .office-calendar span { grid-area: 2/2; color: var(--muted) }
+  .office-calendar .office-icon:last-child { display: none }
+}
+
+:root .state-panel.government-window button.state-text:not(.career-exit) { color: var(--gold); background: transparent }
+:root .government-window .state-heading .state-close { color: var(--ivory) }
+:root .state-panel.government-window button.primary:enabled:hover { background: color-mix(in srgb, var(--mint) 88%, black) }
+
+@media (max-width: 1040px) {
+  .government-window .state-office-banner { gap: 1em; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) repeat(2, minmax(0, .8fr)) }
+  .office-holder { padding-inline: 1em }
+  .office-stat { gap: 2px 6px }
+  .government-window .state-heading .career-exit .office-icon { display: none }
+}
+@media (max-width: 880px), (max-height: 570px) {
+  :root[data-theme] dialog.state-panel.government-window {
+    --state-pad: clamp(14px, 2.6vw, 22px); --office-gap: 18px;
+    width: 100vw; height: 100dvh; border-radius: 0;
+  }
+  .government-window .state-office-content { flex-direction: column }
+  .government-window .state-desk-tabs {
+    width: 100%; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
+    border-right: 0; border-bottom: 1px solid var(--line); overflow: visible;
+  }
+  .government-window .state-desk-tabs.office-archive { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  :root .state-panel.government-window .state-desk-tabs button[data-section] {
+    position: relative; display: flex; padding: 8px 1px; min-height: 42px; margin: 0; border: 0; text-align: center;
+    font-size: .88em; flex-direction: column; justify-content: center; gap: .3em; line-height: 1.2;
+  }
+  :root .state-panel.government-window .state-desk-tabs button[aria-current] { box-shadow: inset 0 -3px var(--mint) }
+  .state-desk-tabs .desk-wide { display: none }
+  .state-desk-tabs .desk-short { display: inline }
+  .state-desk-tabs b { position: absolute; top: 3px; left: calc(50% + 10px); font-size: .8em; min-width: 1.5em }
+  .government-window .state-heading { padding-block: 8px }
+  .government-window .state-heading h2 { font-size: 1.3em }
+  .government-window .state-heading > span { padding-inline: 6px }
+  :root .state-panel.government-window .state-heading .career-exit { padding-inline: 6px; margin: 0 }
+}
+@media (max-width: 820px) {
+  .government-window .state-heading {
+    display: grid; grid-template-columns: auto 1fr auto auto; column-gap: 4px; row-gap: 3px;
+  }
+  .government-window .state-heading:has(.state-queue) { grid-template-columns: auto 1fr auto auto auto }
+  .government-window .state-heading h2, .government-window .state-heading:has(.career-exit) h2 { grid-column: 1/3; grid-row: 1; font-size: 1.26em }
+  .government-window .state-heading time { grid-row: 2; grid-column: 1; font-size: .88em }
+  .government-window .state-heading > span { grid-row: 2; grid-column: 2; font-size: .88em; justify-self: start }
+  .government-window .state-heading .career-exit { grid-row: 1/3; grid-column: -4 }
+  .government-window .state-heading:has(.state-queue) .career-exit { grid-column: -5 }
+  .government-window .state-heading:has(.career-exit) { grid-template-columns: auto 1fr auto auto auto }
+  .government-window .state-heading:has(.career-exit):has(.state-queue) { grid-template-columns: auto 1fr auto auto auto auto }
+  .government-window .state-heading .state-queue { grid-column: -4; grid-row: 1/3 }
+  .government-window .state-heading .state-close { grid-column: -2; grid-row: 1/3 }
+  .government-window .state-heading .state-reload { grid-column: -3; grid-row: 1/3 }
+  .government-window .state-office-banner { padding-block: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 20px }
+  .office-holder { border: 0; padding: 0 }
+  .office-holder b { font-size: 1em }
+  .office-holder small { line-height: 1.27; margin-top: 1px }
+  .office-country { gap: .7em }
+  .office-country > svg { width: 44px; height: 33px }
+  :root .government-window .office-country h3 { font-size: 1.14em }
+  .office-stat meter { height: 4px }
+}
+@media (max-width: 665px) {
+  .government-window .state-desk-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  :root .state-panel.government-window .state-desk-tabs button[data-section] {
+    flex-direction: row; gap: .34em; font-size: .9em; min-height: 43px;
+  }
+  .state-desk-tabs b { top: 2px; left: auto; right: 3px }
+  .state-desk-tabs .office-icon { width: 1.19em; height: 1.19em }
+  :root .state-panel.government-window .state-heading .career-exit { max-width: 8ch; white-space: normal; font-size: .84em }
+}
+@media (max-width: 510px) {
+  :root[data-theme] dialog.state-panel.government-window { --state-pad: 14px; --office-gap: 15px }
+  .government-window .state-heading, .government-window .state-heading:has(.career-exit) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 0 3px;
+    padding: 8px 9px 8px var(--state-pad);
+  }
+  .government-window .state-heading:has(.state-queue), .government-window .state-heading:has(.career-exit):has(.state-queue) {
+    grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+  }
+  .government-window .state-heading h2, .government-window .state-heading:has(.career-exit) h2 {
+    grid-column: 1/3; font-size: 1.16em; gap: .4em;
+  }
+  .government-window .state-heading time { grid-area: 2/1 }
+  .government-window .state-heading > span { grid-area: 3/1; justify-self: start; padding-inline: 0 }
+  .government-window .state-heading .career-exit, .government-window .state-heading:has(.state-queue) .career-exit { grid-area: 2/2/4/3 }
+  .government-window .state-heading :is(.state-close, .state-queue, .state-reload) { grid-row: 1/4 }
+  .government-window .state-heading :is(time,span) { font-size: .83em }
+  .government-window .state-heading :is(time,span) .office-icon { display: none }
+  :root .state-panel.government-window .state-heading .career-exit { white-space: nowrap; max-width: none; padding-inline: 5px; font-size: .8em }
+  :root .state-panel.government-window .state-heading button { width: 34px }
+  .government-window .state-office-banner { gap: 7px 14px }
+  .office-holder small { font-size: .82em }
+  .office-stat { font-size: .92em }
+  .office-stat b { font-size: .95em }
+  :root .state-panel.government-window .state-desk-tabs button[data-section] { flex-direction: column; padding-block: 5px; min-height: 45px; font-size: .86em }
+  .state-desk-tabs .office-icon { width: 1.35em; height: 1.35em }
+  .state-desk-tabs b { top: 3px; right: calc(50% - 29px) }
+  :root .government-window .office-heading h3, :root .government-window .office-page > h3 { font-size: 1.3em }
+  .government-window .office-heading .primary { font-size: .93em; min-height: 39px }
+}
+@media (max-width: 419px) {
+  .government-window .state-heading h2 { margin-bottom: 3px }
+  .government-window .state-heading { padding-block: 6px }
+  .office-country > svg { width: 36px; height: 27px }
+  .office-holder { font-size: .96em }
+}
+@media (max-width: 359px) {
+  .government-window .state-heading h2 .office-icon { display: none }
+  :root .state-panel.government-window .state-heading button { width: 30px }
+  :root .state-panel.government-window .state-heading .career-exit { max-width: 8ch; white-space: normal }
+  .government-window .office-country { gap: .4em }
+  .government-window .office-country > svg { width: 30px; height: 22.5px }
+}
+@media (max-width: 665px) and (min-height: 481px) {
+  .state-office-banner.long-country .office-country, .state-office-banner.long-country .office-holder { grid-column: 1 / -1 }
+  .state-office-banner.long-country .office-country > div {
+    display: flex; align-items: center; justify-content: space-between; gap: .6em; flex: 1;
+  }
+  :root .government-window .long-country .office-country h3 {
+    min-width: 0; font-size: 1.07em; text-wrap: pretty; line-height: 1.15;
+  }
+  :root .government-window .long-country .office-country button.office-link {
+    justify-content: center; min-width: 34px; min-height: 34px; padding: 0; font-size: 1.15em;
+  }
+  .long-country .office-country button .office-icon { display: inline }
+  .long-country .office-country button span { display: none }
+  .long-country .office-holder { display: flex; align-items: baseline; gap: .65em; line-height: 1.15 }
+  .long-country .office-holder b { flex: 0 0 auto; max-width: 42% }
+  .long-country .office-holder small { font-size: .82em }
+}
+@media (max-height: 570px) and (min-width: 666px) {
+  .government-window .state-heading { display: flex; flex-wrap: nowrap; padding-block: 3px; gap: 6px }
+  .government-window .state-heading:has(.career-exit) h2 { font-size: 1.17em }
+  .government-window .state-heading :is(time, span) { font-size: .85em }
+  .government-window .state-heading :is(time, span) .office-icon { display: none }
+  .government-window .state-office-banner {
+    display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) repeat(2, minmax(95px, .75fr));
+    gap: .75em; padding-block: 4px;
+  }
+  .office-holder { min-width: 0; padding-inline: .5em }
+  .office-holder small, .office-stat meter { display: none }
+  .office-stat { display: block; font-size: .93em }
+  .office-country { gap: .5em }
+  .office-country > svg { width: 36px; height: 27px }
+  .office-country h3 { font-size: 1.05em }
+  :root .state-panel.government-window .state-desk-tabs button[data-section] { padding-block: 6px; min-height: 36px }
+  .state-desk-tabs .office-icon { display: none }
+  .state-desk-tabs b { right: 0; left: auto; top: 0 }
+}
+
+/* Powers index, decision path and order form */
+.government-window .state-decision { grid-template-columns: minmax(222px, .75fr) minmax(0, 1.4fr) }
+.government-window .state-decision .state-list-side { padding-right: var(--state-pad) }
+.government-window .state-decision .state-detail { padding-right: 6px; min-height: 0 }
+.state-decision .office-filter { margin-block: 10px 12px }
+.state-decision .office-heading { margin-bottom: 10px; min-height: 30px }
+.government-window .state-decision .state-options h4 {
+  margin: 0; padding: 10px; display: flex; align-items: center; gap: .55em;
+  font-size: .91em; color: var(--muted); font-weight: 650; background: var(--raised);
+}
+:root .government-window .state-decision .state-option {
+  min-height: 42px; padding: 10px; font-size: .96em; background: transparent;
+  color: var(--text); border-color: var(--line); font-weight: normal;
+}
+:root .government-window .state-decision .state-option .office-icon { color: var(--muted); width: 1.12em }
+:root .government-window .state-decision .state-option[aria-pressed=true] {
+  background: var(--office-active); color: var(--mint); font-weight: 650; box-shadow: inset 3px 0 var(--mint);
+}
+:root .government-window .state-decision .state-option:enabled:hover { background: var(--hover) }
+.state-decision .state-option small { font-size: .91em; font-weight: normal }
+.government-window .decision-process {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 0 0 1.1em; padding-block: .8em;
+  color: var(--muted); font-size: .92em; border-block: 1px solid var(--line);
+}
+.decision-process span { display: inline-flex; gap: .42em; align-items: center }
+.decision-process .office-icon { color: var(--gold) }
+.government-window .state-threshold { padding: .8em 1em; background: var(--office-wash); margin: 0 0 1.1em }
+.government-window .state-threshold small { color: var(--text); font-weight: 600 }
+.government-window .state-threshold span { font-size: .93em }
+.government-window .state-threshold b { color: var(--office-blue) }
+.government-window .state-decision .state-detail > p { margin-bottom: 16px }
+.government-window .state-detail h3[tabindex="-1"]:focus { outline: none }
+@media (max-height: 510px) {
+  .budget-layout:has(.ledger-review) { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-height: 570px) {
+  .office-country h3, .office-holder b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+}
+@media (max-height: 510px) and (max-width: 665px) {
+  .government-window .state-office-banner { gap: .32em .8em; padding-block: .35em }
+  .office-holder small, .office-stat meter { display: none }
+  .office-holder { min-width: 0 }
+  .office-stat { font-size: .82em; justify-content: start }
+  :root .state-panel.government-window .state-desk-tabs button[data-section] { min-height: 32px; padding-block: .25em }
+  .state-desk-tabs .office-icon { display: none }
+}
+.government-window .decision-send { margin-top: 16px }
+.government-window .decision-send button { min-height: 38px; padding-inline: 1.25em }
+@container office-page (max-width: 610px) {
+  .government-window .state-decision { grid-template-columns: minmax(0, 1fr); height: auto; gap: 18px }
+  .government-window .state-decision .state-list-side { padding: 0; border: 0 }
+  .government-window .state-decision .state-detail { padding-right: 0; overflow: visible }
+  .government-window .state-decision .state-options { flex: auto; height: clamp(135px, 22dvh, 215px); overscroll-behavior-y: auto }
+  .state-decision .office-heading { margin: 0 0 6px }
+  .state-decision .office-filter { margin-block: 7px }
+  .state-decision .state-detail { scroll-margin-block: .8em }
+  .government-window .decision-send button { width: 100%; min-height: 42px }
+}
+@media (max-width: 359px), (max-height: 670px) and (max-width: 510px) {
+  .government-window .state-office-banner { padding-block: 6px; gap: 5px 12px }
+  .office-country .office-link .office-icon { display: none }
+  :root .state-panel.government-window .state-desk-tabs button[data-section] { min-height: 37px; padding-block: 6px; font-size: .8em }
+  .state-desk-tabs .office-icon { display: none }
+  .state-desk-tabs b { top: 0; right: 0; font-size: .72em }
+}
+@media (max-height: 510px) and (max-width: 665px) {
+  .government-window .state-office-banner { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); padding-block: 4px }
+  :root .government-window .office-country h3 { font-size: 1em }
+  .office-country > div { display: flex; align-items: center; gap: .3em }
+  :root .government-window .office-country button.office-link { min-width: 30px; padding: 0; justify-content: center }
+  .office-country .office-link .office-icon { display: inline }
+  .office-country button span, .office-stat { display: none }
+  .office-country > svg { width: 28px; height: 21px }
+  .office-holder { text-align: right }
+}
+@media (max-height: 570px) and (min-width: 666px) {
+  .government-window .state-decision { grid-template-columns: minmax(195px, .7fr) minmax(0, 1.3fr); height: auto }
+  .government-window .state-decision .state-detail { overflow: visible }
+  .government-window .state-decision .state-options { height: min(60dvh, 250px); flex: auto }
+  .government-window .state-decision .state-list-side { align-self: start }
+}
+
+.office-select-result { display: flex; justify-content: center; align-items: center; gap: .6em }
+.government-window .office-heading .state-origin h3 { margin: 0 0 .22em; font-size: 1.46em }
+.government-window .office-heading .state-actions { margin: 0 }
+.state-relations .three-facts { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.office-holder .office-age { white-space: nowrap }
+.state-detail .partner-opinions, .office-order .partner-opinions { margin-block: .65em .8em; padding: .67em .9em; background: var(--office-wash) }
+.state-relations .partner-filter { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) auto; gap: .8em; margin: 1em 0 .65em }
+.state-relations .partner-filter select { max-width: none; min-width: 0 }
+.state-relations .partner-filter.with-opinions { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) auto }
+.government-window .state-contacts.with-opinions th:first-child { width: 23% }
+.government-window .state-contacts.with-opinions th:nth-child(2) { width: 16% }
+.government-window .state-contacts.with-opinions th:nth-child(3) { width: 28% }
+.government-window .state-contacts.with-opinions td:nth-child(3) { padding-right: 1.5em }
+.state-relations .more-partners { width: 100%; margin-top: .75em }
+@container office-page (max-width: 760px) {
+  .state-relations .partner-filter.with-opinions { grid-template-columns: repeat(2, minmax(0,1fr)) auto }
+  .state-relations .partner-filter.with-opinions label { grid-column: 1/-1 }
+}
+@container office-page (max-width: 480px) {
+  .state-relations .partner-filter.with-opinions { grid-template-columns: minmax(0,1fr) auto }
+  .partner-filter.with-opinions select:first-of-type { grid-column: 1/-1 }
+}
+.state-relations .office-search input[type=search] { padding-left: 2.4em }
+.state-contacts .office-link { text-align: left; gap: .5em; display: inline-flex; align-items: center }
+.state-contacts td .office-icon { vertical-align: middle; margin-right: .25em }
+.government-window .state-contacts th:first-child { width: 30% }
+.government-window .state-contacts th:nth-child(2) { width: 21% }
+.government-window .state-contacts tr:hover { background: var(--office-wash) }
+:root .government-window .state-contacts th .state-text.office-link { color: var(--text) }
+.state-contacts th .office-icon { color: var(--muted) }
+:root .state-panel .state-contacts .office-link:enabled:hover { text-decoration: underline; text-underline-offset: .2em }
+@media (min-width: 881px) and (min-height: 571px) {
+  .government-window .decision-send {
+    position: sticky; bottom: 0; z-index: 1; background: var(--panel); padding-block: .7em .25em;
+    border-top: 1px solid var(--line); margin-bottom: 0;
+  }
+  .government-window .state-decision .state-detail { scroll-padding-bottom: 4.5em }
+}
+@media (max-width: 600px) {
+  .state-relations .partner-filter { grid-template-columns: 1fr auto; gap: .6em }
+  .state-relations .partner-filter label { grid-column: 1/-1 }
+  .state-relations .three-facts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .state-relations .three-facts span:first-child { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between }
+  .state-relations .three-facts span:first-child b { margin: 0 }
+}
+/* At larger reading sizes the four columns need to switch to rows sooner. */
+@container office-page (max-width: 46em) {
+  .government-window .state-contacts.with-opinions tr th:first-child { width: auto }
+  .government-window .state-contacts.with-opinions tr td:nth-child(3) { grid-column: 1/-1; padding-right: 2px }
+  .government-window .state-contacts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .government-window .state-contacts, .government-window .state-contacts tbody { display: block }
+  .government-window .state-contacts tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    border-top: 1px solid var(--line); padding-block: .55em;
+  }
+  .government-window .state-contacts tr th:first-child, .government-window .state-contacts tr td {
+    border: 0; padding: 2px; width: auto; font-size: .98em;
+  }
+  .government-window .state-contacts tr td:nth-child(2) { text-align: right }
+  .government-window .state-contacts tr td:last-child { grid-column: 1/-1 }
+  .government-window .state-contacts tr td button { justify-content: space-between; width: 100%; min-height: 34px }
+  .government-window .state-contacts td:nth-child(2) b { font-size: .88em }
+}

@@ -55,7 +55,8 @@ internal static class DiplomaticHistory
             if (war.DomesticOpposition != null || war.SideA != id && war.SideB != id || war.WarSince is not { } start || start > date) continue;
             var other = war.SideA == id ? war.SideB : war.SideA;
             if (start > since)
-                Note(other, "Outbreak of war", "Conflict", start, war.Initiator == other ? -25 : -16, 120);
+                Note(other, "Outbreak of war", "Conflict", start, war.Initiator == other ?
+                    -25 - 10 * (war.Responsibility?.Severity ?? 0) : -16, 120);
             if (war.PeaceOn is { } end && end <= date)
             {
                 if (end > since) Note(other, "Peace signed", "Conflict", end, 3, 36);

@@ -1021,6 +1021,16 @@ internal sealed partial class FieldOperations
         // Accumulating a defensive lead at the original boundary is not a breakthrough.
         if (opposed && (homeA ? change > 0 && line.ControlA > .99 : change < 0 && line.ControlB > .99))
             change *= .55;
+        // Holding every sector with a supplied ground force gradually consolidates
+        // a breakthrough. One short-lived penetration cannot win a region.
+        if (!limited && prior != null && offensive.Engaged >= CampaignModel.SquadSize &&
+            offensive.Routes > 0 && offensive.Delivery >= .5 &&
+            (homeA ? Math.Min(line.ControlB, prior.ControlB) : Math.Min(line.ControlA, prior.ControlA)) >= .999)
+        {
+            var resistance = (homeA ? a : b).Engaged / (double)offensive.Engaged;
+            var gain = Math.Clamp(1.25 - .65 * resistance, 0, 1) * offensive.Delivery;
+            change = homeA ? Math.Min(change, -gain) : Math.Max(change, gain);
+        }
         // Keep the balance distinct from control. Closing the battle requires both.
         var score = Math.Clamp(battle.Score + change * basic.Availability, line.ControlB >= .999 ? -100 : -99,
             line.ControlA >= .999 ? 100 : 99);

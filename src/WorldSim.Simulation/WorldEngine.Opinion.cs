@@ -157,6 +157,7 @@ public sealed partial class WorldEngine
         var war = dispute with
         {
             Initiator = a,
+            Responsibility = null,
             OpeningConsent = consent ?? DeploymentAuthorization.Decide(world.Countries[_countryIndex[a]],
                 _scenario.Countries[_countryIndex[a]].Charter, world.Date, DeploymentMission.Expedition, imposed: true),
             Councils = null,

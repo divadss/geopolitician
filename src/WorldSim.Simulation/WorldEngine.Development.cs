@@ -261,7 +261,7 @@ public sealed partial class WorldEngine
             var research = result.Technology?.Countries[index].LastResearchShare ?? 0;
             // Disrupted schooling leaves a decaying gap in skills even after services reopen.
             var parameters = Parameters(result.Date.AddMonths(-1));
-            var learning = education * parameters.EducationImpact * (1 - .26 * (country.Access?.Censorship ?? 0)) * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
+            var learning = education * parameters.EducationImpact * (1 - .26 * (country.CivicAccess?.Censorship ?? 0)) * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
             learning = Math.Clamp(learning + 4 * (country.Progress?.SkillBalance ?? 0) / basis, 0, 1);
             if (lead > 0 && country.Society?.Office?.Agenda.Any(n => n is
                 { Topic: DiplomaticFlows.Technology, Stage: "In force", Terms: { Delay: 0, Received: > 0 } }

@@ -148,7 +148,7 @@ public sealed partial class WorldEngine
         var counterparty = Sign(recipient, power.Authority);
         var applicant = prior != null && prior.Clause == clause ? prior.Applicant : sender.Id;
         var offer = new JointProposal(motion.Id, topic, clause, applicant, author, counterparty,
-            world.Date, LimitDate(world.Date, 30), (prior?.Round ?? 0) + 1, motion.Talks?.Years ?? 0,
+            world.Date, LimitDate(world.Date, OfferDays(recipient.Office)), (prior?.Round ?? 0) + 1, motion.Talks?.Years ?? 0,
             motion.Talks?.Share ?? 100, credit, region, topic == "peace" ? motion.Target : null, episode, battle);
         if (!StillOpen(world, offer)) return Minute(world, sender, motion, "failed", "mandate", division);
         drafts = prior == null ? drafts.Add(offer) : drafts.Replace(prior, offer);

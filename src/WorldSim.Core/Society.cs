@@ -25,6 +25,10 @@ public sealed record Community(double Urban, string Specialization, double Clust
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double FederalTransfer { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double AttractionShift { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double WaterStressShift { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public HomeAdministration? Autonomy { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
@@ -70,6 +74,10 @@ public sealed partial record Society(DateOnly Published, double LivingStandard, 
     ImmutableArray<DiplomaticMemory> Relations, Negotiation? Talks, string Priority, string Reason,
     string? DecisionId, double EnterpriseInvestment, double Consumption, CivicEconomy? Civic = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    double? ReefHealth = null);
+    double? ReefHealth = null)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double StandardShift { get; init; }
+}
 public sealed record CooperationForum(string Name, string Focus, ImmutableArray<string> Members, DateOnly Founded,
     double Cohesion, int Agreements, int FractureYears = 0);

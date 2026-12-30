@@ -10,7 +10,7 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
     CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0,
     ImmutableArray<RegionalClaim> Claims = default, double FoodEmergency = 0, bool FoodReported = false,
-    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null);
+    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null, double WarBacklash = 0);
 
 internal static partial class RegimeCalendar
 {
@@ -527,7 +527,7 @@ internal static partial class RegimeCalendar
             }
             var exposure = country.Exposure;
             var rebellion = RegionalAuthority.RebellionExposure(country.Politics!.Regions, input);
-            strain = Clamp(.52 * discontent + (exposure?.ConfidenceLoss ?? 0) +
+            strain = Clamp(.52 * discontent + input.WarBacklash + (exposure?.ConfidenceLoss ?? 0) +
                 8 * (exposure?.MigrationPressure ?? 0) + 22 * (exposure?.Withdrawal ?? 0) -
                 rebellion * 12 * (exposure?.ForeignShield ?? 0) + 19 * distress + 20 * risk + 17 * fiscal + 6 * input.Contagion +
                 15 * rebellion + (g.LastFraud >= date.AddMonths(-5) ? 27 : 0) +

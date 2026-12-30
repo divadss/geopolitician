@@ -9,6 +9,21 @@ internal sealed record RevenuePlan(double Liability, double Relief, double Colle
     double ReducedRate, double Excise, double RecoveryBase, TaxClaim Recovery, ImmutableArray<double> Fifths,
     double ImportDuty, bool UpperBandsOnly = false, double PublicMargin = 0, double ExportMargin = 0, MiningClaim Minerals = default, double RentUsd = 0)
 {
+    internal RetailTaxBasis? Basket { get; init; }
+
+    // The calibrated index already includes the opening tax wedge. Use the same
+    // legal exemptions and collection rate as the retail ledger, on its two
+    // taxable items only. Excise is per physical unit, not ad valorem.
+    internal double RetailPriceFactor(double publicShare, double goodsPrice)
+    {
+        if (Basket is not { } basis || publicShare <= 0) return 1;
+        var before = 1 + (basis.Standard + basis.Reduced) * publicShare;
+        var after = 1 + (StandardRate + ReducedRate) * publicShare;
+        var goods = (after * goodsPrice + Excise * publicShare) /
+            Math.Max(1e-10, before * goodsPrice + basis.Excise * publicShare);
+        return .25 + .35 * goods + .40 * after / before;
+    }
+
     // The trade account also settles exports outside the industrial, primary
     // and visitor ledgers. Only their operating margin can pay local bills.
     // Cap the addition at the part of a normal margin still unrepresented.
@@ -249,7 +264,15 @@ internal static class PublicRevenue
         var enforcement = Capacity(c, s);
         var collection = Collection(c, enforcement);
         var standard = c.SalesRate(country.SalesTaxRate);
-        var reduced = Math.Min(standard, s.Reduced * (1 + .04 * c.Effect("Tax reform")));
+        var reform = 1 + .04 * c.Effect("Tax reform");
+        var reduced = Math.Min(standard, s.Reduced * reform);
+        RetailTaxBasis? basket = null;
+        if (s.Basket is { } reference && c.Institutions is not ({ HasState: false } or { UsesMoney: false }))
+        {
+            var old = Math.Clamp(reference.Standard * reform, 0, 1);
+            basket = new(old * (1 - s.ConcessionShare - s.ExemptShare) * collection,
+                Math.Min(old, reference.Reduced * reform) * s.ConcessionShare * collection, reference.Excise * collection);
+        }
         var balance = default(TaxClaim);
         if (accounts.Taxes is { } history)
             foreach (var claim in history.Claims) balance += claim;
@@ -268,7 +291,8 @@ internal static class PublicRevenue
         return new(due * s.TaxablePay, relief * s.TaxablePay, collection,
             standard * (1 - s.ConcessionShare - s.ExemptShare) * collection,
             reduced * s.ConcessionShare * collection, s.Excise * collection,
-            weight, balance.Scale(recovery), [.. shares], levy, upperOnly, s.PublicMargin * Ownership(c), margin, mines, rent);
+            weight, balance.Scale(recovery), [.. shares], levy, upperOnly, s.PublicMargin * Ownership(c), margin, mines, rent)
+        { Basket = basket };
     }
 
     internal static double Capacity(CountryState c, TaxSchedule s) =>

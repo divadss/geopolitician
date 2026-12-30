@@ -77,7 +77,7 @@ onUnmounted(() => {
       <div v-for="world in data.worlds" :key="world.scenarioId" class="row">
         <b>{{ scenarios?.find(s=>s.id===world.scenarioId)?.name ?? world.scenarioId }}</b><time>{{ world.date }}</time>
         <span v-if="world.paused">Paused</span>
-        <span v-else>{{ (world.daysPerSecond * 60).toFixed(1) }} / {{ world.speed }} {{ t('days per minute') }}</span>
+        <span v-else>{{ (world.daysPerSecond * 60).toFixed(1) }} / {{ world.speed === -4 ? (365 / 5760).toFixed(3) : world.speed }} {{ t('days per minute') }}</span>
       </div>
       <dl>
         <div><dt>Full views</dt><dd>{{ data.full }}</dd></div>

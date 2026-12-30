@@ -30,6 +30,9 @@ internal sealed class TradePolicy
         var countries = world.Countries.ToDictionary(c => c.Id);
         foreach (var dispute in security.Disputes.Where(d => d.PeaceOn == null && d.WarSince != null))
         {
+            if (WarAccountability.Severe(dispute) && dispute.Chronicle?.FirstContact <= date)
+                foreach (var issuer in dispute.Responsibility!.Coalition)
+                    if (!dispute.Involves(issuer)) Consider(issuer, dispute.Responsibility.Attacker, coordinated: true);
             foreach (var response in dispute.Politics?.Responses ?? [])
                 if (response.Decision == "Economic sanctions") Consider(response.CountryId, response.Partner);
             if (dispute.Initiator is { } actor && dispute.Chronicle?.Operation?.Posture == "Embargo")
@@ -40,7 +43,7 @@ internal sealed class TradePolicy
                 Consider(dispute.SideB, dispute.SideA);
             }
 
-            void Consider(string issuer, string target)
+            void Consider(string issuer, string target, bool coordinated = false)
             {
                 if (issuer == target || countries.GetValueOrDefault(issuer)?.Institutions?.HasState != true ||
                     countries.GetValueOrDefault(target)?.Institutions?.HasState != true) return;
@@ -49,9 +52,11 @@ internal sealed class TradePolicy
                 var id = FormattableString.Invariant($"measure-{issuer}-{target}-{dispute.Id}-{dispute.WarSince:yyyyMMdd}");
                 if (measures.Any(x => x.Restriction.Id == id || x.Restriction.Issuer == issuer &&
                     x.Restriction.Target == target && x.Restriction.EndsOn > date)) return;
-                var instrument = _food.Contains(pair) ? SanctionInstrument.Staples : SanctionInstrument.Energy;
+                var instrument = _energy.Contains(pair) && (coordinated || !_food.Contains(pair))
+                    ? SanctionInstrument.Energy : SanctionInstrument.Staples;
                 var restriction = new EnergySanction(id, issuer, target, date.AddDays(1), date.AddDays(8),
-                    date.AddMonths(3), date.AddMonths(18), .20, "Temporary commercial export restriction",
+                    date.AddMonths(3), date.AddMonths(18), coordinated && instrument == SanctionInstrument.Staples ? .08 : .20,
+                    coordinated ? "Coordinated response to aggression" : "Temporary commercial export restriction",
                     EndIfDisputeSettled: dispute.Id, Instrument: instrument);
                 TradeCaseDefinition? challenge = null;
                 if (instrument == SanctionInstrument.Staples && _forum != null)

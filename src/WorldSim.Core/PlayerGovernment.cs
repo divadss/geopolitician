@@ -26,7 +26,13 @@ public sealed record ProgrammeAllocation(string Source, double Amount, string? R
 public sealed record PlayerOrder(Guid Id, Guid Branch, string StateId, long Mandate, string Action,
     string? Target = null, string? Option = null, int Value = 0, bool Lobby = false, Delegation? Policy = null,
     bool Confirm = false, string? Region = null, TreatyReply? Talks = null,
-    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null, Guid? Seat = null, int? Quality = null);
+    CoalitionRequest? Coalition = null, ProgrammeTerm? Plan = null, Guid? Seat = null, int? Quality = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PeaceMode { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CabinetCommand? Cabinet { get; init; }
+}
 
 public sealed record GovernmentSeat(Guid Id, string Role, int Term, string Form, string? Party, DateOnly Since);
 public sealed record SeatOrder(Guid Id, Guid Branch, string Country, string Role, int Term, string Form,
@@ -41,11 +47,19 @@ public sealed partial record GovernmentOffice(OfficeHolder Leader, Delegation Po
     ImmutableArray<GovernmentGoal> Goals)
 {
     public DateOnly? LastReview { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? LastProgrammeClose { get; init; }
     public DateOnly? AuditDue { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? LastAudit { get; init; }
     public DateOnly? NextPetition { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? NextRestoration { get; init; }
     public int ProcurementCases { get; init; }
+    // A cabinet can explicitly discontinue the service. Zero posts alone is
+    // also the opening value before the player has issued any instructions.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IntelligenceDirected { get; init; }
     public int IntelligenceStaff { get; init; }
     public DateOnly? IntelligenceSince { get; init; }
     public double IntelligenceSpending { get; init; }
@@ -103,6 +117,10 @@ public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string
     public int? Quality { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? WarSince { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PeaceMode { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Counterparty { get; init; }
 }
 
 public sealed record WithdrawalRequest(string Controller, string BattleId);
@@ -116,6 +134,8 @@ public sealed record OfficeRecord(DateOnly On, string Action, string Result, str
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public Guid MotionId { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Counterparty { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BicameralVote? Chambers { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FiscalTerms? Bill { get; init; }
@@ -127,6 +147,8 @@ public sealed record OfficeRecord(DateOnly On, string Action, string Result, str
     public int? Value { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Quality { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PeaceMode { get; init; }
 }
 
 public sealed record OfficeCheckpoint(DateOnly On, double Cash, double Debt, long Residents, double Output,

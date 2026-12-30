@@ -20,6 +20,22 @@ internal static class CivilRelations
     private static readonly ILookup<string, string> Partners = Opening.SelectMany(p =>
         new[] { (p.A, p.B), (p.B, p.A) }).ToLookup(p => p.Item1, p => p.Item2);
 
+    // An empty register for a newly separated country means nobody has
+    // recognised it yet. An ordinary continuing state may have no register.
+    private static bool HasRegister(PoliticalStatus status) => !status.Sovereign || !status.Recognition.IsEmpty ||
+        !status.UnitedNations && status.Predecessor is { } parent && parent != status.Id;
+
+    internal static bool Recognizes(CountryState observer, string subject, PoliticalStatus? status)
+    {
+        if (status is { Lost: true }) return false;
+        // A specific recognition record takes precedence. Ordinary established
+        // countries need no entry in the ledger of changes to statehood.
+        if (status != null && HasRegister(status))
+            return status.Recognition.Contains(observer.Id);
+        return Link(observer, subject)?.Recognized ??
+            Pairs.GetValueOrDefault(BilateralDiplomacy.Key(observer.Id, subject))?.Recognized ?? true;
+    }
+
     internal static bool Closed(string a, string b) =>
         Pairs.GetValueOrDefault(BilateralDiplomacy.Key(a, b)) is { Recognized: false, InitialContact: < .3, Tension: > .6 };
 
@@ -89,10 +105,10 @@ internal static class CivilRelations
             if (calm >= 24 && mutual > .3 && contact > .55) recognized = true;
             if (world.PlayerStates != null && world.Constitution?.Order is { } governments)
             {
-                if (world.PlayerStates.Protected(id) && governments.Status(id) is { } foreign)
-                    recognized = foreign.Recognition.Contains(c.Id);
-                else if (world.PlayerStates.Protected(c.Id) && governments.Status(c.Id) is { } domestic)
-                    recognized = domestic.Recognition.Contains(id);
+                if (world.PlayerStates.Protected(id) && governments.Status(id) is { } foreign && HasRegister(foreign))
+                    recognized = !foreign.Lost && foreign.Recognition.Contains(c.Id);
+                else if (world.PlayerStates.Protected(c.Id) && governments.Status(c.Id) is { } domestic && HasRegister(domestic))
+                    recognized = !domestic.Lost && domestic.Recognition.Contains(id);
             }
             var signed = !peace && !war && recognized && (active[id].Any(d => d.PeaceOn != null) && calm >= 6 ||
                 dispute > .1 && calm > 36 && contact > .75 && mutual > .18);

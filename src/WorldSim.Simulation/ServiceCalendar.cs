@@ -28,7 +28,7 @@ internal static class ServiceCalendar
         var share = output > 0 ? spending / output : 0;
         var extra = Math.Max(0, spending - 0.75 * force.ApprovedMonthlyBudget.GetValueOrDefault());
         var foodGap = observation?.Shortfall ?? 0;
-        if (government.Development?.Rural is { } meals && government.Access is { Rationing: > 0 } controls)
+        if (government.Development?.Rural is { } meals && government.CivicAccess is { Rationing: > 0 } controls)
             foodGap -= controls.Rationing * Math.Max(0, meals.UpperCoverage - (1 - foodGap));
         var fatigue = Math.Clamp((old?.Weariness ?? 0) + (war ? 0.8 : -2.5) + days * 0.12 +
             Math.Min(8, 200000d * recentDeaths / population) + Math.Min(3, 250d * displaced / population) +
@@ -62,6 +62,10 @@ internal static class ServiceCalendar
         var room = Math.Max(0, (int)Math.Floor(ceiling) - regular + exits - force.MobilizedPersonnel);
         var graduates = authorized && home is not null ? Math.Min(room, old?.Training ?? 0) : 0;
         var applicants = opening * (0.002 + 0.00008 * prestige + 0.015 * (1 - (observation?.Employment ?? 1)));
+        // A draft broadens the intake pool. Changing the service rule does
+        // not bypass the paid roster, training pipeline or recruitment cap.
+        if (force.Orders?.Service != null && force.EffectiveService != force.ServiceSystem)
+            applicants *= force.EffectiveService == "Conscription" ? 1.35 : .8;
         var trainees = authorized ? old?.Recruits ?? 0 : 0;
         var intake = authorized && home is not null && pay > 0 ? Math.Min((int)Math.Round(applicants),
             Math.Max(0, room - graduates - trainees + 2 * exits)) : 0;

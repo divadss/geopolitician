@@ -12,8 +12,9 @@ import FoundingHistory from './FoundingHistory.vue'
 import { stateView } from './views'
 import StateFlag from './StateFlag.vue'
 import StateReports from './StateReports.vue'
-import MinistryProposals from './MinistryProposals.vue'
+import OfficeIcon from './OfficeIcon.vue'
 import './state.css'
+import './office.css'
 
 const FoundingWizard = stateView(() => import('./FoundingWizard.vue'))
 const CabinetSeats = stateView(() => import('./CabinetSeats.vue'))
@@ -35,11 +36,17 @@ const record = shallowRef<State>()
 const mine = shallowRef<Mine>()
 const reserved = shallowRef<Claim>()
 const known = computed(() => mine.value?.claim ?? reserved.value)
-const player = computed(() => mine.value?.cabinet)
+const player = computed(() => {
+  const snapshot = mine.value
+  if (!snapshot?.cabinet) return
+  const { speed, phase, paused, branchId } = snapshot
+  return { ...snapshot.cabinet, clock: { speed, phase, paused, branchId } }
+})
 const offices = ref(false)
 const retiring = ref(false)
 const appointment = computed(() => mine.value?.appointment)
 const career = computed(() => mine.value?.career)
+const inOffice = computed(() => !props.polity && !!(player.value || appointment.value))
 const state = computed(() => record.value ?? player.value?.state)
 const refreshError = ref('')
 const error = ref('')
@@ -118,7 +125,18 @@ watch(() => props.paused, () => { if (!props.polity) void load() })
 const midnight = setInterval(() => {
   if (career.value?.availableOn && !career.value.ready && !document.hidden) void load()
 }, 30000)
-function visibility() { if (!document.hidden && !props.archive) void load() }
+// An opt-in background check while this dialog remains mounted.
+let background: ReturnType<typeof setInterval> | undefined
+function visibility() {
+  clearInterval(background)
+  if (props.archive) return
+  if (!document.hidden) { void load(); return }
+  if (!player.value || typeof Notification !== 'function' || Notification.permission !== 'granted') return
+  const key = ['cabinet.visit', props.branch, player.value.state.id, player.value.office.leader.mandate, 'alerts'].join('.')
+  try {
+    if (localStorage.getItem(key) === 'yes') background = setInterval(() => { if (!pending) void load() }, 60000)
+  } catch { /* Browser storage is optional. */ }
+}
 onMounted(() => {
   dialog.value?.showModal()
   document.addEventListener('visibilitychange', visibility)
@@ -127,6 +145,7 @@ onMounted(() => {
 onUnmounted(() => {
   clearInterval(midnight)
   lifetime.abort()
+  clearInterval(background)
   document.removeEventListener('visibilitychange', visibility)
   clearTimeout(timer)
 })
@@ -174,17 +193,17 @@ function reservation(claim: Claim) {
 
 <template>
   <dialog
-    ref="dialog" class="state-panel" aria-labelledby="state-panel-title" @keydown.stop @cancel.prevent="close"
+    ref="dialog" class="state-panel" :class="{ 'government-window': inOffice }" aria-labelledby="state-panel-title" @keydown.stop @cancel.prevent="close"
     @close="emit('close')"
   >
     <header class="state-heading">
-      <h2 id="state-panel-title">{{ title }}</h2>
-      <time v-if="record || mine">{{ dated(record?.date ?? (limited || player ? mine?.date : today)) }}</time>
-      <span v-if="mine">{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>
+      <h2 id="state-panel-title"><OfficeIcon v-if="inOffice" name="office" />{{ title }}</h2>
+      <time v-if="record || mine"><OfficeIcon v-if="inOffice" name="calendar" />{{ dated(record?.date ?? (limited || inOffice ? mine?.date : today)) }}</time>
+      <span v-if="mine"><OfficeIcon v-if="inOffice" name="coins" />{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>
       <button
         v-if="(player || appointment) && career && !polity && !retiring" type="button" class="state-text career-exit"
         :disabled="inFlight" @click="retiring = true"
-      >{{ tx('End career', 'Ukončit kariéru') }}</button>
+      ><OfficeIcon name="exit" />{{ tx('End career', 'Ukončit kariéru') }}</button>
       <button
         v-if="administrator && !archive && !polity" type="button" class="state-queue"
         aria-label="Reported identities" title="Reported identities" :disabled="inFlight" @click="review = 'reports'"
@@ -222,7 +241,6 @@ function reservation(claim: Claim) {
       <button type="button" :disabled="inFlight" @click="retiring = false">{{ t('Cancel') }}</button>
       <button type="button" :disabled="inFlight" @click="retire">{{ tx('Confirm departure', 'Potvrdit odchod') }}</button>
     </div>
-    <MinistryProposals v-if="player && player.office.leader.status === 'office'" :agenda="player.office.agenda" :busy="inFlight" @submit="submit" />
     <div v-if="polity && record" class="state-scroll">
       <StateRelations :state="record" :archive="!!archive" @locate="locate" @map="showMap" @report="report" />
     </div>
@@ -231,7 +249,7 @@ function reservation(claim: Claim) {
       @map="showMap"
     />
     <OfficeDesk
-      v-else-if="appointment && mine && career" :key="career.seat" :office="appointment" :career="career" :world="world"
+      v-else-if="appointment && mine && career" :key="career.seat" :office="appointment" :career="career" :world="world" :today="mine.date"
       @working="working = $event" @updated="afterOrder" @refresh="load" @locate="locate"
     />
     <template v-else-if="career?.availableOn && !career.ready">

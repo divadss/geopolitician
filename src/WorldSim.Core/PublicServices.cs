@@ -18,7 +18,18 @@ public sealed record PublicServicesDefinition(int AdmissionMonth, ImmutableArray
 public sealed record ServiceCapacity(int Demand, int FundedUnits, int PhysicalUnits, double StaffFte,
     int UnitsPerFte, double MonthlyAppropriation)
 {
-    public long StaffedUnits => (long)Math.Floor(StaffFte * UnitsPerFte);
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double EfficiencyChange { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double EfficiencyRemainder { get; init; }
+    public long StaffedUnits
+    {
+        get
+        {
+            var slots = (long)Math.Floor(StaffFte * UnitsPerFte);
+            return EfficiencyChange == 0 ? slots : slots + (long)Math.Round(slots * EfficiencyChange);
+        }
+    }
     public long UsableUnits => Math.Min(StaffedUnits, Math.Min(FundedUnits, PhysicalUnits));
 }
 

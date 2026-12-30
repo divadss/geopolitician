@@ -10,6 +10,7 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
     // Only the voted benefit is a share of the new annual base. Family
     // allowances and supplementary transfers already use regional units.
     internal double VotedBenefits { get; init; }
+    internal double EnergyEquipmentShare { get; init; }
     internal double SupplementaryBenefitsShare { get; init; }
     internal double? PayShare { get; init; }
 

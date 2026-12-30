@@ -98,11 +98,14 @@ internal static class HistoricalViews
         }
         var managed = local == null && scenario.Mandate(activeCurrency.Id)?.ManagedShare != null;
         var issuer = IslandEconomy.Issuer(country.CurrencyId);
-        var monetaryArea = issuer ?? datedConversion?.Anchor ?? country.CurrencyId;
+        // Keep the reporting denomination and circulating notes distinct
+        // from the monetary authority and the membership of its currency area.
+        var rateIssuer = ScenarioIndex.For(scenario).Currencies.GetValueOrDefault(country.CurrencyId)?.PolicyRateIssuer;
+        var monetaryArea = rateIssuer ?? datedConversion?.Anchor ?? country.CurrencyId;
         var memberCountries = scenario.Countries.Where(candidate =>
             (IslandEconomy.Issuer(candidate.CurrencyId) ?? candidate.CurrencyId) == monetaryArea ||
             EuropeanUnion.Conversion(history, world, MonetarySource(candidate))?.Anchor == monetaryArea);
-        var authority = datedConversion is null && issuer is null ? openingCurrency.Authority :
+        var authority = datedConversion is null && rateIssuer is null ? openingCurrency.Authority :
             history.Currencies[MonetarySource(memberCountries.First(member => member.CurrencyId == monetaryArea))].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies.GetValueOrDefault(governmentId);
@@ -140,7 +143,7 @@ internal static class HistoricalViews
                 Authority = authority,
                 HistoricalAuthority = openingCurrency.HistoricalAuthority?.Name,
                 OpeningCashIssuer = openingCurrency.OpeningCashIssuer?.Name,
-                Regime = managed ? "Managed float" : datedConversion is not null || issuer != null ? "Shared monetary policy" : openingCurrency.Regime,
+                Regime = managed ? "Managed float" : datedConversion is not null || rateIssuer != null ? "Shared monetary policy" : openingCurrency.Regime,
                 HistoricalRegime = !managed && datedConversion is null ? openingCurrency.HistoricalRegime : null,
                 openingCurrency.HistoricalCode,
                 openingCurrency.HistoricalName,

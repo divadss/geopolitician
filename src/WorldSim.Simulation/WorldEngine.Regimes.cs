@@ -81,6 +81,8 @@ public sealed partial class WorldEngine
         // Resolve a personal union once on the pre-review snapshot. Local
         // changes of government cannot trigger extra accessions abroad.
         var intelligence = (security.Intelligence ?? []).ToDictionary(x => x.CountryId, x => x.Quality);
+        var campaigns = security.Disputes.Where(w => WarAccountability.Severe(w) &&
+            (w.PeaceOn == null || w.PeaceOn.Value.AddMonths(18) >= date)).ToLookup(w => w.Initiator!);
         var households = CrownCalendar.Shared(world.Countries, _scenario.Countries, date, _scenario.EventSeed);
         var authorityRegions = AccountingRegions(security);
         var grants = new Dictionary<string, double>();
@@ -196,13 +198,21 @@ public sealed partial class WorldEngine
                 affected += food.Demand;
                 known |= nutrition.ReportedStage >= 4 || nutrition.Months >= 5;
             }
+            var backlash = 0d;
+            foreach (var war in campaigns[c.Id])
+                if (war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Id) is { } mandate &&
+                    mandate.Term == c.GovernmentTerm)
+                    backlash = Math.Max(backlash, WarAccountability.DefeatPressure(war, mandate, date));
+            // Open systems can express dissent through the ballot box. In a closed
+            // regime the existing officer and security service reviews absorb more of it.
+            backlash *= 1 - .007 * c.Institutions.Practice.Axes.Competition;
             var backing = new PoliticalSignals(!_protectiveGuards.Contains(c.Id) && nationalForce?.ActivePersonnel > 0,
                 Math.Min(2, exposure), claims.Any(x => x.Rule == LocalRule.Rival && x.Fighting),
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion.Attacker,
                 Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
-                intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions);
+                intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

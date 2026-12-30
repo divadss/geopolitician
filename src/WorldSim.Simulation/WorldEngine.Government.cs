@@ -27,20 +27,20 @@ public sealed partial class WorldEngine
         switch (motion.Action)
         {
             case "delegation":
-                cabinet = cabinet with { Policy = motion.Delegation! };
+            case "prioritize":
+                var policy = motion.Delegation ?? cabinet.Policy with { Priority = target! };
+                // A petition may still be signed, but its default cannot undo a
+                // newer budget instruction, including one in a wider delegation.
+                if (motion.Origin == null && (motion.Action == "prioritize" || policy.Priority != cabinet.Policy.Priority) &&
+                    cabinet.Agenda.FirstOrDefault(x => x.Stage == "request" && x.Action == "supplies" &&
+                        x.Filed <= motion.Filed) is { } petition)
+                    cabinet = cabinet with { Agenda = cabinet.Agenda.Replace(petition, petition with { Act = "prioritySet" }) };
+                cabinet = cabinet with { Policy = policy };
                 break;
             case "plan":
                 return SignProgramme(world, player, country, motion, division);
             case "pledge":
                 return ReviseProgramme(world, player, motion, division);
-            case "prioritize":
-                cabinet = cabinet with { Policy = cabinet.Policy with { Priority = target! } };
-                // A still-open petition can be signed explicitly, but its
-                // default must not undo the leader's later budget instruction.
-                if (motion.Origin == null && cabinet.Agenda.FirstOrDefault(x => x.Stage == "request" &&
-                    x.Action == "supplies" && x.Filed <= motion.Filed) is { } petition)
-                    cabinet = cabinet with { Agenda = cabinet.Agenda.Replace(petition, petition with { Act = "prioritySet" }) };
-                break;
             case "tax":
                 country = country with { IncomeTaxRate = motion.Value / 100d };
                 break;
@@ -53,6 +53,7 @@ public sealed partial class WorldEngine
                 BudgetProcess.Transfer(lines, from, to, movement);
                 var revised = ReviseBudget(basis, lines, date, target!);
                 country = country with { PublicAccounts = country.PublicAccounts! with { Law = revised } };
+                cost = movement;
                 reason = "transfer";
                 break;
             case "emergency":
@@ -69,6 +70,7 @@ public sealed partial class WorldEngine
                         new DateOnly(date.Year, date.Month, 1).AddMonths(2).AddDays(1),
                     MonthlyEmergency = amount / 2
                 };
+                cost = amount;
                 reason = "authorized";
                 break;
             case "intelligence":
@@ -81,10 +83,12 @@ public sealed partial class WorldEngine
                 if (staff == 0 && motion.Value > 0) return Denied("staff");
                 cabinet = cabinet with
                 {
+                    IntelligenceDirected = true,
                     IntelligenceStaff = staff,
                     IntelligenceSpending = authorization,
                     IntelligenceSince = staff > 0 ? cabinet.IntelligenceSince ?? date : null
                 };
+                cost = authorization;
                 reason = "authorized";
                 break;
             case "audit":
@@ -97,7 +101,11 @@ public sealed partial class WorldEngine
                 var minister = life!.Ministers.First(m => m.Office == target);
                 var partner = life.Parties.First(p => p.Id == choice);
                 var post = CoalitionPolitics.Appoint(minister, partner, life.Power.Corruption);
-                player = player with { Seats = player.Seats?.RemoveAll(s => s.Role == target) };
+                if (player.Seats is { } seats && seats.Any(s => s.Role == target))
+                {
+                    player = CloseVacancies(player with { Seats = seats.RemoveAll(s => s.Role == target) }, date);
+                    cabinet = player.Office!;
+                }
                 if (life.MinistryParty(minister) is { } previous && country.Assembly?.Cabinet?.Contains(previous.Id) == true &&
                     previous.Id != partner.Id && cabinet.Coalition == previous.Id)
                     cabinet = cabinet with { Coalition = null, Leader = leader with { Capital = Math.Max(0, leader.Capital - 5) } };
@@ -159,8 +167,16 @@ public sealed partial class WorldEngine
                     (country.Institutions?.Government?.NewConstitution == true ? null : _scenario.Countries[index].Charter),
                     date, DeploymentMission.Expedition, executiveOrder: true);
                 if (consent?.Permitted == false) return Denied("deployment");
+                var beforeDeclaration = world;
                 world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády", RequestedAim(motion));
-                if (!world.Security!.Disputes.Any(d => d.Opposes(player.Id, target!))) return Denied("deployment");
+                var declared = world.Security!.Disputes.FirstOrDefault(d => d.Opposes(player.Id, target!));
+                if (declared == null) return Denied("deployment");
+                if (motion.PeaceMode is "manual" or "objective" or "urgent")
+                {
+                    if (WarTermination.Mode(declared, country) == null)
+                        return Minute(beforeDeclaration, player, motion, "failed", "deployment", division);
+                    world = WarTermination.Set(world, declared, country, motion.PeaceMode);
+                }
                 return Minute(world, player, motion, "implemented", "deployment", division);
             case "peace":
                 return SeekPeace(world, player, motion, division);

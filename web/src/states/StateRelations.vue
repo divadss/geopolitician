@@ -1,20 +1,28 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { fold } from '../observer/preferences'
 import { t } from '../observer/locale'
 import { term } from './actions'
-import { amount, dated, decimal, formName, place, ratio, routeName } from './catalog'
+import { amount, dated, decimal, formName, place, ratio, routeName, tx } from './catalog'
 import type { Cabinet, State, Position, Frontier } from './model'
+import OfficeIcon from './OfficeIcon.vue'
+import PartnerOpinions from './PartnerOpinions.vue'
 import StateFlag from './StateFlag.vue'
 import FoundingHistory from './FoundingHistory.vue'
 import DebtRecord from './DebtRecord.vue'
 import PensionRecord from './PensionRecord.vue'
 import CharterRecord from './CharterRecord.vue'
 import TerritoryMap from './TerritoryMap.vue'
-const props = defineProps<{ state: State; currency?: string; frontier?: Frontier; sheets?: Cabinet['sheets']; settlements?: Cabinet['settlements']; office?: { party: string | null; caretaker: boolean }; authorised?: boolean; archive?: boolean }>()
+const props = defineProps<{
+  state: State; currency?: string; frontier?: Frontier; sheets?: Cabinet['sheets']; settlements?: Cabinet['settlements']
+  office?: { party: string | null; caretaker: boolean }; opinions?: Cabinet['opinions']; authorised?: boolean; archive?: boolean
+}>()
 const emit = defineEmits<{ locate: [id: string]; map: []; treaty: [id: string]; report: [] }>()
 const find = ref('')
 const restrict = ref('')
+const order = ref('name')
+const limit = ref(48)
+watch([restrict, find, order], () => { limit.value = 48 })
 const view = ref('recognition')
 const crossings = computed(() => {
   const totals = new Map<string, { open: number; count: number }>()
@@ -37,12 +45,28 @@ const vote = computed(() => d.value.unitedNations)
 const total = computed(() => d.value.positions.filter(c => c.recognition).length)
 const status = computed(() => total.value === 0 ? 'Unrecognised' :
   total.value * 3 >= 2 * d.value.positions.length ? 'Widely recognised' : 'Partially recognised')
-const list = computed(() => d.value.positions.filter(x => (!find.value || fold(place(x.country)).includes(fold(find.value))) &&
-  (!restrict.value || (restrict.value === 'no' ? !x.recognition : x[restrict.value as keyof Position])))
-  .sort((a,b) => Number(b.country === props.state.parent) - Number(a.country === props.state.parent) ||
-    place(a.country).localeCompare(place(b.country))))
+const showOpinions = computed(() => !historical.value && !!props.opinions)
+const partners = computed(() => {
+  const collator = new Intl.Collator(tx('en', 'cs'))
+  const rows = d.value.positions.map(p => {
+    const opinion = props.opinions?.[p.country]
+    const score = !opinion || order.value === 'name' ? 0
+      : order.value === 'gap' ? Math.abs(opinion.fromPartner - opinion.towardPartner)
+        : order.value === 'low' ? -opinion.fromPartner : opinion.fromPartner
+    return { ...p, label: place(p.country), text: contacts(p), opinion, score }
+  })
+  return rows.sort((a,b) => b.score - a.score ||
+    Number(b.country === props.state.parent) - Number(a.country === props.state.parent) ||
+    collator.compare(a.label, b.label))
+})
+const list = computed(() => {
+  const match = fold(find.value.trim())
+  return partners.value.filter(x => (!match || fold(x.label + ' ' + x.country).includes(match)) &&
+    (!restrict.value || (restrict.value === 'no' ? !x.recognition : x[restrict.value as keyof Position])))
+})
+const visible = computed(() => showOpinions.value ? list.value.slice(0, limit.value) : list.value)
 const modes = { recognition: 'Recognition', no: 'No recognition', transit: 'Transit', embassy: 'Embassy',
-  settlement: 'Banking access', credit: 'Loan' }
+  settlement: 'Banking access', credit: 'Loan', sanctions: 'Financial sanctions', embargo: 'Trade embargo' }
 function contacts(x: Position) {
   return [x.transit && t('Transit'), x.embassy && t('Embassy'), x.settlement && t('Banking access'), x.credit && t('Loan')]
     .filter(Boolean).join(' · ') || '—'
@@ -56,21 +80,24 @@ const finance = computed(() => [
 
 <template>
   <div class="state-relations">
-    <div class="state-row">
+    <div :class="office ? 'office-heading' : 'state-row'">
       <div :class="office ? 'state-origin' : 'state-signature'">
         <StateFlag v-if="!office" :flag="state.flag" />
         <div>
-          <h3 v-if="!office" v-text="state.name" />
+          <h3 v-if="office">{{ tx('Diplomatic relations', 'Diplomatické vztahy') }}</h3>
+          <h3 v-else v-text="state.name" />
           <small><template v-if="state.parent">{{ routeName(state.route) }} · {{ dated(state.effective) }} · </template><template v-if="!dissolved && state.form">{{ formName(state.form) }}</template></small>
         </div>
       </div>
       <div class="state-actions">
         <button v-if="!office && dissolved" type="button" @click="emit('locate', state.region)">{{ 'Founding region' }} · {{ place(state.region) }}</button>
         <button v-else-if="!office" type="button" @click="emit('locate', state.id)">Show on map</button>
-        <button v-if="!dissolved" type="button" data-testid="recognition-map" @click="emit('map')">Recognition map</button>
+        <button v-if="!dissolved" type="button" class="office-link" data-testid="recognition-map" @click="emit('map')">
+          <OfficeIcon v-if="office" name="pin" />{{ t('Recognition map') }}
+        </button>
       </div>
     </div>
-    <div class="state-meters">
+    <div class="state-meters" :class="{ 'three-facts': !state.parent }">
       <span>{{ historical ? 'Last recorded recognition' : status }}<b>{{ total }} / {{ d.positions.length }}</b></span>
       <span v-if="dissolved">Dissolved on<b>{{ state.dissolvedOn ? dated(state.dissolvedOn) : '—' }}</b></span>
       <span v-else>United Nations<b>{{ state.member ? 'Member' : 'Not a member' }}</b></span>
@@ -86,33 +113,78 @@ const finance = computed(() => [
       <button v-if="!office && !archive && (!state.nameHidden || !state.flagHidden)" type="button" class="state-text" @click="emit('report')">Report name or flag</button>
     </nav>
     <template v-if="view === 'recognition'">
-      <div class="state-row">
-        <input v-model="find" type="search" placeholder="Find a partner" aria-label="Find a partner">
+      <div class="state-row partner-filter" :class="{ 'with-opinions': showOpinions }">
+        <label class="office-search">
+          <OfficeIcon name="search" />
+          <input v-model="find" type="search" placeholder="Find a partner" aria-label="Find a partner">
+        </label>
         <select v-model="restrict" aria-label="Filter partners">
           <option value="">All countries</option>
           <option v-for="(label, key) in modes" :key="key" :value="key">{{ label }}</option>
         </select>
+        <select v-if="showOpinions" v-model="order" :aria-label="tx('Order countries by', 'Řazení zemí')">
+          <option value="name">{{ tx('Country name', 'Podle názvu') }}</option>
+          <option value="high">{{ tx('Most favourable to us', 'Nejlepší mínění o nás') }}</option>
+          <option value="low">{{ tx('Least favourable to us', 'Nejhorší mínění o nás') }}</option>
+          <option value="gap">{{ tx('Largest difference', 'Největší rozdíl') }}</option>
+        </select>
+        <small aria-live="polite">{{ list.length }} / {{ partners.length }}</small>
       </div>
       <small v-if="historical">These positions and contacts reflect the last diplomatic review.</small>
-      <small v-else>Available talks reflect current relations. A treaty needs ratification.</small>
-      <table class="state-contacts">
-        <thead><tr><th>Country</th><th>Recognition</th><th>{{ historical ? 'Recorded contacts' : 'Available talks' }}</th></tr></thead>
+      <slot v-else name="availability">
+        <small>Available talks reflect current relations. A treaty needs ratification.</small>
+      </slot>
+      <table class="state-contacts" :class="{ 'with-opinions': showOpinions }">
+        <thead>
+          <tr>
+            <th>Country</th>
+            <th>Recognition</th>
+            <th v-if="showOpinions">{{ tx('Mutual opinion', 'Vzájemné mínění') }} · ±100</th>
+            <th>{{ historical ? 'Recorded contacts' : 'Available talks' }}</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr v-for="x in list" :key="x.country">
+          <tr v-for="x in visible" :key="x.country" :data-partner="x.country">
             <th scope="row">
-              <template v-if="dissolved">{{ place(x.country) }}</template>
-              <button v-else type="button" class="state-text" @click="emit('locate', x.country)">{{ place(x.country) }}</button>
+              <template v-if="dissolved">{{ x.label }}</template>
+              <button
+                v-else type="button" class="state-text office-link" :aria-label="t('Show on map') + ' · ' + x.label"
+                @click="emit('locate', x.country)"
+              ><OfficeIcon v-if="office" name="pin" />{{ x.label }}</button>
             </th>
-            <td><b :class="x.recognition ? 'state-positive' : 'state-negative'">{{ x.recognition ? 'Yes' : 'No' }}</b>
-              <small>{{ term(x.basis) }}</small>
+            <td>
+              <b :class="x.recognition ? 'state-positive' : 'state-negative'">
+                <OfficeIcon v-if="office && x.recognition" name="tick" />
+                <template v-if="office">{{ x.recognition ? tx('Recognised', 'Uznáno') : tx('Not recognised', 'Bez uznání') }}</template>
+                <template v-else>{{ x.recognition ? 'Yes' : 'No' }}</template>
+              </b>
+              <small v-if="!['recognition','government','sanctions','embargo'].includes(x.basis)">{{ term(x.basis) }}</small>
+              <small v-if="x.sanctions || x.basis === 'sanctions'" class="state-negative">{{ term('sanctions') }}</small>
+              <small v-if="x.embargo || x.basis === 'embargo'" class="state-negative">{{ term('embargo') }}</small>
             </td>
-            <td><button v-if="authorised && !historical" type="button" class="state-text" @click="emit('treaty', x.country)">{{ contacts(x) === '—' ? 'Diplomacy' : contacts(x) }}</button>
-              <span v-else>{{ contacts(x) }}</span>
+            <td v-if="showOpinions">
+              <PartnerOpinions v-if="x.opinion" :opinion="x.opinion" />
+              <span v-else>—</span>
+            </td>
+            <td>
+              <button
+                v-if="authorised && !historical" type="button" class="state-text office-link"
+                :aria-label="tx('Negotiate with', 'Zahájit jednání') + ' · ' + x.label" @click="emit('treaty', x.country)"
+              >
+                {{ x.text === '—' ? t('Diplomacy') : x.text }}<OfficeIcon name="chevron" />
+              </button>
+              <span v-else>{{ x.text }}</span>
             </td>
           </tr>
         </tbody>
       </table>
-      <p v-if="!list.length" class="state-empty">No matching countries.</p>
+      <button v-if="visible.length < list.length" type="button" class="more-partners" @click="limit += 48">
+        {{ tx('Show more countries', 'Ukázat další země') }} · {{ visible.length }} / {{ list.length }}
+      </button>
+      <div v-if="!list.length" class="state-empty">
+        <p>No matching countries.</p>
+        <button v-if="find || restrict" type="button" @click="find = ''; restrict = ''">{{ tx('Clear filters', 'Zrušit filtry') }}</button>
+      </div>
     </template>
     <template v-else-if="view === 'territory' && frontier">
       <TerritoryMap
@@ -179,10 +251,11 @@ const finance = computed(() => [
       <small v-if="!dissolved">Commercial traffic also needs customs clearance. Occupation alone does not move a border.</small>
     </template>
     <template v-else-if="view === 'agreements'">
-      <dl class="state-facts">
-        <div><dt>Territorial claim</dt><dd>{{ place(state.claimant) }}</dd></div>
-        <div><dt>Host government</dt><dd>{{ place(state.host) }}</dd></div>
-        <div v-if="state.gateway"><dt>Freight gateway</dt><dd>{{ state.gateway.port || '—' }} · {{ ratio(state.gateway.transitAvailability) }}</dd></div>
+      <dl v-if="state.claimant || state.host || state.gateway" class="state-facts">
+        <div v-if="state.claimant"><dt>Territorial claim</dt><dd>{{ place(state.claimant) }}</dd></div>
+        <div v-if="state.host"><dt>Host government</dt><dd>{{ place(state.host) }}</dd></div>
+        <div v-if="state.gateway"><dt>Freight gateway</dt><dd>{{ state.gateway.port || '—' }}</dd></div>
+        <div v-if="state.gateway"><dt>Route availability</dt><dd>{{ ratio(state.gateway.transitAvailability) }}</dd></div>
       </dl>
       <template v-if="monetary">
         <h4>{{ 'Currency policy' }} · {{ monetary.code }}</h4>

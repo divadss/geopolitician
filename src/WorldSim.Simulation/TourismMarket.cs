@@ -97,7 +97,7 @@ internal sealed class TourismMarket
             budgets[index] = Math.Min(availableFunding[index], income * (_modeled ? .105 : .06)) / Exchange(world, index);
         }
 
-        var controls = world.Countries.Where(c => c.Access != null).ToDictionary(c => c.Id, c => c.Access);
+        var controls = world.Countries.Where(c => c.TravelAccess != null).ToDictionary(c => c.Id, c => c.TravelAccess);
         var requests = new Booking[_routes.Length];
         var nations = world.Countries.ToDictionary(c => c.Id);
         double SalesTax(int index)

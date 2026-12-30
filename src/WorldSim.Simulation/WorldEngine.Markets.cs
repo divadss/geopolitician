@@ -356,6 +356,11 @@ public sealed partial class WorldEngine
         var shared = _sharedCurrencies;
         var conversions = Conversions(world.Europe);
         var weights = EconomicLinksModel.Weights(opening, _countryCurrencies, _openingOutput);
+        Dictionary<string, GovernmentGoal>? employment = null;
+        if (world.PlayerStates is { } players)
+            foreach (var state in players.States)
+                if (state.Office?.Goals.FirstOrDefault(g => g.Metric == "jobs" && g.Status == "open") is { } goal)
+                    (employment ??= new(StringComparer.Ordinal))[state.Id] = goal;
         ForCountries(index =>
         {
             var country = countries[index];
@@ -480,7 +485,8 @@ public sealed partial class WorldEngine
             var housingMarket = new HousingMarket(stock, homes.Sum(h => h.Built), Weighted(h => h.Vacancy), Weighted(h => h.Price),
                 Weighted(h => h.Rent), Weighted(h => h.RentBurden), Weighted(h => h.MortgageBurden),
                 homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
-            var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce), ids.Length);
+            var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce),
+                ids.Length, employment?.GetValueOrDefault(country.Id));
             if (flow.Mobility is not null) labour = labour with { Mobility = flow.Mobility };
             if (flow.Mobility != null && WorkPermits.ResidentGroups(country.Id))
                 labour = labour with
@@ -544,15 +550,15 @@ public sealed partial class WorldEngine
             var (cycle, annual, quarter) = MarketDynamics.Activity(history, observation.Employment, inflation, finance.CreditBoom);
             var anchor = _currencyAnchors[currency];
             var pegged = FixedRate(currency, old?.External);
-            var pegSpread = pegged && _cashIssuers[currency] < 0
+            var pegSpread = pegged && _policyIssuers[currency] < 0
                 ? opening.Currencies[currency].PolicyRate - opening.Currencies[anchor].PolicyRate : 0;
             var band = _scenario.Id == "world-2000" && quote > 0 && _euro >= 0 &&
                 _scenario.Mandate(opening.Currencies[currency].Id)?.EuroParity > 0 && old?.External.FloatingAfterCrisis != true;
             if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
-            var commonCurrency = _externalMoney?[index] == true || _cashIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
+            var commonCurrency = _externalMoney?[index] == true || _policyIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _cashIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,
+                _policyIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,
                 _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
                 links?[index].BookedProfitUsd ?? 0,
                 pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board",

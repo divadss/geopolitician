@@ -151,7 +151,11 @@ public sealed partial class FoundingTests
             System.Text.Json.JsonSerializer.Serialize(batch.PlayerStates));
         Assert.Equal(daily.Countries[^1].Debt, batch.Countries[^1].Debt);
         Assert.Equal(BudgetChapter.Research, batch.Countries[^1].CabinetPriority);
-        Assert.Contains(Office(batch).Minutes, m => m.Action == "supplies" && m.Result == "expired" && m.Reason == "prioritySet");
+        var open = Assert.Single(Office(batch).Agenda, m => m.Action == "supplies");
+        Assert.Equal("prioritySet", open.Act);
+        Assert.True(open.Review > batch.Date);
+        var closed = Calendar(replay, batch, open.Review.DayNumber - batch.Date.DayNumber);
+        Assert.Contains(Office(closed).Minutes, m => m.Action == "supplies" && m.Result == "expired" && m.Reason == "prioritySet");
         Assert.Equal(daily.Countries[^1].CabinetPriority, batch.Countries[^1].CabinetPriority);
         var successor = batch.Countries[^1];
         Assert.NotNull(successor.PublicAccounts);

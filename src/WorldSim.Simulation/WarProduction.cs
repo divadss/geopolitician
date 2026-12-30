@@ -62,10 +62,11 @@ internal static class WarProduction
     }
 
     internal static SecurityState Open(Scenario scenario, SecurityState state, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events, ConflictConnections? topology = null)
+        ImmutableArray<WorldEvent>.Builder events, ConflictConnections? topology = null,
+        IReadOnlyDictionary<string, CountryState>? governments = null)
     {
         var wars = state.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null && w.Surrender?.SignedOn == null).ToArray();
-        if (wars.Length == 0 && state.WarRelations == null && !state.Defense.Any(f => f.Sustainment != null)) return state;
+        if (wars.Length == 0 && state.WarRelations == null && !state.Defense.Any(f => f.Sustainment != null || f.Orders?.Alert > 0)) return state;
         var roles = wars.SelectMany(w => Participants(w).Select(id => (id, w))).ToLookup(p => p.id, p => p.w);
         Dictionary<string, long>? deaths = null;
         ImmutableArray<DefenseState>.Builder? updated = null;
@@ -73,14 +74,14 @@ internal static class WarProduction
         {
             var id = force.CountryId;
             var active = roles.Contains(id);
-            if (!active && force.Sustainment == null) continue;
+            if (!active && force.Sustainment == null && force.Orders?.Alert is not > 0) continue;
             var book = force.Sustainment ?? Start(force, scenario.Security!, date) with
             {
                 RecordedDeaths = (deaths ??= RecordedDeaths(state)).GetValueOrDefault(id)
             };
             var prior = book.Alert;
             var doctrine = state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine;
-            if (doctrine != null || date.Day == 1 || force.Sustainment == null || prior > 0)
+            if (doctrine != null || date.Day == 1 || force.Sustainment == null || prior > 0 || force.Orders?.Alert > 0)
             {
                 var nuclear = doctrine?.Available > 0 || doctrine == null && (scenario.History?.NuclearPolicies.GetValueOrDefault(id)?.Warheads?.Count > 0 ||
                     scenario.Security?.NuclearReserves?.Any(r => r.CountryId == id && r.GameUnits > 0) == true);
@@ -99,7 +100,10 @@ internal static class WarProduction
                             WarEffort.Pressure(war) > .58 || mandate?.Threat > .45 ? 2 : 1);
                         if (target == 3) break;
                     }
-                if (target > 0 && force.Orders?.Alert is { } alert) target = alert;
+                // A standing instruction also applies in peacetime. When all
+                // active wars are paused, the stand-down still takes precedence.
+                if (nuclear && force.Governance?.CanAuthorize != false && (!active || target > 0) &&
+                    force.Orders?.Alert is { } alert) target = alert;
                 if (target != prior) book = book with { Alert = prior + Math.Sign(target - prior) };
                 if (prior != book.Alert)
                     events.Add(new($"{date:yyyyMMdd}/alert/{id}", "nuclear_alert", date, id, null,
@@ -115,7 +119,7 @@ internal static class WarProduction
             updated[i] = force with { Sustainment = book, DeploymentSupply = supply, Command = active ? force.Command : null };
         }
         if (updated != null) state = state with { Defense = updated.MoveToImmutable() };
-        return WartimeDiplomacy.Advance(scenario, state, wars, date, events, topology);
+        return WartimeDiplomacy.Advance(scenario, state, wars, date, events, topology, governments);
     }
 
     internal static SecurityState Close(Scenario scenario, SecurityState state, DateOnly date,

@@ -110,7 +110,7 @@ public sealed partial class FoundingTests
         Assert.Throws<InvalidOperationException>(() => engine.Govern(pending, withdrawal with { StateId = "PS-B" }));
         var refused = engine.Govern(offered, sign with { Target = null, Option = null, Talks = new(draft.Id, "decline") }).World;
         Assert.Null(refused.PlayerStates!.Proposals);
-        foreach (var closed in new[] { Calendar(engine, Dismiss(pending)), Calendar(engine, offered, 30), Calendar(engine, pulled), refused })
+        foreach (var closed in new[] { Calendar(engine, Dismiss(pending)), Calendar(engine, offered, WorldEngine.PersonalReview), Calendar(engine, pulled), refused })
         {
             Assert.Null(closed.PlayerStates!.Proposals);
             Assert.Throws<InvalidOperationException>(() => engine.Govern(closed, sign));

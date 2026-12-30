@@ -15,20 +15,31 @@ public sealed record SovereigntyRelations(DateOnly Reviewed, string Response, Im
     public bool Active(string type, string partner, DateOnly at)
     {
         foreach (var x in Treaties)
-            if (x.Kind == type && x.Partner == partner && !x.Suspended && x.On <= at && (x.Ended == null || x.Ended > at) &&
-                (x.Expires == null || x.Expires > at || x.Credit is { Outstanding: > 0 })) return true;
+            if (x.Kind == type && x.Partner == partner && x.InForce(at)) return true;
         return false;
     }
 }
 
+// Availability reflects restrictions from either side. Ownership and the right to lift
+// a measure are recorded in the issuing government's treaties.
 public sealed record ForeignPosition(string Country, string Basis, bool Recognition, bool Transit, bool Embassy,
-    bool Settlement, bool Credit);
+    bool Settlement, bool Credit)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Sanctions { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Embargo { get; init; }
+}
 
 public sealed record ForeignAgreement(string Kind, string Partner, DateOnly On, DateOnly? Expires = null,
     DateOnly? Ended = null, double AmountUsd = 0, string? Subject = null)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StateCredit? Credit { get; init; }
+
+    public bool InForce(DateOnly at) => !Suspended && On <= at && (Ended == null || Ended > at) &&
+        (Expires == null || Expires > at || Credit is { Outstanding: > 0 });
+
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Pact { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]

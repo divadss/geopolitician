@@ -170,6 +170,7 @@ internal sealed class PublicServiceModel
                     * (1 - InfrastructureLedger.Services(previous)));
                 if (agePressure > 0 && schoolPopulation < 1)
                     places = AdjustCapacity(places, 1 - Math.Min(.5 * agePressure, .4 * (1 - schoolPopulation)));
+                places = WithEfficiency(places, player?.TeachingEfficiency ?? 0, schools[index]?.Capacity);
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 var cause = effect.Cause;
                 if (lostFte > 0)
@@ -197,6 +198,7 @@ internal sealed class PublicServiceModel
                 var care = AdjustCapacity(Prepare(healthcare, appropriation * (clinic + extension) * (1 - .8 * critical), 0, present * (1 + chronic + .18 * onboarding + 1.15 * agePressure), settings.RegionId,
                     PublicCapacityKind.Healthcare, investment, operation * (clinic + extension),
                     staffingFactor: (player?.MedicalStaff ?? 1) * clinicians * (1 + extension)), randomEvents?.Get("care", index).Factor ?? 1);
+                care = WithEfficiency(care, player?.CareEfficiency ?? 0, previous.PublicServices?.Healthcare?.Capacity);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 if (payer?.EconomyReport?.Petroleum is { } petroleum)
                     care = AdjustCapacity(care, .4 + .6 * petroleum.Medicine);
@@ -308,6 +310,35 @@ internal sealed class PublicServiceModel
         var months = (month.Year - 2001) * 12 + month.Month - 3;
         var expansion = (.97 - start) * Math.Clamp(months / 18d, 0, 1) * Math.Clamp(operation, 0, 1);
         return (start + expansion, .54 * expansion);
+    }
+
+    // Coverage changes affect how many people can use the existing time,
+    // premises and appropriation. A closed site or unpaid service stays closed.
+    // Measured staff and money remain separate from throughput.
+    // A coverage point is a share of demand, not a percent of existing seats.
+    // Turn the change into whole visits or admissions once at the bottleneck.
+    // Carry only the rounding difference into the next month (or school intake).
+    internal static ServiceCapacity WithEfficiency(ServiceCapacity capacity, double change, ServiceCapacity? previous)
+    {
+        if (Math.Abs(change) < 1e-12) return capacity;
+        var carry = previous?.EfficiencyRemainder ?? 0;
+        var usable = capacity.UsableUnits;
+        if (capacity.Demand <= 0 || usable <= 0)
+            return carry == 0 ? capacity : capacity with { EfficiencyRemainder = carry };
+
+        // Efficiency alone cannot more than double available throughput. Lost
+        // funding, missing staff and closed facilities never earn a backlog.
+        var work = Math.Clamp(change * capacity.Demand, -usable, usable) + carry;
+        var extra = Math.Clamp(Math.Round(work), -usable, usable);
+        var factor = extra / usable;
+        int Places(int units) => (int)Math.Clamp(units + Math.Round(units * factor), 0, int.MaxValue);
+        return capacity with
+        {
+            PhysicalUnits = Places(capacity.PhysicalUnits),
+            FundedUnits = Places(capacity.FundedUnits),
+            EfficiencyChange = factor,
+            EfficiencyRemainder = work - extra
+        };
     }
 
     private static ServiceCapacity AdjustCapacity(ServiceCapacity capacity, double factor) =>

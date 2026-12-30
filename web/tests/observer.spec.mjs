@@ -577,6 +577,11 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   const france = await profile('FRA')
   expect(france.currency).toMatchObject({ id: 'EUR', cash: ['FRF'] })
   expect(france.currency.members).toHaveLength(11)
+  const monaco = (await profile('MCO')).currency
+  expect(monaco).toMatchObject({
+    id: 'SIM-MCO', cash: ['FRF'], authority: france.currency.authority, policyRate: france.currency.policyRate,
+  })
+  expect(monaco.unitsPerDollar).toBeCloseTo(france.currency.unitsPerDollar * 6.55957, 8)
   expect((await profile('KOS')).identity.flagStatus).toBe('Administration flag')
   expect((await profile('TLS')).currency.id).toBe('SIM-TLS')
 
@@ -1090,7 +1095,9 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
     x: canvas.x + canvas.width / 2 + (7 / 360 - (east + west) / 2) * scale,
     y: canvas.y + (canvas.height + 40) / 2 + (mercatorY(45) - (north + south) / 2) * scale,
   }
-  const clip = { x: Math.round(center.x) - 5, y: Math.round(center.y) - 5, width: 10, height: 10 }
+  // A full occupation has an opaque controller fill with a dark diagonal hatch.
+  // Sample more than one stripe period so a solid gap cannot pass as a cession.
+  const clip = { x: Math.round(center.x) - 20, y: Math.round(center.y) - 20, width: 40, height: 40 }
   const pixels = async () => {
     const png = await page.screenshot({ clip })
     return page.evaluate(async base64 => {
@@ -1100,16 +1107,22 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
       const surface = new OffscreenCanvas(image.width, image.height).getContext('2d')
       surface.drawImage(image, 0, 0)
       const data = surface.getImageData(0, 0, image.width, image.height).data
-      const counts = { purple: 0, green: 0 }
+      const counts = { purple: 0, green: 0, hatched: 0 }
       for (let i = 0; i < data.length; i += 4) {
         const [r, g, b] = [data[i], data[i + 1], data[i + 2]]
-        if (r > g + 22 && b > g + 22) counts.purple++
+        if (r > g + 22 && b > g + 22) {
+          counts.purple++
+          if (b < 150) counts.hatched++
+        }
         if (g > r + 22 && g > b + 22) counts.green++
       }
       return counts
     }, png.toString('base64'))
   }
-  await expect.poll(async () => Math.min(...Object.values(await pixels()))).toBeGreaterThan(5)
+  await expect.poll(async () => {
+    const { purple, green, hatched } = await pixels()
+    return green === 0 && purple > 1400 && hatched > 20 && hatched < purple / 2
+  }).toBe(true)
 
   await country.selectOption('LYD')
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
@@ -1163,8 +1176,10 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   expect(transferred.administration).toContainEqual(expect.objectContaining({
     regionId: 'LYD-01', sovereign: 'ARV', accountingAuthority: 'ARV',
   }))
-  await expect.poll(async () => (await pixels()).green).toBe(0)
-  await expect.poll(async () => (await pixels()).purple).toBeGreaterThan(20)
+  await expect.poll(async () => {
+    const { purple, green, hatched } = await pixels()
+    return green === 0 && purple > 1400 && hatched === 0
+  }).toBe(true)
   await country.selectOption('ARV')
   await expect(page.getByRole('combobox', { name: 'Explore region' }).locator('option[value="LYD-01"]')).toHaveCount(1)
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
@@ -4936,7 +4951,11 @@ test('opens monthly port books and autonomous fleet histories in World 2000', as
   await page.getByRole('combobox', { name:'Civil terminal' }).selectOption(port.terminalId)
   const panel = page.getByRole('region', { name:'Port activity' })
   await expect(panel).toBeVisible()
-  const passages = new Set(ledger.shipments.filter(s => s.from === port.terminalId || s.to === port.terminalId).flatMap(s => s.via))
+  // A prior month's arrival retains the original itinerary but consumes no
+  // new passage capacity. Only positive slots contribute to this month's loads.
+  const passages = new Set(ledger.shipments
+    .filter(s => s.slots > 0 && (s.from === port.terminalId || s.to === port.terminalId))
+    .flatMap(s => s.via))
   if (passages.size) {
     const local = panel.locator('details').filter({ hasText: 'Passages used by this port' })
     await local.locator('summary').click()

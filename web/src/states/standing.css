@@ -1,0 +1,40 @@
+.government-window .standing {
+  --divider: color-mix(in srgb, currentColor 17%, transparent);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.government-window .standing fieldset { margin: 0; padding: 0; border: 0; min-width: 0 }
+.government-window .standing h3 { margin: 0; font-size: 1.4em }
+.government-window .standing h4 { margin: 1.15em 0 .6em; font-size: 1.1em }
+.government-window .standing p { margin: .4em 0 .85em; line-height: 1.5; color: var(--muted) }
+.standing-title,.standing-line,.standing-pages { display: flex; align-items: center; flex-wrap: wrap; gap: .6em }
+.standing-title,.standing-line { justify-content: space-between }
+.standing-pages { border-bottom: 1px solid var(--divider); gap: 0 }
+:root .government-window .standing-pages button {
+  border: 0; background: none; color: var(--muted); box-shadow: none; padding: 10px 12px; margin: 0; border-radius: 0;
+}
+:root .government-window .standing-pages button:is([aria-pressed=true],:hover) {
+  color: var(--office-blue); box-shadow: inset 0 -3px var(--office-blue); background: var(--office-active);
+}
+.standing-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--office-gap) }
+.government-window .standing form { display: block; min-width: 0 }
+.government-window .standing section { padding: 0; margin: 0 }
+.government-window .standing label { display: grid; gap: 5px; margin: 12px 0 }
+.government-window .standing label.standing-check { display: flex; align-items: center }
+.government-window .standing :is(input:not([type=checkbox]),textarea,select) {
+  width: 100%; max-width: 100%; min-width: 0; font: inherit; color: inherit; background: var(--office-wash);
+  border: 1px solid var(--divider); border-radius: 3px; padding: .5em .65em; box-sizing: border-box;
+}
+.government-window .standing .standing-line { margin: 8px 0 }
+.government-window .standing .standing-line :is(input,select) { width: auto; flex: 1 1 7em }
+.government-window .standing .standing-line > b { flex: 0 1 42% }
+.government-window .standing button { max-width: 100%; white-space: normal; margin: 0 }
+.government-window .standing article { padding: .8em 0; border-bottom: 1px solid var(--divider) }
+.government-window .standing article > :is(b,small) { display: block; margin-bottom: .28em }
+.standing-metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr)); gap: 1em; margin: 1em 0 }
+.standing-metrics :is(b,small) { display: block }
+.standing-metrics b { font-size: 1.15em }
+@container office-page (max-width: 630px) {
+  .standing-columns { grid-template-columns: minmax(0,1fr); gap: .5em }
+  :root .government-window .standing-pages button { padding: 8px; flex: 1 1 30% }
+}

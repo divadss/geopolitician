@@ -5,6 +5,34 @@ namespace WorldSim.Simulation;
 
 public sealed partial class InterventionMarket
 {
+    // Keep quotes and execution aligned with WorldEngine's currency settlement.
+    // A fixed exchange rate alone does not transfer the interest-rate mandate.
+    public static bool CanSetPolicyRate(Scenario scenario, WorldState world, string country)
+    {
+        if (!ScenarioIndex.For(scenario).Countries.TryGetValue(country, out var issuer) ||
+            world.Countries.FirstOrDefault(c => c.Id == country) is not { } state ||
+            state.Institutions is { HasState: false } or { UsesMoney: false }) return false;
+        var unit = issuer.CurrencyId;
+        return ImportedPolicyRate(scenario, world, issuer) == null &&
+            !scenario.Countries.Any(c => c.Id != country && c.CurrencyId == unit) &&
+            !scenario.Successions.Any(s => s.Id == country && s.Terms?.ExternalMoney == true) &&
+            !PlayerProtection.ProtectedRate(scenario, world, unit);
+    }
+
+    internal static string? ImportedPolicyRate(Scenario scenario, WorldState world, CountryDefinition member)
+    {
+        if (ScenarioIndex.For(scenario).Currencies.GetValueOrDefault(member.CurrencyId)?.PolicyRateIssuer is { } source &&
+            world.Currencies.Any(c => c.Id == source))
+            return source;
+        // Once a union is simulated, only its actual decisions apply. Older
+        // worlds without that institution use the dated conversion calendar.
+        if (world.Europe is { } union)
+            return union.Countries.GetValueOrDefault(member.Id) is { EuroSince: { } since, EuroRatio: not null } &&
+                since <= world.Date ? "EUR" : null;
+        return scenario.History?.MonetaryCalendar?.Countries.GetValueOrDefault(member.Id)?
+            .LastOrDefault(c => c.Peg != null && c.On <= world.Date)?.Peg?.Anchor;
+    }
+
     private void Diplomacy()
     {
         var a = _country.Id;
@@ -52,15 +80,19 @@ public sealed partial class InterventionMarket
         if (life.Parties.Length < 2) throw Invalid();
         var index = life.Parties.IndexOf(party);
         var target = Change(party.Support, unit: "%");
-        double[] Distribute(double[] values, double desired)
+        double[] Distribute(double[] values, double desired, double total = 100)
         {
             var rest = values.Where((_, i) => i != index).Sum();
+            desired = Math.Clamp(desired, 0, Math.Min(100, total));
             return [.. values.Select((v, i) => i == index ? desired :
-                (100 - desired) * (rest > 0 ? v / rest : 1d / (values.Length - 1)))];
+                (total - desired) * (rest > 0 ? v / rest : 1d / (values.Length - 1)))];
         }
         var support = Distribute([.. life.Parties.Select(p => p.Support)], target);
-        var polls = Distribute([.. life.Parties.Select(p => p.Poll)], Math.Clamp(party.Poll + _delta, 0, 100));
-        var bases = Distribute([.. life.Parties.Select(p => p.Base)], Math.Clamp(party.Base + _delta, 0, 100));
+        var polls = Distribute([.. life.Parties.Select(p => p.Poll)], party.Poll + _delta);
+        // Long-term bases are not a ballot. Independents, unrepresented
+        // movements and the unaffiliated can leave part of the electorate
+        // outside the listed bases. Do not assign that gap to rival parties.
+        var bases = Distribute([.. life.Parties.Select(p => p.Base)], party.Base + _delta, life.Parties.Sum(p => p.Base));
         foreach (var (i, p) in life.Parties.Index())
             if (i != index) Record(p.Name, p.Support, support[i], "%");
         if (_country.Development is { } d)
@@ -165,11 +197,16 @@ public sealed partial class InterventionMarket
                 break;
             case "incomeTax": _country = c with { IncomeTaxRate = Change(c.IncomeTaxRate, 1) }; break;
             case "interest":
-                var money = _scenario.Countries[_index].CurrencyId;
-                if (_scenario.Countries.Count(country => country.CurrencyId == money) != 1)
-                    throw new InvalidOperationException("Jeden člen nemůže změnit úrokovou sazbu společné měny.");
+                if (!CanSetPolicyRate(_scenario, _world, c.Id))
+                    throw new InvalidOperationException("Tento stát neurčuje základní úrokovou sazbu své měny samostatně.");
+                var money = ScenarioIndex.For(_scenario).Countries[c.Id].CurrencyId;
                 var currency = _currencies.Single(r => r.Id == money);
-                _currencies = _currencies.Replace(currency, currency with { PolicyRate = Change(currency.PolicyRate, 1) });
+                var nextRate = Change(currency.PolicyRate, 1);
+                // Separate accounting slots for the same banknotes must
+                // carry the new rate immediately, including before month end.
+                var affected = _scenario.Countries.Where(member => ImportedPolicyRate(_scenario, _world, member) == money)
+                    .Select(member => member.CurrencyId).Append(money).ToHashSet(StringComparer.Ordinal);
+                _currencies = [.. _currencies.Select(unit => affected.Contains(unit.Id) ? unit with { PolicyRate = nextRate } : unit)];
                 break;
             case "reserves" when e != null:
                 _country = c with
@@ -214,7 +251,13 @@ public sealed partial class InterventionMarket
             case "court" when safe != null: _country = c with { Safety = safe with { CourtTrust = Change(safe.CourtTrust) } }; break;
             case "police" when safe != null: _country = c with { Safety = safe with { PoliceTrust = Change(safe.PoliceTrust) } }; break;
             case "administration" when s != null: _country = c with { Society = s with { Administration = Change(s.Administration) } }; break;
-            case "livingStandard" when s != null: _country = c with { Society = s with { LivingStandard = Change(s.LivingStandard) } }; break;
+            case "livingStandard" when s != null:
+                var standard = Change(s.LivingStandard);
+                _country = c with
+                {
+                    Society = s with { LivingStandard = standard, StandardShift = s.StandardShift + (standard - s.LivingStandard) }
+                };
+                break;
             case "businessConfidence" when s != null: _country = c with { Society = s with { BusinessConfidence = Change(s.BusinessConfidence) } }; break;
             case "mobility" when s != null: _country = c with { Society = s with { Mobility = Change(s.Mobility, 1) } }; break;
             case "consumer" when s != null:
@@ -251,18 +294,49 @@ public sealed partial class InterventionMarket
                 var power = p?.Power ?? throw Invalid();
                 power = key switch
                 {
-                    "stability" => power with { Stability = Change(power.Stability) },
-                    "loyalty" => power with { Loyalty = Change(power.Loyalty) },
+                    "stability" => power with { Stability = Change(power.Stability), StabilityShift = power.StabilityShift + _delta },
+                    "loyalty" => Loyalty(power),
                     "legitimacy" => power with { Legitimacy = Change(power.Legitimacy) },
                     "media" => power with { MediaControl = Change(power.MediaControl) },
                     "competition" => power with { Competition = Change(power.Competition) },
-                    "reform" => power with { ReformPressure = Change(power.ReformPressure) },
+                    "reform" => power with { ReformPressure = Change(power.ReformPressure), ReformShift = power.ReformShift + _delta },
                     "corruption" => power with { Corruption = Change(power.Corruption) },
                     _ => throw Invalid()
                 };
-                _country = c with { Politics = p with { Power = power } };
+                // Elections read de facto competition from institutional practice.
+                // Keep the political report in step without rewriting the law.
+                var institutions = c.Institutions;
+                if (key == "competition" && institutions != null)
+                {
+                    var current = institutions.Practice;
+                    institutions = institutions with
+                    {
+                        Practice = current with { Axes = current.Axes with { Competition = power.Competition } }
+                    };
+                }
+                _country = c with { Politics = p with { Power = power }, Institutions = institutions };
                 break;
         }
+    }
+
+    private PowerBalance Loyalty(PowerBalance power)
+    {
+        // The score is a weighted aggregate. Move its actual constituencies,
+        // keeping influence and relative differences between blocs intact.
+        var target = Change(power.Loyalty);
+        if (power.Blocs.IsDefaultOrEmpty || power.Blocs.Sum(b => b.Influence) <= 0) throw Invalid();
+        var current = power.Blocs.Sum(b => b.Influence * b.Loyalty) / power.Blocs.Sum(b => b.Influence);
+        double Revised(double prior) => target == current ? prior : target > current
+            ? prior + (100 - prior) * (target - current) / (100 - current)
+            : prior * target / current;
+        var stability = Math.Clamp(power.Stability + .41 * (target - power.Loyalty), 0, 100);
+        Record("stability", power.Stability, stability, "b.");
+        return power with
+        {
+            Loyalty = target,
+            Stability = stability,
+            Blocs = [.. power.Blocs.Select(b => b with { Loyalty = Math.Clamp(Revised(b.Loyalty), 0, 100) })]
+        };
     }
 
     private void Power()

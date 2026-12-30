@@ -62,6 +62,7 @@ internal sealed partial class DefenseIndustryMarket
         var governments = world.Countries.ToDictionary(c => c.Id);
         var books = new Dictionary<string, Book>(StringComparer.Ordinal);
         var wars = WarCoalition.HostilePairs(security);
+        var access = new TransitRoutes.CommercialAccess(world);
         var disputes = BilateralDiplomacy.IndexDisputes(security.Disputes, new HashSet<string>());
         var materials = world.Commodities?.MaterialCost ?? 1;
         foreach (var force in forces)
@@ -102,6 +103,8 @@ internal sealed partial class DefenseIndustryMarket
             books.Add(id, book);
         }
 
+        var embargoes = security.Disputes.Where(w => w.PeaceOn == null && WarAccountability.Severe(w))
+            .SelectMany(w => w.Responsibility!.Coalition.Select(seller => (Seller: seller, Buyer: w.Initiator!))).ToHashSet();
         // Re-evaluate old partners before extending any joint financing or purchase.
         foreach (var buyer in books.Values.OrderBy(b => RandomEventCalendar.Sample(_scenario.EventSeed, month, "public-orders", b.Id)))
         {
@@ -121,7 +124,8 @@ internal sealed partial class DefenseIndustryMarket
                 var dispute = disputes.GetValueOrDefault(partner.Key);
                 var relation = BilateralDiplomacy.Score(buyer.Id, id, partner.Opening,
                     dispute, security.DiplomaticRelations, partner.Key);
-                var reason = Restriction(wars.Contains(partner.Key), relation, seller.Open, buyer.Open);
+                var reason = embargoes.Contains((id, buyer.Id)) ? "Export embargo" : access.DefenceRestriction(partner.Key) ??
+                    Restriction(wars.Contains(partner.Key), relation, seller.Open, buyer.Open);
                 if (reason != null)
                 {
                     var ban = new IndustryRestriction(id, buyer.Id, reason);

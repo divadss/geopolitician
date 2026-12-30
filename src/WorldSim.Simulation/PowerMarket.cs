@@ -386,6 +386,11 @@ internal sealed partial class PowerMarket
                 Math.Clamp(elapsed / 48d, 0, 1);
             b.Sectors[0] += development.IndustrialLoad / 12 * connection * Math.Pow(income, .5);
         }
+        // Equipment commissioned at the preceding close reduces the
+        // industrial load. Household demand and available generation are unchanged.
+        var saved = d.Regions.Sum(r => r.MonthlyOutputMillions * r.IndustrialShare *
+            (world.Regions[_regions[r.Id]].Accounts?.IndustrialEnergySaving ?? 0));
+        if (saved > 0 && b.Industry > 0) b.Sectors[0] *= 1 - saved / (b.Industry * output);
         b.Need[4] = b.Sectors.Sum();
         b.Weather = .08 * (heat + cooling - .85) + .2 * (1 - b.Runoff) * opening.Generation[4] / Math.Max(.001, opening.Demand);
         if (Draw("energy-incident") < .00024 * (2 - b.Wealth) * Math.Clamp(Math.Sqrt(opening.Demand / 60), .25, 4))

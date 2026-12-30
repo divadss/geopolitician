@@ -15,6 +15,7 @@ if (args is ["seed-war", ..]) return WarSeries.Seed(args);
 if (args is ["profile-war", ..]) return WarSeries.Profile(args);
 if (args is ["war-series", ..]) return WarSeries.Run(args);
 if (args is ["campaign-trials", ..]) return CampaignTrials.Run(args);
+if (args is ["intervention-audit", ..]) return InterventionAudit.Run(args);
 if (args is ["mandate-audit", ..]) return MandateAudit.Run(args);
 if (args is ["regime-audit" or "regime-free", ..]) return RegimeAudit.Run(args);
 if (args is ["front-audit", ..]) return FrontAudit.Run(args);

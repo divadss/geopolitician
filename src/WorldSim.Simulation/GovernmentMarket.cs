@@ -85,7 +85,7 @@ public static class GovernmentMarket
 
     public static bool Allows(string role, string action) => role switch
     {
-        Executive => action is "tax" or "budget" or "prioritize" or "minister" or "audit" or "war" or "peace"
+        Executive => action is "standing" or "tax" or "budget" or "prioritize" or "minister" or "audit" or "war" or "peace"
             or "treaty" or "intelligence" or "emergency" or "delegation" or "assent" or "clearance"
             or "plan" or "pledge" or "acknowledge" or "answer" or "reform" or "resign" or "coalition"
             or "admission" or "party" or "succession" || NationalDecisions.IsAction(action),

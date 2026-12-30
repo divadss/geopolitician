@@ -15,7 +15,9 @@ public sealed partial class WorldEngine
         return new(
             Structure: rules.Structure switch
             {
-                StateStructure.Federal => "federal", StateStructure.Confederation => "confederation", _ => "unitary"
+                StateStructure.Federal => "federal",
+                StateStructure.Confederation => "confederation",
+                _ => "unitary"
             },
             Chambers: form is "personal" or "absolute" or "junta" ? 0 : upper ? 2 : 1,
             Years: elections is { TermYears: > 0 } ? elections.TermYears : 4,
@@ -24,19 +26,27 @@ public sealed partial class WorldEngine
             {
                 AssentRule.Return or AssentRule.Majority => "return",
                 AssentRule.ThreeFifths or AssentRule.TwoThirds or AssentRule.Absolute => "qualified",
-                AssentRule.Judicial => "court", _ => "formal"
+                AssentRule.Judicial => "court",
+                _ => "formal"
             },
             Succession: rules.Crown?.Rule switch
             {
-                SuccessionLaw.MaleLine => "maleLine", SuccessionLaw.MalePreference => "malePreference",
-                SuccessionLaw.FamilyCouncil => "family", SuccessionLaw.Elective when rules.Crown.Rotating => "rotation",
-                SuccessionLaw.Elective => "elective", _ => "equal"
+                SuccessionLaw.MaleLine => "maleLine",
+                SuccessionLaw.MalePreference => "malePreference",
+                SuccessionLaw.FamilyCouncil => "family",
+                SuccessionLaw.Elective when rules.Crown.Rotating => "rotation",
+                SuccessionLaw.Elective => "elective",
+                _ => "equal"
             },
             Autonomy: rules.Structure != StateStructure.Unitary ? "regional" : "municipal",
             Ballots: rules.Civic?.MandatoryCharter == true ? "binding" : "consultative",
             Economy: axes.MarketCoordination switch
             {
-                < 20 => "planned", < 40 => "state", > 75 => "market", _ when axes.Redistribution > 65 => "social", _ => "mixed"
+                < 20 => "planned",
+                < 40 => "state",
+                > 75 => "market",
+                _ when axes.Redistribution > 65 => "social",
+                _ => "mixed"
             },
             Religion: axes.Secularity < 40 ? "established" : "secular",
             Alignment: rules.Neutrality != NeutralityRule.None ? "neutral" : "open");
@@ -73,7 +83,9 @@ public sealed partial class WorldEngine
                 "cabinet", seat.Form, CurrentCharter(country, definition, seat.Form),
                 world.Date, world.Date, new(0, 0, null, 0, 0, 0, 0, false, false, "none"))
             {
-                Status = "Cabinet", Retired = true, Diplomacy = new(world.Date, "agreement", [], [])
+                Status = "Cabinet",
+                Retired = true,
+                Diplomacy = new(world.Date, "agreement", [], [])
             };
             ledger = ledger with { States = ledger.States.Add(player) };
         }
@@ -92,8 +104,12 @@ public sealed partial class WorldEngine
             office = new(leader, new(), [], office?.Agenda ?? [], office?.Minutes ?? [], office?.Terms ?? [], [])
             {
                 Party = country.Institutions!.Government!.GoverningParty ?? (country.Assembly?.Cabinet is [var first, ..] ? first : null),
-                Checkpoint = MeasureOffice(world, player.Id), LastReview = world.Date,
-                AuditDue = office?.AuditDue, Emergency = office?.Emergency, EmergencyUntil = office?.EmergencyUntil,
+                Checkpoint = MeasureOffice(world, player.Id),
+                LastReview = world.Date,
+                AuditDue = office?.AuditDue,
+                LastAudit = office?.LastAudit,
+                Emergency = office?.Emergency,
+                EmergencyUntil = office?.EmergencyUntil,
                 MonthlyEmergency = office?.MonthlyEmergency ?? 0
             };
         }
@@ -103,7 +119,9 @@ public sealed partial class WorldEngine
             var checkpoint = MeasureOffice(world, player.Id);
             office = office! with
             {
-                Checkpoint = checkpoint, LastReview = world.Date, NextReview = LimitDate(world.Date, 90),
+                Checkpoint = checkpoint,
+                LastReview = world.Date,
+                NextReview = LimitDate(world.Date, 90),
                 Interests = PlayerAuthority.Groups(world, player, country, office.Leader, []),
                 Goals = office.Goals.IsEmpty ? Programme(checkpoint, office.Leader, 90) : office.Goals,
                 Terms = entry == null ? office.Terms.Add(new(office.Leader.Generation, seat.Form,
@@ -115,7 +133,8 @@ public sealed partial class WorldEngine
         if (entry != null)
         {
             var transition = new OfficialMotion(order.Id, office!.Leader.Mandate, "reform", order.NewForm,
-                "law", 0, false, world.Date, world.Date, "enacted", "executive", "cabinet", 0) { Seat = seat.Id };
+                "law", 0, false, world.Date, world.Date, "enacted", "executive", "cabinet", 0)
+            { Seat = seat.Id };
             world = Reform(world, player, transition, new(true, entry.Id), entry);
             player = world.PlayerStates!.Find(player.Id)!;
         }
@@ -130,7 +149,7 @@ public sealed partial class WorldEngine
             throw new InvalidOperationException("Tato kariéra už není aktivní.");
         var updated = seat == null ? player with { Retired = true } :
             player with { Seats = player.Seats!.Value.RemoveAll(s => s.Id == seat) };
-        updated = CloseVacancies(updated);
+        updated = CloseVacancies(updated, world.Date);
         return AssignAuthority(ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, updated), updated);
     }
 
@@ -148,7 +167,10 @@ public sealed partial class WorldEngine
         var priority = mandate != null || player.Seats?.Any(s =>
             Portfolio.For(s.Role) is { Priority: true } p && p.Chapters.Contains(position.Policy.Priority)) == true
             ? Enum.Parse<BudgetChapter>(position.Policy.Priority) : (BudgetChapter?)null;
-        var staff = mandate != null || defence ? position.IntelligenceStaff : (int?)null;
+        // Taking a seat does not dismantle a country's existing service. An
+        // explicit zero allocation (or a funding suspension) is different.
+        var directed = player.Status != "Cabinet" || position.IntelligenceDirected || position.IntelligenceStaff > 0;
+        var staff = (mandate != null || defence) && directed ? position.IntelligenceStaff : (int?)null;
         var domestic = country.Directives;
         if (domestic != null)
         {
@@ -157,7 +179,7 @@ public sealed partial class WorldEngine
             {
                 if (mandate == null)
                 {
-                    domestic = domestic with { Emergency = null, Censorship = null, Conversion = null, Messaging = null };
+                    domestic = domestic with { Emergency = null, Censorship = null, Conversion = null, Messaging = null, Settlement = null };
                     if (!Held("Economy")) domestic = domestic with { Strategy = null };
                     if (!Held("Interior")) domestic = domestic with { Entry = null, Exit = null, Residence = null };
                     if (!Held("Social affairs")) domestic = domestic with { Rationing = null };
@@ -174,31 +196,51 @@ public sealed partial class WorldEngine
             {
                 Countries = world.Countries.Replace(country, country with
                 {
-                    DeploymentMandate = mandate, CabinetPriority = priority, IntelligencePosts = staff,
-                    DefenceInstruction = instruction, Directives = domestic
+                    DeploymentMandate = mandate,
+                    CabinetPriority = priority,
+                    IntelligencePosts = staff,
+                    DefenceInstruction = instruction,
+                    Directives = domestic
                 })
             };
         if (world.Security is { } security &&
-            security.Defense.FirstOrDefault(d => d.CountryId == player.Id) is { Orders: { } orders } force &&
-            (orders.Term != country.GovernmentTerm || mandate == null && (!defence || orders.Alert != null)))
+            security.Defense.FirstOrDefault(d => d.CountryId == player.Id) is { Orders: { } orders } force)
         {
-            var remaining = defence && orders.Term == country.GovernmentTerm ? orders with { Alert = null } : null;
-            world = world with { Security = security with { Defense = security.Defense.Replace(force, force with { Orders = remaining }) } };
+            DefenceOrders? remaining = orders;
+            if (orders.Term != country.GovernmentTerm || mandate == null && !defence)
+                remaining = null;
+            else
+            {
+                if (mandate == null && orders.Alert != null) remaining = remaining with { Alert = null };
+                // A local ceasefire pauses an axis. A closed battle or a peace
+                // settlement ends it, even if fighting later resumes nearby.
+                if (orders.Front is { } front && !security.Disputes.Any(w =>
+                    w.WarSince != null && w.PeaceOn == null && w.Involves(country.Id) &&
+                    w.Battles.Any(b => b.Id == front && b.ClosedOn == null)))
+                    remaining = remaining with { Front = null };
+                if (remaining != orders && remaining == new DefenceOrders(country.GovernmentTerm)) remaining = null;
+            }
+            if (remaining != orders)
+                world = world with { Security = security with { Defense = security.Defense.Replace(force, force with { Orders = remaining }) } };
         }
         return world;
     }
 
-    private static PlayerState CloseVacancies(PlayerState player)
+    private static PlayerState CloseVacancies(PlayerState player, DateOnly on)
     {
         var office = player.Office!;
         var empty = player.Seats is not { Length: > 0 };
         var closed = player.Retired && empty;
         // A signed law survives a change of government. Unfinished personal
         // instructions cannot be inherited by a new occupant of the seat.
-        var agenda = office.Agenda.RemoveAll(m => m.Stage != "enacted" &&
-            (m.Seat is { } id ? player.Seats?.Any(s => s.Id == id) != true : player.Retired));
+        bool Dropped(OfficialMotion m) => m.Stage != "enacted" &&
+            (m.Seat is { } id ? player.Seats?.Any(s => s.Id == id) != true : player.Retired && !player.HasExecutive);
+        foreach (var item in office.Agenda)
+            if (Dropped(item) && item.Stage != "request")
+                office = Minuted(office, MotionRecord(on, item, "cancelled", "mandate"));
+        var agenda = office.Agenda.RemoveAll(Dropped);
         var leader = closed && office.Leader.Status is "office" or "leave" ? office.Leader with
-            { Status = "retired", Mandate = office.Leader.Mandate + 1 } : office.Leader;
+        { Status = "retired", Mandate = office.Leader.Mandate + 1 } : office.Leader;
         return player with { Seats = empty ? null : player.Seats, Office = office with { Leader = leader, Agenda = agenda } };
     }
 
@@ -219,7 +261,8 @@ public sealed partial class WorldEngine
                 if (defeated || leader is { Status: "exile", Cause: "coup" })
                     player = player with
                     {
-                        Retired = true, Seats = null,
+                        Retired = true,
+                        Seats = null,
                         Office = defeated ? office with { Leader = leader with { Cause = "surrender" } } : office
                     };
             }
@@ -233,7 +276,7 @@ public sealed partial class WorldEngine
             }
             if (!ReferenceEquals(player, original))
             {
-                player = CloseVacancies(player);
+                player = CloseVacancies(player, world.Date);
                 world = ReplaceState(world, player);
             }
             world = AssignAuthority(world, player);

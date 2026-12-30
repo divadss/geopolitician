@@ -188,6 +188,7 @@ internal static partial class BudgetProcess
             rows[i] = amount;
         }
         var needs = AdjustServices(c, prior.Needs, rows);
+        var defenceBase = rows[(int)Defence].Total;
         // Reallocate within the envelope, taking care not to cut entitlements.
         var donor = priority == Administration ? BudgetChapter.Economy : Administration;
         var capacity = .08 * rows[(int)priority].Total + .00015 * plan.Spending * scale;
@@ -213,6 +214,10 @@ internal static partial class BudgetProcess
                 Status = status,
                 Vote = vote,
                 Revised = null,
+                DefenceTransfer = 0,
+                ServiceShare = Civil(prior.Original) / Math.Max(1e-8, prior.ReferenceOutput),
+                BenefitShare = prior.Original.Amount(Benefits) / Math.Max(1e-8, prior.ReferenceOutput),
+                CapitalShare = prior.Original.Amount(Construction) / Math.Max(1e-8, prior.ReferenceOutput),
                 RevisedOn = null,
                 Reason = null,
                 ProvisionalMonths = attempts,
@@ -243,6 +248,7 @@ internal static partial class BudgetProcess
         var social = (preference?.Welfare ?? 50) / 100;
         var adjustment = Math.Clamp(.02 * (fiscal - .5) + .015 * pressure, -.01, .02);
         var scaleForYear = PublicRevenue.Index(schedule.PersonalScale, c.EconomyReport);
+        var index = Math.Clamp(1 + (c.EconomyReport?.Inflation ?? 0), .90, 2.5);
         var taxes = schedule with
         {
             PersonalScale = scaleForYear,
@@ -252,13 +258,15 @@ internal static partial class BudgetProcess
             Company = Math.Clamp(schedule.Company * (1 + adjustment), 0, .45),
             Deductions = Math.Clamp(schedule.Deductions - .25 * adjustment, .02, .38),
             PensionIndex = Math.Clamp(.8 * schedule.PensionIndex + .20 * (.92 - .42 * social), .45, 1),
-            Excise = schedule.Excise * Math.Clamp(1 + (c.EconomyReport?.Inflation ?? 0), .90, 2.5)
+            Excise = schedule.Excise * index,
+            Basket = schedule.Basket is { } basket ? basket with { Excise = basket.Excise * index } : null
         };
         return new(start, date, "Enacted", priority.ToString(), original, taxes, pension, ceiling, suspended, vote,
             DebtLimit: cap, ReferenceOutput: annual, WageShare: prior.WageShare,
             BenefitShare: original.Amount(Benefits) / annual, ServiceShare: Civil(original) / annual,
             CapitalShare: original.Amount(Construction) / annual, Rejections: failures)
         {
+            DefenceTransfer = original.Amount(Defence) - defenceBase,
             LocalServiceShare = prior.LocalServiceShare,
             GrantServiceShare = prior.GrantServiceShare,
             Needs = needs,
@@ -282,11 +290,16 @@ internal static partial class BudgetProcess
         var target = emergency == "Conflict" ? Defence : emergency == "Health" ? Healthcare : Benefits;
         var room = Math.Clamp(.015 - .01 * (c.EconomyReport?.Funding?.Stress ?? 0), .004, .015);
         var addition = law.Original.Spending * room * months / 3;
+        // Draw the voted contingency first. The same reserve cannot pay
+        // for two crises or become an entitlement in the next budget.
+        var reserved = Math.Min(addition, changes[(int)Emergency].Total);
+        if (reserved > 0) Transfer(changes, Emergency, target, reserved);
+        var uncovered = addition - reserved;
         var committed = book.ToDate?.Charges.Amount(Construction) ?? 0;
-        var savings = Math.Min(addition * .45, Math.Min(law.Original.Amount(Construction) * months / 12,
+        var savings = Math.Min(uncovered * .45, Math.Min(law.Original.Amount(Construction) * months / 12,
             .2 * Math.Max(0, changes[(int)Construction].Total - committed)));
         Transfer(changes, Construction, target, savings);
-        changes[(int)target] += target == Benefits ? new Ministry(0, 0, 0, addition - savings) : new Ministry(0, addition - savings, 0, 0);
+        changes[(int)target] += target == Benefits ? new Ministry(0, 0, 0, uncovered - savings) : new Ministry(0, uncovered - savings, 0, 0);
         return law with
         {
             Revised = new(law.Current.Revenue, [.. changes]),

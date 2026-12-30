@@ -167,12 +167,12 @@ public sealed partial class FoundingTests
         var agreement = Office(broken).Agreement!;
         Assert.Contains(agreement.Partners, p => p.Seat.Party == "Small" && p.Departed == broken.Date && p.Cause == "brokenPromise");
         Assert.Null(broken.Countries[^1].Assembly!.Confidence);
-        Assert.Equal(broken.Date.AddDays(14), agreement.ConfidenceOn);
+        Assert.Equal(broken.Date.AddDays(WorldEngine.PersonalReview), agreement.ConfidenceOn);
         var saved = Vote(engine, broken, CabinetVote(broken, new CoalitionSeat("Other")));
         Assert.Null(Office(saved).Agreement!.ConfidenceOn);
         Assert.Equal("office", Office(Calendar(engine, saved, 14)).Leader.Status);
-        Assert.Equal("office", Office(Calendar(engine, broken, 13)).Leader.Status);
-        var lost = Calendar(engine, broken, 14);
+        Assert.Equal("office", Office(Calendar(engine, broken, WorldEngine.PersonalReview - 1)).Leader.Status);
+        var lost = Calendar(engine, broken, WorldEngine.PersonalReview);
         Assert.Equal("opposition", Office(lost).Leader.Status);
         Assert.Equal("confidence", Office(lost).Leader.Cause);
         Assert.True(lost.Countries[^1].Assembly!.Caretaker);

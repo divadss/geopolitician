@@ -2,8 +2,8 @@
 import { durationLabel } from '../format'
 import { computed, ref } from 'vue'
 import { t } from '../observer/locale'
-import { dated, decimal, place } from './catalog'
-import { term } from './actions'
+import { dated, decimal, place, tx } from './catalog'
+import { peaceLabel, term } from './actions'
 import type { Cabinet, Decision } from './model'
 
 const props = defineProps<{ cabinet: Cabinet; busy: boolean }>()
@@ -30,7 +30,11 @@ function vote(target: string, option: string) {
         </span>
         <span>{{ 'Progress' }} · {{ decimal(w.aim.progress) }} %</span>
       </div>
-      <div v-if="power && (w.truce || w.conference || w.districts?.length)" class="state-actions">
+      <div v-if="w.peaceMode" class="state-row">
+        <span>{{ tx('When to seek peace', 'Ukončení války') }}</span>
+        <b>{{ peaceLabel(w.peaceMode) }}</b>
+      </div>
+      <div v-if="power && (w.peaceMode || w.truce || w.conference || w.districts?.length)" class="state-actions">
         <button type="button" :disabled="busy || !!power.obstacle" @click="emit('peace', w.id)">Peace talks</button>
         <small v-if="w.districts?.length">{{ 'Occupied regions' }} · {{ w.districts.length }}</small>
       </div>

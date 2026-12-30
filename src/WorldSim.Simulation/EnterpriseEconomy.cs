@@ -285,8 +285,30 @@ internal static class EnterpriseEconomy
         return result.ToImmutable();
     }
 
+    // A jobs programme earmarks part of the economic development chapter.
+    // Only the share paid this month can finance courses. Existing training
+    // and vacancies are counted first. The target itself creates no jobs.
+    internal static double ProgrammeTraining(CountryState country, GovernmentGoal? jobs,
+        double workforce, double jobseekers, double vacancies)
+    {
+        if (jobs is not { Metric: "jobs", Status: "open", Allocation.Amount: > 0 } ||
+            country.PublicAccounts is not { Law: var law, Months: [.., var period] } ||
+            jobs.Started < law.Start || jobs.Started > period.Last || jobs.Deadline <= period.First ||
+            law.Status == "Shutdown" || workforce < 1 || jobseekers <= 0 || vacancies <= 0 ||
+            period.NominalOutput <= 0) return 0;
+        var ceiling = law.Current.Amount(BudgetChapter.Economy);
+        if (ceiling <= 0) return 0;
+        var due = period.Charges.Amount(BudgetChapter.Economy);
+        var paid = Math.Max(0, due - (period.Overdue?[(int)BudgetChapter.Economy] ?? 0));
+        var spent = Math.Min(jobs.Allocation.Amount / 12, paid * Math.Min(1, jobs.Allocation.Amount / ceiling));
+        // Course and income support cost roughly 1.5 months of output per worker.
+        // Monthly enrolment is limited by the education system and employers.
+        var places = Math.Min(.04 * jobseekers, Math.Min(.25 * vacancies, spent * workforce / (1.5 * period.NominalOutput)));
+        return places * (.25 + .75 * (country.Development?.Education ?? 0));
+    }
+
     public static LabourMarket Labour(CountryState country, double workforce, double localShortages, double localSurplus,
-        double tech, int regions)
+        double tech, int regions, GovernmentGoal? jobs = null)
     {
         var d = country.Development!;
         var old = country.EconomyReport?.Labour;
@@ -300,6 +322,8 @@ internal static class EnterpriseEconomy
             * (country.PlayerEffect?.Retraining ?? 1);
         retrained = Math.Min(unemployed, retrained + flex * Math.Min(unemployed * .025,
             .18 * (old?.Vacancies ?? 0)) * (country.PlayerEffect?.Retraining ?? 1));
+        var training = ProgrammeTraining(country, jobs, workforce, unemployed - retrained, old?.Vacancies ?? 0);
+        retrained += training;
         skilled = Math.Clamp(skilled + (retrained + migration - skilled * d.Observation.NetMigration * .78) /
             Math.Max(1, workforce) + (.16 + .5 * d.Education - skilled) * .004, .05, .95);
         var missing = workforce * Math.Max(0, need - skilled);
@@ -346,6 +370,7 @@ internal static class EnterpriseEconomy
             youth, commuters, migration, automation,
             (ages.Men + ages.Women) / 2, hiring)
         {
+            ProgrammeTraining = training,
             Discouraged = discouraged,
             Mismatch = mismatch,
             RetirementMen = ages.Men == ages.Women ? null : ages.Men,

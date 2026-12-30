@@ -18,7 +18,7 @@ internal static class FoundingEndpoints
             var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
             if (run?.World.PlayerStates?.Find(polity) is not { Status: "Founded" } state)
                 return Results.NotFound();
-            return Results.Ok(GovernmentView.Public(run.World, state));
+            return Results.Ok(GovernmentView.Public(run.World, state, runner.Scenario));
         });
         var authenticated = group.MapGroup("").RequireAuthorization();
         authenticated.AddEndpointFilter(async (context, next) =>
@@ -61,6 +61,8 @@ internal static class FoundingEndpoints
             {
                 run.BranchId,
                 run.Paused,
+                run.Speed,
+                Phase = Math.Min(1d, (double)run.ClockRemainder / SimulationClock.Day),
                 run.World.Date,
                 run.World.Revision,
                 visitor.Credits,
@@ -81,7 +83,8 @@ internal static class FoundingEndpoints
             var policy = db.Rules(id);
             return Results.Ok(new
             {
-                run.BranchId, policy.Version,
+                run.BranchId,
+                policy.Version,
                 Forms = FoundingCatalog.Forms.Select(f => new { f.Id, f.Name, f.Role, f.Authority, f.Limit, f.Mandate, f.Powers }),
                 Countries = GovernmentMarket.Offers(runner.Scenario, run.World, runner.StateTariff)
             });
@@ -191,19 +194,35 @@ internal static class FoundingEndpoints
         var office = state.Office!;
         var member = state.Seats!.Value.Single(s => s.Id.ToString("D") == link.Seat);
         var country = world.Countries.First(c => c.Id == state.Id);
-        var authorised = PlayerAuthority.Powers(world, state, country, scenario.At(world))
+        var map = scenario.At(world);
+        var definition = map.Countries.First(c => c.Id == state.Id);
+        var authorised = PlayerAuthority.Powers(world, state, country, map)
             .Where(a => GovernmentMarket.Allows(member.Role, a.Id));
         return new
         {
-            state.Name, member.Role, member.Party, member.Since, member.Form, member.Term,
+            state.Name,
+            member.Role,
+            member.Party,
+            member.Since,
+            member.Form,
+            member.Term,
+            Currency = definition.CurrencyId,
+            FlagId = state.Status == "Cabinet" ? definition.Flag : null,
             Portfolio = Portfolio.For(member.Role),
             Defence = member.Role == "Defence" ? GovernmentView.Defence(world, scenario, state.Id, false) : null,
             Title = PlayerAuthority.Model(state).Role,
-            office.Leader.Mandate, country.IncomeTaxRate,
-            Powers = authorised, office.Policy,
-            Agenda = office.Agenda.Select(m => new { m.Id, m.Action, m.Stage, m.Review, m.Target, m.Option, m.Value, m.Quality, m.Region }),
+            office.Leader.Mandate,
+            country.IncomeTaxRate,
+            Settlement = member.Role == "Finance" ? GovernmentView.SettledBudget(country.PublicAccounts) : null,
+            Powers = authorised,
+            office.Policy,
+            Agenda = office.Agenda.Select(m => new { m.Id, m.Action, m.Stage, m.Review, m.Target, m.Option, m.Value, m.Quality, m.Region, m.Plan, m.Cost, m.Counterparty }),
             Minutes = office.Minutes.TakeLast(12).Reverse().Select(m => new { m.On, m.Action, m.Result, m.Reason }),
             Chapters = country.PublicAccounts?.Law.Current.Chapters.Select((line, i) => new { Id = ((BudgetChapter)i).ToString(), line.Total }),
+            Opinions = member.Role == "Foreign affairs" ? GovernmentView.Opinions(world, state, map) : null,
+            Restrictions = member.Role == "Foreign affairs" ? state.Diplomacy?.Treaties
+                .Where(t => t.Kind is "sanctions" or "embargo" && t.InForce(world.Date))
+                .Select(t => new { t.Partner, t.Kind, t.Expires }) : null,
             Countries = world.Countries.Where(c => c.Id != state.Id && c.Institutions?.HasState == true &&
                 world.Constitution?.Order?.Status(c.Id)?.Lost != true).Select(c => c.Id),
             Wars = world.Security!.Disputes.Where(w => (w.SideA == state.Id || w.SideB == state.Id) &&
@@ -215,7 +234,8 @@ internal static class FoundingEndpoints
                 .Select(p => new { p.Id, p.Clause, p.Dispute, p.Sender.Country, p.Expires }),
             Ministries = (country.Politics?.Ministers ?? []).Select(m => new
             {
-                m.Office, Party = country.Politics!.MinistryParty(m) is { } p ? PoliticalViews.PartyLabel(p.Name) : "Independent",
+                m.Office,
+                Party = country.Politics!.MinistryParty(m) is { } p ? PoliticalViews.PartyLabel(p.Name) : "Independent",
                 Occupied = state.Seats.Value.Any(s => s.Role == m.Office)
             }),
             Parties = (country.Politics?.Parties ?? []).Where(p => p.Admitted)

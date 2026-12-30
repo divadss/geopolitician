@@ -32,11 +32,13 @@ onUnmounted(() => {
   visibilityObserver.disconnect()
   document.removeEventListener('visibilitychange', visibility)
 })
+const rate = computed(() => props.world.speed === -4 ? 365 / 5760 : props.world.speed)
 watchEffect(cleanup => {
   if (!onScreen.value || !visible.value || props.world.paused || props.world.historical) return
   const at = performance.now()
   now.value = at
-  const { speed, dayProgress } = props.world
+  const { dayProgress } = props.world
+  const speed = rate.value
   if (speed <= 0) return
   // At the day boundary the server must confirm the next date. Nothing
   // changes locally until a new timestamp arrives or the panel reappears.
@@ -52,13 +54,13 @@ watchEffect(cleanup => {
 const progress = computed(() => {
   const state = props.world
   if (state.paused || state.historical) return state.dayProgress
-  return Math.min(1, state.dayProgress + Math.max(0, now.value - props.loadedAt) * state.speed / 60000)
+  return Math.min(1, state.dayProgress + Math.max(0, now.value - props.loadedAt) * rate.value / 60000)
 })
 </script>
 <template>
   <div ref="container" class="clock-secondary">
     <span v-if="!world.paused && !world.historical && world.speed <= 60">
-      {{ Math.max(1, Math.ceil((1 - progress) * 60 / world.speed)) }} s to next day
+      {{ Math.max(1, Math.ceil((1 - progress) * 60 / rate)) }} s to next day
     </span>
     <span v-else-if="!world.paused && !world.historical">{{ numbers.format(world.achievedSpeed / 60) }} days / s achieved</span>
     <span v-else-if="lastPeriod">Settled · {{ periodLabel(lastPeriod) }}</span>

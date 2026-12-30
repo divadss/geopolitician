@@ -44,8 +44,11 @@ public sealed partial class FoundingTests
         Assert.Equal(default, reg.Runner.DirectOrders(cabinet, null, "AUT"));
         Assert.Equal(default, reg.Runner.DirectOrders(cabinet with { BranchId = Guid.NewGuid() }, pm, "AUT"));
         var austria = cabinet.World.Countries.Single(c => c.Id == "AUT");
-        var newTerm = cabinet.World with { Countries = cabinet.World.Countries.Replace(austria,
-            austria with { GovernmentTerm = austria.GovernmentTerm + 1 }) };
+        var newTerm = cabinet.World with
+        {
+            Countries = cabinet.World.Countries.Replace(austria,
+            austria with { GovernmentTerm = austria.GovernmentTerm + 1 })
+        };
         Assert.Equal(default, reg.Runner.DirectOrders(cabinet with { World = newTerm }, pm, "AUT"));
         Assert.Equal(1000, reg.Accounts.History(finance)!.Account.Credits);
         Assert.Same(original.Countries[0], reg.Runner.Current.World.Countries[0]);
@@ -115,8 +118,13 @@ public sealed partial class FoundingTests
         Assert.Equal(run.BranchId, reg.Runner.Current.BranchId);
         Assert.Single(reg.Accounts.History(founder)!.Payments);
         reg.Runner.Execute(new(Guid.NewGuid(), "play", null));
-        var next = reg.Proposal(Prague with { Parent = "AUT", Region = "AT-9", Name = "Dunajská země",
-            Flag = Flag with { Second = Flag.Third, Third = Flag.Second } });
+        var next = reg.Proposal(Prague with
+        {
+            Parent = "AUT",
+            Region = "AT-9",
+            Name = "Dunajská země",
+            Flag = Flag with { Second = Flag.Third, Third = Flag.Second }
+        });
         Assert.Throws<InvalidOperationException>(() => reg.Runner.ReserveState(founder, next, []));
         reg.CreditDay = reg.CreditDay.AddDays(1);
         var reservation = reg.Runner.ReserveState(founder, next, []);

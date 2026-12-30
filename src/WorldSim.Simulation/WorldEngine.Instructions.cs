@@ -1,0 +1,252 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed record CabinetAction(string Key, string Area, string Action, string? Option = null,
+    int Max = 0, int Min = 0, string? Target = null);
+
+public sealed partial class WorldEngine
+{
+    // At 365/4 simulated days per real day these leave at least 36, 48 or 72 hours.
+    public const int PersonalReview = 138;
+    internal static int ResponseDays(GovernmentOffice office) =>
+        office.Continuity is { } p && p.Mandate == office.Leader.Mandate ? p.Scheme.Responses : PersonalReview;
+
+    public static ImmutableArray<string> Departments { get; } =
+        ["finance", "economy", "interior", "defence", "foreign", "cabinet"];
+    public static ImmutableArray<string> Indicators { get; } =
+        ["always", "food", "power", "approval", "cash", "debt", "corruption", "loyalty", "stability",
+         "fronts", "warning", "war", "killed", "cost", "duration", "exhaustion", "support", "confidence", "offers", "renewal"];
+    // Explicit, closed list. There is deliberately no general-purpose order in a standing instruction.
+    public static ImmutableArray<CabinetAction> StandingActions { get; } =
+    [
+        new("food", "economy", "emergency", "food", 5, 1),
+        new("power", "economy", "emergency", "power", 5, 1),
+        new("services", "interior", "emergency", "services", 5, 1),
+        new("ration", "economy", "rationing", "ration", 100, 1),
+        new("normalSupply", "economy", "rationing", "automatic"),
+        new("growth", "economy", "strategy", "Industry"),
+        new("recovery", "economy", "strategy", "Recovery"),
+        new("social", "economy", "strategy", "Households"),
+        new("resilience", "economy", "strategy", "Resilience"),
+        new("solvency", "finance", "strategy", "Solvency"),
+        new("security", "defence", "strategy", "Security"),
+        new("neutral", "cabinet", "strategy", "automatic"),
+        new("audit", "finance", "audit"),
+        new("health", "finance", "prioritize", Target: "Healthcare"),
+        new("relief", "finance", "prioritize", Target: "Emergency"),
+        new("maintenance", "finance", "prioritize", Target: "Maintenance"),
+        new("mobilize", "defence", "mobilization", "call", 100, 1),
+        new("release", "defence", "mobilization", "release"),
+        new("defend", "defence", "doctrine", "Defence in depth"),
+        new("readiness", "defence", "alert", "readiness", 2, 1),
+        new("standDown", "defence", "alert", "automatic"),
+        new("conversion", "defence", "warEconomy", "conversion", 100, 1),
+        new("stopConversion", "defence", "warEconomy", "automatic"),
+        new("recruit", "defence", "recruitment", "intake", 100, 1),
+        new("truce", "foreign", "peace", "truce"),
+        new("talks", "foreign", "peace", "timing"),
+        new("embassy", "foreign", "treaty", "embassy"),
+        new("banking", "foreign", "treaty", "banking"),
+        new("transit", "foreign", "treaty", "transit"),
+        new("campaign", "cabinet", "campaign"),
+        new("coalitionSupport", "cabinet", "coalition"),
+        new("sign", "cabinet", "assent", "sign"),
+        new("intelligence", "interior", "intelligence", Max: 25, Min: 10)
+    ];
+
+    // Allow time for the scheduled check and for a legally required domestic
+    // vote if an "ask first" instruction ultimately submits a reply.
+    internal static int OfferDays(GovernmentOffice office) => ResponseDays(office) +
+        (office.Continuity?.Scheme.Ministries.Any(m => m.Area == "foreign" && m.Mode == "ask") == true ? 15 : 0);
+
+    private static CabinetScheme EmptyScheme => new("custom",
+        [.. Departments.Select(x => new MinistryInstruction(x, "manual"))], [], [], 2, PersonalReview);
+
+    private static bool CurrentPlan(PlayerState state, CountryState country, CabinetPlan p) =>
+        state.InOffice && state.HasExecutive && p.Term == country.GovernmentTerm &&
+        p.Mandate == state.Office!.Leader.Mandate &&
+        (p.Seat is { } seat ? state.Seats?.Any(s => s.Role == GovernmentMarket.Executive && s.Id == seat) == true :
+            state.Status == "Founded" && !state.Retired);
+
+    private CabinetPlan InstructionsFor(WorldState world, PlayerState player, CountryState country)
+    {
+        if (player.Office!.Continuity is { } existing && CurrentPlan(player, country, existing)) return existing;
+        return new(player.Office.Leader.Mandate, player.Seats?.FirstOrDefault(s => s.Role == GovernmentMarket.Executive)?.Id,
+            country.GovernmentTerm, EmptyScheme with { Name = "legacy" }, [], [], [], []) { Opening = MeasureOffice(world, player.Id) };
+    }
+
+    private static CabinetPlan Logged(CabinetPlan plan, CabinetEntry entry) => plan with
+    {
+        Log = (plan.Log.Length >= 96 ? plan.Log.RemoveAt(0) : plan.Log).Add(entry)
+    };
+
+    private static Guid CabinetId(DateOnly on, int country, int serial) =>
+        new(on.DayNumber, (short)country, (short)serial, 112, 111, 108, 105, 99, 121, 1, 0);
+
+    private static CabinetScheme Preset(string key, DateOnly on, int country)
+    {
+        var scheme = EmptyScheme;
+        var rules = ImmutableArray.CreateBuilder<StandingRule>();
+        void Add(string action, string metric, string test, int level, int priority, int amount = 0) =>
+            rules.Add(new(CabinetId(on, country, 100 + rules.Count), action, metric, test, level, priority, null, amount, null));
+        Add("food", "food", "lt", 85, 10, 2);
+        Add("power", "power", "lt", 80, 9, 2);
+        Add("audit", "corruption", "gt", 65, 4);
+        Add("defend", "war", "gt", 0, 9);
+        if (key == "war")
+        {
+            Add("mobilize", "war", "gt", 0, 10, 25);
+            Add("release", "war", "eq", 0, 8);
+            Add("conversion", "fronts", "gt", 0, 6, 15);
+            Add("stopConversion", "war", "eq", 0, 6);
+            Add("truce", "exhaustion", "gt", 80, 7);
+        }
+        else if (key == "recession")
+        {
+            Add("solvency", "debt", "gt", 95, 8);
+            Add("recovery", "debt", "le", 95, 7);
+            Add("health", "approval", "lt", 35, 5);
+        }
+        else if (key == "peace") Add("growth", "war", "eq", 0, 3);
+        if (key is "weekend" or "vacation")
+        {
+            Add("embassy", "offers", "gt", 0, 4);
+            Add("banking", "renewal", "gt", 0, 3);
+            Add("campaign", "always", "eq", 1, 2);
+            Add("coalitionSupport", "confidence", "eq", 1, 7);
+        }
+        return scheme with
+        {
+            Name = key, Rules = rules.ToImmutable(), Responses = key is "weekend" or "vacation" ? 276 : 138,
+            Ministries = [.. scheme.Ministries.Select(m => m with { Mode = m.Area == "foreign" && key != "war" ? "ask" : "rules" })]
+        };
+    }
+
+    private static bool PermitsFallback(PlayerState state, OfficialMotion motion, WorldState world)
+    {
+        if (motion.Action == "armistice" && world.Security?.Disputes.FirstOrDefault(d => d.Id == motion.Target) is { } war &&
+            WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, state.Id)?.PeaceMode is "manual" or "objective") return false;
+        // A plan replaces the legacy catch-all delegation. Fallbacks go through the same
+        // rule queue and budget as proactive decisions, never a second spending path.
+        return state.Office?.Continuity is null or { Scheme.Name: "legacy" };
+    }
+
+    private static InvalidOperationException BadInstruction() =>
+        new("Tento pokyn není pro současný mandát nebo vybranou situaci dostupný.");
+
+    private (WorldState World, StateReceipt Receipt) InstructCabinet(WorldState world, PlayerState player,
+        CountryState country, PlayerOrder order, bool minister)
+    {
+        var command = order.Cabinet!;
+        var office = player.Office!;
+        if (!order.Confirm || !player.InOffice || !player.HasExecutive || minister || order.Lobby ||
+            order.Policy != null || order.Option != null || order.Target != null || order.Value != 0 ||
+            command.Kind == null || command.Kind.Length > 20 || command.Partner?.Length > 128 ||
+            command.Message?.Length > 500 || command.Key?.Length > 60 || command.Area?.Length > 32 ||
+            command.Metric?.Length > 32 || command.Mode?.Length > 32 || command.Comparison?.Length > 4)
+            throw BadInstruction();
+        var plan = InstructionsFor(world, player, country);
+        var scheme = plan.Scheme;
+        var key = command.Key ?? "";
+        var rule = scheme.Rules.FirstOrDefault(r => r.Id == command.Item);
+        var on = world.Date;
+        var id = _countryIndex[player.Id];
+        var result = "completed";
+        switch (command.Kind)
+        {
+            case "preset" when key is "peace" or "war" or "recession" or "weekend" or "vacation" or "manual":
+                scheme = (key == "manual" ? EmptyScheme : Preset(key, on, id)) with
+                {
+                    Forbidden = scheme.Forbidden,
+                    Budget = Math.Min(2, scheme.Budget)
+                };
+                plan = plan with { Until = key switch { "weekend" => LimitDate(on, 276), "vacation" => LimitDate(on, 730), _ => null } };
+                break;
+            case "save" when key is "A" or "B" or "C" or "D":
+                plan = plan with { Templates = plan.Templates.RemoveAll(t => t.Name == key).Add(scheme with { Name = key }) };
+                break;
+            case "load" when plan.Templates.FirstOrDefault(t => t.Name == key) is { } template:
+                scheme = template with { Forbidden = [.. template.Forbidden.Union(scheme.Forbidden)], Rules = [.. template.Rules.Where(r => r.Until == null || r.Until > on)
+                    .Select(r => r with { Asked = null, Declined = false, Subject = null })] };
+                plan = plan with { Until = null };
+                break;
+            case "ministry" when command.Area != null && Departments.Contains(command.Area) && command.Mode is "manual" or "ask" or "rules" or "auto":
+                var area = scheme.Ministries.Single(m => m.Area == command.Area);
+                scheme = scheme with { Ministries = scheme.Ministries.Replace(area, area with { Mode = command.Mode }) };
+                if (command.Mode == "auto")
+                {
+                    var automatic = Preset("weekend", on, id).Rules;
+                    foreach (var item in automatic)
+                        if (StandingActions.Any(a => a.Key == item.Key && a.Area == command.Area) &&
+                            !scheme.Rules.Any(r => r.Key == item.Key || r.Id == item.Id) && scheme.Rules.Length < 32)
+                            scheme = scheme with { Rules = scheme.Rules.Add(item) };
+                }
+                break;
+            case "limits" when command.Amount is >= 0 and <= 10 && command.Days is 138 or 184 or 276:
+                scheme = scheme with { Budget = command.Amount, Responses = command.Days };
+                break;
+            case "forbid" or "permit" when StandingActions.Any(a => a.Key == key):
+                scheme = scheme with { Forbidden = command.Kind == "permit" ? scheme.Forbidden.Remove(key) :
+                    scheme.Forbidden.Contains(key) ? scheme.Forbidden : scheme.Forbidden.Add(key) };
+                break;
+            case "add" when scheme.Rules.Length < 32 && StandingActions.FirstOrDefault(a => a.Key == key) is { } action &&
+                command.Metric != null && Indicators.Contains(command.Metric) && command.Comparison is "lt" or "gt" or "eq" or "le" or "ge" &&
+                command.Threshold is >= 0 and <= 100000000 && command.Priority is >= 1 and <= 10 &&
+                command.Days is >= 0 and <= 3650 && command.Amount >= action.Min && command.Amount <= action.Max &&
+                (key != "intelligence" || command.Amount is 10 or 25) &&
+                (command.Partner == null || command.Partner != player.Id && _countryIndex.ContainsKey(command.Partner) && action.Area == "foreign") &&
+                !scheme.Rules.Any(r => r.Id == order.Id):
+                scheme = scheme with { Rules = scheme.Rules.Add(new(order.Id, key, command.Metric, command.Comparison,
+                    command.Threshold, command.Priority, command.Days == 0 ? null : LimitDate(on, command.Days), command.Amount, command.Partner)) };
+                break;
+            case "remove" when rule != null:
+                scheme = scheme with { Rules = scheme.Rules.Remove(rule) };
+                break;
+            case "decline" when rule?.Asked != null:
+                scheme = scheme with { Rules = scheme.Rules.Replace(rule, rule with { Asked = null, Declined = true }) };
+                break;
+            case "authorize" when rule?.Asked != null:
+                var acted = ApplyInstruction(world, player, plan, rule, true);
+                if (acted == world) throw BadInstruction();
+                return (acted with { Revision = world.Revision + 1, Events = [] },
+                    new(order.Id, player.Id, "standing", on, "filed", rule.Key, order.Mandate));
+            case "settlement" when command.Amount is >= 0 and <= 25 && command.Mode is "none" or "observe" or "limit":
+                var powers = PlayerAuthority.Powers(world, player, country, _scenario);
+                if (country.Assembly?.Caretaker == true || !powers.Any(a => a.Id == "peace" && a.Obstacle == null))
+                    throw BadInstruction();
+                var orders = country.Directives?.Term == country.GovernmentTerm ? country.Directives : new DomesticOrders(country.GovernmentTerm);
+                orders = orders with { Settlement = command.Mode == "none" ? null : new(command.Amount, command.Mode == "observe") };
+                country = country with { Directives = orders == new DomesticOrders(country.GovernmentTerm) ? null : orders };
+                world = world with { Countries = world.Countries.SetItem(id, country) };
+                key = "settlement";
+                break;
+            case "deputy" when command.Item == null || command.Days is >= 1 and <= 730 &&
+                player.Seats?.Any(s => s.Id == command.Item && s.Role != GovernmentMarket.Executive) == true:
+                plan = plan with { Deputy = command.Item, DeputyUntil = command.Item == null ? null : LimitDate(on, command.Days) };
+                break;
+            default:
+                return CabinetSession(world, player, country, order, plan);
+        }
+        if (scheme != plan.Scheme)
+        {
+            if (scheme.Name == "legacy" && command.Kind is "ministry" or "add" or "forbid")
+                scheme = scheme with { Name = "custom" };
+            // Personal response periods already running can only be extended.
+            if (scheme.Responses > ResponseDays(office))
+                office = office with { Agenda = [.. office.Agenda.Select(m => m.Stage is "request" or "assent" or "clearance" &&
+                    m.Review < LimitDate(m.Filed, scheme.Responses) ? m with { Review = LimitDate(m.Filed, scheme.Responses) } : m)] };
+            if (command.Kind is "ministry" or "forbid")
+                scheme = scheme with { Rules = [.. scheme.Rules.Select(r =>
+                    r.Asked != null && (scheme.Forbidden.Contains(r.Key) || scheme.Ministries.Any(m => m.Mode == "manual" &&
+                        StandingActions.Any(a => a.Key == r.Key && a.Area == m.Area))) ?
+                        r with { Asked = null, Subject = null } : r)] };
+            plan = plan with { Scheme = scheme };
+        }
+        plan = Logged(plan, new(on, key, command.Kind, result, Subject: command.Area));
+        return (ReplaceState(world with { Revision = world.Revision + 1, Events = [] },
+            player with { Office = office with { Continuity = plan } }),
+            new(order.Id, player.Id, order.Action, on, result, command.Kind, order.Mandate));
+    }
+}

@@ -70,6 +70,10 @@ public sealed partial class WorldEngine
         var war = security.Disputes.FirstOrDefault(w => w.Id == motion.Target && w.Involves(id) &&
             w.WarSince != null && w.PeaceOn == null && w.DomesticOpposition == null);
         if (war == null) return false;
+        if (motion.Option == "timing")
+            return motion.Region == null && motion.Talks == null && motion.WarSince == war.WarSince &&
+                WarTermination.Valid(motion.PeaceMode) &&
+                WarTermination.Mode(war, world.Countries.First(c => c.Id == id)) is { } current && current != motion.PeaceMode;
         if (TerritoryTerm(motion.Option) != null)
             return NegotiableArea(world, id, war, motion.Region, motion.Option) != null;
         if (motion.Region != null) return false;
@@ -131,7 +135,7 @@ public sealed partial class WorldEngine
             new(peer.Id, 0, peer.GovernmentTerm, "", "foreign", 0, ""),
             new(player.Id, motion.Mandate, player.Office!.Leader.GovernmentTerm, player.Office.Leader.Form,
                 motion.Authority, player.Charter.Chambers, player.Charter.Assent),
-            world.Date, LimitDate(world.Date, 30), round, 0, 100, 0, area?.RegionId, war.Id, war.ActiveWarId ?? war.Id, area?.BattleId);
+            world.Date, LimitDate(world.Date, OfferDays(player.Office!)), round, 0, 100, 0, area?.RegionId, war.Id, war.ActiveWarId ?? war.Id, area?.BattleId);
         var pending = (ledger.Proposals ?? []).Add(text);
         world = world with { PlayerStates = ledger with { Proposals = pending } };
         return Minute(world, player, motion, "countered", alternative, division);
@@ -157,6 +161,12 @@ public sealed partial class WorldEngine
             }
 
             var war = security.Disputes.First(w => w.Id == motion.Target);
+            if (clause == "timing")
+            {
+                if (!ValidPeace(world, player, motion)) return Minute(world, player, motion, "cancelled", "changed");
+                world = WarTermination.Set(world, war, world.Countries[_countryIndex[signer]], motion.PeaceMode!);
+                return Minute(world, player, motion, "implemented", "timing", division);
+            }
             var area = NegotiableArea(world, signer, war, motion.Region, clause);
             var partner = area != null ? area.Controller == signer ? area.Sovereign : area.Controller :
                 war.SideA == signer ? war.SideB : war.SideA;

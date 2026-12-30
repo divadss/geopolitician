@@ -9,7 +9,9 @@ public sealed partial class WorldEngine
         var life = country.Politics;
         var model = FoundingCatalog.Forms.First(f => f.Id == reform.Target);
         var existing = country.Institutions!.Practice.Axes;
-        var difference = model.Liberties - existing.CivilLiberties;
+        // Amending the electoral formula, devolution or economic articles
+        // does not change the legal level of civil liberties.
+        var difference = model.Id == state.Office!.Leader.Form ? 0 : model.Liberties - existing.CivilLiberties;
         objection = "review";
         if (state.Charter.Assent == "court" && difference < -25 && existing.ExecutiveChecks > 50)
             return false;
@@ -77,26 +79,25 @@ public sealed partial class WorldEngine
         }
 
         var changesForm = model.Id != leader.Form;
-        var charter = player.Charter with
+        var charter = changesForm ? player.Charter with
         {
-            Succession = !changesForm ? player.Charter.Succession : model.Crown == "hereditary" ? "equal" : model.Crown,
-            Assent = changesForm ? "formal" : player.Charter.Assent,
+            Succession = model.Crown == "hereditary" ? "equal" : model.Crown,
+            Assent = "formal",
             Chambers = model.Id is "personal" or "absolute" or "junta" ? 0 : Math.Max(1, player.Charter.Chambers),
             Terms = model.Executive == ExecutiveModel.Royal || model.Id is "personal" or "junta" ? 0 : player.Charter.Terms,
             Religion = model.Id == "clerics" ? "established" : player.Charter.Religion,
+            Structure = model.Id == "rotating" ? "federal" : player.Charter.Structure
+        } : player.Charter with
+        {
             Autonomy = motion.Option == "regional" ? "regional" : player.Charter.Autonomy,
-            Structure = model.Id == "rotating" ? "federal" : player.Charter.Structure,
             Economy = motion.Option is "market" or "social" or "planned" ? motion.Option : player.Charter.Economy
         };
-        var rules = FoundingMarket.Law(model, charter, date, leader.Age(date));
-        if (player.Status == "Cabinet" && (government.Charter ?? _scenario.Countries[index].Charter) is { } current)
-        {
-            // Amending a single article must not silently replace the country's other institutions.
-            if (!changesForm)
-                rules = motion.Option == "regional" && current.Structure == StateStructure.Unitary
-                    ? current with { Structure = StateStructure.Devolved } : current;
-            else rules = rules with { Neutrality = current.Neutrality };
-        }
+        var current = government.Charter ?? _scenario.Countries[index].Charter ?? player.SignedRules;
+        var rules = !changesForm && current != null ? current : FoundingMarket.Law(model, charter, date, leader.Age(date));
+        if (motion.Option == "regional" && rules.Structure == StateStructure.Unitary)
+            rules = rules with { Structure = StateStructure.Devolved };
+        if (changesForm && player.Status == "Cabinet" && current != null)
+            rules = rules with { Neutrality = current.Neutrality };
         if (government.Charter?.Crown != null && rules.Crown?.Rule == government.Charter.Crown.Rule)
             rules = rules with { Crown = government.Charter.Crown };
         player = player with
@@ -105,38 +106,13 @@ public sealed partial class WorldEngine
             Charter = charter,
             SignedRules = rules
         };
-        var changed = !changesForm && player.Status == "Cabinet" ? country : EnactCharter(country, player, model.Id, date);
-        var after = changed.Institutions!.Government!;
+        CountryState changed;
         if (!changesForm)
-        {
-            var ballot = government.Elections;
-            if (motion.Option == "proportional" && ballot != null)
-                ballot = ballot with { Ballot = ballot.Ballot with { Method = "Sainte-Laguë", Threshold = 2 } };
-            var inherited = changed.Institutions.Laws;
-            if (player.Status == "Cabinet")
-            {
-                var axes = inherited.Axes;
-                inherited = inherited with { Axes = motion.Option switch
-                {
-                    "regional" => axes with { Decentralization = Math.Max(76, axes.Decentralization) },
-                    "market" => axes with { MarketCoordination = 89, Redistribution = 28 },
-                    "social" => axes with { MarketCoordination = 70, Redistribution = 76 },
-                    "planned" => axes with { MarketCoordination = 10, Redistribution = 85 },
-                    _ => axes
-                } };
-            }
-            changed = country with
-            {
-                Institutions = changed.Institutions with
-                {
-                    Government = government with { Charter = rules, Elections = ballot, LastConvention = date },
-                    Laws = inherited,
-                    Statutes = (changed.Institutions.Statutes ?? new()) with { Ballot = ballot?.Ballot ?? institutions.Statutes?.Ballot }
-                }
-            };
-        }
+            changed = CharterAmendment.Enact(country, rules, motion.Option!, date);
         else
         {
+            changed = EnactCharter(country, player, model.Id, date);
+            var after = changed.Institutions!.Government!;
             var fresh = after with
             {
                 Crown = rules.Crown == null ? null : government.Crown ?? after.Crown,
@@ -146,7 +122,11 @@ public sealed partial class WorldEngine
                 Indirect = null,
                 Influence = null,
                 GoverningParty = entry?.Id == "congress" ? office.Party : null,
-                PendingReform = null, Interrupted = null, Legislature = null, Emergency = null, TransitionTerm = null,
+                PendingReform = null,
+                Interrupted = null,
+                Legislature = null,
+                Emergency = null,
+                TransitionTerm = null,
                 LastCoup = entry?.Id == "coup" ? date : government.LastCoup,
                 LastRevolt = entry?.Id == "uprising" ? date : government.LastRevolt,
                 ArmyLoyalty = Math.Clamp(after.ArmyLoyalty + (entry?.Loyalty ?? 0), 0, 100),
@@ -179,10 +159,12 @@ public sealed partial class WorldEngine
             var prior = office.Terms;
             var close = MeasureOffice(world, player.Id);
             if (!prior.IsEmpty) prior = prior.SetItem(prior.Length - 1, prior[^1] with { Departure = "reform", Closing = close });
-            var party = changed.Institutions.Government!.GoverningParty;
+            var party = changed.Institutions!.Government!.GoverningParty;
             office = office with
             {
-                Party = party, Agreement = null, Coalition = null,
+                Party = party,
+                Agreement = null,
+                Coalition = null,
                 Leader = office.Leader with
                 {
                     Mandate = leader.Mandate + 1,

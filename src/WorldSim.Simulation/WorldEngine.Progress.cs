@@ -165,7 +165,7 @@ public sealed partial class WorldEngine
                 var capital = investment + retained * (priorCapital > 0 ? (before?.Market?.CapitalUsd ?? 0) / priorCapital : share);
                 var foreign = Math.Clamp(capital / (12 * localOutput), 0, 1);
                 var nonlocal = DevelopmentPlanning.Nonlocal(c, opening.Regions[j], population[j], arrivals[j], departures[j], urban);
-                var excluded = (nonlocal ?? 0) * (c.Access?.Residence ?? 0) / Math.Max(1, population[j]);
+                var excluded = (nonlocal ?? 0) * (c.CivicAccess?.Residence ?? 0) / Math.Max(1, population[j]);
                 var works = Math.Min(.04, districtAid / localOutput) * delivery;
                 var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare
                     + Math.Min(.012, .15 * (before?.Insurance?.Paid ?? 0) / Math.Max(.001, r.NominalOutput)) + .0007 * d.Health +

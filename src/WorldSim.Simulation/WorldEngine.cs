@@ -21,7 +21,7 @@ public sealed partial class WorldEngine
     private readonly int[][] _outboundEnergyRoutes;
     private readonly double[]? _domesticEnergy;
     private readonly int[] _currencyAnchors;
-    private readonly int[] _cashIssuers;
+    private readonly int[] _policyIssuers;
     private readonly Conversion[] _datedCurrencyConversions;
     private readonly int _euro;
     private readonly int _dollar;
@@ -115,9 +115,9 @@ public sealed partial class WorldEngine
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
         _regionCountries = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         _currencyAnchors = [.. scenario.Currencies.Select(currency => currency.Peg is { } peg ? currencies[peg.Anchor] : -1)];
-        // Preserve separate accounting slots for existing saves. An economy
-        // using another state's cash cannot devalue it or change its policy rate.
-        _cashIssuers = [.. scenario.Currencies.Select(unit => IslandEconomy.Issuer(unit.Id) is { } issuer
+        // Keep local accounting units even when policy is set by a foreign
+        // issuer. Ordinary adjustable exchange-rate pegs retain their own rate.
+        _policyIssuers = [.. scenario.Currencies.Select(unit => unit.PolicyRateIssuer is { } issuer
             ? currencies.GetValueOrDefault(issuer, -1) : -1)];
         _dollar = currencies.GetValueOrDefault("USD", -1);
         _euro = currencies.GetValueOrDefault("EUR", -1);
@@ -129,7 +129,7 @@ public sealed partial class WorldEngine
         var trends = scenario.Countries.Select(country =>
         {
             var index = currencies[country.CurrencyId];
-            var anchored = scenario.Currencies[index].Peg != null || _cashIssuers[index] >= 0;
+            var anchored = scenario.Currencies[index].Peg != null || _policyIssuers[index] >= 0;
             return scenario.GlobalCalibration ? MarketDynamics.PriceTrend(country, scenario.Start.Year, anchored) : .02;
         }).ToArray();
         _economies = [.. scenario.Countries.SelectMany((country, i) => country.Regions.Select(region =>
@@ -253,7 +253,9 @@ public sealed partial class WorldEngine
         if (_transport != null) regions = [.. regions.Select((r, i) => r with { Transport = _transport.Value[i].Network })];
         var world = new WorldState(_scenario.Start, 0, regions,
             countries,
-            [.. _scenario.Currencies.Select(currency => new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
+            [.. _scenario.Currencies.Select((currency, index) => new CurrencyState(currency.Id,
+                _policyIssuers[index] < 0 ? currency.ReferenceRate : _scenario.Currencies[_policyIssuers[index]].ReferenceRate,
+                currency.UnitsPerDollar))],
             [.. new double[_energyRoutes.Length]], [], Security: SecurityModel?.Open(countries), Technology: _technology.Open(regions));
         if (_scenario.Id == "world-2000")
             world = world with
@@ -431,6 +433,8 @@ public sealed partial class WorldEngine
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
         result = TerritorialControl.PreserveTitles(state, result);
         if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
+        if (effective._scenario.GlobalCalibration)
+            result = WarAccountability.OnDeclaration(effective._scenario, result);
         if (result.Date.Day == 1 && effective._scenario.Id == "world-2000") WorldHealth.Validate(result);
         return result;
     }
@@ -594,7 +598,7 @@ public sealed partial class WorldEngine
             for (var index = 0; index < _energyRoutes.Length; index++) committed[_energyRoutes[index].From] += energyFlows[index];
             var surplus = _regions.Select((region, index) => (region.Id, Quantity: Math.Max(0,
                 state.Regions[index].EnergyStock + region.EnergyProduction - _economies[index].HouseholdEnergyDemand(month.Month)
-                - region.IndustrialEnergy - committed[index])))
+                - _economies[index].IndustrialDemand(state.Regions[index]) - committed[index])))
                 .ToDictionary(item => item.Id, item => item.Quantity, StringComparer.Ordinal);
             terminals.RecoverDeferredEnergy(previousMovements, energyFlows, surplus,
                 index => !Blocked(index) && restrictedRoutes?[index] is null && (!shockActive || !_energyRoutes[index].ShockSource));
@@ -719,7 +723,7 @@ public sealed partial class WorldEngine
                         ProductionLoss(constraints.Loss, index),
                         populationChange, pensions,
                         fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, civilFunding[index], constraints.Labour * Productivity(previousCountry, previous.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(previous.Id)?.Productivity ?? 1), energyPriceFactor,
-                        previousCountry.EconomyReport?.Labour.HiringAdjustment ?? 0,
+                        previousCountry.EconomyReport?.Labour.HiringDemand ?? 0,
                         previousCountry.EconomyReport?.Crisis?.PriceMultiplier ?? 1, previousCountry, fiscal[countryIndex].ExtraTransfers, fiscal[countryIndex].Taxes,
                         localGrants?.GetValueOrDefault(index).Services ?? 0, fiscal[countryIndex].PayShare, contractJobs);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
@@ -868,6 +872,7 @@ public sealed partial class WorldEngine
                     extractionLevy: levy * levyShare, mining: mining.Scale(levyShare),
                     licenceFees: rights * region.MonthlyOutputMillions * localCurrency.UnitsPerDollar,
                     extraTransfers: policy.ExtraTransfers, assessment: policy.Taxes, renewalShare: policy.Renewal,
+                    energyEquipmentShare: policy.EnergyEquipmentShare,
                     exportProceeds: energyWeight > 0 ? (energyTrade?.SalesUsd ?? 0) * localCurrency.UnitsPerDollar *
                         region.MonthlyOutputMillions / energyWeight : 0,
                     grant: localGrants?.GetValueOrDefault(regionIndex) ?? default, payShare: policy.PayShare, contractJobs: contractJobs);
@@ -996,7 +1001,8 @@ public sealed partial class WorldEngine
                     next = next with
                     {
                         PublicServices = serviceReport,
-                        EducationCoverage = serviceReport.Education?.Coverage ?? next.EducationCoverage,
+                        EducationCoverage = serviceReport.Education is { } intake && intake.IntakeMonth == month
+                            ? intake.Coverage ?? next.EducationCoverage : next.EducationCoverage,
                         HealthCoverage = serviceReport.Healthcare?.Coverage ?? next.HealthCoverage
                     };
                 }
@@ -1072,6 +1078,7 @@ public sealed partial class WorldEngine
                 approvalTarget -= .52 * gain;
                 approvalTarget += .12 * (publicMood.HouseholdConfidence - 50);
             }
+            approvalTarget += AccessModel.ConsentChange(definition, previous);
             if (reviews?.GetValueOrDefault(previous.Id) is { Vote: { } vote } review)
                 approvalTarget += .035 * (review.PublicSupport - 50) * (vote.Approved > 0 ? 1 : -1);
             var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
@@ -1200,6 +1207,14 @@ public sealed partial class WorldEngine
                 {
                     PublicAccounts = BudgetCooperation.SettleAgreement(accounts, payment.Agreement, budget.ForeignFundUsd)
                 };
+                if (policy.EnergyEquipmentShare > 0)
+                {
+                    var capital = accounts.Months[^1].Charges.Chapters[(int)BudgetChapter.Construction].Capital;
+                    var unpaid = accounts.Invoices?[(int)BudgetChapter.Construction].Capital ?? 0;
+                    var paid = capital > 0 ? Math.Clamp(1 - unpaid / capital, 0, 1) : 0;
+                    foreach (var j in regionalIndexes)
+                        regions[j] = RegionalEconomy.CommissionEnergyEquipment(regions[j], paid);
+                }
                 if (gaps != default)
                 {
                     foreach (var j in regionalIndexes)
@@ -1446,9 +1461,9 @@ public sealed partial class WorldEngine
                     month.Year - _scenario.Start.Year + (month.Month - _scenario.Start.Month) / 12d);
             if (reviews?.GetValueOrDefault(country.Id) is { ServiceCut: > 0 } review)
                 plan = plan with { CivilFunding = plan.CivilFunding * (1 - review.ServiceCut) };
+            double weights = 0, indexed = 0;
             if (state.Countries[index] is { PublicAccounts: { } accounts, Institutions: { HasState: true, UsesMoney: true } } issuer)
             {
-                double weights = 0, indexed = 0;
                 foreach (var i in regions)
                 {
                     var weight = _regions[i].MonthlyOutputMillions;
@@ -1465,7 +1480,7 @@ public sealed partial class WorldEngine
             if (state.PlayerStates?.Find(country.Id)?.Office is { } ministry &&
                 (state.Countries[index].DeploymentMandate != null || ministry.EmergencyUntil > month))
                 plan = CabinetBudget(plan, state.Countries[index], ministry, month,
-                    state.Countries[index].DeploymentMandate != null);
+                    state.Countries[index].DeploymentMandate != null, weights, indexed);
             plans[index] = plan;
             var funding = country.Fiscal is null ? 1 : plan.CivilFunding;
             if (_scenario.GlobalCalibration && state.Countries[index].Institutions is { HasState: false } institutions)
@@ -1528,7 +1543,8 @@ public sealed partial class WorldEngine
         return (model.Prepare(previous, month, currency.TransmittedRate ?? currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,
             creditFactor, businessOutput, previouslyPaid, capitalBudget, government.EconomyReport?.Finance,
             (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0)
-                + .026 * (government.Politics?.Direction?.Risk ?? 0), government.EconomyReport?.BalanceSheet), totalSurplus);
+                + .026 * (government.Politics?.Direction?.Risk ?? 0), government.EconomyReport?.BalanceSheet,
+            BankMandate(state, government, month)), totalSurplus);
     }
 
     private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,
@@ -1714,7 +1730,7 @@ public sealed partial class WorldEngine
         }
         for (var index = 0; index < currencies.Count; index++)
         {
-            if (_cashIssuers[index] >= 0) continue;
+            if (_policyIssuers[index] >= 0) continue;
             var currency = currencies[index];
             if (!inflation.TryGetValue(currency.Id, out var aggregate) || aggregate.Weight <= 0) continue;
             var monthlyInflation = aggregate.WeightedChange / aggregate.Weight;
@@ -1816,11 +1832,12 @@ public sealed partial class WorldEngine
                 PolicyRate = anchor.PolicyRate
             };
         }
-        for (int i = 0; i < _cashIssuers.Length; i++)
+        for (int i = 0; i < _policyIssuers.Length; i++)
         {
-            if (_cashIssuers[i] < 0) continue;
-            var cash = currencies[_cashIssuers[i]];
-            currencies[i] = currencies[i] with { UnitsPerDollar = cash.UnitsPerDollar, PolicyRate = cash.PolicyRate };
+            if (_policyIssuers[i] < 0) continue;
+            var cash = currencies[_policyIssuers[i]];
+            var ratio = _scenario.Currencies[i].Peg is { SharesPolicyRate: true } legacy ? legacy.Ratio : 1;
+            currencies[i] = currencies[i] with { UnitsPerDollar = cash.UnitsPerDollar * ratio, PolicyRate = cash.PolicyRate };
         }
         return currencies.MoveToImmutable();
     }

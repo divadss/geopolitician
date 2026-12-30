@@ -96,6 +96,11 @@ public sealed record MonthlyAccounts(
     public double SupplierCredit { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double CapitalRenewal { get; init; }
+    // Paid efficiency equipment is part of capital renewal, never an extra charge.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double EnergyEquipment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double IndustrialEnergySaving { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ContractServices { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

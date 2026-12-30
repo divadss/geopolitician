@@ -55,6 +55,17 @@ public sealed partial class WorldEngine
                 state.Name + " · Jednání o předání moci", $"{route.Crisis} {issue} {reaction.Text}", state.PreviousEvent);
             world = RecordState(world, state, state with { PreviousEvent = crisis.Id, Milestone = 1, Story = story }, crisis);
         }
+        // A 180-day measure can lapse between the regular monthly reviews.
+        // Refresh both parties on that date, before accepting another agreement.
+        HashSet<string>? expired = null;
+        foreach (var country in world.PlayerStates!.States)
+            if (country.Diplomacy is { } office)
+                foreach (var t in office.Treaties)
+                    if (t.Kind is "sanctions" or "embargo" && t.Ended == null && t.Expires == world.Date)
+                    {
+                        (expired ??= new(StringComparer.Ordinal)).Add(country.Id);
+                        expired.Add(t.Partner);
+                    }
         var changed = countries != world.Countries.Length;
         var crossings = !changed && opening != null && CrossingsChanged(opening.Security!, world.Security!);
         var pactsChanged = opening == null || opening.Security?.DefensePacts != world.Security?.DefensePacts || world.Date.Day == 2;
@@ -73,15 +84,16 @@ public sealed partial class WorldEngine
                 world = active.ReviewGuarantees(world, player);
                 player = world.PlayerStates!.States[i];
             }
+            var measuresExpired = expired?.Contains(player.Id) == true && player.Diplomacy?.Reviewed < world.Date;
             if (player.Status == "Cabinet" && player.Diplomacy is { } relations &&
-                (changed || crossings || relations.Positions.IsEmpty || world.Date.Day == 2 && relations.Reviewed < world.Date))
+                (changed || crossings || measuresExpired || relations.Positions.IsEmpty || world.Date.Day == 2 && relations.Reviewed < world.Date))
             {
                 world = active.ReviewRelations(world, player);
                 player = world.PlayerStates!.States[i];
             }
-            if (player.Status == "Founded" && player.Diplomacy != null && (changed || crossings))
+            if (player.Status == "Founded" && player.Diplomacy != null && (changed || crossings || measuresExpired))
             {
-                if (changed && player.Effective < world.Date || changed &&
+                if (measuresExpired || changed && player.Effective < world.Date || changed &&
                     world.PlayerStates.States.Any(s => s.Id != player.Id && s.Status == "Founded" &&
                         !player.Diplomacy.Positions.Any(p => p.Country == s.Id)))
                     world = active.ReviewRelations(world, player);
@@ -91,7 +103,8 @@ public sealed partial class WorldEngine
             var office = player.Office!;
             var monthly = (!player.Retired || player.Seats is { Length: > 0 }) && world.Date.Day == 2 && office.LastReview < world.Date;
             if (!player.Retired) world = active.ReviewCareer(world, player);
-            else if (player.HasExecutive && (monthly || office.NextReview <= world.Date || office.NextCommitment <= world.Date))
+            else if (player.HasExecutive && (monthly || ProgrammeCloseDue(office, world.Date) ||
+                office.NextReview <= world.Date || office.NextCommitment <= world.Date))
             {
                 var reviewed = active.ReviewProgramme(world, player, office);
                 if (monthly) reviewed = reviewed with
@@ -114,6 +127,8 @@ public sealed partial class WorldEngine
             }
             if ((!player.Retired || player.HasExecutive) && world.PlayerStates!.States[i].Office?.Agreement != null)
                 world = active.ReviewCoalition(world, world.PlayerStates.States[i]);
+            if (world.PlayerStates!.States[i].Office?.Continuity != null)
+                world = active.ReviewInstructions(world, world.PlayerStates.States[i]);
         }
         // A vote near the end of the loop can start a war with a government
         // already reviewed today. Refresh both sides before publishing the day.

@@ -302,8 +302,8 @@ internal static class DevelopmentModel
         if (stress < threshold && prior is null) return null;
         var months = (prior?.Months ?? 0) + 1;
         var severity = Math.Clamp((prior?.Severity ?? 0) * (relief ? 0.5 : 0.78) + Math.Min(stress, 0.35), 0, 1);
-        var overt = severity * (1 - .86 * (country.Access?.Fear ?? 0));
-        var latent = country.Access?.Grievance ?? 0;
+        var overt = severity * (1 - .86 * (country.CivicAccess?.Fear ?? 0));
+        var latent = country.CivicAccess?.Grievance ?? 0;
         var stage = stress < threshold && severity < 0.05 ? "Recovery" :
             months >= 4 && (overt >= 0.48 || latent > .67) && country.GovernmentSupport < 45 ? "Confidence crisis" :
             months >= 2 && overt >= 0.18 ? "Public protests" : "Cost pressure";

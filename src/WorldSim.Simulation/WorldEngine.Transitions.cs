@@ -48,7 +48,8 @@ public sealed partial class WorldEngine
         var office = player.Office!;
         return ReplaceState(world with
         {
-            Countries = world.Countries.SetItem(index, country), Events = world.Events.Add(notice)
+            Countries = world.Countries.SetItem(index, country),
+            Events = world.Events.Add(notice)
         }, player with
         {
             Transition = change with { Incident = incident, IncidentOn = date },

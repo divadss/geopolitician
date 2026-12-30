@@ -17,6 +17,8 @@ public sealed record LegalAction(string Id, Power Power, string Authority, strin
     public bool MayReturn { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<DecisionChoice>? Choices { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Amendments { get; init; }
 }
 
 public sealed record ApprovalRule(string Body, int Members, int Required, int? UpperMembers, int? UpperRequired);
@@ -84,6 +86,13 @@ public static partial class PlayerAuthority
         return transfer?.Sovereign == null || transfer.Sovereign == country;
     }
 
+    public static bool UnitedNationsMember(WorldState world, PlayerState player, Scenario? scenario)
+    {
+        var title = world.Constitution?.Order?.Status(player.Id);
+        if (title?.Status == "Dissolved") return false;
+        return title?.UnitedNations == true || scenario != null && OrganizationPolicy.Roster(scenario, world, "UN").Contains(player.Id);
+    }
+
     public static ImmutableArray<LegalAction> Powers(WorldState world, PlayerState state, CountryState country, Scenario? scenario = null)
     {
         if (state.Retired && state.Seats is not { Length: > 0 }) return [];
@@ -137,6 +146,9 @@ public static partial class PlayerAuthority
                     senate is { } count ? Threshold(id, count) : null);
             }
             if (office.Agenda.Any(m => m.Action == id && m.Stage != "request")) reason ??= "O tomto návrhu už se jedná.";
+            if (id is "delegation" or "prioritize" && office.Agenda.Any(m =>
+                m.Stage != "request" && m.Action != id && m.Action is "delegation" or "prioritize"))
+                reason ??= "Vyčkejte na vyřízení pokynu k výdajové prioritě.";
             if (office.Agenda.Length >= 12) reason ??= "Nejprve vyřiďte otevřené záležitosti.";
             var mayReturn = authority == "chamber" && id is "budget" or "tax" or "plan" or "levy" &&
                 state.Charter.Assent is "return" or "qualified" && FoundingMarket.HoldsVeto(model);
@@ -144,6 +156,7 @@ public static partial class PlayerAuthority
             {
                 Approval = approval,
                 ReturnRegions = returnRegions,
+                Amendments = id == "reform" ? CharterAmendment.Options(country, world.Date) : null,
                 NextRequestOn = nextRequestOn,
                 Reconsider = mayReturn && approval != null ? approval with
                 {
@@ -151,7 +164,7 @@ public static partial class PlayerAuthority
                     UpperRequired = approval.UpperMembers is { } seats ? Threshold(id, seats, state.Charter.Assent) : null
                 } : null,
                 MayReturn = mayReturn,
-                EnactmentDays = mayReturn ? 7 : EnactmentDelay(id)
+                EnactmentDays = mayReturn ? WorldEngine.ResponseDays(office) : EnactmentDelay(id)
             });
         }
 
@@ -215,9 +228,11 @@ public static partial class PlayerAuthority
             Add("pledge", Power.Decide, "cabinet");
         Add("prioritize", Power.Decide, "cabinet");
         Add("tax", powers.Taxes, "finance", noBudget);
-        Add("budget", powers.Budget, "finance", noBudget);
+        var closed = noBudget ?? (country.PublicAccounts?.Law.Status == "Shutdown" ? "Čerpání rozpočtu je pozastaveno." : null);
+        Add("budget", powers.Budget, "finance", closed);
         Add("plan", powers.Budget, "finance", noBudget);
-        Add("emergency", powers.Budget, "interior", noBudget);
+        Add("emergency", powers.Budget, "interior", closed ??
+            (office.EmergencyUntil > world.Date ? "Mimořádná pomoc už probíhá." : null));
         Add("minister", powers.Cabinet, "cabinet", country.Politics?.Ministers.IsEmpty != false ? "Kabinet se sestavuje." : null);
         Add("audit", Power.Decide, "court", office.AuditDue != null ? "Kontrola už probíhá." : null);
         Add("intelligence", powers.Budget, "interior", noBudget);
@@ -230,8 +245,9 @@ public static partial class PlayerAuthority
             Add("coalition", Power.Propose, "parties", chamber, "chamber");
         }
         Add("treaty", powers.Treaty, "foreign");
-        Add("admission", powers.Treaty, "foreign", status == null ? "Chybí mezinárodní status státu." :
-            status.UnitedNations ? "Stát už je členem OSN." :
+        Add("admission", powers.Treaty, "foreign", UnitedNationsMember(world, state, scenario) ? "Stát už je členem OSN." :
+            status == null && (state.Status != "Cabinet" || scenario == null ||
+                OrganizationPolicy.Roster(scenario, world, "UN").Count == 0) ? "Chybí mezinárodní status státu." :
             state.Diplomacy?.UnitedNations is { } vote && world.Date.DayNumber - vote.On.DayNumber < 180
                 ? "Po neúspěšné žádosti platí půlroční lhůta." : null);
         Add("war", powers.War, "defence", state.Charter.Alignment == "neutral" ?

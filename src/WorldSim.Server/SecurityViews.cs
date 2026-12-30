@@ -7,6 +7,23 @@ namespace WorldSim.Server;
 
 internal static class SecurityViews
 {
+    // The map and the cabinet must read the same directed pair, including
+    // the precedence of live disputes over earlier bilateral observations.
+    internal static Func<string, BilateralScore> OpinionReader(SecurityDefinition? rules, SecurityState security,
+        string country, IEnumerable<DisputeState> disputes)
+    {
+        var modeled = (rules?.Disputes ?? []).Where(d => d.Modeled).Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
+        var live = BilateralDiplomacy.IndexDisputes(disputes, modeled);
+        var opening = rules?.OpeningRelationships?.TryGetValue(country, out var rows) == true && !rows.IsDefaultOrEmpty
+            ? rows.ToDictionary(item => item.PartnerId, StringComparer.Ordinal) : null;
+        return partner =>
+        {
+            var key = BilateralDiplomacy.Key(country, partner);
+            return BilateralDiplomacy.Score(country, partner, opening?.GetValueOrDefault(partner),
+                live.GetValueOrDefault(key), security.DiplomaticRelations, key);
+        };
+    }
+
     public static IResult SeaRegions(string id, Worlds worlds)
     {
         if (worlds.Find(id)?.Scenario.Security?.FormationNetwork?.SeaRegions is not { IsEmpty: false } regions)
@@ -391,15 +408,10 @@ internal static class SecurityViews
 
         var rules = scenario.Security;
         var countryDisputes = security.Disputes.Where(dispute => dispute.SideA == country.Id || dispute.SideB == country.Id).ToArray();
-        var modeled = (rules?.Disputes ?? []).Where(dispute => dispute.Modeled).Select(dispute => dispute.Id).ToHashSet(StringComparer.Ordinal);
-        var liveRelationships = BilateralDiplomacy.IndexDisputes(countryDisputes, modeled);
-        var openingRelationships = rules?.OpeningRelationships?.TryGetValue(country.Id, out var opening) == true
-            ? opening.ToDictionary(item => item.PartnerId, StringComparer.Ordinal) : null;
+        var readOpinion = OpinionReader(rules, security, country.Id, countryDisputes);
         var relationships = names.Where(partner => partner.Key != country.Id).Select(partner =>
         {
-            var dispute = liveRelationships.GetValueOrDefault(BilateralDiplomacy.Key(country.Id, partner.Key));
-            var current = BilateralDiplomacy.Score(country.Id, partner.Key, openingRelationships?.GetValueOrDefault(partner.Key),
-                dispute, security.DiplomaticRelations);
+            var current = readOpinion(partner.Key);
             return new
             {
                 CountryId = partner.Key,

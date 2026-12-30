@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { term } from './actions'
-import { chapter, decimal, place } from './catalog'
+import { chapter, decimal, place, tx } from './catalog'
 import { chapters, type Cabinet, type ProgrammeProposal } from './model'
 import RegionInset from './RegionInset.vue'
 
@@ -107,7 +107,10 @@ watch([target, region, source, share, months, value, floor, ceiling, amount], ()
       </div>
       <small v-if="debt">The cut applies to the current budget. The target uses debt relative to annual GDP in the budget.</small>
       <small v-else-if="railway">The renewal enters the construction queue. Existing works and road grants take precedence. Only completed repairs count.</small>
-      <small v-else>Funding moves to economic development. Employment is measured across the labour force.</small>
+      <small v-else>
+        {{ tx('This budget pays for retraining for advertised jobs. Graduates can apply the following month. Only people actually hired count towards employment.',
+              'Z letošního rozpočtu se hradí rekvalifikace na volná místa. Absolventi se o ně mohou ucházet příští měsíc. Započtou se až při skutečném nástupu.') }}
+      </small>
     </template>
   </div>
 </template>

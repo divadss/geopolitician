@@ -15,7 +15,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
 
     public BankingMonth Prepare(BankingState state, DateOnly month, double policyRate, double privateSurplus,
         double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null,
-        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null, double riskPremium = 0, BalanceSheet? cycle = null)
+        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0, FinancialSystem? exposure = null, double riskPremium = 0, BalanceSheet? cycle = null, BankRecapitalization? rescue = null)
     {
         var old = state.Balance;
         var transfer = (definition.LoanTransfers ?? []).FirstOrDefault(item => item.Month == month);
@@ -78,7 +78,10 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
             Deposits = deposits - interestPaid - principalPaid + depositInterest,
             Equity = old.Equity + interestPaid - depositInterest - writtenOff - saleLoss + securitiesInterest
         };
-        var intervention = BankInterventions.Apply(definition, settled, month, openingTreasuryCash,
+        var mandate = rescue?.Month == month && settled.CapitalRatio < definition.MinimumCapitalRatio
+            ? definition with { Recapitalizations = [rescue with { TargetCapitalRatio = Math.Min(.5, definition.MinimumCapitalRatio * 1.1) }] }
+            : definition;
+        var intervention = BankInterventions.Apply(mandate, settled, month, openingTreasuryCash,
             policyRate, requested - paidWithdrawals, state.Facility, sovereignBorrowingLimit);
         settled = intervention.Balance;
         paidWithdrawals += intervention.WithdrawalsPaid;

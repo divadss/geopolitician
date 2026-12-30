@@ -34,7 +34,7 @@ public sealed partial class WorldEngine
         {
             // Existing members each ratify. A government already using another
             // authority's notes cannot confer membership on its own.
-            if (_cashIssuers[slot] >= 0 || _countryCurrencies[_countryIndex[partner]] != slot)
+            if (_policyIssuers[slot] >= 0 || _countryCurrencies[_countryIndex[partner]] != slot)
                 return Pending("issuer", partner);
             var members = false;
             for (int i = 0; i < _countryCurrencies.Length; i++)

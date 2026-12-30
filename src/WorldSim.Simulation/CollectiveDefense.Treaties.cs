@@ -66,7 +66,17 @@ internal sealed partial class CollectiveDefense
                     !pact.Members.Contains(attacker) || pact.Since > war.WarSince ||
                     attacker != war.SideA && attacker != war.SideB) continue;
                 var defender = attacker == war.SideA ? war.SideB : war.SideA;
-                if (!pact.Party(defender) || pact.Review?.Suspensions.Any(s => s.Country == attacker) == true) continue;
+                var internalAttack = pact.Party(defender);
+                if (review.Suspensions.Any(s => s.Country == attacker)) continue;
+                if (!internalAttack)
+                {
+                    if (!WarAccountability.Severe(war)) continue;
+                    // Outside the treaty area, require an actual majority willing to cut ties.
+                    var peers = pact.Members.Where(id => id != attacker).ToArray();
+                    var votes = peers.Count(id => war.Responsibility!.Coalition.Contains(id) &&
+                        !war.Opposes(id, defender, date) && affinity(id, attacker) < affinity(id, defender) + 35);
+                    if (votes * 2 <= peers.Length) continue;
+                }
                 review = review with { Suspensions = review.Suspensions.Add(new(attacker, defender, date, null)) };
                 pact = pact with
                 {
@@ -75,7 +85,8 @@ internal sealed partial class CollectiveDefense
                     Review = review
                 };
                 changed.Add(attacker);
-                Publish(attacker, "frozen", "Military cooperation suspended after an attack on an ally", defender);
+                Publish(attacker, "frozen", internalAttack ? "Military cooperation suspended after an attack on an ally" :
+                    "Military cooperation suspended after external aggression", defender);
             }
             if (date.Day != 1)
             {

@@ -1,24 +1,63 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
 // A choice identifies a current legal subject, never a forecast of the result.
 public sealed record DecisionChoice(string Option, string? Target = null, string? Region = null, string? Partner = null,
-    int? Current = null, int? Max = null, int Min = 0);
+    int? Current = null, int? Max = null, int Min = 0)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Instruction { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Observed { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Standing { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Active { get; init; }
+
+    internal bool Unchanged(string action, int value) =>
+        Standing || Instruction == value || action == "levy" && Observed == value;
+}
 internal sealed record NationalDecision(string Id, Power Power, string Sponsor, ImmutableArray<DecisionChoice> Choices,
     string? Obstacle = null);
 
 internal static class NationalDecisions
 {
+    internal static bool EligibleFront(BattleState battle, string id, DateOnly date) =>
+        battle.ClosedOn == null && !battle.Suspended && !(battle.CeasefireUntil > date) &&
+        (battle.LocalParties is not { } pair || pair.SideA == id || pair.SideB == id);
+
     internal static bool IsAction(string action) => action is "mobilization" or "service" or "recruitment" or "doctrine"
         or "objective" or "front" or "alert" or "nuclear" or "nuclearPolicy" or "procurement" or "levy"
         or "strategy" or "border" or "rationing" or "press" or "tradeCase"
         or "emergencyRule" or "warEconomy" or "messaging";
 
     private static ImmutableArray<DecisionChoice> Options(params string[] ids) => [.. ids.Select(x => new DecisionChoice(x))];
-    private static DecisionChoice Rate(string option, double current, int max = 100) =>
-        new(option, Current: (int)Math.Round(100 * current), Max: max);
+    private static DecisionChoice Automatic(bool inForce) => new("automatic") { Standing = inForce };
+    private static ImmutableArray<DecisionChoice> Instructions(string? standing, string? active, params string[] ids) =>
+        [.. ids.Select(x => new DecisionChoice(x) { Standing = standing == x, Active = active == x }), Automatic(standing == null)];
+
+    private static DecisionChoice Rate(string option, double current, int max = 100, int? instruction = null) =>
+        new(option, Current: (int)Math.Round(100 * current), Max: max)
+        {
+            Instruction = instruction,
+            Observed = Math.Round(100 * current, 2)
+        };
+
+    internal static int LevyLimit(string option) => option switch
+    {
+        "standard" or "reduced" or "social" => 40,
+        "company" => 60,
+        "health" => 25,
+        "dividend" => 50,
+        "excise" => 30,
+        "property" => 10,
+        _ => 100
+    };
+
+    private static DecisionChoice Levy(string option, double current) => Rate(option, current, LevyLimit(option));
 
     internal static IEnumerable<NationalDecision> Agenda(WorldState world, CountryState country, ExecutivePowers powers,
         Scenario? scenario)
@@ -28,24 +67,32 @@ internal static class NationalDecisions
             var t = law.Taxes;
             yield return new("levy", powers.Taxes, "finance",
             [
-                Rate("standard", t.Standard, 40), Rate("reduced", t.Reduced, 40), Rate("company", t.Company, 60),
-                Rate("health", t.Health, 25), Rate("social", t.Social, 40), Rate("dividend", t.DividendRate, 50),
-                Rate("excise", t.Excise, 30), Rate("property", t.Property, 10), Rate("enforcement", t.Enforcement),
-                Rate("pensionIndex", t.PensionIndex)
+                Levy("standard", t.Standard) with { Min = (int)Math.Ceiling(100 * t.Reduced - 1e-8) },
+                Levy("reduced", t.Reduced) with { Max = Math.Min(LevyLimit("reduced"), (int)Math.Floor(100 * t.Standard + 1e-8)) },
+                Levy("company", t.Company),
+                Levy("health", t.Health), Levy("social", t.Social), Levy("dividend", t.DividendRate),
+                Levy("excise", t.Excise), Levy("property", t.Property), Levy("enforcement", t.Enforcement),
+                Levy("pensionIndex", t.PensionIndex)
             ]);
         }
+        var directives = country.Directives?.Term == country.GovernmentTerm ? country.Directives : null;
         if (country.Progress != null && country.EconomyReport != null)
             yield return new("strategy", Power.Decide, "cabinet",
-                Options("Industry", "Security", "Resilience", "Households", "Solvency", "Recovery", "automatic"));
+                Instructions(directives?.Strategy, country.Progress.Course?.Priority,
+                    "Industry", "Security", "Resilience", "Households", "Solvency", "Recovery"));
         if (country.Politics != null && country.Institutions?.Government is { Charter: not null, Suspended: false })
             yield return new("emergencyRule", powers.Cabinet, "interior",
-                Options("lawful", "noEmergency", "automatic"));
-        if (country.Access is { } access)
+                Instructions(directives?.Emergency, null, "lawful", "noEmergency"));
+        if (country.Access != null || country is { Development: not null, EconomyReport: not null, Politics: not null })
         {
+            var access = country.CivicAccess;
             yield return new("border", powers.Cabinet, "interior",
-                [Rate("entry", access.Entry), Rate("exit", access.Exit), Rate("residence", access.Residence), new("automatic")]);
-            yield return new("rationing", powers.Budget, "economy", [Rate("ration", access.Rationing), new("automatic")]);
-            yield return new("press", powers.Constitution, "interior", [Rate("censorship", access.Censorship), new("automatic")]);
+                [Rate("entry", access?.Entry ?? 0, instruction: directives?.Entry),
+                    Rate("exit", access?.Exit ?? 0, instruction: directives?.Exit),
+                    Rate("residence", access?.Residence ?? 0, instruction: directives?.Residence),
+                    Automatic(directives?.Residence == null && directives?.Entry == null && directives?.Exit == null)]);
+            yield return new("rationing", powers.Budget, "economy", [Rate("ration", access?.Rationing ?? 0, instruction: directives?.Rationing), Automatic(directives?.Rationing == null)]);
+            yield return new("press", powers.Constitution, "interior", [Rate("censorship", access?.Censorship ?? 0, instruction: directives?.Censorship), Automatic(directives?.Censorship == null)]);
         }
         if (world.Security is not { } security) yield break;
         var id = country.Id;
@@ -62,23 +109,27 @@ internal static class NationalDecisions
         if (policy?.Mobilization != null || scenario == null && force.ServiceSystem != null)
         {
             var call = ImmutableArray.CreateBuilder<DecisionChoice>();
-            if (force.Reserves > 0) call.Add(new("call", Current: force.Orders?.ReservePercent ?? 25, Max: 100, Min: 1));
-            if (force.MobilizedPersonnel > 0 || force.Orders?.ReservePercent > 0) call.Add(new("release"));
-            call.Add(new("automatic"));
+            var reserveOrder = force.Orders?.ReservePercent;
+            if (force.Reserves > 0)
+                call.Add(new("call", Current: reserveOrder ?? 25, Max: 100, Min: 1) { Instruction = reserveOrder });
+            if (force.MobilizedPersonnel > 0 || reserveOrder > 0) call.Add(new("release") { Standing = reserveOrder == 0 });
+            call.Add(Automatic(reserveOrder == null));
             yield return new("mobilization", powers.War, "defence", call.ToImmutable(),
-                authority ?? (call.Count < 2 ? "Země nemá k dispozici žádné zálohy." : null));
-            yield return new("service", powers.War, "defence", Options("Conscription", "Volunteer", "automatic"), authority);
+                authority ?? (call.Count < 2 && reserveOrder == null ? "Země nemá k dispozici žádné zálohy." : null));
+            yield return new("service", powers.War, "defence", Instructions(force.Orders?.Service, force.EffectiveService, "Conscription", "Volunteer"), authority);
         }
         if (force.Composition != null)
         {
             if (force.Service != null)
                 yield return new("recruitment", powers.Budget, "defence",
-                    [new("intake", Current: force.Orders?.Recruitment ?? 100, Max: 100), new("automatic")], authority);
+                    [new("intake", Current: force.Orders?.Recruitment ?? 100, Max: 100) { Instruction = force.Orders?.Recruitment },
+                        Automatic(force.Orders?.Recruitment == null)], authority);
             yield return new("doctrine", Power.Decide, "defence",
-                Options("Defence in depth", "Light infantry", "Combined arms", "Artillery support", "Mobile warfare", "automatic"), authority);
+                Instructions(force.Orders?.Doctrine, force.Command?.Doctrine,
+                    "Defence in depth", "Light infantry", "Combined arms", "Artillery support", "Mobile warfare"), authority);
             yield return new("procurement", powers.Budget, "defence",
                 [.. EquipmentMarket.Offers.Select(e => new DecisionChoice(e.Type.ToString(), Max: 100000, Min: 1))],
-                authority ?? (EquipmentMarket.AvailableBudget(force) <= 0 ? "Obrana nemá volné investiční prostředky." : null));
+                authority ?? (EquipmentMarket.AvailableBudget(force, country.PublicAccounts?.Law) <= 0 ? "Obrana nemá volné investiční prostředky." : null));
         }
         var wars = security.Disputes.Where(w => w.Involves(id) && w.WarSince <= world.Date && w.PeaceOn == null &&
             w.Surrender == null && !WarStrategyCalendar.Paused(w) && !NuclearDiplomacy.Paused(security, w, world.Date)).ToArray();
@@ -87,9 +138,9 @@ internal static class NationalDecisions
         if (campaigns.Length > 0)
         {
             yield return new("warEconomy", powers.Budget, "economy",
-                [Rate("conversion", country.Directives?.Conversion / 100d ?? campaigns.Max(m => m.WarEconomy)), new("automatic")], authority);
+                [Rate("conversion", campaigns.Max(m => m.WarEconomy), instruction: directives?.Conversion), Automatic(directives?.Conversion == null)], authority);
             yield return new("messaging", powers.Cabinet, "cabinet",
-                [Rate("propaganda", country.Directives?.Messaging / 100d ?? campaigns.Max(m => m.Propaganda)), new("automatic")], authority);
+                [Rate("propaganda", campaigns.Max(m => m.Propaganda), instruction: directives?.Messaging), Automatic(directives?.Messaging == null)], authority);
         }
         var aims = ImmutableArray.CreateBuilder<DecisionChoice>();
         var fronts = ImmutableArray.CreateBuilder<DecisionChoice>();
@@ -99,11 +150,8 @@ internal static class NationalDecisions
             var side = member?.Side ?? id;
             var peer = side == war.SideA ? war.SideB : war.SideA;
             if (member?.Consent?.Permitted == false) continue;
-            foreach (var b in war.Battles.Where(b => b.ClosedOn == null && !b.Suspended && !(b.CeasefireUntil > world.Date)))
-            {
-                if (b.LocalParties is { } local && local.SideA != id && local.SideB != id) continue;
-                fronts.Add(new("priority", war.Id, b.RegionId, peer));
-            }
+            foreach (var battle in war.Battles.Where(b => EligibleFront(b, id, world.Date)))
+                fronts.Add(new("priority", war.Id, battle.RegionId, peer) { Standing = battle.Id == force.Orders?.Front });
             if (member == null || war.DomesticOpposition != null) continue;
             void Aim(string goal, string? region = null)
             {
@@ -137,12 +185,13 @@ internal static class NationalDecisions
             if (member.OrderedByTerm != null) aims.Add(new("automatic", war.Id, Partner: peer));
         }
         if (fronts.Count != 0 || force.Orders?.Front != null)
-            yield return new("front", Power.Decide, "defence", [.. fronts.Distinct(), new("automatic")], authority);
+            yield return new("front", Power.Decide, "defence", [.. fronts.DistinctBy(o => (o.Target, o.Region)), Automatic(force.Orders?.Front == null)], authority);
         if (aims.Count != 0) yield return new("objective", powers.War, "defence", aims.ToImmutable(), authority);
         if (security.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine is not { Reserve: > 0 } doctrine) yield break;
         yield return new("nuclearPolicy", powers.War, "defence", Options(doctrine.Pledged ? "withdraw" : "pledge"), authority);
         yield return new("alert", powers.War, "defence",
-            [new("readiness", Current: force.Sustainment?.Alert ?? 0, Max: 3), new("automatic")], authority);
+            [new("readiness", Current: force.Sustainment?.Alert ?? 0,
+                Max: doctrine.Available > 0 ? 3 : 0) { Instruction = force.Orders?.Alert }, Automatic(force.Orders?.Alert == null)], authority);
         var actions = NuclearDiplomacy.Choices(security, country, world.Date);
         yield return new("nuclear", powers.War, "defence", actions, authority ??
             (actions.IsEmpty ? doctrine.Available == 0 ? "Stát nemá volné jaderné zásoby." :

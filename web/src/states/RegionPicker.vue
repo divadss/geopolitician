@@ -82,7 +82,7 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
       <div class="region-filters">
         <label>Country
           <CountryField>
-            <select v-model="country">
+            <select v-model="country" aria-label="Country">
               <option value="">All countries</option>
               <option v-for="[id, label] in countries" :key="id" :value="id">{{ label }}</option>
             </select>

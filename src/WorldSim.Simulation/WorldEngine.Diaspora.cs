@@ -152,8 +152,8 @@ public sealed partial class WorldEngine
                     demand = Math.Clamp(demand + .2 * Math.Clamp(orders - 1, -.8, .25) -
                         .45 * Math.Max(0, report.Housing.RentBurden - .32), 0, 1);
                 }
-                var access = wars.Contains(BilateralDiplomacy.Key(home.Id, id)) || home.Access?.Exit >= .9 || host.Access?.Entry >= .9
-                    ? 0 : (1 - (home.Access?.Exit ?? 0)) * (1 - (host.Access?.Entry ?? 0));
+                var access = wars.Contains(BilateralDiplomacy.Key(home.Id, id)) || home.CivicAccess?.Exit >= .9 || host.CivicAccess?.Entry >= .9
+                    ? 0 : (1 - (home.CivicAccess?.Exit ?? 0)) * (1 - (host.CivicAccess?.Entry ?? 0));
                 if (access > 0 && OrganizationPolicy.LabourAccess(opening, home.Id, id))
                 {
                     // They remain residents, but their jobs no longer depend on a temporary permit.

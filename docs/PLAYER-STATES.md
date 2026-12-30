@@ -17,7 +17,7 @@ Při změně se k základní ceně přičte příplatek za událost a za rozdíl
 
 **Prvních 90 herních dní po změně** může přijít protest, generální stávka nebo rozkol ve velení armády. Záleží na způsobu předání moci, rozsahu změny, aktuální podpoře vlády, protestech a loajalitě armády. Krize se projeví v podpoře vlády i politickém kapitálu. Stávka zasáhne práci a rozkol oslabí loajalitu důstojníků. Kancelář zaznamená skutečný průběh. Případné pozdější změny ústavy podléhají platným postupům v zemi.
 
-**Jeden účet ovládá jednu postavu napříč světy.** Do stejné vlády mohou vstoupit další hráči, každý do jiné funkce. Zakladatel ve vládě už obsazuje nejvyšší výkonný úřad. Je-li v čele vlády hráč, má na schválení předložení ministerského návrhu 14 herních dní. Bez souhlasu návrh vyprší. I po souhlasu se uplatní pravidla pro hlasování, financování a případný souhlas protistrany. Platí jediný společný rozpočet a o téže otázce lze současně projednávat jediný návrh.
+**Jeden účet ovládá jednu postavu napříč světy.** Do stejné vlády mohou vstoupit další hráči, každý do jiné funkce. Zakladatel ve vládě už obsazuje nejvyšší výkonný úřad. Je-li v čele vlády hráč, má na schválení předložení ministerského návrhu standardně 138 herních dní. Bez souhlasu návrh vyprší. I po souhlasu se uplatní pravidla pro hlasování, financování a případný souhlas protistrany. Platí jediný společný rozpočet a o téže otázce lze současně projednávat jediný návrh.
 
 Základ za vedení země používá níže uvedený regionální vzorec. Před umocněním se sečtou výchozí hodnoty produkce, počtu obyvatel a rozlohy aktuálního svrchovaného území. Místní úpravy se průměrují podle výchozí populace. V zemi s jedním regionem cena odpovídá jeho základnímu tarifu. Dočasná okupace sama cenu nezmění.
 
@@ -42,7 +42,9 @@ Limity přesunů se počítají ze zdrojové kapitoly, mimořádné výdaje z m�
 
 V kanceláři otevři **Rozhodnutí**. Podle ústavy můžeš jednat přímo, nebo předložit návrh ke schválení. U každého kroku se při vyřízení znovu ověří pravomoci a aktuální situace. Volba **Ponechat na simulaci** u dlouhodobých pokynů vrátí rozhodování simulaci.
 
+- Nábor, druh služby a mobilizace jsou samostatné pokyny. Změna mezi povinnou a dobrovolnou službou ovlivní příjem uchazečů. Výcvik a uvolnění placeného místa předcházejí nástupu. Po vrácení rozhodování simulaci se znovu uplatní běžný režim služby.
 - Mobilizace nastaví cílový podíl záloh. Povolávání i propouštění probíhá po měsících podle financí, výcviku, vybavení, závazků a potřeb civilní ekonomiky.
+- U výzbroje vyber typ, základnu, zdroj posádky, technologickou úroveň a počet kusů. Dostupná úroveň závisí na domácí technice, technologickém rozvoji a současných dodavatelích. Při schválení se rezervuje posádka a měsíční část investičního rozpočtu. Zakázka se může platit v několika splátkách. Výzbroj přibude po poslední splátce. Při ztrátě oprávnění, základny, financování nebo personálu může zakázka skončit bez dodání. Zaplacená část se nevrací.
 - Vedení vlády může vybrat cíl probíhající války a u územního cíle také dotčený region. Štáb přihlédne k prioritě fronty, stavu cest, dostupným silám a zásobování. Převod výroby na válečné potřeby i změna intenzity propagandy jsou postupné.
 - Jaderná rozhodnutí vyžadují odpovídající pravomoc a vlastní zásoby. Rozkaz k použití vyžaduje samostatné potvrzení, aktivní mezistátní válku a splnění podmínek doktríny. Příměří, mír nebo zánik oprávnění mohou rozkaz zastavit. Výsledek a následky vyhodnotí stejná simulace jako u autonomních vlád.
 - Pravidla nouzového stavu ovlivní měsíční rozhodování při skutečné hrozbě. Vláda může odmítnout mimořádné pravomoci nebo trvat na řádném prodloužení. O ústavě, platných smlouvách, hlasech zákonodárců a dostupných prostředcích rozhoduje aktuální stav země.
@@ -111,13 +113,23 @@ Místní iniciativa sama nezajistí souhlas původního státu, uznání hranic 
 
 Vliv jazykové politiky na postoj veřejnosti se počítá jen tam, kde místní hnutí nebo výchozí regionální údaje ukazují jazykovou rozmanitost. U vícejazyčné správy se zohledňují skutečně hrazené služby po měsíční uzávěrce. Při jediném úředním jazyku pomáhají pravomoci místních úřadů.
 
-- **K vyřízení** obsahuje žádosti, odpovědné úřady, náklady, lhůty a postup při nečinnosti. Po návratu porovnej stav s posledním přečteným přehledem.
-- **Rozhodnutí** ukazují, kdo rozhoduje, kolik hlasů je potřeba, případnou druhou komoru a prodlevu do účinnosti. Návrh posuzují členové, kteří mají mandát při hlasování. Po odvolání nemůžeš dokončit neschválený návrh pod starou pravomocí. Platně přijatý zákon zůstává v účinnosti podle svého harmonogramu.
-- **Politická situace** ukazuje mandát, zdravotní stav, popularitu, stranické rozložení, ministry, zájmové skupiny a u monarchií i nástupnictví.
+### Kancelář vlády
+
+- **Přehled** odděluje podklady čekající na tvé rozhodnutí od probíhajících jednání. U každé žádosti najdeš lhůtu a následek nečinnosti. U cílů vlády ryska označuje závazek. Vedle stavu země jsou změny od poslední kontroly a nejbližší termíny.
+- **Rozhodnutí** lze hledat i bez diakritiky a omezit na právě dostupné kroky. U každého uvidíš, kdo rozhoduje, kolik hlasů je potřeba, případnou druhou komoru a prodlevu do účinnosti. Návrh posuzují členové, kteří mají mandát při hlasování. Po odvolání nemůžeš dokončit neschválený návrh pod starou pravomocí. Platně přijatý zákon zůstává v účinnosti podle svého harmonogramu.
+- **[Stálé pokyny](PLAYER-DECISIONS.md#stálé-pokyny)** určují, co smí vláda udělat sama. Zde najdeš také jednání kabinetu, investice, dopisy mezi vládami a hlášení o výsledcích.
+- **Vláda a strany** ukazují většinu zvlášť pro každou komoru, mandát, zdravotní stav, popularitu, stranické rozložení, ministry, zájmové skupiny a u monarchií i nástupnictví.
 - **Program** sleduje skutečné dodávky, výdaje, výpadky, dostupné trasy a podporu vlády. První hodnocení přichází po 90 dnech. Nástupce může závazek převzít, upravit nebo stáhnout. Historie uchovává i původní cíl.
+- **Rozpočet** nabízí schválený roční plán, platby za uzavřený měsíc a příjmy. U měsíčních výsledků je vedle částky změna od minulé uzávěrky. Jestliže předchozí měsíc chybí, zobrazí se podíl na celku. Kliknutím na kapitolu otevřeš přesun, u daně příslušnou sazbu.
 - **Diplomacie** rozlišuje uznání, tranzit, bankovní spojení a formální smlouvy. Zahrnuje mapu uznání, ústavu a protokol o předání. Přijetí do OSN vyžaduje nejméně devět hlasů Rady bezpečnosti bez veta stálého člena a dvě třetiny hlasujících ve Valném shromáždění.
-- **Zpravodajství** závisí na schválených a financovaných místech, přístupu úřadu a stáří zprávy. Soukromé údaje nejsou součástí veřejného profilu státu.
+- **Bezpečnost** sdružuje stav ozbrojených sil, nábor, rozpočty složek, zakázky, probíhající války a důvěrné zprávy. Převzetí úřadu zachovává dosavadní činnost zpravodajské služby. Přístup k důvěrným zprávám závisí na oprávnění úřadu, hrazených místech a stáří zprávy. Soukromé údaje nepatří do veřejného profilu státu.
 - **Záznamy** oddělují rozhodnutí, zamítnutí, provedení, předání pravomocí a jednotlivá funkční období. U nových finančních zákonů uvidíš i po skončení hlasování konkrétní sazbu daně, směr a velikost rozpočtového přesunu nebo cílovou hodnotu programu se zdrojem financování. Pro každou komoru se zvlášť uvádí počet hlasů pro a potřebná většina.
+
+**Srovnání rozpočtu.** Zvol zdroj, příjemce a procento ze zdrojové kapitoly. Tlačítkem **Uložit A a zkusit variantu B** vytvoříš druhou variantu. Můžeš změnit i směr přesunu. V tabulce jsou současné částky i oba návrhy. Přepnutím na A nebo B určíš, co předložíš. Rozpracované návrhy zůstávají jen v otevřeném formuláři. Vláda dostane jediný návrh. U ministra dál platí jeho limit a případný souhlas vedení vlády.
+
+Roční plán určuje meze čerpání. Stavba potřebuje dodavatele a údržba opravitelné zařízení. Přesun do obrany mění i limit pro vybavení. Krizová rezerva se použije při schválení mimořádného rozpočtu. Platby při uzávěrce zahrnují splátky dřívějších závazků a nezahrnují dosud nezaplacené faktury. Výsledky za měsíc odrážejí i ostatní dění v zemi.
+
+**Resortní návrhy.** Výměna ministra vyžaduje potvrzení. U resortu obsazeného hráčem skončí po provedení změny také jeho oprávnění a nevyřízená podání. Výsledek najdeš v záznamech. Už přijatý zákon má vlastní datum účinnosti.
 
 Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starší žádost o pomoc nemůže po vypršení lhůty automaticky přepsat pozdější přímý pokyn k rozpočtové prioritě. Útočná válka a změna ústavy vyžadují výslovné rozhodnutí. Zákonná obrana může pokračovat.
 
@@ -125,7 +137,7 @@ Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starš
 
 **Vznik státu.** Během přípravy uvidíš dosavadní reakce v přehledu rezervace. Po vyhlášení zůstanou v části **Diplomacie → Ústava**. Stanovisko místní organizace závisí na složení rady, místní podpoře stran, jejich programech a navržené listině. Před prvním průzkumem hra využije místní volební výsledky, případně odhad podle zastoupení v parlamentu a dostupných regionálních údajů. Při jednání rozhodují přítomné jednotky, loajalita a stav plateb. Obchodní firmy vycházejí z dodávek dosavadní země, měny a průjezdnosti. Každá reakce může jednorázově změnit výchozí politický kapitál o několik bodů. Zástupci firem nemohou za vládu podepsat smlouvu.
 
-**Podpis zákona.** Jestliže tvoje funkce disponuje vetem, po schválení zákona o dani, rozpočtovém přesunu nebo programu máš sedm dnů na podpis či vrácení. Podpis umožní účinnost následující den. Bez odpovědi zákon nabude účinnosti ve vyznačeném termínu. Po vrácení proběhne za sedm dnů nové hlasování. U běžného veta musí souhlasit většina všech členů každé komory, u silnějšího dvě třetiny. Tentýž návrh lze vrátit jen jednou. Před podpisem vidíš zaznamenané hlasy pro, původní hranici schválení a počet hlasů nutný k přehlasování v každé komoře. Při změně složení parlamentu platí pravidla v okamžiku hlasování.
+**Podpis zákona.** Jestliže tvoje funkce disponuje vetem, po schválení zákona o dani, rozpočtovém přesunu nebo programu máš standardně 138 herních dnů na podpis či vrácení. Podpis umožní účinnost následující den. Bez odpovědi zákon nabude účinnosti ve vyznačeném termínu. Po vrácení proběhne za sedm dnů nové hlasování. U běžného veta musí souhlasit většina všech členů každé komory, u silnějšího dvě třetiny. Tentýž návrh lze vrátit jen jednou. Před podpisem vidíš zaznamenané hlasy pro, původní hranici schválení a počet hlasů nutný k přehlasování v každé komoře. Při změně složení parlamentu platí pravidla v okamžiku hlasování.
 
 **První volby.** Pokud v odcházejícím území působí alespoň dvě povolené strany s doloženou podporou, jejich místní organizace mohou podle nové ústavy soutěžit ve volbách. Víc regionů se váží podle počtu oprávněných voličů a účasti. Programy a místní podpora se zachovají, vedení a členská základna vzniknou v novém státě. Původní parlamentní mandáty se na novou sněmovnu nepřenášejí. Ve dvoukomorovém parlamentu bez samostatného volebního kalendáře se obě komory obsadí současně podle potvrzených hlasů. Horní komora se rozdělí samostatně podle hlasů pro kandidátní listiny bez dodatečné volební hranice. Předběžný výsledek nedává právo schvalovat zákony. Chybí-li stranická soutěž, hra vychází z místního postoje k vládě a opozici.
 
@@ -137,7 +149,7 @@ Při nepřítomnosti platí nastavené meze rezervy, úvěrů a delegace. Starš
 
 V diplomacii jiné země můžeš sledovat nabídky a jejich výsledky. Za protistranu nemůžeš dohodu navrhnout, podepsat ani odmítnout. Toto omezení platí i pro hráče se správcovským účtem.
 
-Po domácím schválení najdeš nabídku u obou vlád v části **K vyřízení**. U dvoukomorového parlamentu uvidíš pro každou komoru vlastní počet potřebných hlasů. Volba **Přijmout podmínky** otevře kontrolu před předložením návrhu ke schválení. Druhá strana může návrh přijmout, odmítnout nebo upravit. Změna vyžaduje nové souhlasy a nahrazuje starou verzi. Jedna verze platí 30 dnů a celé jednání má nejvýše šest kol. Hlasování musí skončit před vypršením. Výměna odpovědné vlády zneplatní rozjednaný text. Podepsaná smlouva zůstává mezi státy. Jednání nespotřebovává kredity a nelze je zaplatit za protistranu.
+Po domácím schválení najdeš nabídku u obou vlád v části **K vyřízení**. U dvoukomorového parlamentu uvidíš pro každou komoru vlastní počet potřebných hlasů. Volba **Přijmout podmínky** otevře kontrolu před předložením návrhu ke schválení. Druhá strana může návrh přijmout, odmítnout nebo upravit. Změna vyžaduje nové souhlasy a nahrazuje starou verzi. Jedna verze platí alespoň 138 herních dnů a celé jednání má nejvýše šest kol. Hlasování musí skončit před vypršením. Výměna odpovědné vlády zneplatní rozjednaný text. Podepsaná smlouva zůstává mezi státy. Jednání nespotřebovává kredity a nelze je zaplatit za protistranu.
 
 - **Mapa uznání** ukazuje počet vlád, které stát uznávají, a počet těch, které ho neuznávají. Datum v legendě odpovídá poslednímu vyhodnocení. V živé hře se mapa po novém posouzení obnoví sama. Po změně postoje otevři nad legendou **Změny od**. Přehled porovnává postoje vlád přítomných při otevření mapy i při aktuálním hodnocení. Výběrem vlády přiblížíš její území. Při výpadku zůstane poslední potvrzená mapa s původním datem. Pomocí **Zkusit znovu** můžeš načíst aktuální stav. V archivu zůstane mapa k vybranému dni.
 - Tlačítkem s názvem státu se z mapy uznání vrátíš k vlastní vlajce. Pokud stát přijde o zakládající region při změně hranic, vlajka se přesune na zbývající území. Po zániku státu vlajka zmizí. Na politické mapě se název nové země zobrazí při takovém přiblížení, kdy se vejde mezi její hranice.
@@ -179,6 +191,8 @@ K úspěchu pomáhá podpora hostitelské vlády, mezinárodní uznání, místn
 Kancelář zemřelé postavy uvádí datum a věk při úmrtí. Novou kariéru začínáš v opozici. Původní stát zůstává spojený s účtem a zachová si závazky i historii. Pokud chceš kandidovat, musíš splnit podmínky ústavy a získat stranickou nominaci. Na kartě **K vyřízení** uvidíš, který krok případně chybí.
 
 Jméno má 3 až 32 viditelných znaků. Server porovnává normalizované názvy, kontroluje nepovolená slova a záměny některých podobných písmen. Editor používá šest rozvržení a tři rozlišitelné barvy. Hráči mohou jméno nebo vlajku nahlásit. Správce může schválit neutrální náhradu a zakladatel může požádat o přezkum. Původní identita zůstává rezervovaná.
+
+Podrobnosti o účincích pokynů a jejich ověřování shrnuje [přehled rozhodnutí](PLAYER-DECISIONS.md).
 
 ## Provoz a ověření
 

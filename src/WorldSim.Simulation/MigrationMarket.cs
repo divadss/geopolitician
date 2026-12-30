@@ -127,7 +127,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 ? pressure.GetValueOrDefault(Owner(item.RegionId)).Sharing : 0;
             return Math.Max(0, (long)Math.Min(long.MaxValue / 2d, capacity * (1 + sharing)) - residents[item.RegionId]);
         }, StringComparer.Ordinal);
-        var controls = world.Countries.Where(c => c.Access != null).ToDictionary(c => c.Id, c => c.Access!);
+        var controls = world.Countries.Where(c => c.CivicAccess != null).ToDictionary(c => c.Id, c => c.CivicAccess!);
         var admission = (definition.EntryRules ?? []).Where(item => item.From <= month && (item.Until is null || item.Until > month))
             .ToDictionary(item => item.CountryId, item => (long)item.MonthlyAdmissions, StringComparer.Ordinal);
         if (scenario.GlobalCalibration)
@@ -139,7 +139,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 var people = observation?.Population ?? openingPopulation[country.Id];
                 var limit = AdmissionLimit(people, pressure[country.Id].Net, observation?.Employment ?? .93,
                     Math.Clamp((country.Institutions?.Practice.Axes.InternationalOpenness ?? 50) + 22 * country.Effect("Migration"), 0, 100),
-                    country.Progress?.Damage ?? 0, country.Access?.Entry ?? 0, pressure[country.Id].Observed);
+                    country.Progress?.Damage ?? 0, country.CivicAccess?.Entry ?? 0, pressure[country.Id].Observed);
                 if (country.Institutions?.HasState != false) admission.Add(country.Id, limit);
             }
         }

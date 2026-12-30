@@ -38,14 +38,19 @@ public sealed partial class WorldEngine
 
     private static FiscalMandate ReviseBudget(FiscalMandate basis, Ministry[] lines, DateOnly date, string priority)
     {
-        var bill = new Appropriation(basis.Current.Revenue, [.. lines]);
+        var current = basis.Current;
+        var bill = new Appropriation(current.Revenue, [.. lines]);
+        double Delta(BudgetChapter chapter) => bill.Amount(chapter) - current.Amount(chapter);
         var reference = Math.Max(1e-8, basis.ReferenceOutput);
         return basis with
         {
             Revised = bill,
-            ServiceShare = BudgetProcess.Civil(bill) / reference,
-            BenefitShare = bill.Amount(BudgetChapter.Benefits) / reference,
-            CapitalShare = bill.Amount(BudgetChapter.Construction) / reference,
+            // Change the standing programme by the approved movement only.
+            // Current can also include an expiring emergency appropriation.
+            ServiceShare = Math.Max(0, basis.ServiceShare + (BudgetProcess.Civil(bill) - BudgetProcess.Civil(current)) / reference),
+            BenefitShare = Math.Max(0, basis.BenefitShare + Delta(BudgetChapter.Benefits) / reference),
+            CapitalShare = Math.Max(0, basis.CapitalShare + Delta(BudgetChapter.Construction) / reference),
+            DefenceTransfer = basis.DefenceTransfer + Delta(BudgetChapter.Defence),
             RevisedOn = date,
             Priority = priority
         };

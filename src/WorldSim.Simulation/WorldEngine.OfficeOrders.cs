@@ -9,6 +9,7 @@ public sealed partial class WorldEngine
     {
         if (For(world) is { } current && current != this) return current.Govern(world, order);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
+            (order.Cabinet != null) != (order.Action == "standing") ||
             order.Plan != null && order.Action != "plan" ||
             order.Coalition != null && order.Action != "coalition" ||
             order.Talks != null && order.Action is not ("treaty" or "peace") ||
@@ -18,6 +19,10 @@ public sealed partial class WorldEngine
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded" or "Cabinet", Office: { } office } player ||
             office.Leader.Mandate != order.Mandate)
             throw new InvalidOperationException("Tento mandát již není platný. Aktualizujte kancelář.");
+        var timing = order.Action == "peace" && order.Option == "timing";
+        if ((order.PeaceMode != null || timing) && (order.Action != "war" && !timing ||
+            !WarTermination.Valid(order.PeaceMode) || order.Talks != null))
+            throw new InvalidOperationException("Vyberte platné pravidlo pro ukončení války.");
         var country = world.Countries[_countryIndex[player.Id]];
         var minister = false;
         if (order.Seat is { } seat)
@@ -30,6 +35,7 @@ public sealed partial class WorldEngine
         }
         else if (player.Retired || player.Status != "Founded")
             throw new InvalidOperationException("Zakladatel už nemá mandát.");
+        if (order.Action == "standing") return InstructCabinet(world, player, country, order, minister);
         var legal = PlayerAuthority.Powers(world, player, country, _scenario);
         var before = world.Date;
         if (order.Action == "clearance") return ReviewMinistry(world, player, country, order);
@@ -62,6 +68,7 @@ public sealed partial class WorldEngine
                 "supplies" => order with { Action = "prioritize", Target = "Emergency", Option = null },
                 "inspection" => order with { Action = "audit", Target = null, Option = null },
                 "corridor" => order with { Action = "treaty", Target = request.Target, Option = "transit" },
+                "mission" => order with { Action = "treaty", Target = request.Target, Option = "embassy" },
                 "armistice" => order with { Action = "peace", Target = request.Target, Option = "truce" },
                 "protection" => order with { Action = "treaty", Target = request.Target, Option = "guarantee" },
                 "joint" => order with { Action = "treaty", Target = request.Target, Option = "federation" },
@@ -78,14 +85,27 @@ public sealed partial class WorldEngine
             throw new InvalidOperationException("K vyjednávání je potřeba deset bodů politického kapitálu a hlasování.");
         if (order.Action == "delegation") PlayerAuthority.Validate(order.Policy);
         else if (order.Policy != null) throw new InvalidOperationException("Neplatné předání pravomocí.");
+        if (order.Policy == office.Policy || order.Action == "prioritize" && !minister && request == null &&
+            order.Target == office.Policy.Priority && !office.Agenda.Any(m =>
+                m.Stage == "request" && m.Action == "supplies" && m.Act != "prioritySet"))
+            throw new InvalidOperationException("Tyto pokyny už platí.");
         var motion = new OfficialMotion(order.Id, order.Mandate, order.Action, order.Target, order.Option,
             order.Value, order.Lobby, before, LimitDate(before, rule.Days), "filed", rule.Authority, rule.Sponsor,
             order.Action == "plan" ? AvailableAppropriation(country, order.Option, order.Plan) :
                 MotionCost(country, order.Action, order.Value), request?.Action, Delegation: order.Policy,
             Region: order.Region, Talks: order.Talks, Coalition: order.Coalition, Plan: order.Plan)
         {
-            Seat = order.Seat, Quality = order.Quality,
-            WarSince = order.Action is "objective" or "front" or "nuclear"
+            Seat = order.Seat,
+            Quality = order.Quality,
+            PeaceMode = order.PeaceMode,
+            // Retain the country for the history after a case or war closes.
+            // Resolve it from the authorized choice, never the submitted text.
+            Counterparty = order.Action == "peace" &&
+                world.Security?.Disputes.FirstOrDefault(w => w.Id == order.Target && w.Involves(player.Id)) is { } war
+                    ? war.SideA == player.Id ? war.SideB : war.SideA
+                    : rule.Choices?.FirstOrDefault(c => c.Target == order.Target && c.Option == order.Option &&
+                        c.Region == order.Region)?.Partner,
+            WarSince = timing || order.Action is "objective" or "front" or "nuclear"
                 ? world.Security?.Disputes.FirstOrDefault(w => w.Id == order.Target)?.WarSince : null
         };
         if (order.Action == "restore" && rule.ReturnRegions is { } regions)
@@ -98,14 +118,21 @@ public sealed partial class WorldEngine
         if (motion.Action == "war" && !order.Confirm)
             throw new InvalidOperationException("Potvrďte vyhlášení války a jeho následky.");
         if (!ValidMotion(world, player, country, motion, submitting: true) || !order.Confirm && (motion.Action is
-            "reform" or "resign" or "inherit" or "career" or "plan" || NationalDecisions.IsAction(motion.Action) ||
-            motion.Talks?.Offer != null || motion.Action == "peace" && motion.Option is "return" or "civil" or "cede" or "endorse" ||
+            "reform" or "resign" or "inherit" or "career" or "plan" or "minister" || NationalDecisions.IsAction(motion.Action) ||
+            motion.Talks?.Offer != null || motion.Action == "peace" && motion.Option is "return" or "civil" or "cede" or "endorse" or "timing" ||
             motion.Action == "pledge" && motion.Option != "adopt" ||
-            request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or "loan" or "settlement" or "citizenship"))
+            request == null && motion.Action == "treaty" && motion.Option is "guarantee" or "federation" or "union" or
+                "loan" or "settlement" or "citizenship" or "sanctions" or "embargo" or "lift"))
             throw new InvalidOperationException("Neplatné zadání nebo chybějící potvrzení rozhodnutí.");
+        if (motion.Action == "procurement")
+        {
+            var offer = EquipmentMarket.Offers.First(e => e.Type.ToString() == motion.Option);
+            var exchange = world.Currencies[_countryCurrencies[_countryIndex[player.Id]]].UnitsPerDollar;
+            motion = motion with { Cost = EquipmentPurchasing.Cost(offer, motion.Quality!.Value, motion.Value, exchange) };
+        }
         if (order.Lobby) office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 10 } };
-        if (minister && player.HasExecutive)
-            motion = motion with { Stage = "clearance", Review = LimitDate(before, 14) };
+        if (minister && player.HasExecutive && !Deputized(player, country, motion, world.Date))
+            motion = motion with { Stage = "clearance", Review = LimitDate(before, ResponseDays(office)) };
         office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
             MotionRecord(before, motion, motion.Stage, rule.Power.ToString(), cost: motion.Cost));
         var proposed = ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office });
@@ -125,7 +152,7 @@ public sealed partial class WorldEngine
         var approved = order.Option == "approve";
         if (approved)
         {
-            if (NationalDecisions.IsAction(item.Action) && !ValidNationalDecision(world, player, country, item))
+            if (!ValidMotion(world, player with { Office = office }, country, item))
                 throw new InvalidOperationException("Podmínky návrhu se mezitím změnily.");
             var rule = PlayerAuthority.Powers(world, player with { Office = office }, country, _scenario)
                 .FirstOrDefault(p => p.Id == item.Action && p.Authority == item.Authority && p.Obstacle == null)
@@ -197,11 +224,12 @@ public sealed partial class WorldEngine
             c.Institutions?.HasState == true) && world.Constitution?.Order?.Status(target)?.Lost != true;
         return motion.Action switch
         {
-            "tax" => blank && value is >= 0 and <= 65,
+            "tax" => blank && value is >= 0 and <= 65 && Math.Abs(100 * country.IncomeTaxRate - value) >= .005,
             "pledge" => ValidPledge(player.Office!, motion),
             "plan" => AdmissibleGoal(world, player, country, motion),
             "budget" => PlayerAuthority.Chapters.Contains(target) && PlayerAuthority.Chapters.Contains(choice) &&
-                target != choice && value is >= 1 and <= 20,
+                target != choice && value is >= 1 and <= 20 && country.PublicAccounts?.Law is { Status: not "Shutdown" } law &&
+                law.Current.Chapters[(int)Enum.Parse<BudgetChapter>(choice!)].Total > 0,
             "prioritize" => choice == null && PlayerAuthority.Chapters.Contains(target),
             "emergency" => target == null && choice is "power" or "food" or "services" && value is >= 1 and <= 5,
             "intelligence" => blank && value is 0 or 10 or 25 or 50,
@@ -213,13 +241,16 @@ public sealed partial class WorldEngine
             "party" => target == null && choice is "social" or "liberal" or "conservative" or "regional" &&
                 country.Politics is { Parties.Length: < 30 },
             "coalition" => CoalitionPolitics.Valid(player.Office!, country, motion),
-            "reform" => ValidReform(player, target, choice),
+            "reform" => ValidReform(player, country, target, choice, world.Date),
             "succession" => target == null && choice is "family" or "deputy" or "council",
             "treaty" when choice == "guarantee" => foreign && (motion.Talks?.Response == "accept" ||
                 CanGuarantee(world, player, target!, motion.Region ?? player.Region)),
+            "treaty" when choice is "sanctions" or "embargo" or "lift" => foreign && player.Diplomacy is { } foreignOffice &&
+                (choice == "lift" ? foreignOffice.Active("sanctions", target!, world.Date) || foreignOffice.Active("embargo", target!, world.Date)
+                    : !foreignOffice.Active(choice, target!, world.Date)),
             "treaty" when choice == "citizenship" => foreign && target == player.Parent,
             "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "federation" or
-                "union" or "settlement" or "sanctions" or "embargo" or "lift",
+                "union" or "settlement",
             "peace" => ValidPeace(world, player, motion),
             "restore" => blank && ValidPetition(world, player, motion),
             "delegation" or "audit" or "admission" or "campaign" or "resign" or "inherit" or "career" => blank,
@@ -227,14 +258,15 @@ public sealed partial class WorldEngine
         };
     }
 
-    private static bool ValidReform(PlayerState state, string? target, string? option)
+    private static bool ValidReform(PlayerState state, CountryState country, string? target, string? option, DateOnly on)
     {
         var model = FoundingCatalog.Forms.FirstOrDefault(f => f.Id == target);
-        if (model == null || option is not ("law" or "override" or "regional" or "proportional" or "market" or "social" or "planned"))
-            return false;
+        if (model == null || option == null) return false;
+        if (target == state.Office!.Leader.Form)
+            return CharterAmendment.Available(country, option, on);
         if (target == "rotating" && state.FederalPartner == null) return false;
         if (option == "override" && state.Charter.Chambers == 0) return false;
-        return (option is "law" or "override") == (target != state.Office!.Leader.Form);
+        return option is "law" or "override";
     }
 
     private WorldState ResolveAgenda(WorldState world, string stateId)
@@ -330,10 +362,13 @@ public sealed partial class WorldEngine
             division?.Votes, division?.Required)
         {
             MotionId = item.Id,
-            Option = item.Action == "war" || NationalDecisions.IsAction(item.Action) ? item.Option : null,
-            Region = item.Action == "war" || NationalDecisions.IsAction(item.Action) ? item.Region : null,
-            Value = NationalDecisions.IsAction(item.Action) ? item.Value : null,
+            Counterparty = item.Counterparty,
+            Option = item.Action is "war" or "peace" or "treaty" or "minister" or "emergency" or "pledge" or
+                "party" or "succession" or "reform" || NationalDecisions.IsAction(item.Action) ? item.Option : null,
+            Region = item.Action is "war" or "peace" or "treaty" || NationalDecisions.IsAction(item.Action) ? item.Region : null,
+            Value = item.Action is "emergency" or "intelligence" or "pledge" || NationalDecisions.IsAction(item.Action) ? item.Value : null,
             Quality = item.Quality,
+            PeaceMode = item.PeaceMode,
             Chambers = division?.Chambers,
             Bill = item.Action is "tax" or "budget" or "plan"
                 ? new(item.Value, item.Option, item.Plan, item.Region) : null

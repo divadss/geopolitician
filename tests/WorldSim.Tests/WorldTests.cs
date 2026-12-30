@@ -159,6 +159,10 @@ public sealed class WorldTests : IDisposable
             var fixedRate = Assert.IsType<CurrencyPeg>(definition.Peg);
             var currency = Assert.Single(adopted.Currencies, currency => currency.Id == id);
             Assert.Equal(settledEuro.UnitsPerDollar * fixedRate.Ratio, currency.UnitsPerDollar, 10);
+            Assert.True(fixedRate.SharesPolicyRate);
+            Assert.Equal(settledEuro.PolicyRate, currency.PolicyRate);
+            Assert.Equal(february.Currencies.Single(c => c.Id == "EUR").PolicyRate,
+                february.Currencies.Single(c => c.Id == id).PolicyRate);
         }
     }
 
@@ -208,6 +212,8 @@ public sealed class WorldTests : IDisposable
         using var store = Store();
         var clock = new ManualClock();
         var runner = new WorldRunner(Scenario(), store, clock);
+        Assert.Equal(SimulationClock.Quarter, runner.Current.Speed);
+        Run(runner, "speed", 1);
         Run(runner, "play");
         clock.Add(TimeSpan.FromMilliseconds(59_999));
         Assert.False(runner.Tick());
@@ -395,6 +401,7 @@ public sealed class WorldTests : IDisposable
         {
             var runner = new WorldRunner(scenario, store, clock);
             branch = runner.Current.BranchId;
+            Run(runner, "speed", 1);
             Run(runner, "play");
             clock.Add(TimeSpan.FromSeconds(45));
             Run(runner, "pause");

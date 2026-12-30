@@ -221,6 +221,25 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                 agreement = new(d.Surrender?.SignedOn != null ? d.Surrender.Kind : totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" :
                     d.Campaign?.Theatre != null && observer ? "Monitored ceasefire" : "Mutual recognition",
                     autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, damages);
+                if (WarAccountability.Severe(d) && totalDays > 0 && !expired && !Microstates.Invaded(d))
+                {
+                    var responsibility = d.Responsibility!;
+                    var defendant = responsibility.Defender;
+                    var witnesses = (responsibility.Suppliers ?? []).Where(id =>
+                        forces.TryGetValue(id, out var sponsor) && sponsor.Readiness >= 40 &&
+                        sponsor.Governance?.CanAuthorize != false && !after.AtWar(id, defendant, date))
+                        .OrderByDescending(id => forces[id].Readiness).ThenBy(id => id, StringComparer.Ordinal).Take(3).ToImmutableArray();
+                    var buffer = d.Battles.Where(b => b.ActiveDays >= 30 && b.Administrator == defendant &&
+                            b.LocalParties == null && Math.Abs(b.Score) < 100 &&
+                            after.Occupations?.Any(o => o.RegionId == b.RegionId) != true)
+                        .Select(b => b.RegionId).Distinct().ToImmutableArray();
+                    agreement = agreement with
+                    {
+                        Guarantors = witnesses.IsEmpty ? null : witnesses,
+                        BufferRegions = observer && !buffer.IsEmpty ? buffer : null,
+                        DemilitarizedUntil = observer && !buffer.IsEmpty ? date.AddMonths(6) : null
+                    };
+                }
             }
             if (first && !overseas.IsEmpty)
                 events.Add(new($"{date:yyyyMMdd}/remote/{d.Id}", "overseas_contact", date, d.SideA, null,

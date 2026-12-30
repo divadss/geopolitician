@@ -13,7 +13,7 @@ import { metricName as label } from './metricNames'
 type Place = { id: string; name: string }
 type Metric = { id: string; group: string; label: string; mode: 'factor' | 'pp' | 'points'; price: number; regional: boolean }
 type Policy = { enabled: boolean; version: number; prices: Record<string, number> }
-type Catalog = { protected: boolean; accountId: string; branchId: string; policy: Policy; regionalPrices?: Record<string, number>; metrics: Metric[]
+type Catalog = { protected: boolean; canSetPolicyRate: boolean; accountId: string; branchId: string; policy: Policy; regionalPrices?: Record<string, number>; metrics: Metric[]
   partners: Place[]; parties: (Place & { members: number })[]; targets: (Place & { metric: string; region: string })[] }
 type Order = {
   id: string; branch: string; version: number; direction: number; credits: number; country: string
@@ -79,7 +79,7 @@ const fmt = numberFormat({ maximumSignificantDigits: 12 })
 const credits = (value:number) => fmt.format(value)+' '+creditUnit(value)
 const selected = computed(() => catalog.value?.metrics.find(x => x.id === metric.value))
 const available = computed(() => (catalog.value?.metrics ?? []).filter(m =>
-  tab.value === 'admin' || !local.value || m.regional))
+  tab.value === 'admin' || ((!local.value || m.regional) && (m.id !== 'interest' || catalog.value?.canSetPolicyRate))))
 const groups = computed(() => [...new Set(available.value.map(m => m.group))])
 const bilateral = computed(() => ['opinion', 'trust'].includes(metric.value))
 const partisan = computed(() => ['party', 'activists'].includes(metric.value))
@@ -87,7 +87,9 @@ const transport = computed(() => ['seats', 'portFood'].includes(metric.value))
 const parties = computed(() => catalog.value?.parties.filter(p => metric.value !== 'activists' || p.members > 0) ?? [])
 const targets = computed(() => catalog.value?.targets.filter(p => p.metric === metric.value &&
   (!local.value || p.region === props.region?.id)) ?? [])
+const rateLocked = computed(() => metric.value === 'interest' && !catalog.value?.canSetPolicyRate && tab.value === 'edit')
 const missing = computed(() => {
+  if (rateLocked.value) return true
   if (transport.value) return !targets.value.some(p => p.id === target.value)
   if (partisan.value) return !parties.value.some(p => p.id === party.value) || metric.value === 'party' && parties.value.length < 2
   return bilateral.value && !catalog.value?.partners.some(p => p.id === partner.value)
@@ -471,6 +473,7 @@ function typeValue(event: Event) {
             </label>
             <label>Indicator
               <select v-model="metric" aria-label="Indicator">
+                <option v-if="rateLocked" value="interest" disabled>{{ label('interest') }}</option>
                 <optgroup v-for="group in groups" :key="group" :label="t(groupNames[group] ?? group)">
                   <option v-for="m in available.filter(m => m.group === group)" :key="m.id" :value="m.id">{{ label(m.id) }}</option>
                 </optgroup>
@@ -494,11 +497,15 @@ function typeValue(event: Event) {
               <label v-if="transport">{{ t(metric === 'seats' ? 'Route' : 'Port') }}
                 <select v-model="target"><option v-for="p in targets" :key="p.id" :value="p.id">{{ p.name }}</option></select>
               </label>
-              <small v-if="missing" role="status">{{ t('No eligible target for this change in the selected territory.') }}</small>
+              <small v-if="rateLocked" role="status">This government cannot set the policy rate independently.</small>
+              <small v-else-if="missing" role="status">{{ t('No eligible target for this change in the selected territory.') }}</small>
               <small v-if="['construction','schoolPlaces','medicalStaff','beds','seats','portFood','retraining','admissions','loanPremium'].includes(metric)">
                 {{ t('This changes the rule for the next settlement. Published results stay unchanged.') }}
               </small>
               <small v-if="metric === 'activists'">{{ t('Total party membership stays unchanged.') }}</small>
+              <small v-if="metric === 'health'">Coverage changes immediately. Actual visits depend on clinic capacity. Fractions carry over to the next month.</small>
+              <small v-if="metric === 'education'">Coverage changes immediately. Schools admit pupils at intake and carry fractional places over to the next intake.</small>
+              <small v-if="metric === 'interest' && !rateLocked">The rate also applies to economies using this currency. The issuing central bank may revise it later.</small>
               <small v-if="metric === 'vacancies'">The change affects hiring within the available workforce. Its effect halves each month.</small>
               <small v-if="metric === 'perCapita'">Half of the amount changes GDP. The other half adjusts population in the opposite direction.</small>
               <small v-if="local">Regional cost is based on the opening share of GDP or population. At default prices, 100 credits change a value by up to 1% or one point.</small>

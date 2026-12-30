@@ -68,6 +68,7 @@ internal static class StrategicDiplomacy
         ProxyBacking? best = null;
         foreach (var client in domestic ? new[] { a } : new[] { a, b })
         {
+            if (client.Id == dispute.Initiator && WarAccountability.Severe(dispute)) continue;
             foreach (var partner in client.Progress?.Review?.Partners ?? [])
             {
                 if (partner.Country == a.Id || partner.Country == b.Id || dispute.Involves(partner.Country) ||

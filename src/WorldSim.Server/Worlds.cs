@@ -143,7 +143,8 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] long SeparatePopulation = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RuralConditions? Rural = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool HasAppropriation = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PublicAccountsView? PublicAccounts = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PublicAccountsView? PublicAccounts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanSetPolicyRate = false);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -1134,6 +1135,7 @@ internal static class WorldViews
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
                     { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
+                CanSetPolicyRate: selected && usesMoney && isState && InterventionMarket.CanSetPolicyRate(scenario, world, definition.Id),
                 HasAppropriation: territoryId == definition.Id && isState && usesMoney && state.PublicAccounts != null,
                 PublicAccounts: territoryId == definition.Id && isState && usesMoney && panel is null or "economy" or "tax"
                     ? PublicAccountsView.Describe(state, definition, panel == "tax") : null,

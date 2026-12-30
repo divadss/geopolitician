@@ -9,6 +9,24 @@ namespace WorldSim.Tests;
 public sealed class BankingTests
 {
     [Fact]
+    public void OfflineBankMandateRespectsBothTreasuryAndBorrowingCaps()
+    {
+        var fixture = Load("10-m4-laboratory.json");
+        var bank = fixture.Banking!.Value.Single(b => b.CountryId == "ARV");
+        var model = new BankingModel(bank with
+        {
+            Opening = bank.Opening with { Equity = 0, OtherFunding = bank.Opening.OtherFunding + bank.Opening.Equity },
+            AutomaticCapitalSupport = false, Recapitalizations = null, Shocks = null
+        }, .04);
+        var order = new BankRecapitalization(fixture.Start, 0, .002, .003);
+        var backstop = model.Prepare(model.Open(), fixture.Start, .04, 0, 0, .001, .002, rescue: order);
+        Assert.Equal(.003, backstop.Intervention!.PublicEquityPurchase, 8);
+        var expired = model.Prepare(model.Open(), fixture.Start, .04, 0, 0, .001, .002,
+            rescue: order with { Month = fixture.Start.AddMonths(-1) });
+        Assert.Equal(0, expired.Intervention?.PublicEquityPurchase ?? 0);
+    }
+
+    [Fact]
     public void MonthlyBankFlowsReconcileWithActualRegionalInvestment()
     {
         var fixture = Load("10-m4-laboratory.json");

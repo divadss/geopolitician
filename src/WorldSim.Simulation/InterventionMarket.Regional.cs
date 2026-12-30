@@ -225,6 +225,8 @@ public sealed partial class InterventionMarket
         {
             "rail" => _regions[i].Transport?.RailAccess > 0,
             "road" => _regions[i].Transport?.MotorwayAccess > 0,
+            "attractiveness" => _regions[i].Community != null && _scenario.Migration != null,
+            "employment" or "unemployment" => _regions[i].Accounts?.LaborForce != 0,
             _ => true
         }).ToArray();
         if (targets.Length == 0) throw Invalid();
@@ -243,6 +245,7 @@ public sealed partial class InterventionMarket
                 "technology" => r.Technology,
                 "cars" => r.Transport?.CarsPerThousand ?? throw Invalid(),
                 "urban" => r.Community?.Urban ?? throw Invalid(),
+                "attractiveness" => r.Community?.Attractiveness ?? throw Invalid(),
                 "delivery" => r.Community?.Delivery ?? throw Invalid(),
                 "resources" => r.Community?.Resources ?? throw Invalid(),
                 "pollution" => r.Community?.Pollution ?? throw Invalid(),
@@ -273,7 +276,13 @@ public sealed partial class InterventionMarket
             "food" or "energyStock" => "j.",
             _ => multiple ? "×" : "b."
         };
-        var next = Change(value, multiple ? double.MaxValue : max, unit: unit);
+        // A civilian jobs intervention cannot demobilise soldiers. Distribute
+        // losses across occupied civilian posts and hiring across vacancies.
+        var labour = key is "employment" or "unemployment";
+        double Serving(int i) => _regions[i].Accounts?.DefensePersonnel ?? 0;
+        var floor = labour ? targets.Sum(Serving) / targets.Sum(Weight) : 0;
+        var next = Change(value, multiple ? double.MaxValue : key == "unemployment" ? 1 - floor : max,
+            key == "employment" ? floor : 0, unit);
         if (key is "employment" or "unemployment")
             Record(key == "employment" ? "unemployment" : "employment", 1 - value, 1 - next, "share");
         foreach (var i in targets)
@@ -285,6 +294,14 @@ public sealed partial class InterventionMarket
             // some regions are saturated the weighted national target is exact.
             var x = multiple ? Valid(v * _factor) : Math.Clamp(next > value ?
                 v + (max - v) * (next - value) / (max - value) : v * next / value, 0, max);
+            if (labour && floor > 0 && (key == "employment" ? next < value : next > value))
+            {
+                var oldJobs = key == "employment" ? value : 1 - value;
+                var keep = ((key == "employment" ? next : 1 - next) - floor) / (oldJobs - floor);
+                var serving = Serving(i) / Weight(i);
+                var jobs = serving + Math.Max(0, r.Employment - serving) * keep;
+                x = key == "employment" ? jobs : 1 - jobs;
+            }
             if (multiple && !sum) Valid(x, .001, 1000);
             switch (key)
             {
@@ -295,11 +312,23 @@ public sealed partial class InterventionMarket
                 case "crops": SetEffect(i, effect with { Crops = x }); break;
                 case "cars": r = r with { Transport = r.Transport! with { CarsPerThousand = x } }; break;
                 case "urban": r = r with { Community = r.Community! with { Urban = x } }; break;
+                case "attractiveness":
+                    var community = r.Community!;
+                    r = r with
+                    {
+                        Community = community with { Attractiveness = x, AttractionShift = community.AttractionShift + (x - v) }
+                    };
+                    break;
                 case "delivery": r = r with { Community = r.Community! with { Delivery = x } }; break;
                 case "resources": r = r with { Community = r.Community! with { Resources = x } }; break;
                 case "pollution": r = r with { Community = r.Community! with { Pollution = x } }; break;
                 case "waterStress":
-                    r = r with { Community = r.Community! with { Stress = x, Water = x == v ? r.Community.Water : .58 - x / 1.8 } };
+                    // Stress also reflects demand, drought and visitors. It
+                    // cannot be inverted to reconstruct reservoir levels.
+                    r = r with
+                    {
+                        Community = r.Community! with { Stress = x, WaterStressShift = r.Community.WaterStressShift + (x - v) }
+                    };
                     break;
                 case "housePrice":
                     r = r with
@@ -343,8 +372,14 @@ public sealed partial class InterventionMarket
                 case "satisfaction": r = r with { Satisfaction = x }; break;
                 case "employment": r = r with { Employment = x }; break;
                 case "unemployment": r = r with { Employment = 1 - x }; break;
-                case "health": r = r with { HealthCoverage = x }; break;
-                case "education": r = r with { EducationCoverage = x }; break;
+                case "health":
+                    SetEffect(i, effect with { CareEfficiency = Valid(effect.CareEfficiency + (x - v), -1, 1) });
+                    r = r with { HealthCoverage = x };
+                    break;
+                case "education":
+                    SetEffect(i, effect with { TeachingEfficiency = Valid(effect.TeachingEfficiency + (x - v), -1, 1) });
+                    r = r with { EducationCoverage = x };
+                    break;
                 case "road": r = r with { Transport = r.Transport! with { MotorwayQuality = x } }; break;
                 case "rail": r = r with { Transport = r.Transport! with { RailQuality = x } }; break;
                 case "roadAccess": r = r with { Transport = r.Transport! with { MotorwayAccess = x } }; break;

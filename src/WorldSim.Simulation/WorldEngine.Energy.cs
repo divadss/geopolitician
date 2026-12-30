@@ -29,7 +29,7 @@ public sealed partial class WorldEngine
         return [.. world.Regions.Select((region, index) => region with
         {
             EnergyCoverage = _economies[index].AllocateEnergy(region, month.Month, imports[index], exports[index])
-                .IndustrialCoverage(_regions[index].IndustrialEnergy),
+                .IndustrialCoverage(_economies[index].IndustrialDemand(region)),
         })];
     }
 
@@ -57,7 +57,7 @@ public sealed partial class WorldEngine
                     net[index] = 0;
                     continue;
                 }
-                var remaining = net[index] - _economies[index].HouseholdEnergyDemand(month.Month) - _regions[index].IndustrialEnergy;
+                var remaining = net[index] - _economies[index].HouseholdEnergyDemand(month.Month) - _economies[index].IndustrialDemand(world.Regions[index]);
                 if (capacity > 0)
                 {
                     net[index] = -Math.Clamp(remaining, 0, capacity);
@@ -117,7 +117,7 @@ public sealed partial class WorldEngine
             {
                 var market = government.Institutions?.Practice.Axes.MarketCoordination ?? 60;
                 var reserve = _economies[origin].HouseholdEnergyDemand(month.Month) +
-                    _regions[origin].IndustrialEnergy * (0.65 - market * 0.0025);
+                    _economies[origin].IndustrialDemand(state.Regions[origin]) * (0.65 - market * 0.0025);
                 allowance = Math.Clamp(state.Regions[origin].EnergyStock + _regions[origin].EnergyProduction - domestic - reserve,
                     0, abroad);
             }
@@ -143,7 +143,11 @@ public sealed partial class WorldEngine
             if (retained <= 1e-10) continue;
             var supplier = _scenario.Countries[exporter];
             var buyer = _scenario.Countries[importer];
-            var buyerDemand = buyer.Regions.Sum(region => region.EssentialEnergy + region.IndustrialEnergy);
+            var buyerDemand = buyer.Regions.Sum(region =>
+            {
+                var i = _regionIndex[region.Id];
+                return region.EssentialEnergy + _economies[i].IndustrialDemand(state.Regions[i]);
+            });
             var coverage = retained / Math.Max(1e-10, buyerDemand);
             var key = (supplier.Id, buyer.Id);
             var oldPressure = previous.GetValueOrDefault(key)?.Pressure ?? 0;

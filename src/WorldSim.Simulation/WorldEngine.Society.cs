@@ -53,7 +53,7 @@ public sealed partial class WorldEngine
             var fronts = wars.Length == 0 ? null : wars.SelectMany(w => w.Battles)
                 .Where(b => b.ActiveDays > 0 && !b.Suspended && b.ClosedOn == null && !(b.CeasefireUntil >= date))
                 .Select(b => b.RegionId).ToHashSet(StringComparer.Ordinal);
-            double risk = 0, peak = 0, reefs = 0, reefWeight = 0;
+            double risk = 0, peak = 0, reefs = 0, reefWeight = 0, realIncome = 0;
             var grids = world.Power?.Countries.GetValueOrDefault(c.Id)?.Regions.ToDictionary(g => g.Region);
             var councils = c.Politics?.Regions.ToDictionary(x => x.Id);
             var share = EconomicHistory.Emerging(c.Id)?.Devolution ?? 0;
@@ -80,6 +80,12 @@ public sealed partial class WorldEngine
                 var region = world.Regions[j];
                 var people = Math.Max(0, _regions[j].Population + presence.GetValueOrDefault(region.Id));
                 var weight = people / (double)basis;
+                // Food, energy and rent already enter the hardship measure.
+                // Include changes to the rest of the real basket too. A fixed
+                // cash budget can purchase less even when no bill is in arrears.
+                var basket = opening.Regions[j];
+                if (basket.Accounts != null && basket.PurchasingPower > 0)
+                    realIncome += weight * Math.Clamp(region.PurchasingPower / basket.PurchasingPower - 1, -.5, .5);
                 var council = councils?.GetValueOrDefault(region.Id);
                 var grid = grids?.GetValueOrDefault(region.Id);
                 var gridCoverage = grid is { Demand: > 0 } ? Unit(1 - grid.Unserved / grid.Demand) : 1;
@@ -125,14 +131,16 @@ public sealed partial class WorldEngine
             var mobility = Ease(prior?.Mobility, Unit(.42 * d.Education + .23 * administration / 100 +
                 .15 * d.Health + .2 * access - .3 * living.Gini - .16 * e.Labour.YouthRate), .012);
             var standard = Score(22 * d.Health + 18 * d.Education + 20 * d.Observation.Employment + 12 * access +
-                14 * (1 - living.ConsumptionPressure) + 14 * (1 - Unit(e.Housing.RentBurden)) -
+                14 * (1 - living.ConsumptionPressure) + 14 * (1 - Unit(e.Housing.RentBurden)) + 6 * realIncome -
                 16 * pollution - 8 * stress - 20 * d.Observation.Shortfall -
-                (c.Access is { } controls ? 14 * controls.Malnutrition + 10 * controls.PowerShortage +
-                    7 * controls.Exit + 8 * controls.Rationing : 0));
+                (c.CivicAccess is { } controls ? 14 * controls.Malnutrition + 10 * controls.PowerShortage +
+                    7 * controls.Exit + 8 * controls.Rationing * AccessModel.RationBurden(c) : 0));
             // JGSS measures current happiness and specific domains separately
             // from life satisfaction. Use it only after the fieldwork closed.
             var survey = _scenario.Civil?.Household(c.Id, date);
             if (survey != null) standard = .9 * standard + 5 * (survey.Nonfinancial + survey.Happiness);
+            var standardShift = InterventionMarket.Residual(prior?.StandardShift, standard);
+            standard += standardShift;
             var strata = Strata(c, e, standard, mobility);
             var emergency = c.Progress?.Course?.Sequence?.Stage ?? 0;
             var consumer = Ease(prior?.HouseholdConfidence, Score(50 - (emergency >= 2 ? 5 : 0) - 22 * civic.ReputationLoss + 85 * (e.AnnualWageGrowth ?? 0)
@@ -176,7 +184,7 @@ public sealed partial class WorldEngine
                 decision, 1 + (enterprise - 50) * .0014 + cooperation - .15 * civic.Risk +
                     .25 * civic.VentureCapital / Math.Max(.001, e.Industries.Sum(x => x.Investment)),
                 1 + (consumer - 50) * .00055 - .054 * civic.Risk, civic)
-            { Office = desk.Close(date) };
+            { Office = desk.Close(date), StandardShift = standardShift };
             if (reefWeight > 0) society = society with { ReefHealth = reefs / reefWeight };
             countries[i] = c with { Society = society };
         }
@@ -373,6 +381,8 @@ public sealed partial class WorldEngine
         var pressure = Math.Clamp(((Exposure.For(country.Id).Stress ?? 0) - .2) / 1.2, 0, 1);
         stress = Unit(stress + .45 * pressure + .45 * (1 - resilience.Groundwater) -
             resilience.Recycling - resilience.Irrigation - resilience.Desalination * r.EnergyCoverage * gridCoverage);
+        var waterStressShift = InterventionMarket.Residual(old?.WaterStressShift, stress, 1);
+        stress += waterStressShift;
         var pollution = Ease(old?.Pollution, Unit(industry * .68 + extraction * .36 + urbanLoad - .17 * delivery), .03);
         var priority = stress > .32 || drought > .45 ? "Water" : r.HealthCoverage < .75 ? "Health" :
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
@@ -402,10 +412,23 @@ public sealed partial class WorldEngine
             reef = Unit(health + .024 * (1 - health) * delivery -
                 .004 * pollution - .005 * visitors * (1 - treated) - .012 * heat);
         }
+        // Only the extra pull from an intervention fades. Local employment,
+        // amenities and unrest still determine the underlying destination score.
+        var normal = attraction * (1 - .38 * resilience.Risk);
+        var shiftInPull = InterventionMarket.Residual(old?.AttractionShift, normal, 1);
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
-            delivery, attraction * (1 - .38 * resilience.Risk), harvestFactor * (1 - .09 * stress),
+            delivery, normal + shiftInPull, harvestFactor * (1 - .09 * stress),
             productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience, reef)
-        { StateBudget = ledger, Autonomy = autonomy, FederalTransfer = transfer, InformalHousing = informal, LocalReceipts = receipts, EmploymentShift = shift };
+        {
+            StateBudget = ledger,
+            Autonomy = autonomy,
+            FederalTransfer = transfer,
+            InformalHousing = informal,
+            LocalReceipts = receipts,
+            EmploymentShift = shift,
+            AttractionShift = shiftInPull,
+            WaterStressShift = waterStressShift
+        };
     }
 
     internal static int NextDryMonths(int previous, double rainfall) => rainfall < .9 ? Math.Min(12, previous + 1) : 0;

@@ -66,7 +66,7 @@ public sealed partial class FoundingTests
         var rule = PlayerAuthority.Powers(world, world.PlayerStates!.States[0], country).First(p => p.Id == "tax");
         Assert.True(rule.MayReturn);
         Assert.Equal(assent == "qualified" ? 20 : 16, rule.Reconsider!.UpperRequired);
-        Assert.Equal(7, rule.EnactmentDays);
+        Assert.Equal(WorldEngine.PersonalReview, rule.EnactmentDays);
         world = Vote(engine, world, Submit(world, "tax", value: 30));
         var bill = Assert.Single(Office(world).Agenda, m => m.Action == "tax");
         Assert.Equal("assent", bill.Stage);
@@ -74,7 +74,7 @@ public sealed partial class FoundingTests
         Assert.Equal(16, first.Chambers!.UpperRequired);
         Assert.True(first.Chambers.UpperVotes >= first.Chambers.UpperRequired);
         Assert.Equal(first.Votes, first.Chambers.LowerVotes);
-        Assert.Equal(world.Date.AddDays(7), bill.Review);
+        Assert.Equal(world.Date.AddDays(WorldEngine.PersonalReview), bill.Review);
         return world;
     }
 
@@ -94,8 +94,8 @@ public sealed partial class FoundingTests
         Assert.Equal(vote.Date.AddDays(1), receipt.Review);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(signed, order));
         Assert.Equal(.30, Calendar(engine, signed).Countries[^1].IncomeTaxRate);
-        Assert.Equal(vote.Countries[^1].IncomeTaxRate, Calendar(engine, vote, 6).Countries[^1].IncomeTaxRate);
-        var automatic = Calendar(engine, vote, 7);
+        Assert.Equal(vote.Countries[^1].IncomeTaxRate, Calendar(engine, vote, WorldEngine.PersonalReview - 1).Countries[^1].IncomeTaxRate);
+        var automatic = Calendar(engine, vote, WorldEngine.PersonalReview);
         Assert.Equal(.30, automatic.Countries[^1].IncomeTaxRate);
         Assert.Throws<InvalidOperationException>(() => engine.Govern(automatic, order));
     }

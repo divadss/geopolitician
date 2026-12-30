@@ -181,6 +181,12 @@ const groups = computed(() => groupCampaigns(episodes.value))
               <article v-if="e.chronicle.agreement">
                 <strong>{{ e.chronicle.agreement.terms }}</strong>
                 <p v-if="e.chronicle.agreement.observers">International observer mission</p>
+                <p v-if="e.chronicle.agreement.guarantors?.length">Security guarantors
+                  <b>{{ e.chronicle.agreement.guarantors.map(id => location(id)).join(', ') }}</b>
+                </p>
+                <p v-if="e.chronicle.agreement.bufferRegions?.length">Demilitarized zone
+                  <b>{{ e.chronicle.agreement.bufferRegions.map(id => location(id)).join(', ') }} · {{ e.chronicle.agreement.demilitarizedUntil }}</b>
+                </p>
                 <p>Recognition <b>{{ num(e.chronicle.agreement.recognition) }}%</b></p>
                 <p v-if="e.chronicle.agreement.payer">Reparations paid / agreed <b>{{ usd(e.chronicle.agreement.paidUsd) }} / {{ usd(e.chronicle.agreement.reparationsUsd) }}</b></p>
               </article>

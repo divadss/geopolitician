@@ -77,6 +77,9 @@ public sealed partial class WorldEngine
         var required = 0d;
         var power = 0d;
         var weight = 0d;
+        // A uniform supply needs no regional weighting. Only reconstruct the resident ledger for uneven outages.
+        var uniform = regions.Length == 0 || regions.All(i => world.Regions[i].EnergyCoverage == world.Regions[regions[0]].EnergyCoverage);
+        var presence = uniform ? null : DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         foreach (var r in regions)
         {
             var current = world.Regions[r];
@@ -85,18 +88,21 @@ public sealed partial class WorldEngine
                 delivered += food.Consumed;
                 required += food.Demand;
             }
-            weight += _regions[r].Population;
-            power += _regions[r].Population * current.EnergyCoverage;
+            if (presence == null) continue;
+            var residents = Math.Max(0, _regions[r].Population + presence.GetValueOrDefault(current.Id));
+            weight += residents;
+            power += residents * current.EnergyCoverage;
         }
+        var coverage = uniform && regions.Length > 0 ? world.Regions[regions[0]].EnergyCoverage : power / Math.Max(1, weight);
         var military = world.Security!;
         var soldiers = military.Defense.FirstOrDefault(d => d.CountryId == id)?.ActivePersonnel ?? 0;
         var losses = (military.ServiceLosses ?? []).Where(s => s.CountryId == id)
             .Sum(s => (long)(s.Deaths ?? 0) + (s.Injuries ?? 0) + s.Missing);
         var fronts = military.Disputes.Where(d => d.Involves(id) && d.WarSince != null && d.PeaceOn == null)
-            .Sum(d => d.Battles.Count(b => b.ClosedOn == null));
+            .Sum(d => d.Battles.Count(b => NationalDecisions.EligibleFront(b, id, world.Date)));
         return new(world.Date, country.Budget?.Cash ?? 0, country.Debt, country.Development?.Observation.Population ?? 0,
             country.Development?.Observation.NominalOutputUsd ?? 0, soldiers, losses, fronts, country.GovernmentSupport,
-            required > 0 ? Math.Min(1, delivered / required) : 0, power / Math.Max(1, weight));
+            required > 0 ? Math.Min(1, delivered / required) : 0, coverage);
     }
 
     private static GovernmentOffice RequestReview(GovernmentOffice office, DateOnly on, string action, string sponsor,
@@ -105,7 +111,7 @@ public sealed partial class WorldEngine
         if (office.Leader.Status != "office" || office.Agenda.Any(m => m.Action == action) || office.Agenda.Length >= 12)
             return office;
         var item = new OfficialMotion(Guid.Empty, office.Leader.Mandate, action, subject, null, 0, false,
-            on, LimitDate(on, days), "request", "cabinet", sponsor, cost);
+            on, LimitDate(on, Math.Max(days, ResponseDays(office))), "request", "cabinet", sponsor, cost);
         return office with { Agenda = office.Agenda.Add(item) };
     }
 
@@ -113,6 +119,15 @@ public sealed partial class WorldEngine
     {
         Minutes = office.Minutes.Length < 64 ? office.Minutes.Add(note) : office.Minutes.RemoveAt(0).Add(note)
     };
+
+    // The economic month is closed before the first day's review. Day two also covers
+    // saves made on the first under the previous reporting schedule.
+    private static bool ProgrammeCloseDue(GovernmentOffice office, DateOnly date)
+    {
+        if (date.Day > 2) return false;
+        var close = date.AddDays(1 - date.Day);
+        return (office.LastReview == null || office.LastReview < close) && office.LastProgrammeClose != close;
+    }
 
     private GovernmentOffice ReviewProgramme(WorldState world, PlayerState player, GovernmentOffice office)
     {
@@ -122,12 +137,14 @@ public sealed partial class WorldEngine
         ProgrammeBalance? observed = null;
         var leader = office.Leader;
         var due = world.Date >= office.NextReview;
-        var month = world.Date.Day == 2 && office.LastReview != world.Date;
+        var month = ProgrammeCloseDue(office, world.Date);
+        var close = world.Date.AddDays(1 - world.Date.Day);
         var supplied = 0d;
         var outlay = 0d;
         var routes = 0;
         if (month)
         {
+            office = office with { LastProgrammeClose = close };
             var ids = districts.Select(i => world.Regions[i].Id).ToHashSet(StringComparer.Ordinal);
             foreach (var f in world.FoodMarket?.Flows ?? [])
             {
@@ -153,7 +170,8 @@ public sealed partial class WorldEngine
                     StateFrontier.Read(_scenario, world, player.Id))).Value(g.Metric, g.Allocation?.Region)
             };
             var value = reading ?? g.Current;
-            var interrupted = g.Interruptions + (month && g.Metric is "food" or "power" && value < .9 ? 1 : 0);
+            var settled = month && g.Started < close;
+            var interrupted = g.Interruptions + (settled && g.Metric is "food" or "power" && value + 1e-8 < .9 ? 1 : 0);
             var outcome = "open";
             if (g.Deadline <= world.Date)
             {
@@ -168,9 +186,9 @@ public sealed partial class WorldEngine
                 Unavailable = !reading.HasValue,
                 Status = outcome,
                 Interruptions = interrupted,
-                Delivered = g.Delivered + (g.Metric == "food" ? supplied : 0),
-                Paid = g.Paid + (g.Metric == "food" ? outlay : 0),
-                Routes = g.Metric == "food" && month ? routes : g.Routes
+                Delivered = g.Delivered + (settled && g.Metric == "food" ? supplied : 0),
+                Paid = g.Paid + (settled && g.Metric == "food" ? outlay : 0),
+                Routes = g.Metric == "food" && settled ? routes : g.Routes
             };
         }
         if (due)

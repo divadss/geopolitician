@@ -24,7 +24,7 @@ public sealed partial class WorldEngine
             (order.Option == "reduced" && order.Value / 100d > tax.Standard ||
              order.Option == "standard" && order.Value / 100d < tax.Reduced)) return false;
         return item.Choices.Any(o => o.Option == order.Option && o.Target == order.Target && o.Region == order.Region &&
-            order.Value >= o.Min && order.Value <= (o.Max ?? 0));
+            order.Value >= o.Min && order.Value <= (o.Max ?? 0) && !o.Unchanged(order.Action, order.Value));
     }
 
     private static WorldCommand PurchaseCommand(WorldState world, string country, OfficialMotion order) =>
@@ -42,6 +42,7 @@ public sealed partial class WorldEngine
         var id = country.Id;
         var result = "implemented";
         var reason = option;
+        double? commitment = null;
         switch (order.Action)
         {
             case "nuclear":
@@ -56,6 +57,8 @@ public sealed partial class WorldEngine
                 var updated = order.Action == "tradeCase"
                     ? OrderTrade(world, new(order.Id, option, null, Trade: new(id, order.Target!, world.Revision, peer)))
                     : OrderEquipment(world, PurchaseCommand(world, id, order));
+                if (order.Action == "procurement")
+                    commitment = updated.Security!.Defense.First(f => f.CountryId == id).EquipmentPurchases!.Value[^1].CostMillions;
                 // Ordinary world commands start a revision. Cabinet decisions are part of this day's revision.
                 world = updated with { Revision = world.Revision, Events = world.Events.AddRange(updated.Events) };
                 break;
@@ -63,6 +66,8 @@ public sealed partial class WorldEngine
                 var law = country.PublicAccounts!.Law;
                 var taxes = law.Taxes;
                 var rate = value / 100d;
+                if (option is "standard" or "reduced" or "excise" && taxes.Basket == null)
+                    taxes = taxes with { Basket = new(taxes.Standard, taxes.Reduced, taxes.Excise) };
                 taxes = option switch
                 {
                     "standard" => taxes with { Standard = rate },
@@ -87,7 +92,8 @@ public sealed partial class WorldEngine
             case "border":
             case "press":
             case "rationing":
-                var domestic = country.Directives ?? new(country.GovernmentTerm);
+                var domestic = country.Directives?.Term == country.GovernmentTerm
+                    ? country.Directives : new DomesticOrders(country.GovernmentTerm);
                 domestic = order.Action switch
                 {
                     "strategy" => domestic with { Strategy = automatic ? null : option },
@@ -101,7 +107,7 @@ public sealed partial class WorldEngine
                     _ when option == "residence" => domestic with { Residence = value },
                     _ => domestic with { Entry = null, Exit = null, Residence = null }
                 };
-                country = country with { Directives = domestic };
+                country = country with { Directives = domestic == new DomesticOrders(country.GovernmentTerm) ? null : domestic };
                 world = world with { Countries = world.Countries.SetItem(index, country) };
                 break;
             case "objective":
@@ -116,22 +122,30 @@ public sealed partial class WorldEngine
                 break;
             default:
                 var force = security.Defense.First(f => f.CountryId == id);
-                var orders = force.Orders ?? new(country.GovernmentTerm);
+                var orders = force.Orders?.Term == country.GovernmentTerm
+                    ? force.Orders : new DefenceOrders(country.GovernmentTerm);
                 orders = order.Action switch
                 {
                     "mobilization" => orders with { ReservePercent = automatic ? null : value },
                     "service" => orders with { Service = automatic ? null : option },
                     "alert" => orders with { Alert = automatic ? null : value },
                     "recruitment" => orders with { Recruitment = automatic ? null : value },
-                    "doctrine" => orders with { Doctrine = automatic ? null : option },
-                    "front" => orders with { Front = automatic ? null : security.Disputes.First(w => w.Id == order.Target)
-                        .Battles.First(b => b.RegionId == order.Region && b.ClosedOn == null && !b.Suspended && !(b.CeasefireUntil > world.Date)).Id },
+                    "doctrine" => orders with
+                    {
+                        Doctrine = automatic ? null : option,
+                        DoctrineOrderedOn = automatic ? null : world.Date
+                    },
+                    "front" => orders with
+                    {
+                        Front = automatic ? null : security.Disputes.First(w => w.Id == order.Target)
+                        .Battles.First(b => b.RegionId == order.Region && NationalDecisions.EligibleFront(b, id, world.Date)).Id
+                    },
                     _ => throw new InvalidOperationException()
                 };
-                var changed = force with { Orders = orders, ServiceSystem = orders.Service ?? force.ServiceSystem };
+                var changed = force with { Orders = orders == new DefenceOrders(country.GovernmentTerm) ? null : orders };
                 world = world with { Security = security with { Defense = security.Defense.Replace(force, changed) } };
                 break;
         }
-        return Minute(world, player, order, result, reason, division);
+        return Minute(world, player, order, result, reason, division, commitment);
     }
 }

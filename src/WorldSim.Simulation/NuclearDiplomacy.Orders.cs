@@ -18,7 +18,7 @@ internal sealed partial class NuclearDiplomacy
             country.Assembly?.Caretaker == true || country.Institutions is not { HasState: true, Government: { } government } ||
             government.Authority is RegimeState.Collapse or RegimeState.Occupation ||
             state.Defense.FirstOrDefault(d => d.CountryId == actor) is not
-                { ActivePersonnel: > 0, Composition: not null } force || force.Governance?.CanAuthorize == false) return null;
+            { ActivePersonnel: > 0, Composition: not null } force || force.Governance?.CanAuthorize == false) return null;
         var peer = actor == war.SideA ? war.SideB : war.SideA;
         if (!affairs.Countries.ContainsKey(peer)) return null;
         var reports = (affairs.Reports ?? []).Where(r => r.DisputeId == war.Id &&
@@ -58,8 +58,11 @@ internal sealed partial class NuclearDiplomacy
             var text = pledge ? "Pledge adopted" : "Pledge withdrawn";
             policy = policy with
             {
-                PledgeOn = pledge ? date : null, ReviewStarted = null, Statement = new(date, text),
-                Posture = pledge ? "No first use" : "Last resort", Since = date,
+                PledgeOn = pledge ? date : null,
+                ReviewStarted = null,
+                Statement = new(date, text),
+                Posture = pledge ? "No first use" : "Last resort",
+                Since = date,
                 Credibility = pledge ? Math.Max(.6, policy.Credibility) : Math.Max(.05, policy.Credibility * .45)
             };
             affairs = affairs with

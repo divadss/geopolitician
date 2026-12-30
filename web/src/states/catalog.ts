@@ -13,7 +13,7 @@ export function days(from: string, to: string) { return Math.floor((Date.parse(t
 export const place = (id?: string | null) => id ? localTerritory(id) : '—'
 export const tx = (english: string, czech: string) => language.value === 'cs' ? czech : english
 export const risk = (level: number) => t(['Low', 'Moderate', 'Elevated', 'High', 'Very high'][level] ?? 'Unknown')
-export const chapter = (key: string) => t(({ PublicOrder: 'Public order', Benefits: 'Social benefits', Emergency: 'Emergency relief' } as Record<string, string>)[key] ?? key)
+export const chapter = (key: string) => key === 'Defence' ? tx('Defence', 'Obrana') : t(({ PublicOrder: 'Public order', Benefits: 'Social benefits', Emergency: 'Emergency relief', Interest: 'Debt service' } as Record<string, string>)[key] ?? key)
 
 const governments: Record<string, [string, string, string, string, string]> = {
   parliament: ['Parliamentary republic', 'Prime minister', 'Set cabinet policy and negotiate support for bills.', 'Parliament controls supply and confidence. Coalition partners can block a budget.', 'Losing a majority can end your term. You can seek a new coalition.'],

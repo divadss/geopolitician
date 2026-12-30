@@ -31,6 +31,39 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         return changes == null ? next : next with { Security = security with { FormerSovereignty = changes.ToImmutable() } };
     }
 
+    // A paused front can outlive the expedition. Preserve the history, but
+    // release the live line after the last foreign formation has withdrawn.
+    internal static SecurityState WithdrawnLines(SecurityState state, DateOnly date)
+    {
+        Dictionary<string, DefenseState>? forces = null;
+        var disputes = state.Disputes;
+        for (int i = 0; i < disputes.Length; i++)
+        {
+            var war = disputes[i];
+            if (war.DomesticOpposition != null || war.WarSince == null || war.PeaceOn < date) continue;
+            var battles = war.Battles;
+            for (int j = 0; j < battles.Length; j++)
+            {
+                var b = battles[j];
+                if (b.Line is not { } line || line.On >= date || Math.Abs(b.Score) >= 100 ||
+                    b.ClosedOn < date || b.ClosedOn == null && !b.Suspended && b.CeasefireUntil == null) continue;
+                var left = b.LocalParties?.SideA ?? war.SideA;
+                var right = b.LocalParties?.SideB ?? war.SideB;
+                var visitor = b.Administrator == left ? right : b.Administrator == right ? left : null;
+                if (visitor == null || state.Occupations?.Any(o => o.RegionId == b.RegionId) == true) continue;
+                forces ??= state.Defense.ToDictionary(f => f.CountryId);
+                bool Holds(string id) => forces.GetValueOrDefault(id)?.Composition?.Formations is not { } groups ||
+                    groups.Any(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
+                        DeploymentLogistics.PresentAt(g, b.Id, b.RegionId));
+                if (Holds(visitor) || war.Members().Any(p => p.Ally == visitor && p.On <= date && Holds(p.CountryId))) continue;
+                battles = battles.SetItem(j, b with { Line = null, Score = 0, RecentScores = [],
+                    CandidateSide = 0, LeadingSide = 0, LeadingStreak = 0 });
+            }
+            if (battles != war.Battles) disputes = disputes.SetItem(i, war with { Battles = battles });
+        }
+        return disputes == state.Disputes ? state : state with { Disputes = disputes };
+    }
+
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
         IReadOnlyDictionary<string, CountryState>? governments = null, ConstitutionalState? constitution = null)
     {
@@ -136,8 +169,11 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                 // Local possession cannot be ceded by the principals on another member's behalf.
                 // Only an outstanding claim on the actual seceded territory survives
                 // as a default term of unconditional surrender. Signed terms prevail.
-                var reclaimed = current.Surrender is { SignedOn: { } signed, Kind: "Unconditional surrender",
-                        TerritoryLost: >= .999 } capitulation && signed <= date && signed >= current.WarSince &&
+                var reclaimed = current.Surrender is
+                {
+                    SignedOn: { } signed, Kind: "Unconditional surrender",
+                    TerritoryLost: >= .999
+                } capitulation && signed <= date && signed >= current.WarSince &&
                     capitulation.Country == occupation.Sovereign &&
                     constitution?.Order?.Status(occupation.Sovereign)?.Claimant == occupation.Controller &&
                     constitution.States.Any(s => s.Id == occupation.Sovereign && s.Parent == occupation.Controller &&

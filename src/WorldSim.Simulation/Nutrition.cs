@@ -14,7 +14,7 @@ internal static class Nutrition
     internal static (FoodAccess? Access, double Priority) Distribute(FoodAccounts food, CountryState government, long people, double soldiers)
     {
         if (food.Access is not { } access || food.Demand <= 0) return (food.Access, 0);
-        var control = government.Access;
+        var control = government.CivicAccess;
         var capture = Unit((government.Politics?.Power?.Patronage ?? 0) / 100d);
         var rationing = control?.Rationing ?? 0;
         var military = Unit(soldiers / Math.Max(1d, people));
@@ -79,7 +79,7 @@ internal static class Nutrition
         var prior = old.Accounts?.Food?.Nutrition;
         var (access, priority) = Distribute(food, country, people, accounts.DefensePersonnel);
         food = food with { Access = access };
-        var controls = country.Access;
+        var controls = country.CivicAccess;
         var n = Step(prior, food, people, next.HealthCoverage, controls?.Censorship ?? 0,
             controls?.Isolation ?? 0, controls?.InformalShare ?? 0, priority, DateTime.DaysInMonth(month.Year, month.Month));
         if (n == null) return next;

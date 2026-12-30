@@ -181,7 +181,13 @@ public sealed partial class WorldEngine
                 (aggressor == d.SideA || aggressor == d.SideB))
             {
                 var victim = aggressor == d.SideA ? d.SideB : d.SideA;
-                if (Microstates.Includes(_scenario.Countries[_countryIndex[victim]]) &&
+                if (WarAccountability.Severe(d))
+                {
+                    emergency = true;
+                    actions.Add(new("UN", aggressor, date, "Emergency consultations", Partner: victim));
+                    actions.Add(new("UN", victim, date, "Emergency consultations", Partner: aggressor));
+                }
+                else if (Microstates.Includes(_scenario.Countries[_countryIndex[victim]]) &&
                     !Microstates.Includes(_scenario.Countries[_countryIndex[aggressor]]))
                 {
                     emergency = true;

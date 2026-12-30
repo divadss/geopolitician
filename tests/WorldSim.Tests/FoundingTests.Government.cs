@@ -90,7 +90,8 @@ public sealed partial class FoundingTests
         var declined = engine.Govern(world, Submit(world, "answer", "supplies", "unfunded")).World;
         Assert.Empty(Office(declined).Agenda);
         Assert.Equal("unfunded", Office(declined).Minutes[^1].Reason);
-        var normal = Calendar(engine, world, 14);
+        Assert.Equal(world.Date.AddDays(WorldEngine.PersonalReview), petition.Review);
+        var normal = Calendar(engine, world, WorldEngine.PersonalReview);
         Assert.Equal("delegated", Office(normal).Minutes[^1].Result);
         Assert.Equal("Emergency", Calendar(engine, normal).Countries[^1].CabinetPriority.ToString());
         var policy = new Delegation(3, 0, "Research", "guard", "hold", "trade", "advice");
@@ -98,7 +99,7 @@ public sealed partial class FoundingTests
         var effective = Calendar(engine, revised);
         Assert.Equal(policy, Office(effective).Policy);
         Assert.Equal("guard", effective.Countries[^1].DeploymentMandate);
-        var absent = Calendar(engine, effective, 13);
+        var absent = Calendar(engine, effective, WorldEngine.PersonalReview - 1);
         Assert.Equal("expired", Office(absent).Minutes[^1].Result);
         Assert.Empty(Office(absent).Agenda);
         var c = absent.Countries[^1];

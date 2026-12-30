@@ -406,12 +406,12 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 if (course.Draft is { } draft)
                     item = item with { ServiceSystem = draft ? "Conscription" : "Volunteer" };
             }
-            if (item.Orders?.Service is { } instructed) item = item with { ServiceSystem = instructed };
             if (hasAuthority && item.Orders?.ReservePercent is > 0 and { } share && !standingDown.Contains(item.CountryId))
                 mobilization = Math.Max(mobilization, share / 100d);
             utilization += (1 - utilization) * mobilization;
-            var spending = item.ApprovedMonthlyBudget * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             var treasury = governments[item.CountryId].PublicAccounts;
+            var ceiling = EquipmentMarket.MonthlyAuthority(item, treasury?.Law);
+            var spending = ceiling * (utilization + (1 - utilization) * Math.Max(0, item.ActiveDaysThisMonth - item.ActivityDiscount) / days);
             spending += treasury?.Law.Authorized(month, "Conflict") ?? 0;
             if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;
             var country = _countries[item.CountryId];
@@ -683,7 +683,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         state = state with { InternationalDecisions = decisions };
         if (scenario.Id == "world-2000")
         {
-            state = WarProduction.Open(scenario, state with { Defense = forces, Disputes = disputes }, date, events, _links);
+            state = WarProduction.Open(scenario, state with { Defense = forces, Disputes = disputes }, date, events, _links, governments);
             forces = state.Defense;
             disputes = state.Disputes;
         }
@@ -1136,6 +1136,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         {
             if (_administration is not null) current = _administration.Advance(current, date, governments, events);
             current = (_territorialControl ??= new(_administrators, _disputes, scenario.Countries.SelectMany(c => c.Regions).ToDictionary(r => r.Id))).Advance(current, date, events, governments, constitution);
+            if (_field != null) current = TerritorialControl.WithdrawnLines(current, date);
             if (_strategy != null && current.Disputes.Any(w => w.PeaceOn == null && w.WarSince != null))
                 current = current with { Disputes = [.. current.Disputes.Select(w => WarStrategyCalendar.RefreshControl(w, current, date))] };
             if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
@@ -1327,6 +1328,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             dispute = dispute with
             {
                 WarSince = date,
+                Responsibility = null,
                 Initiator = dispute.DomesticOpposition == null ? initiator : null,
                 Battles = map.OpenFronts(input, date, actor: initiator, focus: bilateralIssues?.Focus(dispute.SideA, dispute.SideB)),
                 Decision = decision,
@@ -1445,6 +1447,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         // An unsuccessful mandate can lapse independently of another signatory.
         // Never time out an inherited war, an occupation or a progressing convoy.
         var lapse = !wantsPeace && input.Modeled && !input.OngoingAtOpening && input.WarSince == null && process != null &&
+            !(dispute.Initiator is { } author && WarStrategyCalendar.Mandate(process.Strategy, author, active: true)
+                is { PeaceMode: "manual" or "objective", OpenToPeace: false }) &&
             (process.FirstContact == null && process.Operation is { } op ? CampaignViability.Expired(op, date) :
                 review && process.Strategy == null && process.QuietDays >= 365 && !deploying);
         var capitulation = dispute.Surrender?.SignedOn == date ? dispute.Surrender.Kind : null;
@@ -1727,8 +1731,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 ? ConflictCalendar.Mark(plan.Peace ? politics with { Pressure = 0, Months = 0 } : politics, date,
                     plan.Lapsed ? ExpiredMandate : plan.Peace ? dispute.Surrender?.Kind ?? "Peace agreement" : plan.Ceasefire ? "Regional ceasefire" : "Participation resumed")
                 : dispute.Politics,
-            AttitudeA = Attitude(dispute.AttitudeA, review, quietSince is not null, plan.Peace),
-            AttitudeB = Attitude(dispute.AttitudeB, review, quietSince is not null, plan.Peace),
+            AttitudeA = Attitude(dispute, dispute.AttitudeA, review, quietSince is not null, plan.Peace),
+            AttitudeB = Attitude(dispute, dispute.AttitudeB, review, quietSince is not null, plan.Peace),
             Decision = plan.Lapsed ? ExpiredMandate : plan.Peace ? dispute.Surrender?.Kind ?? "Mutual peace agreement" : plan.Ceasefire ? "Regional ceasefire accepted" :
                 resumed ? "Both parties confirmed renewed participation" : dispute.Decision
         };
@@ -1811,6 +1815,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             { Responses = [], GoalA = input.ObjectiveA, GoalB = input.ObjectiveB }, date, "Conflict renewed") : null,
             EarlierWars = (dispute.EarlierWars ?? []).Add(prior),
             WarSince = date,
+            Responsibility = null,
             WarStartKnown = true,
             PeaceOn = null,
             AllQuietSince = null,
@@ -1996,8 +2001,16 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
     private static bool FinishedOrPaused(BattleState battle) => battle.ClosedOn is not null || battle.CeasefireUntil is not null || battle.Suspended;
     private static bool WantsTalks(CountryState country, double exhaustion, double diplomaticCost) =>
         exhaustion + diplomaticCost * 0.4 >= 60 || country.GovernmentSupport < 45;
-    private static double Attitude(double current, bool review, bool quiet, bool peace) =>
-        Math.Clamp(current + (peace ? 15 : review ? (quiet ? 2 : -1) : 0), -100, 100);
+    private static double Attitude(DisputeState war, double current, bool review, bool quiet, bool peace)
+    {
+        if (war.Responsibility != null)
+        {
+            // A ceasefire stops deterioration. Weekly reviews are not repeated acts of reconciliation.
+            var change = peace ? 4 : review && !quiet ? -.25 : 0;
+            return Math.Clamp(current + change, -100, 100);
+        }
+        return Math.Clamp(current + (peace ? 15 : review ? (quiet ? 2 : -1) : 0), -100, 100);
+    }
 
     private double Noise(string id, DateOnly day)
     {

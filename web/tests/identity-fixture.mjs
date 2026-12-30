@@ -1,6 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 
+// The directory test changes the reader's balance on the shared server.
+// Purchases need a separate player with only the opening daily grant.
+const actors = new Map([
+  ['admin', 'Test Administrator'],
+  ['reader', 'Test Player'],
+  ['spender', 'Test Purchaser'],
+])
+
 export async function identityFixture(appAddress) {
   const callback = appAddress + '/signin-localtest'
   const codes = new Map()
@@ -18,8 +26,10 @@ export async function identityFixture(appAddress) {
           query.get('code_challenge_method') !== 'S256' || !query.has('state') || !query.has('code_challenge')) {
         return json(400, { error: 'invalid_request' })
       }
+      const actor = query.get('actor') ?? 'admin'
+      if (!actors.has(actor)) return json(400, { error: 'invalid_actor' })
       const code = randomUUID()
-      codes.set(code, { actor: query.get('actor') === 'reader' ? 'reader' : 'admin', challenge: query.get('code_challenge') })
+      codes.set(code, { actor, challenge: query.get('code_challenge') })
       const redirect = new URL(callback)
       redirect.searchParams.set('code', code)
       redirect.searchParams.set('state', query.get('state'))
@@ -48,7 +58,7 @@ export async function identityFixture(appAddress) {
       const actor = tokens.get(token)
       tokens.delete(token)
       if (!actor) return json(401, { error: 'invalid_token' })
-      return json(200, { sub: 'test-' + actor, name: actor === 'admin' ? 'Test Administrator' : 'Test Player' })
+      return json(200, { sub: 'test-' + actor, name: actors.get(actor) })
     }
     return json(404, { error: 'not_found' })
   })

@@ -55,6 +55,10 @@ internal static class EuropeanIntegration
         var states = world.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
         var members = opening.Countries.Where(p => p.Value.Member).Select(p => p.Key).ToArray();
         var rows = new Dictionary<string, EuropeanParticipation>(opening.Countries, StringComparer.Ordinal);
+        // A live offensive or a recently signed armistice precludes a new accession mandate.
+        var aggression = (world.Security?.Disputes ?? []).Where(w => WarAccountability.Severe(w) &&
+            (w.PeaceOn == null || w.PeaceOn.Value.AddMonths(12) > date))
+            .Select(w => w.Initiator!).ToHashSet();
         var voting = date.Month == 6 && date.Year % 5 == 4;
         var cohesion = opening.Cohesion;
         var fracture = opening.FractureYears;
@@ -88,7 +92,16 @@ internal static class EuropeanIntegration
             }
             if (prior.Member && (voting || prior.DelegationSupport == null))
                 row = row with { DelegationSupport = Mandate(country) };
-            if (date.Month == 1)
+            if (prior.Applicant && aggression.Contains(id))
+            {
+                const string reason = "Accession suspended after military aggression";
+                if (prior.Stage != Suspended || prior.Decision?.Outcome != reason)
+                {
+                    row = Change(row, Suspended, new(date, reason, 0, 0, 0, 0, []));
+                    Publish(id, reason);
+                }
+            }
+            else if (date.Month == 1)
             {
                 if (prior.Member)
                     row = ReviewWithdrawal(row, country, cohesion, date, members, states);
@@ -99,7 +112,7 @@ internal static class EuropeanIntegration
             }
             if (!row.Schengen && row.SingleMarket && id is not ("GBR" or "IRL") &&
                 country.Institutions is { HasState: true, Practice.Axes.CivilLiberties: >= 40 } &&
-                (country.Access?.Entry ?? 0) < .6 && support >= 43 &&
+                (country.CivicAccess?.Entry ?? 0) < .6 && support >= 43 &&
                 date.Month == 1 && date.Year - (row.Admitted ?? scenario.Start).Year >= (row.Admitted == null ? 1 : 2))
             {
                 row = row with { Schengen = true };

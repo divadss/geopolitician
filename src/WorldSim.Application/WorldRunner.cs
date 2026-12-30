@@ -49,7 +49,7 @@ public sealed partial class WorldRunner
                     .Where(region => original.ContainsKey(region.Id) || country.CurrencyId == "IRR"))
                     .ToDictionary(region => region.Id, region => region.MonthlyOutputMillions, StringComparer.Ordinal)
                 : null;
-            _current = new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0,
+            _current = new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), SimulationClock.Quarter, true, 0,
                 scenario.SaveGeneration, openingOutput);
             _store.Commit(_current, IsAnnualCheckpoint(scenario.Start) ? [_current] : [], [],
                 discardedBranch: discardedBranch ?? existing?.BranchId);
@@ -382,7 +382,7 @@ public sealed partial class WorldRunner
         }
 
         var elapsed = _clock.GetElapsedTime(_origin);
-        var remainder = SimulationClock.Accumulate(_current.ClockRemainder, elapsed.Ticks - _lastElapsedTicks, _current.Speed);
+        var remainder = SimulationClock.Accumulate(_current.ClockRemainder, elapsed.Ticks - _lastElapsedTicks, _current.Speed, _lastElapsedTicks);
         var days = (int)(remainder / SimulationClock.Day);
         var next = _current with { ClockRemainder = remainder - days * SimulationClock.Day };
         if (days > 0)

@@ -69,6 +69,80 @@ public static partial class PlayerAuthority
 
     private static bool NeedsUpperHouse(string action) => action is not ("coalition" or "minister");
 
+    // Score the substance independently of party discipline, cabinet support
+    // and lobbying. Opposite choices must not inherit the same generic vote.
+    private static double PolicyFit(Manifesto p, OfficialMotion motion)
+    {
+        if (motion.Option == "automatic") return 55;
+        var option = motion.Option;
+        var value = motion.Value;
+        double Match(double preference, double maximum = 100) =>
+            Math.Clamp(100 - 1.2 * Math.Abs(preference - 100 * value / maximum), 0, 100);
+        double EconomicFit(string choice)
+        {
+            var (market, transfer) = CharterAmendment.Economy(choice);
+            return 100 - .55 * Math.Abs(p.Market - market) - .45 * Math.Abs(p.Welfare - transfer);
+        }
+        double Priority(string? chapter) => chapter switch
+        {
+            "Benefits" or "Healthcare" => p.Welfare,
+            "Education" => (p.Welfare + p.Progress) / 2,
+            "Research" => p.Progress,
+            "Defence" => p.Defence,
+            "PublicOrder" => (p.Defence + 100 - p.Liberties) / 2,
+            "Economy" => p.Market,
+            "Construction" or "Maintenance" => (p.StateScope + p.Market) / 2,
+            "Administration" => p.StateScope,
+            "Emergency" => (p.Welfare + p.StateScope) / 2,
+            _ => 50
+        };
+        var security = (p.Defence + 100 - p.Liberties) / 2;
+        return motion.Action switch
+        {
+            "tax" => Match(p.Taxes, 65),
+            "levy" => Match(option switch
+            {
+                "pensionIndex" => p.Welfare,
+                "health" or "social" => (p.Taxes + p.Welfare) / 2,
+                "company" or "dividend" => (p.Taxes + 100 - p.Market) / 2,
+                "enforcement" => p.StateScope,
+                _ => p.Taxes
+            }, NationalDecisions.LevyLimit(option!)),
+            "recapitalize" => 39 + .25 * p.StateScope + .15 * p.Market - value * (option == "bonds" ? 2 : 1),
+            "budget" => 50 + (.15 + .0175 * value) * (Priority(motion.Target) - Priority(option)),
+            "plan" when motion.Target == "debtRatio" => (p.Market + 100 - Priority(option)) / 2,
+            "plan" => (Priority(motion.Target == "jobs" ? "Economy" : "Construction") + 100 - Priority(option)) / 2,
+            "emergency" => option == "power" ? (p.StateScope + p.Market) / 2 : p.Welfare,
+            "treaty" when option is "sanctions" or "embargo" => (100 - p.Openness + p.Defence) / 2,
+            "treaty" when option is "union" or "federation" => p.Integration,
+            "treaty" when option == "guarantee" => (p.Integration + p.Defence) / 2,
+            "treaty" or "admission" => p.Openness,
+            "tradeCase" => option is "trade-agree" or "trade-talk" or "trade-implement"
+                ? p.Openness : (p.Market + 100 - p.Openness) / 2,
+            "peace" => option == "cede" ? 100 - p.Defence : (p.Openness + 100 - p.Defence) / 2,
+            "war" => p.Defence - 18,
+            "reform" when option == "regional" => p.Devolution,
+            "reform" when option == "proportional" => p.Liberties,
+            "reform" when option is "market" or "social" or "planned" => EconomicFit(option),
+            "reform" => 100 - Math.Abs(p.Liberties - FoundingCatalog.Forms.First(f => f.Id == motion.Target).Liberties),
+            "intelligence" => Match(security, 50),
+            "press" or "messaging" => Match(100 - p.Liberties),
+            "border" => Match(100 - (option == "entry" ? p.Migration : p.Liberties)),
+            "rationing" => Match((p.Welfare + 100 - p.Market) / 2),
+            "emergencyRule" => option == "lawful" ? security : 100 - security,
+            "service" => option == "Conscription" ? security : 100 - security,
+            "mobilization" or "recruitment" => Match(p.Defence),
+            "warEconomy" => Match((p.Defence + p.StateScope) / 2),
+            "procurement" => p.Defence,
+            "objective" => option is "Defend territory" or "National survival" or "Restore borders"
+                ? 50 + .5 * p.Defence : (p.Defence + 100 - p.Openness) / 2,
+            "alert" => Match(security, 3),
+            "nuclearPolicy" => option == "pledge" ? p.Openness : 100 - p.Openness,
+            "nuclear" => option == "restraint" ? p.Openness : security - 25,
+            _ => 55
+        };
+    }
+
     internal static Division Decide(PlayerState state, CountryState country, OfficialMotion motion)
     {
         var office = state.Office!;
@@ -102,21 +176,14 @@ public static partial class PlayerAuthority
                         continue;
                     }
                     var aligned = office.Party == p.Id;
-                    var fit = motion.Action switch
-                    {
-                        "tax" => 100 - Math.Abs(p.Program.Taxes - 1.65 * motion.Value),
-                        "budget" when motion.Target == "Defence" => p.Program.Defence,
-                        "plan" when motion.Target == "debtRatio" => 100 - p.Program.Welfare,
-                        "budget" or "plan" or "emergency" => p.Program.Welfare,
-                        "treaty" or "admission" => p.Program.Openness,
-                        "war" => p.Program.Defence - 18,
-                        "reform" => 100 - Math.Abs(p.Program.Liberties -
-                            FoundingCatalog.Forms.First(f => f.Id == motion.Target).Liberties),
-                        "intelligence" => 80 - .45 * p.Program.Liberties,
-                        _ => 55
-                    };
+                    var fit = PolicyFit(p.Program, motion);
                     var balance = .54 * fit + .20 * p.Loyalty + .26 * office.Leader.Popularity +
                         (aligned ? 16 : coalition ? 8 : -9);
+                    if (balance is >= 37 and < 56 && office.Continuity is { } plan &&
+                        plan.Mandate == motion.Mandate && plan.Term == country.GovernmentTerm &&
+                        plan.Assignments.Any(x => x.Status == null && x.Key == "negotiate" && x.Target == p.Id &&
+                            x.Option == motion.Id.ToString("D")))
+                        balance += 3 + .04 * p.Loyalty;
                     // Lobbying only shifts undecided groups, never a principled veto.
                     if (balance is >= 40 and < 56) balance += lobby * (.55 + .0045 * (100 - p.Cohesion));
                     var share = balance >= 50 ? .55 + .004 * p.Cohesion : .45 - .004 * p.Cohesion;
@@ -154,6 +221,10 @@ public static partial class PlayerAuthority
         }));
         var confidence = .52 * (interest?.Trust ?? life?.Trust ?? 45) +
             .28 * (life?.Power.Loyalty ?? 50) + .20 * office.Leader.Popularity + lobby;
+        if (life?.Parties.FirstOrDefault(p => p.Id == office.Party) is { } governing)
+            confidence += .24 * (PolicyFit(governing.Program, motion) - 55);
+        if (authority == "military" && motion.Action == "budget")
+            confidence += motion.Target == "Defence" ? motion.Value : motion.Option == "Defence" ? -motion.Value : 0;
         if (motion.Action == "war" && country.Budget?.PaymentArrears > 0) confidence -= 22;
         if (charter && model.Crown != "" && FoundingCatalog.Forms.First(f => f.Id == motion.Target).Crown == "")
             confidence -= 25;

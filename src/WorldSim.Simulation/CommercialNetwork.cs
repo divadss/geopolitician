@@ -125,6 +125,7 @@ internal sealed class CommercialNetwork
         }
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
         var wars = WarCoalition.HostilePairs(world.Security);
+        var commercial = new TransitRoutes.CommercialAccess(world);
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();
@@ -185,7 +186,8 @@ internal sealed class CommercialNetwork
                 var affinity = BilateralDiplomacy.Score(buyer.Id, seller.Id, pair.Opening, dispute,
                     world.Security?.DiplomaticRelations, pair.Key).FromFirst;
                 var embargo = affinity < 20 && (_access[b]?.Embargo == seller.Id || _access[originCountry]?.Embargo == buyer.Id);
-                var quota = embargo || affinity <= -85 || wars.Contains(pair.Key) ? 0 :
+                var payments = commercial.Fraction(pair.Key);
+                var quota = embargo || payments == 0 || affinity <= -85 || wars.Contains(pair.Key) ? 0 :
                     affinity < -55 || restrictions.Contains((buyer.Id, seller.Id)) ? .45 : 1;
                 // Established contracts still count toward unfilled demand.
                 // A prohibited new bid cannot qualify for a concession.
@@ -194,7 +196,7 @@ internal sealed class CommercialNetwork
                 // Separate binding restrictions from routine delivery friction. Only
                 // unrestricted partners can expand their orders in response to tariffs.
                 var sectorAccess = TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
-                var restricted = quota < 1 || sectorAccess < 1;
+                var restricted = quota < 1 || sectorAccess < 1 || payments < 1;
                 if (CivilRelations.Link(buyer, seller.Id) is { } civic)
                 {
                     quota *= (.72 + .28 * civic.Border) * (.93 + .07 * civic.Commerce);
@@ -202,7 +204,7 @@ internal sealed class CommercialNetwork
                     quota *= 1 - .24 * (1 - (buyer.Society?.Civic?.Autonomy ?? 1)) * (1 - civic.Contact);
                 }
                 var partner = _access[b]?.Patron == seller.Id || _access[originCountry]?.Patron == buyer.Id;
-                quota *= sectorAccess;
+                quota *= sectorAccess * payments;
                 if (standingOrder != null && !restricted)
                     quota *= .92 + .08 * standingOrder.Reliability;
                 var demand = dispute?.Politics?.Demand;

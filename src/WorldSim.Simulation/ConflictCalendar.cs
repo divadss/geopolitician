@@ -83,8 +83,11 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         if (dispute.PeaceOn.HasValue && !domestic && grievance < 12 && previous == 0)
         {
             // A stable agreement gradually restores trust. A fresh restriction interrupts recovery.
+            var recovery = 0.6;
+            if (dispute.Responsibility is { } episode)
+                recovery *= 1 - .8 * episode.Severity * Math.Exp(-(date.DayNumber - dispute.PeaceOn.Value.DayNumber) / 1825d);
+            double Reconcile(double opinion) => opinion < 0 ? Math.Min(0, opinion + recovery) : opinion;
             dispute = dispute with { AttitudeA = Reconcile(dispute.AttitudeA), AttitudeB = Reconcile(dispute.AttitudeB) };
-            static double Reconcile(double opinion) => opinion < 0 ? Math.Min(0, opinion + 0.6) : opinion;
         }
         var hostility = Math.Max(0, -Math.Min(dispute.AttitudeA, dispute.AttitudeB));
         var input = _definitions[dispute.Id];

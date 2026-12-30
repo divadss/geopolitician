@@ -125,6 +125,20 @@ internal static class TerritorialSettlement
             if (m.Control <= 0 || m.Phase == "Self-government" || m.Phase == "Accession") continue;
             Zone(m.Region, m.Parent, m.Id, m.Control / 100, m.Phase, m.Name, m.Phase == "Peace agreement", [m.Parent, m.Id]);
         }
+        foreach (var war in security.Disputes)
+        {
+            if (war.PeaceOn == null || war.Chronicle?.Agreement is not { BufferRegions: { } buffer } peace ||
+                peace.DemilitarizedUntil is not { } until || until <= date) continue;
+            foreach (var region in buffer)
+            {
+                if (occupied.ContainsKey(region) || zones.ContainsKey(region) ||
+                    security.Disputes.Any(w => w.PeaceOn == null && w.WarSince != null &&
+                        w.Battles.Any(b => b.RegionId == region && b.ClosedOn == null))) continue;
+                var home = administrators.GetValueOrDefault(region)?.Sovereign ??
+                    war.Battles.FirstOrDefault(b => b.RegionId == region)?.Administrator;
+                if (home != null) Zone(region, home, home, 0, "Buffer zone", null, true, [war.SideA, war.SideB]);
+            }
+        }
         foreach (var war in security.Disputes.Where(d => d.WarSince != null && d.PeaceOn == null && d.DomesticOpposition == null))
         {
             foreach (var battle in war.Battles.Where(b => b.ClosedOn == null && (b.Line != null || Math.Abs(b.Score) > 0)))

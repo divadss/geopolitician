@@ -1,0 +1,133 @@
+# Jak se rozhodnutí hráče projeví ve světě
+
+[Kancelář vlády](PLAYER-STATES.md#kancelář-vlády) spojuje podání návrhu, jeho projednání a kontrolu výsledků. Dostupné kroky se liší podle ústavy, funkce, aktuálních zdrojů a situace. Pravidla platí také pro stát vzniklý během hry.
+
+## Stálé pokyny
+
+Výchozí tempo nového světa odpovídá 91,25 herního dne za 24 hodin. Jeden herní den uběhne přibližně za 15 minut a 47 sekund. Správce může tempo změnit nebo běh zastavit. Rozehrané světy si ponechají uloženou rychlost.
+
+Před odchodem otevři **Stálé pokyny → Řízení** a projdi termíny. Zkontroluj také války, volby a případné požadavky ministrů. Nové žádosti o osobní vyjádření dostávají ve výchozím nastavení 138 herních dní, tedy přes 36 reálných hodin při čtvrtletním tempu. Delší volby jsou 184 a 276 dní. U nabídek pro resort v režimu dotazu je navíc prostor na podání odpovědi a hlasování. Počítá se čas zbývající od aktuální fáze dne. Znovuotevření okna nic neprodlužuje. Dříve podaná žádost může vypršet dříve.
+
+### Jak nastavit zastupování
+
+1. Ulož si případnou vlastní sadu do pozice A až D. Předvolba nahradí pravidla. Zachová výslovné zákazy a přísnější výdajový limit.
+2. Vyber mír, válku, recesi, víkend nebo dovolenou. Víkendové pokyny platí 276 dní, dovolenkové 730. Po skončení přestane kabinet automaticky podávat návrhy. Schválené zákony a již zadané příkazy se řídí vlastní dobou platnosti.
+3. Pro každý resort zvol režim. **Ručně** pozastaví jeho pravidla. **Nejdřív se zeptat** uplatní schválenou reakci až po uplynutí lhůty, pokud ji předtím neodmítneš. **Podle pravidel** předkládá návrhy přímo. **Automaticky** navíc doplní běžná pravidla z předvolby. Resort přitom zůstává v mezích své pravomoci.
+4. V části **Pravidla** nastav podmínku, krok, prioritu a dobu platnosti. Například při pokrytí spotřeby jídla pod 85 % může vláda požádat o mimořádnou pomoc ve výši 2 % měsíčních výdajů. Vyhodnocení probíhá po třech herních dnech. Při střetu stejných akcí rozhoduje priorita, poté pořadí zadání. Opakování jednoho pokynu má odstup alespoň 30 dní.
+5. Omez nové výdajové návrhy. Při překročení stropu čeká kabinet na jednotlivý souhlas. Bez něj se výjimka neprovede. Rezerva, úvěrové omezení, zákonnost a případné hlasování platí dál. Mobilizace a jiné kroky s nepřímými náklady se projeví v běžném hospodaření země.
+6. Pokud jiný hráč zastává ministerskou funkci, můžeš mu dočasně povolit podání některých bezvýdajových pokynů bez dalšího podpisu. Musí jít o automaticky řízenou oblast a o pravomoc jeho vlastní funkce. Předání celé vlády tím nevzniká.
+
+### Válka a zahraniční vztahy
+
+Reakce na délku bojů, vojenské ztráty, výdaje nebo vyčerpání se posuzuje zvlášť pro každý konflikt. Automatický postup respektuje ruční ukončení a čekání na splnění cíle. Pokyn k rychlému míru otevírá jednání, souhlas protistrany se nadále vyžaduje. Pro vyjednané dohody lze stanovit strop reparací v procentech výchozího produktu a požádat o pozorovatele. Vojenská porážka a kapitulace jsou možné i během nepřítomnosti.
+
+Stálý pokyn nemůže sám vyhlásit útočnou válku, použít jaderné zbraně, postoupit území, změnit ústavu, rozpustit stát, vystoupit z aliance ani podat demisi. Armády se pohybují podle simulace.
+
+Dopisy přes ambasádu jsou sdělení mezi hráčskými vládami. Označení důvěrnosti je součástí korespondence. Odpověď na dopis nevytvoří smlouvu ani finanční závazek. Závazné podmínky musí obě strany schválit v diplomacii.
+
+### Jednání a investice
+
+V části **Jednání** vyber situaci nebo balíček opatření. Jednotlivé položky otevřou odpovídající návrh. V programu můžeš sledovat, co už se projednává a jak skončilo poslední rozhodnutí. Daně, dávky a výdaje mají každé vlastní hlasování. U rozjednaného návrhu jde za politický kapitál zrychlit hlasování, změnit částku nebo vyjednat podporu jedné strany. V parlamentním či poloprezidentském systému může spojení s důvěrou po zamítnutí přivést kabinet do demise.
+
+U veřejného projevu záleží na důvěře oslovené skupiny a autoritě vlády. Vážně narušené vztahy může projev zhoršit. Rozbor trvá deset herních dní. V části **Hlášení** uvidíš hodnotu naměřenou při dokončení. Předvolební pravidlo může v posledních 120 dnech před volbami svolat jednání za osm bodů politického kapitálu. Při hrozící ztrátě důvěry lze povolit vyjednávání podpory mimo koalici.
+
+V části **Investice** určuj zdrojovou kapitolu, její podíl a dobu sledování. Přesun ovlivní rozpočet celé země. Výběr regionu určuje měřené území. U víceletých závazků s účelově vázaným čerpáním použij **Program**.
+
+Pokud bankám chybí kapitál, lze předložit návrh pomoci do výše 1 až 5 % měsíčního produktu. Schválený limit platí pro jedinou měsíční uzávěrku. Lze použít hotovost nad chráněnou rezervou, zbývající úvěrovou kapacitu nebo kombinaci v tomto pořadí. Při zlepšení kapitálové přiměřenosti banka nemusí příspěvek potřebovat.
+
+### Kontrola výsledků
+
+Po návratu uvidíš změny od předchozího zavření kanceláře v témže prohlížeči. Hlášení uchovává posledních 96 záznamů, stav po prvních sto dnech pokynů a poslední výroční stav. Návrh má samostatný výsledek po hlasování a po provedení. U investice se porovnává vývoj vybraného ukazatele. Samotné zlepšení neprokazuje, že jej způsobila investice.
+
+Volitelná oznámení prohlížeče fungují jen při otevřené kanceláři. Plnění pokynů na serveru na otevřeném okně ani přihlášení nezávisí. Nový mandát nepřebírá oprávnění předchozího kabinetu.
+
+## Od návrhu k výsledku
+
+1. V **Rozhodnutích** vyber opatření. Pod názvem najdeš potřebnou pravomoc, lhůtu a případné většiny. Číslo u komory udává potřebný počet hlasů z její velikosti. U opatření, které projednávají obě komory, musí uspět v každé z nich.
+2. V **Přehledu** sleduj podání. Vyžaduje-li návrh ministra souhlas hráče v čele vlády, má na něj vedení standardně 138 herních dní. Souhlas pošle návrh do běžného projednání. Odchod ministra ruší nevyřízená podání vázaná na jeho funkci. Při posuzování návrhu od ministra lze rovnou porovnat sazbu s platnou daní nebo zkontrolovat částku přesunu v domácí měně. Platně přijatý zákon má vlastní datum účinnosti.
+3. Při rozhodování záleží i na obsahu. U přesunu peněz posuzují strany zdroj, příjemce i rozsah. Při posuzování zákona se znovu kontroluje pravomoc a platnost podmínek. Vyjednávání za politický kapitál nezaručuje většinu.
+4. **Záznamy** ukazují poslední výsledek návrhu. V předchozích krocích dohledáš podání a hlasování, pokud jsou ještě v posledních 64 zápisech. Starší zápis bez identifikátoru se zobrazuje samostatně.
+5. Účinnost a skutečnou změnu sleduj odděleně. Zákon může platit ode dne podpisu nebo s prodlevou. Příjmy, platby, nábor a spotřeba se projeví v příslušné uzávěrce. Na výsledky současně působí i ostatní dění ve světě.
+
+## Co kontrolovat po rozhodnutí
+
+| Rozhodnutí | Co se změní | Kde hledat výsledek a co jej omezuje |
+|---|---|---|
+| Pokyny vládě a odpovědi na žádosti | Rezerva chrání část hotovosti. Při nedostatku jídla či energie může kabinet upřednostnit pomoc. Spolupráce umožňuje navrhnout ambasádu, obchod tranzit. | Přehled uvádí u žádosti lhůtu a postup při nečinnosti. Smlouva ještě vyžaduje souhlas druhé strany. |
+| Závazek, změna cíle a priorita | Program dostane konkrétní ukazatel, termín a případné financování. Rozpočtová priorita působí při dalším projednání rozpočtu. | Program srovnává skutečnost s cílem. Dovoz a výpadky se počítají od první uzávěrky následující po vzniku závazku. Druhý měsíc pod 90 % pokrytí u jídla či energie znamená nesplnění daného závazku. Při převzetí vlády lze převzít, upravit nebo stáhnout zděděný závazek. |
+| Zaměstnanost a železnice | Vyčleněné peníze umožní kurzy nebo práci na vybrané trati. U kurzů je zvlášť výcvik a pozdější přijetí do zaměstnání. | Kurzy vyžadují zaplacenou podporu ekonomiky, nezaměstnané a volná místa. U trati rozhoduje místo a možnost dokončit práce. |
+| Daň z příjmů, ostatní sazby a výběr | Po nabytí účinnosti se mění zákonná sazba. DPH a spotřební daň se podle účinného zdanění promítnou i do cen a kupní síly. | Rozpočet → Příjmy. Výběr závisí na základu, výjimkách, správě a placení. U indexace důchodů se uplatní pravidla nového rozpočtového roku. |
+| Přesun výdajů | Částka odpovídá zvolenému podílu výchozí kapitoly. Stejná částka se odečte od zdroje a přičte cíli. Rozpočet obrany upravuje také prostředky na výzbroj. | Rozpočet → Roční plán a Výdaje. Kapitoly mohou mít odlišnou schopnost peníze skutečně využít. Výdaje zahrnují doplacení starších závazků a odečítají dosud neuhrazené částky. |
+| Mimořádná pomoc | Schválený objem se rozdělí do dvou měsíčních čerpání. Jídlo jde přes transfery, služby přes provoz a energie přes investice do úspor. | Výpadek financí může čerpání omezit. Jen uvedené a zaplacené vybavení omezí pozdější průmyslovou spotřebu. Do skončení programu nelze schválit další čerpání stejného druhu pomoci. |
+| Kontrola veřejných smluv | Po přijetí začne třicetidenní prověrka. Při rychlém opakování má další čistý audit menší přínos pro důvěryhodnost. | Záznamy. Potřebná kapacita správy se posuzuje po odečtení výdajů na zpravodajství. |
+| Ministři, strany, koalice | Nominace mění obsazení resortu. Založení strany, vstup a koaliční dohoda mění okruh spojenců a schopnost získat většinu. | Vláda a strany. Závazky kabinetu, obsazení resortů, zákonné podmínky a podpora ve sněmovně zůstávají rozhodující. |
+| Změna jednotlivých článků ústavy | U hospodářství se mění zákonný rámec trhu a přerozdělování. Vlastnictví majetku i dosavadní praxe zůstávají při podpisu zachované. Regionální autonomie posiluje samosprávu. | Strany posuzují obsah podle svého programu. Úprava jediného článku zachová ostatní zákony, nezměněné části ústavy i délku mandátu. |
+| Poměrné zastoupení | Ve státech s volenou sněmovnou se pro následující volby použije metoda Sainte-Laguë s hranicí 2 % hlasů. | Při potvrzení zůstanou v platnosti stávající mandáty i termíny. Změnu lze navrhnout ve stávajícím státě i po přijetí nové ústavy. |
+| Ústava, nástupnictví a kariéra | Změnu ústavy posoudí příslušné instituce. Nástupnictví, kampaň, rezignace, převzetí moci dědicem, návrat z exilu a nová kariéra mají odlišné podmínky. | Funkční období v Záznamech. Ztráta funkce omezuje přístup k důvěrným údajům a pravomoci. |
+| Strategie, nouzový stav a válečná ekonomika | Změní se směr dlouhodobých rozhodnutí nebo režim výjimečných opatření. Zákonná cesta vyžaduje splnění podmínek krize. | Rozběhnuté projekty, stávající vybavení a lidské kapacity omezují rychlost změny. |
+| Vstup, vycestování, pobyt, média a příděly | Vydaný pokyn stanoví cílovou intenzitu. Správa mění skutečnou úroveň postupně. Příděly mění dostupnost jídla pro domácnosti. | V Rozhodnutích porovnej dosavadní pokyn a skutečný stav. S rostoucím omezením svobod se zvyšuje i tlak na podporu vlády. V době nedostatku se odpor proti přídělům snižuje. Příděly nevytvářejí zásoby. Uvolnění vrací řízení příslušnému modelu. |
+| Smlouvy, OSN, obchodní spory | Partner může nabídku přijmout, změnit či odmítnout. Vstup do OSN má vlastní proceduru. Finanční sankce omezí obchod a znemožní zúčtování i nové půjčky. Embargo zastaví obchod s průmyslovým zbožím a blokuje sjednání tranzitu. Obě omezení brání novým armádním zakázkám a společnému financování zbrojních programů. Dodávky základních potřeb obyvatel mají výjimku. Opatření platí až 180 dní pro obě strany. | Diplomacie ukazuje omezení ve vztahu ke každému partnerovi. Vláda může odvolat jen svá opatření. Ztratí-li nevyřízená žádost po vypuknutí války nebo uzavření míru smysl, kabinet ji stáhne a důvod uvede v Záznamech. Opatření partnera nebo válečný stav mohou obchod omezovat i nadále. Převzetí vedení existující země samo nemění její uznání ani členství. |
+| Zpravodajství | Příděl zajistí placená místa podle nákladů práce a prostředků správy. Nulový příděl službu zastaví. | Bezpečnost. Převzetí funkce zachová dosavadní službu. Důvěrná zpráva se zpřístupní až při splnění podmínek mandátu, financování a data zprávy. |
+| Služba, nábor, mobilizace a doktrína | Mění se závazné pokyny pro ozbrojené síly. Nábor, výcvik, dokončení a odchody patří různým skupinám lidí. | Bezpečnost odlišuje stavy od měsíčních přírůstků. Počet lidí ve službě omezují finance, personál, výcvik a dostupné zálohy. Přecvičení na novou doktrínu začíná dnem vydání pokynu. Do dokončení výcviku zůstává v platnosti stávající doktrína. |
+| Výzbroj | Objednávka rezervuje posádku a prostor v rozpočtu. Technickou úroveň omezuje vlastní průmysl a dostupní dodavatelé. | Bezpečnost ukazuje platby a dodání. Technika vstupuje do výzbroje až po dokončení plateb. Ztráta stanoviště, posádky či financování může zakázku zrušit. |
+| Válka, cíle, priorita fronty, komunikace a mír | Vyhlášení války podléhá mandátu. Volba cíle a priority ovlivní plánování. Relevantní strany rozhodují o příměří a míru. | Bezpečnost a Diplomacie. Velitelství dál volí trasy, síly a zásobování podle stavu bojiště. Uzavřenou nebo pozastavenou frontu nelze nově upřednostnit. Příměří dříve určenou prioritu zachová, konec fronty ji zruší. |
+| Strategická pohotovost a jaderná politika | Pokyn k pohotovosti působí postupně i v míru. Politika a rozhodnutí o použití mají samostatné podmínky. | Bezpečnost. Rozhodují dostupné prostředky, mandát a situace konfliktu. |
+
+### Jak vybrat partnera pro jednání
+
+V Diplomacii lze partnery vyhledat podle názvu či kódu a seřadit podle jejich vztahu k nám nebo rozdílu mezi oběma postoji. Horní stupnice patří protějšku a dolní vlastní vládě. Střed značí neutrální postoj. Stejná dvojice hodnot doprovází výběr země při přípravě smlouvy. Jde o aktuální mínění obou stran, souhlas s konkrétním návrhem se vyhodnotí až při jednání. Během projednávání jiné smlouvy vede odkaz k rozpracovanému návrhu.
+
+### Jak najít výsledky v rozpočtu
+
+V Záznamech použij po změně sazby **Ukázat příjmy** nebo po přesunu peněz **Ukázat výdaje**. Rozpočet otevře poslední uzavřený měsíc a posune příslušnou položku nebo obě kapitoly na začátek výpisu. Pokud změna ještě nemohla být v této uzávěrce zahrnuta, zobrazí se upozornění. Po zrušení zvýraznění se obnoví řazení podle částky.
+
+Odkaz se objeví až po provedení rozhodnutí. Indexace penzí se řeší v ročním rozpočtu, proto u ní odkaz na příjmy není. Měsíční částky zahrnují všechny vlivy v daném měsíci. Rozdíl oproti minulé uzávěrce nelze automaticky připsat jedinému rozhodnutí.
+
+### Jak porovnat dva rozpočty
+
+V Rozpočtu vyber kapitolu, kterou chceš posílit. V návrhu nastav zdroj a podíl. Přidej druhou variantu, uprav ji a porovnej obě změny se stejným platným plánem. Podání odešle jen vybranou variantu. Druhá nezamyká prostředky a nevytváří další žádost. Srovnání ukazuje účetní změnu schvalovaných částek. Skutečné čerpání najdeš po uzávěrce ve Výdajích.
+
+Dokud máš otevřenou Kancelář vlády a stejný mandát, můžeš si od rozepsaného návrhu odskočit třeba do Rozpočtu a vrátit se tlačítkem Rozhodnutí. Zadané hodnoty zůstanou v návrhu, potvrzení a využití politického kapitálu musíš zvolit znovu. Výběrem jiného rozhodnutí nebo přímého odkazu z kapitoly začneš nový návrh.
+
+Při úpravě pravidel vlády zkontroluj vedle sazeb i částky. Volná hotovost zbývá po odečtení vázaných prostředků a minimální rezervy. Úvěrový prostor vychází z nižšího z vládního stropu a aktuálního úvěrového limitu po odečtení již čerpaných půjček. Změna výdajové priority zde i samostatným pokynem chrání zvolenou prioritu před automatickým vyřízením starší žádosti. Žádost lze stále schválit výslovně.
+
+### Vyhlášení války a územní nároky
+
+Hráč vybere sousední kraj, do kterého vede použitelný přechod. Přesuny, dopravní kapacitu a zásobování řídí armáda. Válečný cíl zadaný při vyhlášení má po dobu mandátu stejnou váhu jako pozdější pokyn v přehledu války. Změna vlády, odvolané povolení k nasazení nebo odražená výprava mohou stav změnit. Zprostředkování nebo konzultace o podezření na porušení smlouvy mění ochotu k ústupkům. Samy o sobě při platném pokynu nestačí k ukončení bojů. Naléhavá mezinárodní krize může otevřít mírová jednání i za této situace. Ani platný pokyn nezabrání kapitulaci či ztrátě schopnosti bojovat.
+
+#### Ukončení války
+
+Při vyhlášení zvolíš pravidlo pro tuto válku. Později ho můžeš změnit v části **Mírová jednání** volbou **Pokyn k ukončení války**. Úprava se schvaluje jako rozhodnutí o míru. Nová volba ruší předchozí potvrzení v rozepsaném formuláři.
+
+| Volba | Kdy vláda nabídne nebo přijme mír |
+| --- | --- |
+| Automaticky podle situace | Výchozí volba. Rozhoduje průběh bojů, podpora, vyčerpání, cíle a diplomatický tlak. |
+| Jen na můj pokyn | Vláda sama nedá souhlas k dobrovolnému míru. Až budeš chtít válku ukončit, změň pokyn na „Co nejrychleji“. |
+| Po splnění cíle | Vláda čeká na splnění hlavního cíle. U územního cíle musí ovládat konkrétní kraj. Ztráta kontroly před přijetím nabídky vyjednávání pozastaví. |
+| Co nejrychleji | Vláda je připravena přijmout mír i bez územních zisků a případně platit reparace. Další kolo jednání může proběhnout už po týdnu. |
+
+Nabídka potřebuje souhlas protistrany a případných společných signatářů. Po přijetí následuje dohled nad příměřím a ratifikace. Krátké příměří samo ukončení války neschvaluje. Závazek neplatí pro další vládu ani pro novou válku stejných států. Nemůže zablokovat vynucenou kapitulaci či zánik oprávnění k nasazení.
+
+Při vzniku mezistátní války se uloží původní cíl a příčina konfliktu. Pokus získat cizí území má jiné následky než snaha získat zpět vlastní okupované území. Hodnocení třetí země závisí na jejích institucích, vztazích k oběma stranám a spojenectvích. Při vážné agresi může po prvním střetu většina ostatních členů obranného paktu pozastavit vojenskou spolupráci s útočníkem. Obránce může získat výzbroj i bez obranné smlouvy. Příslib pomoci, doručení zásilky a přímý vstup do války jsou různé události.
+
+Převaha v úsecích fronty ještě nepřevádí správu kraje. Vojenská kontrola vyžaduje potvrzený výsledek bitvy a změna svrchovanosti samostatné vypořádání. Při odchodu výpravy během příměří zůstává dřívější postup v historii. Při posuzování výsledku sleduj i náklady obou stran, reparace, záruky a dobu platnosti případného demilitarizovaného pásma.
+
+## Ověření pro vývojáře
+
+Párové testy drží shodný výchozí svět a čas. Při kontrole účelu výdaje má kontrolní vláda i stejný rozpočet. Sleduje se primární účinek a časování. Růst daňové sazby sám o sobě nezaručuje růst celkových příjmů v libovolné recesi.
+
+- `WorldIntegrationTests.Cabinet*.cs` pokrývají reálné uzávěrky, povolení a odvolání pokynů, volná místa, školení, zdanění, obranu, objednávky, smlouvy a přístup ke službám.
+- `FoundingTests.DecisionEffects.cs` ověřuje posouzení obsahu návrhů, kontinuitu zpravodajství a zákaz překryvu nouzových programů.
+- `web/tests/offices.spec.mjs`, `national.spec.mjs` a `states.spec.mjs` používají server a oddělené účty. Sledují mimo jiné průchod jediného přesunu od ministra ke schválení, zobrazení uzávěrky a omezená oprávnění.
+
+### Zásahy za kredity
+
+[Přímé zásahy](INTERVENTIONS.md) jsou samostatná cesta. Následující příkaz běží mimo živou hru. Používá běžnou simulaci, cenovou verzi 1 a jednorázový zásah za 100 kreditů v každém směru.
+
+```sh
+dotnet run -c Release --project src/WorldSim.Cli -- intervention-audit data/scenarios/00-world.json 2000 CZE,NGA,USA,CHN,FJI
+```
+
+Za seznam zemí můžeš přidat výběr ukazatelů, například `employment party waterStress`. Bez výběru se zpracuje celý katalog. Každý směr se zkouší v první zemi ze seznamu, ve které je daný krok možný. Pokud brání měření mez rozsahu ve všech vybraných zemích, pokusí se nástroj připravit obě větve stejným opačným zásahem. Sloupec `setupCredits` takový případ odlišuje.
+
+Výstup CSV srovnává poslední den druhého měsíce před a po zásahu (`before`, `after`) a následující uzávěrku bez zásahu a s ním (`control`, `settled`). Podíl `retained` odpovídá rozdílu po uzávěrce dělenému okamžitou změnou. Kladné číslo znamená zachovaný směr. Hodnota se může lišit od jedné, protože na ukazatel dál působí ostatní mechanismy. Návratový kód 1 označuje případy k posouzení včetně chybějícího cíle, nulového účinku a opačné reakce. Kód 2 znamená chybnou volbu parametrů. Tento test zachytí přepsání zásahu při uzávěrce. Samotné zachování směru nestačí k ověření velikosti dlouhodobého dopadu. U malých regionů může kontrola po jednom měsíci označit nulovou změnu počtu ošetření i při uložení zlomku do dalšího období. Ověř v takovém případě také `EfficiencyRemainder` služby a kumulativní počet ošetření při dalších uzávěrkách. Totéž platí pro školní místa při dalším zápisu.

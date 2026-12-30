@@ -88,6 +88,13 @@ public sealed record LabourMarket(double Workforce, double Unemployed, double Va
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double HiringAdjustment = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] LabourMobility? Mobility = null)
 {
+    // Graduates compete for existing vacancies in the following month.
+    // They are not counted as employed until employers have actually hired.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ProgrammeTraining { get; init; }
+    [JsonIgnore]
+    public double HiringDemand => HiringAdjustment + Math.Min(ProgrammeTraining, Math.Min(Unemployed, Vacancies)) / Math.Max(1, Workforce);
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? RetirementMen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

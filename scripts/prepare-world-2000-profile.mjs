@@ -119,13 +119,15 @@ function currencyProfile(country) {
   const minorUnits = Number(currencyData.fractions[code]?._digits ?? currencyData.fractions.DEFAULT._digits)
   return {
     historicalCode: code, historicalName, activeName: revision?.virtual ?? historicalName,
-    authority, regime: union ? 'Shared monetary policy' : revision?.virtual ? 'Independent scenario authority' :
+    authority, regime: union || euroRatio ? 'Shared monetary policy' : revision?.virtual ? 'Independent scenario authority' :
       anchor ? 'National issuer · fixed exchange rate' : 'National monetary policy',
     quality: revision?.quality ?? (cldrMatch || union ? 'Dated historical assignment' :
       revision ? 'Documented reconstruction' : 'Opening assignment to review'),
     source: revision?.source ?? union?.source ?? 'cldr', activeId, unitsPerDollar: exchange, cash, minorUnits,
-    ...(anchor && { peg: { anchor, ratio }, pegSource: euroRatio ? 'euroConversion' : 'exchange' }),
-    ...(revision?.virtual && { deviation: 'The simulation uses an independent accounting currency. Historical circulation: ' + cash.join(', ') + '.' }),
+    ...(anchor && { peg: { anchor, ratio, ...(euroRatio && { sharesPolicyRate: true }) }, pegSource: euroRatio ? 'euroConversion' : 'exchange' }),
+    ...(revision?.virtual && { deviation: (euroRatio
+      ? 'The accounting unit retains its irrevocable conversion ratio and shares the euro policy rate.'
+      : 'The simulation uses an independent accounting currency.') + ' Historical circulation: ' + cash.join(', ') + '.' }),
   }
 }
 

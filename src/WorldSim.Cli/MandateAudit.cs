@@ -32,7 +32,7 @@ internal static class MandateAudit
                 var ax = c.Institutions!.Practice.Axes;
                 var d = c.Politics?.Direction;
                 var force = world.Security!.Defense.FirstOrDefault(x => x.CountryId == c.Id);
-                Console.WriteLine(FormattableString.Invariant($"{args[4]},{seed},{month},{c.Id},{c.GovernmentTerm},{d?.Party},{d?.Intent.Character},{d?.Power:F3},{d?.Veto},{d?.Pressure:F3},{d?.Capture:F3},{d?.Polarization:F3},{d?.Militias:F3},{d?.MarketShock:F3},{d?.Controls:F3},{ax.Competition:F3},{ax.CivilLiberties:F3},{ax.ExecutiveChecks:F3},{ax.Economic.PropertyRights:F3},{c.Institutions.Practice.Ownership.Industry.Public:F4},{c.Progress?.Course?.Priority},{c.Progress?.Review?.Affairs?.Doctrine},{force?.BudgetHistory?.LastOrDefault()?.Spending:F3},{force?.ServiceSystem},{c.Institutions.Government?.Level}"));
+                Console.WriteLine(FormattableString.Invariant($"{args[4]},{seed},{month},{c.Id},{c.GovernmentTerm},{d?.Party},{d?.Intent.Character},{d?.Power:F3},{d?.Veto},{d?.Pressure:F3},{d?.Capture:F3},{d?.Polarization:F3},{d?.Militias:F3},{d?.MarketShock:F3},{d?.Controls:F3},{ax.Competition:F3},{ax.CivilLiberties:F3},{ax.ExecutiveChecks:F3},{ax.Economic.PropertyRights:F3},{c.Institutions.Practice.Ownership.Industry.Public:F4},{c.Progress?.Course?.Priority},{c.Progress?.Review?.Affairs?.Doctrine},{force?.BudgetHistory?.LastOrDefault()?.Spending:F3},{force?.EffectiveService},{c.Institutions.Government?.Level}"));
                 if (month == 0 && args[4] != "free" || month == 24 && args[4] == "restore")
                     world = world with { Countries = world.Countries.Replace(c, Seat(c, world.Date, month == 0 ? args[4] : "restore-rights")) };
             }

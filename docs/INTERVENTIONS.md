@@ -14,6 +14,8 @@ Zkontroluj území. U regionálních ukazatelů můžeš přepnout z vybraného 
 
 [Hráčské státy](PLAYER-STATES.md) jsou před přímými zásahy za kredity chráněné. Ochrana platí i pro zakladatele, později připojená území, obě strany diplomatického zásahu, společnou měnu a dotčené dopravní linky. Během přípravy se kontroluje i rezervované území a původní země.
 
+Základní úrokovou sazbu lze změnit tam, kde o ní země rozhoduje samostatně. Samotný pevný kurz tomu nebrání. U neodvolatelně převedených měnových jednotek určuje sazbu společná autorita. Původní přepočet účetních částek dál platí. Po přijetí společné měny nebo při používání cizích bankovek nelze sazbu přepsat pouze pro jednu zemi. Rozhodnutí vydavatele měny se zároveň projeví i u dalších uživatelů stejných bankovek. Pokud by tím došlo k zásahu do sazby chráněného státu, změna za kredity se neprovede.
+
 ## Výchozí ceny
 
 | Cíl | Výsledek |
@@ -53,6 +55,13 @@ Uvedené násobky jsou zaokrouhlené. Nová pravidla se ukládají do světa. P�
 Změny stavů a souvisejících aktuálních ukazatelů jsou okamžité. Při změně HDP se upraví nominální i reálný výkon, při změně populace také věkové skupiny, pracovní síla a údaje na obyvatele. Změny sazeb a násobků se projeví v příslušném toku při jeho běžném výpočtu. Například změna porodnosti dnes neupraví již narozené děti. Aktuální hodnoty dál podléhají vývoji simulace.
 
 Změna počtu volných míst se při měsíční uzávěrce promítne do cílové poptávky firem po práci v průmyslu a službách. Nábor omezují dostupní pracovníci a rychlost, s níž podniky upravují stavy. Zbývající vliv zásahu se každou uzávěrkou zmenší na polovinu. Jde o herní odhad. Při změně obyvatelstva regionu se pracovní síla a zaměstnanost celé země přepočtou podle aktuálních údajů jednotlivých regionů.
+
+### Co se stane při další uzávěrce
+
+- Při změně zaměstnanosti se přesun mezi pracujícími a nezaměstnanými rozdělí do odvětví. Počty vojáků ve službě se tím nemění. Příští výpočet mezd a daní vychází z upraveného zaměstnání. Smluvené mzdy a již odpracované hodiny v uzavřeném měsíci zůstávají v historii.
+- Přímý zásah do pokrytí zdravotní péčí či výukou upraví využití dostupných kapacit. Sám nepřidá pracovní úvazky ani peníze. Při uzávěrce péče nebo zápisu žáků se změna v procentních bodech vztahuje k počtu potřebných ošetření nebo míst. Zaokrouhlí se až společný výsledek po zohlednění peněz, personálu a prostor. Kladné i záporné zlomky se přenesou do dalšího období. To je důležité hlavně pro malé regiony, kde by i nepatrné zhoršení mohlo jinak ubrat celé místo. Změna efektivity sama nejvýše zdvojnásobí dostupnou kapacitu a neobnoví zavřené pracoviště. Počet školních míst a zdravotnického personálu lze měnit i samostatně.
+- Změna podpory strany zachová součet volebních podílů, přepočítá regiony, průzkumy a váhy pro příští hlasování. Dlouhodobé základny stran nemusejí pokrývat celý elektorát. Jejich součet se zachovává zvlášť. Změna loajality se promítá do mocenských skupin, politická soutěž do skutečné praxe institucí. Samotný zásah nepřepisuje ústavu.
+- U životní úrovně, přitažlivosti pro stěhování, vodního stresu, stability a tlaku na reformy se jednorázová odchylka při dalších uzávěrkách postupně tlumí. Zbývající vliv klesá na polovinu za šest měsíců. Hra dál vyhodnocuje nové podmínky, přímá změna vodního stresu sama nemění množství podzemní vody.
 
 ## Správa a vyúčtování
 

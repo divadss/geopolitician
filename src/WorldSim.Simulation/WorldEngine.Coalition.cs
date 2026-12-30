@@ -59,12 +59,12 @@ public sealed partial class WorldEngine
         if (votes >= required) review = null;
         else if (review == null && (members != agreement.Partners || dependsOnConfidence))
         {
-            review = dependsOnConfidence ? LimitDate(date, 14) : null;
+            review = dependsOnConfidence ? LimitDate(date, ResponseDays(office)) : null;
             office = Minuted(office, new(date, "coalition", "minority", review.HasValue ? "confidenceReview" : "seats",
                 "chamber", "parties", Votes: votes, Required: required));
             var notice = new WorldEvent($"{player.Id}/coalition/{agreement.SignedOn:yyyyMMdd}/{date:yyyyMMdd}",
                 "coalition_minority", date, player.Id, null, player.Name + " · Ztráta většiny",
-                review.HasValue ? "Sněmovna přezkoumá důvěru vládě do čtrnácti dnů." :
+                review.HasValue ? $"Sněmovna přezkoumá důvěru vládě dne {review:dd.MM.yyyy}." :
                     "Vláda ztratila většinu pro svůj program.", player.PreviousEvent);
             world = world with { Events = world.Events.Add(notice) };
             player = player with { PreviousEvent = notice.Id };

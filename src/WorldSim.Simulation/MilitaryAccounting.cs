@@ -182,7 +182,7 @@ internal static class MilitaryAccounting
                 if (surge > 0) limit = (int)Math.Min(int.MaxValue, limit * (1 + .5 * surge));
                 // Training and returning an existing cohort are covered by the current
                 // mandate. Expanding the payroll still needs fresh authorization.
-                if (state.ServiceSystem == "Conscription") limit = (int)Math.Min(int.MaxValue, limit * 1.2);
+                if (state.EffectiveService == "Conscription") limit = (int)Math.Min(int.MaxValue, limit * 1.2);
                 if (level == 4 && !preparing)
                     limit = (int)Math.Min(int.MaxValue, limit * (1 + .35 * (state.Sustainment?.Officers ?? 1)));
                 else if (level == 1 && !existential && effort < .4)

@@ -11,7 +11,8 @@ const title = computed(() => [t('Change for credits'), metricName(props.metric),
 
 <template>
   <button
-    v-if="editor?.available.value" type="button" class="credit-change" :class="{ expanded }"
+    v-if="editor?.available.value && (metric !== 'interest' || editor.canSetPolicyRate.value)"
+    type="button" class="credit-change" :class="{ expanded }"
     :title="title" :aria-label="title" :data-metric="metric" aria-haspopup="dialog"
     @click.stop="editor.open({ metric, party, partner, target, national })"
   >

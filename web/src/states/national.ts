@@ -1,4 +1,5 @@
 import { t } from '../observer/locale'
+import { equipmentTypeNames } from '../equipment'
 import { amount, place, tx } from './catalog'
 import type { Note } from './model'
 import { incidentName } from './transitions'
@@ -39,6 +40,11 @@ const names: Record<string, [string, string]> = {
   residence: ['Residence restrictions', 'Omezení pobytu'], ration: ['Rationing', 'Rozsah přídělů'],
   censorship: ['Censorship', 'Míra cenzury'], intake: ['Recruitment ceiling', 'Strop náboru'],
   call: ['Mobilize reserves', 'Vyhlásit mobilizaci'], release: ['Demobilize', 'Vyhlásit demobilizaci'],
+  'Reserve call-up': ['Reserve call-up', 'Povolávání záloh'],
+  'Historical reserve framework (estimated game ceiling)': ['Reserve call-up', 'Povolávání záloh'],
+  Pending: ['In progress', 'Probíhá'], Cancelled: ['Cancelled', 'Zrušeno'], Delivered: ['Delivered', 'Dodáno'],
+  Joint: ['Joint services', 'Společné složky'], Unallocated: ['Unassigned', 'Bez zařazení'], Strategic: ['Strategic forces', 'Strategické síly'],
+  Land: ['Land forces', 'Pozemní síly'], Navy: ['Navy', 'Námořnictvo'], Air: ['Air force', 'Letectvo'],
   Conscription: ['Conscription', 'Povinná služba'], Volunteer: ['Voluntary service', 'Dobrovolná služba'],
   Industry: ['Industry', 'Průmysl'], Households: ['Households', 'Domácnosti'], Solvency: ['Solvency', 'Platební schopnost'],
   Recovery: ['Reconstruction', 'Obnova'], Resilience: ['Resilience', 'Odolnost země'], Security: ['Security', 'Bezpečnost'],
@@ -67,6 +73,7 @@ export function nationalAction(id: string) {
   return name ? tx(...name) : ''
 }
 export function nationalOption(id: string) {
+  if (Object.hasOwn(equipmentTypeNames, id)) return t(equipmentTypeNames[id as keyof typeof equipmentTypeNames])
   if (['armySplit', 'generalStrike', 'protests'].includes(id)) return incidentName(id)
   const name = names[id]
   return name ? tx(...name) : t(id.replace(/([a-z])([A-Z])/g, '$1 $2'))
@@ -84,4 +91,58 @@ export function nationalDetail(m: Pick<Note, 'action' | 'region' | 'target' | 'v
     if (['levy', 'border', 'press', 'rationing', 'mobilization', 'recruitment', 'warEconomy', 'messaging'].includes(m.action)) parts.push(m.value + ' %')
   }
   return parts.join(' · ')
+}
+
+export function instructionHelp(action: string, option?: string) {
+  switch (action) {
+    case 'strategy':
+      switch (option) {
+        case 'Industry': return tx('Industry takes priority in investment and trade. Firms still need capital, skilled labour and orders.',
+          'Průmysl dostane přednost při investicích a obchodu. Firmy potřebují také kapitál, kvalifikované lidi a zakázky.')
+        case 'Security': return tx('Security favours resupply and access to strategic imports. The defence budget is voted separately.',
+          'Bezpečnost upřednostní zásobování armády a strategické dovozy. O rozpočtu obrany se rozhoduje zvlášť.')
+        case 'Resilience': return tx('The authorities give priority to foreign reserves and protection from supply shocks.',
+          'Úřady se soustředí na devizové rezervy a ochranu před výpadky dodávek.')
+        case 'Households': return tx('Give priority to benefits and employment. Arrears or a caretaker cabinet can restrict new spending.',
+          'Přednost mají sociální dávky a zaměstnanost. Nedoplatky nebo vláda v demisi mohou omezit nové výdaje.')
+        case 'Solvency': return tx('Rein in deficits and borrowing. Support for households competes for the same funds.',
+          'Prioritou je omezení schodku a zadlužení. Prostor pro podporu domácností se tím zmenšuje.')
+        case 'Recovery': return tx('Prioritise reconstruction. Damage, available workers and supplies determine the pace of repairs.',
+          'Přednost má obnova. Rychlost oprav závisí na škodách, pracovní síle a zásobování.')
+        default: return tx('Priorities are reviewed monthly. Existing investment and long-term commitments continue.',
+          'Směřování se vyhodnocuje měsíčně. Rozběhnuté investice a dlouhodobé závazky pokračují.')
+      }
+    case 'border':
+      return option === 'automatic'
+        ? tx('Return entry, exit and residence to normal administration. Existing checks ease gradually.',
+          'Vstup, vycestování i pobyt znovu převezme běžná správa. Kontroly se mění postupně.')
+        : tx('Higher values mean stricter controls. Implementation is reviewed monthly. Travel rights under treaties still apply.',
+          'Vyšší hodnota znamená přísnější kontroly. Úřady je zavádějí postupně při měsíční uzávěrce. Účinek ovlivňují i smlouvy o pohybu osob.')
+    case 'press':
+      return tx('Censorship grows gradually. It affects access to knowledge and public support, especially where civil liberties are strong.',
+        'Cenzura se zavádí postupně. Ovlivňuje přístup ke znalostem i podporu vlády, zvlášť v zemích se silnými občanskými svobodami.')
+    case 'rationing':
+      return tx('Rationing changes prices and distribution within available supplies. It faces more opposition when food is plentiful.',
+        'Příděly mění cenu a rozdělení dostupného jídla. Když je jídla dost, lidé omezení snášejí hůř.')
+    case 'service':
+      return tx('Service rules affect recruitment and the use of reserves. Call-ups require a separate decision.',
+        'Systém služby ovlivňuje nábor a využití záloh. Povolání záložníků je samostatný krok.')
+    case 'recruitment':
+      return tx('This limits the intake of new recruits. Trainees join the paid roster after two months if places are available.',
+        'Strop omezuje příjem nových rekrutů. Po dvou měsících výcviku mohou nastoupit na volná placená místa.')
+    case 'alert':
+      return tx('Readiness changes by one level per day. A ceasefire can require a stand-down.',
+        'Pohotovost se mění o jeden stupeň denně. Příměří může vyžadovat její snížení.')
+    case 'levy':
+      if (option === 'pensionIndex') return tx('This is the weight of inflation in the next annual pension adjustment. Wage growth accounts for the rest.',
+        'Určujete váhu inflace při příští roční valorizaci důchodů. Zbytek připadá na růst mezd.')
+      if (option === 'enforcement') return tx('Enforcement affects collection of current taxes and outstanding claims. Administrative capacity limits the result.',
+        'Důslednost výběru ovlivňuje běžné daně i vymáhání nedoplatků. Záleží také na kapacitě úřadů.')
+      if (option === 'standard' || option === 'reduced' || option === 'excise')
+        return tx('Households pay the tax at purchase. The next monthly accounts reflect changes to prices, purchasing power and receipts.',
+          'Domácnosti platí daň při nákupu. Změny cen, kupní síly a výběru daně se projeví v měsíční uzávěrce.')
+      return tx('The new rate applies after approval and enactment. Receipts appear in the next monthly accounts.',
+        'Nová sazba platí po schválení a nabytí účinnosti. Výběr se projeví v následující měsíční uzávěrce.')
+    default: return ''
+  }
 }

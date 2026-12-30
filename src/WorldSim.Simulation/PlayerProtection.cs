@@ -35,6 +35,10 @@ public static class PlayerProtection
 
     // Rechecked by the engine on both a preview and the actual debit. A shared
     // currency rate or a service terminating in the state is also a direct target.
+    internal static bool ProtectedRate(Scenario scenario, WorldState world, string currency) =>
+        world.PlayerStates != null && scenario.Countries.Any(member => National(world, member.Id) &&
+            (member.CurrencyId == currency || InterventionMarket.ImportedPolicyRate(scenario, world, member) == currency));
+
     public static bool Blocks(Scenario scenario, WorldState world, InterventionOrder order)
     {
         if (world.PlayerStates is not { } ledger) return false;
@@ -43,7 +47,7 @@ public static class PlayerProtection
         if (order.Metric == "interest")
         {
             var currency = scenario.Countries.FirstOrDefault(c => c.Id == order.Country)?.CurrencyId;
-            if (scenario.Countries.Any(c => c.CurrencyId == currency && National(world, c.Id))) return true;
+            if (currency != null && ProtectedRate(scenario, world, currency)) return true;
         }
         var regions = Territories(scenario, world)!;
         if (order.Region != null && regions.Contains(order.Region)) return true;

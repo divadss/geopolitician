@@ -336,7 +336,7 @@ const hub = new HubConnectionBuilder().withUrl('/live?fields=2').withHubProtocol
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const portUnits = numberFormat({ maximumFractionDigits: 3 })
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
-const speeds = [[1, '1 day / min'], [6, '1 day / 10 s'], [60, '1 day / s'], [420, '7 days / s'],
+const speeds = [[-4, '¼ year / day'], [1, '1 day / min'], [6, '1 day / 10 s'], [60, '1 day / s'], [420, '7 days / s'],
   [1800, '30 days / s'], [5400, '90 days / s']] as const
 
 const country = computed(() => world.value?.countries.find(item =>
@@ -403,7 +403,11 @@ const interventionContext = computed(() => {
   }
 })
 const inlineContext = computed(() => balance.value != null && !date.value && !playerRegion.value ? interventionContext.value : undefined)
-provide(creditEditor, { available: computed(() => !!inlineContext.value), open: intervene })
+provide(creditEditor, {
+  available: computed(() => !!inlineContext.value),
+  canSetPolicyRate: computed(() => !!country.value?.canSetPolicyRate),
+  open: intervene,
+})
 // Keep the directory and its region index stable across revisions. Only the
 // fields used to build the directory participate, including live breakaway states.
 type AtlasProjection = { directory?: AtlasDirectory; key: string; countries: AtlasCountry[] }

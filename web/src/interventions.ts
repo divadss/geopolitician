@@ -4,6 +4,7 @@ import type { MetricId } from './metricNames'
 export type Shortcut = { metric: MetricId; party?: string; partner?: string; target?: string; national?: boolean }
 export const creditEditor: InjectionKey<{
   available: ComputedRef<boolean>
+  canSetPolicyRate: ComputedRef<boolean>
   open: (shortcut: Shortcut) => void
 }> = Symbol('country-credit-editor')
 

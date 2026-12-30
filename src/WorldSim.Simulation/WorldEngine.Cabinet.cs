@@ -18,12 +18,14 @@ public sealed partial class WorldEngine
             "supplies" => "prioritize",
             "inspection" => "audit",
             "corridor" when policy.Diplomacy == "trade" => "treaty",
+            "mission" when policy.Diplomacy == "cooperation" => "treaty",
             "armistice" when policy.Peace == "ceasefire" => "peace",
             _ => null
         };
         WorldState Expired(string reason) => Minute(world, player, motion, "expired", reason);
         if (office.Leader.Mandate != motion.Mandate || !player.InOffice) return Expired("mandate");
-        if (policy.Scope == "advice" || action == null) return Expired("signature");
+        if (policy.Scope == "advice" || action == null || !PermitsFallback(player, motion, world))
+            return Expired("signature");
         if (action == "prioritize" && motion.Act == "prioritySet") return Expired("prioritySet");
         var permission = PlayerAuthority.Powers(world, player, country).FirstOrDefault(p => p.Id == action);
         if (permission == null || permission.Obstacle != null) return Expired("unlawful");
@@ -46,7 +48,13 @@ public sealed partial class WorldEngine
             Stage = "filed",
             Origin = motion.Action,
             Target = action switch { "prioritize" => "Emergency", "treaty" or "peace" => motion.Target, _ => null },
-            Option = action switch { "emergency" => motion.Target, "treaty" => "transit", "peace" => "truce", _ => null },
+            Option = action switch
+            {
+                "emergency" => motion.Target,
+                "treaty" => motion.Action == "mission" ? "embassy" : "transit",
+                "peace" => "truce",
+                _ => null
+            },
             Filed = world.Date,
             Review = LimitDate(world.Date, permission.Days),
             Value = action == "emergency" ? 1 : 0,
@@ -72,16 +80,21 @@ public sealed partial class WorldEngine
         {
             var life = country.Politics;
             var checkedAmount = MotionCost(country, "audit", 0);
-            var administration = AdministrationPaid(country);
+            var administration = Math.Max(0, AdministrationPaid(country) - office.IntelligenceSpending);
             var funded = administration >= checkedAmount && checkedAmount > 0 && life != null;
             var integrity = life?.Ministers is { Length: > 0 } ministers ? ministers.Min(m => m.Integrity) : 50;
             var corruption = life?.Power.Corruption ?? 0;
             var finding = funded && .6 * corruption + .4 * (100 - integrity) >= 55;
-            var loss = finding ? -5 : funded ? 2 : 0;
+            // Rechecking the same accounts yields little new evidence. A full
+            // year's turnover restores the value of independent confirmation.
+            var last = office.LastAudit ?? office.Minutes.LastOrDefault(m => m.Action == "audit" && m.Result == "completed")?.On;
+            var novelty = last == null ? 1 : Math.Clamp((date.DayNumber - last.Value.DayNumber) / 365d, 0, 1);
+            var loss = finding ? -5 : funded ? 2 * novelty : 0;
             var leader = office.Leader;
             office = Minuted(office with
             {
                 AuditDue = null,
+                LastAudit = funded ? date : last,
                 ProcurementCases = office.ProcurementCases + (finding ? 1 : 0),
                 Leader = leader with { Standing = Math.Clamp(leader.Standing + loss, 0, 100) }
             }, new(date, "audit", funded ? "completed" : "failed", finding ? "conflict" : funded ? "cleared" : "funds",
@@ -106,7 +119,7 @@ public sealed partial class WorldEngine
                     country = country with { Assembly = assembly with { ConfidenceLostOn = date, Caretaker = true } };
                     if (player.Retired)
                         return ReplaceState(world with { Countries = world.Countries.SetItem(index, country) },
-                            CloseVacancies(player with { Office = office, Seats = null }));
+                            CloseVacancies(player with { Office = office, Seats = null }, date));
                     return EndTenure(world with { Countries = world.Countries.SetItem(index, country) },
                         player with { Office = office }, "opposition", "confidence", null);
                 }
@@ -117,7 +130,7 @@ public sealed partial class WorldEngine
             office = PlayerAuthority.SeparatePetitionDates(office, date);
             if (office.IntelligenceStaff > 0 && (office.IntelligenceSpending > AdministrationPaid(country) ||
                 country.PublicAccounts?.Law.Status == "Shutdown"))
-                office = Minuted(office with { IntelligenceStaff = 0, IntelligenceSpending = 0, IntelligenceSince = null },
+                office = Minuted(office with { IntelligenceDirected = true, IntelligenceStaff = 0, IntelligenceSpending = 0, IntelligenceSince = null },
                     new(date, "intelligence", "suspended", "funds", "law", "finance"));
             if (player.HasExecutive && (office.NextPetition == null || office.NextPetition <= date))
             {
@@ -136,7 +149,7 @@ public sealed partial class WorldEngine
                 country.PublicAccounts?.Months is [.., var last] ? last.Charges.Amount(BudgetChapter.Administration) : 0));
 
     internal static FiscalPolicy CabinetBudget(FiscalPolicy plan, CountryState government, GovernmentOffice office,
-        DateOnly month, bool executive = true)
+        DateOnly month, bool executive = true, double? transferBase = null, double? serviceBase = null)
     {
         if (plan.Credit is not { } market) return plan;
         var output = OutputOf(government);
@@ -147,15 +160,19 @@ public sealed partial class WorldEngine
             FundLimit = Math.Max(0, market.FundLimit - (market.Limit - limit))
         };
         plan = plan with { Credit = credit };
-        if (office.EmergencyUntil == null || office.EmergencyUntil <= month ||
+        if (office.EmergencyUntil is not { } until || until <= month || until.DayNumber - month.DayNumber <= 1 ||
             office.MonthlyEmergency <= 0 || government.PublicAccounts?.Law.Status == "Shutdown") return plan;
         var room = Math.Max(0, FreeCash(government, office) + limit - market.OpeningArrears);
-        var share = Math.Min(room, office.MonthlyEmergency) / output;
+        var amount = Math.Min(room, office.MonthlyEmergency);
+        // Use the same price and currency weights as the receiving districts.
+        // Changes in nominal GDP must not resize a signed instalment.
+        var resources = transferBase ?? output;
+        var indexed = serviceBase ?? resources;
         return office.Emergency switch
         {
-            "food" => plan with { ExtraTransfers = plan.ExtraTransfers + share },
-            "power" => plan with { Renewal = plan.Renewal + share },
-            "services" => plan with { CivilFunding = plan.CivilFunding + share / .20 },
+            "food" when resources > 0 => plan with { ExtraTransfers = plan.ExtraTransfers + amount / resources },
+            "power" when resources > 0 => plan with { EnergyEquipmentShare = amount / resources },
+            "services" when indexed > 0 => plan with { CivilFunding = plan.CivilFunding + amount / (.20 * indexed) },
             _ => plan
         };
     }
@@ -170,31 +187,45 @@ public sealed partial class WorldEngine
             return RequestReview(office, date, "armistice", "foreign", war.Id, 10);
         if (country.Politics?.Power.Corruption > 55 && office.AuditDue == null && !Recent("inspection") && !Recent("audit"))
             return RequestReview(office, date, "inspection", "court", "procurement", 22, MotionCost(country, "audit", 0));
+        var need = office.Goals.Where(g => g.Status == "open" && g.Metric is "food" or "power" && g.Current < .9)
+            .MinBy(g => g.Current);
+        var supplies = need != null && office.EmergencyUntil == null && !Recent("supplies") && !Recent("emergency");
+        if (supplies && need!.Current < .8)
+            return RequestReview(office, date, "supplies", "finance", need.Metric, 14);
         var ties = player.Diplomacy!;
         var frontier = StateFrontier.Read(_scenario, world, player.Id);
-        var contact = ties.Positions.FirstOrDefault(p => p.Transit && !ties.Active("transit", p.Country, date)
-            && frontier.With(p.Country)?.Passage == true);
-        if (contact != null && !Recent("corridor") && !Recent("treaty"))
-            return RequestReview(office, date, "corridor", "foreign", contact.Country, 24);
+        if (office.Policy.Diplomacy == "cooperation" && !Recent("mission") && !Recent("treaty"))
+        {
+            var mission = ties.Positions.Where(p => p.Embassy && !ties.Active("embassy", p.Country, date))
+                .MaxBy(p => AccessModel.Affinity(_scenario, world, player.Id, p.Country));
+            if (mission != null) return RequestReview(office, date, "mission", "foreign", mission.Country, 24);
+        }
+        if (office.Policy.Diplomacy == "trade" && !Recent("corridor") && !Recent("treaty"))
+        {
+            var contact = ties.Positions.Where(p => p.Transit && !ties.Active("transit", p.Country, date)
+                    && frontier.With(p.Country)?.Passage == true)
+                .MaxBy(p => AccessModel.Affinity(_scenario, world, player.Id, p.Country));
+            if (contact != null) return RequestReview(office, date, "corridor", "foreign", contact.Country, 24);
+        }
         if (office.Policy.Diplomacy == "security" && player.Charter.Alignment != "neutral" && !Recent("protection") &&
             !ties.Treaties.Any(t => t.Kind == "guarantee" && t.Ended == null))
         {
-            var provider = ties.Positions.FirstOrDefault(p => p.Recognition && frontier.With(p.Country)?.Legal == true &&
-                world.Security.Defense.Any(d => d.CountryId == p.Country && d.ActivePersonnel > 1000 && d.Readiness > 35));
+            var provider = ties.Positions.Where(p => p.Recognition && p.Basis != "war" && frontier.With(p.Country)?.Legal == true &&
+                world.Security.Defense.Any(d => d.CountryId == p.Country && d.ActivePersonnel > 1000 && d.Readiness > 35))
+                .MaxBy(p => AccessModel.Affinity(_scenario, world, player.Id, p.Country));
             if (provider != null) return RequestReview(office, date, "protection", "defence", provider.Country, 20);
         }
         if (player.FederalPartner is { } partner && !Recent("joint") &&
             world.Constitution!.Federations.All(f => !f.Members.Contains(player.Id)) &&
-            ties.Positions.Any(p => p.Country == partner && p.Recognition))
+            ties.Positions.Any(p => p.Country == partner && p.Recognition && p.Basis != "war"))
             return RequestReview(office, date, "joint", "foreign", partner, 30);
         if (country.Institutions!.Government?.Monarchy == true && !Recent("court"))
         {
-            var court = ties.Positions.FirstOrDefault(p => p.Recognition &&
-                CompatibleCrowns(country, world.Countries[_countryIndex[p.Country]]));
+            var court = ties.Positions.Where(p => p.Recognition && p.Basis != "war" &&
+                CompatibleCrowns(country, world.Countries[_countryIndex[p.Country]]))
+                .MaxBy(p => AccessModel.Affinity(_scenario, world, player.Id, p.Country));
             if (court != null) return RequestReview(office, date, "court", "court", court.Country, 30);
         }
-        var need = office.Goals.FirstOrDefault(g => g.Status == "open" && g.Metric is "food" or "power" && g.Current < .9);
-        if (need == null || Recent("supplies") || Recent("emergency")) return office;
-        return RequestReview(office, date, "supplies", "finance", need.Metric, 14);
+        return supplies ? RequestReview(office, date, "supplies", "finance", need!.Metric, 14) : office;
     }
 }

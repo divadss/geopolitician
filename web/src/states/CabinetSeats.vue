@@ -116,7 +116,7 @@ async function purchase() {
           <h3>{{ tx('Where will you govern?', 'Kde chcete vládnout?') }}</h3>
           <label>{{ tx('Country', 'Stát') }}
             <CountryField>
-              <select v-model="selected" data-testid="office-country" :disabled="busy || loading">
+              <select v-model="selected" :aria-label="tx('Country', 'Stát')" data-testid="office-country" :disabled="busy || loading">
                 <option v-for="c in countries" :key="c.country" :value="c.country">{{ label(c) }}</option>
               </select>
             </CountryField>

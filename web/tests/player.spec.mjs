@@ -16,8 +16,9 @@ test('player spends credits with preview, private receipt and public history', a
   const visitor = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] } })
   try {
     expect((await visitor.request.get(api + '/mine')).status()).toBe(401)
-    await fixtureSignIn(visitor.request, 'reader')
+    await fixtureSignIn(visitor.request, 'spender')
     const session = await (await visitor.request.get('/api/v1/session')).json()
+    expect(session.account).toMatchObject({ name: 'Test Purchaser', credits: 100 })
     const headers = { 'X-WorldSim-CSRF': session.csrfToken }
     const policy = (await (await visitor.request.get(api + '?country=CZE')).json()).policy
     expect((await visitor.request.post(api + '/policy', { headers, data: policy })).status()).toBe(403)
@@ -30,6 +31,17 @@ test('player spends credits with preview, private receipt and public history', a
     await search.getByRole('searchbox').fill('Cesko')
     await search.getByText('Czechia', { exact: true }).click()
     expect((await run('play')).ok()).toBeTruthy()
+    const tuvalu = await (await visitor.request.get(api + '?country=TUV')).json()
+    expect(tuvalu.canSetPolicyRate).toBe(false)
+    // An obsolete shortcut or a direct request must be refused before payment.
+    const unavailable = { id: randomUUID(), branch: tuvalu.branchId, version: tuvalu.policy.version,
+      country: 'TUV', metric: 'interest', direction: 1, credits: 100 }
+    for (const endpoint of [api + '/preview', api]) {
+      const result = await visitor.request.post(endpoint, { headers, data: unavailable })
+      expect(result.status()).toBe(409)
+      expect((await result.json()).detail).toContain('úrokovou sazbu')
+    }
+    await expect(page.getByRole('button', { name: 'Account and credits' })).toHaveText('100 credits')
     await page.getByRole('button', { name: 'Change for credits', exact: true }).click()
     const panel = page.locator('dialog.influence[open]')
     await expect(panel.getByText('Immediate effect')).toBeVisible({ timeout: 20000 })
@@ -102,14 +114,16 @@ test('player spends credits with preview, private receipt and public history', a
   await adminPage.getByRole('button', { name: 'Účet a kredity' }).click()
   await adminPage.getByRole('button', { name: 'Správa účtů' }).click()
   const modal = adminPage.getByRole('dialog', { name: 'Správa účtů' })
-  const player = modal.getByRole('row', { name: /Test Player/ })
+  const player = modal.getByRole('row', { name: /Test Purchaser/ })
   await expect(player.getByRole('cell').nth(1)).toHaveText(/100/)
   await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-  await modal.getByRole('row', { name: /Test Player/ }).getByRole('button', { name: 'Historie útrat' }).click()
+  await player.getByRole('button', { name: 'Kredity a útraty' }).click()
+  await expect(modal.getByRole('heading', { name: 'Historie útrat' })).toBeVisible()
   const payment = modal.locator('summary')
   await expect(payment).toContainText('−100 kreditů')
-  await expect(modal.locator('dd')).toHaveText(['0', '100', '100', '1'])
-  expect(await modal.locator('dd').evaluateAll(nodes => nodes.every(node => {
+  const totals = modal.locator('.totals dd')
+  await expect(totals).toHaveText(['0', '100', '0', '0', '100', '1'])
+  expect(await totals.evaluateAll(nodes => nodes.every(node => {
     const range = document.createRange()
     range.selectNodeContents(node)
     return range.getClientRects().length === 1
@@ -154,9 +168,24 @@ test('country shortcuts preserve the territory and partner and preview during pa
   })).ok()).toBe(true)
   await useBasemapOnly(page)
   await page.goto('/')
-  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
   const panel = page.locator('dialog.influence[open]')
   const actions = page.locator('.country-credits')
+  await countries.selectOption('TUV')
+  await expect(actions.locator('[data-metric="population"]')).toHaveCount(1)
+  await expect(page.locator('[data-metric="interest"]')).toHaveCount(0)
+  await actions.locator('summary').click()
+  await actions.locator('[data-metric="population"]').click()
+  await expect(panel.getByLabel('Indicator').locator('option[value="population"]')).toHaveCount(1)
+  await expect(panel.getByLabel('Indicator').locator('option[value="interest"]')).toHaveCount(0)
+  await panel.getByLabel('Indicator').selectOption('health')
+  await expect(panel.getByText(/Fractions carry over to the next month/)).toBeVisible()
+  await panel.getByLabel('Indicator').selectOption('education')
+  await expect(panel.getByText(/fractional places over to the next intake/)).toBeVisible()
+  await expect(panel.getByText('Immediate effect')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await countries.selectOption('CZE')
+  await expect(actions.locator('[data-metric="interest"]')).toHaveCount(1)
   const preview = async action => {
     const response = page.waitForResponse(r => r.url().endsWith('/interventions/preview'))
     await action()
@@ -164,7 +193,11 @@ test('country shortcuts preserve the territory and partner and preview during pa
     expect(result.ok()).toBe(true)
     return (await result.json()).order
   }
-  await actions.locator('summary').click()
+  if (!await actions.locator('button').first().isVisible()) await actions.locator('summary').click()
+  expect(await preview(() => actions.locator('[data-metric="interest"]').click()))
+    .toMatchObject({ country: 'CZE', metric: 'interest', credits: 100 })
+  await expect(panel.getByText(/issuing central bank/)).toBeVisible()
+  await page.keyboard.press('Escape')
   expect(await preview(() => actions.locator('[data-metric="admissions"]').click()))
     .toMatchObject({ country: 'CZE', metric: 'admissions', credits: 100 })
   await expect(panel.getByText('Immediate effect')).toBeVisible()

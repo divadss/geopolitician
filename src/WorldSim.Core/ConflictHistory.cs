@@ -44,7 +44,15 @@ public sealed record StationRegister(ImmutableArray<Station> Sites, ImmutableArr
 public sealed record ConflictMonth(DateOnly Date, int Days, int FrontDays, int Intensity, string Phase, double CostUsd);
 public sealed record PoliticalFaction(string Name, double Support, double Consent);
 public sealed record Settlement(string Terms, bool Autonomy, bool Observers, double Recognition,
-    string? Payer, double ReparationsUsd, double PaidUsd = 0);
+    string? Payer, double ReparationsUsd, double PaidUsd = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateOnly? DemilitarizedUntil { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? BufferRegions { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Guarantors { get; init; }
+}
 public sealed record LandingSite(string Region, bool Harbour, string? PortObjective, int WorkDays = 0)
 {
     [System.Text.Json.Serialization.JsonIgnore]

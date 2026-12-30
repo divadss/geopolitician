@@ -11,6 +11,7 @@ public sealed partial class WorldEngine
         var rights = rules.Rights!;
         var previous = country.Institutions!;
         var interim = previous.Government!;
+        var (market, transfer) = CharterAmendment.Economy(charter.Economy);
         var axes = previous.Laws.Axes with
         {
             Competition = rights.Competition,
@@ -21,21 +22,8 @@ public sealed partial class WorldEngine
             Decentralization = charter.Autonomy switch { "central" => 16, "regional" => 76, _ => 44 },
             Secularity = charter.Religion == "established" ? 24 : 79,
             InternationalOpenness = charter.Alignment switch { "integration" => 84, "neutral" => 55, _ => 67 },
-            MarketCoordination = charter.Economy switch
-            {
-                "market" => 89,
-                "social" => 70,
-                "state" => 34,
-                "planned" => 10,
-                _ => 55
-            },
-            Redistribution = charter.Economy switch
-            {
-                "market" => 28,
-                "social" => 76,
-                "planned" => 85,
-                _ => 50
-            }
+            MarketCoordination = market,
+            Redistribution = transfer
         };
         var classIndex = RegimeState.Index(axes);
         var level = classIndex switch

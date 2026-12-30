@@ -61,6 +61,7 @@ internal static class InterventionEndpoints
                 Protected = PlayerProtection.National(run.World, country) ||
                     region != null && PlayerProtection.Territory(scenario, run.World, region),
                 RegionalPrices = region == null ? null : InterventionMarket.RegionalPrices(scenario, run.World, country, region, policy),
+                CanSetPolicyRate = InterventionMarket.CanSetPolicyRate(scenario, run.World, country),
                 Metrics = InterventionMarket.Catalog.Values.OrderBy(m => m.Group).ThenBy(m => m.Label),
                 Targets = InterventionMarket.TransportTargets(scenario, run.World, country),
                 Parties = nation.Politics?.Parties.Select(p => new { p.Id, Name = PoliticalViews.PartyLabel(p.Name), Members = p.Organization?.Members ?? 0 }) ?? [],

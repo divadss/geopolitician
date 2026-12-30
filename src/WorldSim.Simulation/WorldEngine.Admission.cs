@@ -24,10 +24,12 @@ public sealed partial class WorldEngine
 
     private WorldState ConsiderAdmission(WorldState world, PlayerState player)
     {
-        var order = world.Constitution!.Order!;
-        var status = order.Status(player.Id);
-        if (status == null || status.UnitedNations || status.Lost || player.Diplomacy == null) return world;
+        var order = world.Constitution?.Order;
+        var status = order?.Status(player.Id);
+        if (status == null && player.Status != "Cabinet" || status is { UnitedNations: true } or { Lost: true } ||
+            player.Diplomacy == null) return world;
         var roster = OrganizationPolicy.Roster(_scenario, world, "UN");
+        if (roster.Contains(player.Id)) return world;
         var positions = player.Diplomacy.Positions.ToDictionary(p => p.Country, StringComparer.Ordinal);
         // Keep all actual permanent members. Where a rotating seat has no
         // sitting member, elect its replacement from the current roster.
@@ -53,12 +55,13 @@ public sealed partial class WorldEngine
         var after = player with { Diplomacy = player.Diplomacy with { UnitedNations = vote } };
         world = ReplaceState(world, after);
         if (!vote.Admitted) return world;
-        var updated = status with { UnitedNations = true, Status = "Independent" };
+        if (status != null)
+            order = order! with { Governments = order.Governments.Replace(status, status with { UnitedNations = true, Status = "Independent" }) };
         var membership = new OrganizationMembership($"UN/{player.Id}/admission", "UN", player.Id, world.Date,
             MembershipStatus.Member, world.Date, "Membership approved", "simulation", false);
         return world with
         {
-            Constitution = world.Constitution! with { Order = order with { Governments = order.Governments.Replace(status, updated) } },
+            Constitution = order == null ? world.Constitution : world.Constitution! with { Order = order },
             Security = world.Security! with { Memberships = (world.Security.Memberships ?? []).Add(membership) },
             Events = world.Events.Add(new(membership.Id, "organization_membership", world.Date, player.Id, null,
                 player.Name + " · Přijetí do OSN", "Po doporučení Rady bezpečnosti schválilo členství Valné shromáždění.",

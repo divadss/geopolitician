@@ -134,12 +134,18 @@ public sealed record EarningsScale(double Pay, double Exemption, double Credit, 
     public double AdditionalRate { get; init; }
 }
 
+// The last basket priced before a change in statutory consumption taxes.
+// Applied only to retail prices. It never creates a second tax liability.
+public sealed record RetailTaxBasis(double Standard, double Reduced, double Excise);
+
 public sealed record TaxSchedule(double Allowance, double Progression, double Social, double Health,
     double Standard, double Reduced, double ConcessionShare, double ExemptShare, double Excise,
     double Company, double Property, double Fees, double Deductions, double Enforcement,
     double PensionIndex, int LimitationMonths, double TaxablePay, double DividendRate,
     double UpperSurcharge, double ProductionRate, double ImportLevy, double TaxableProfit)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RetailTaxBasis? Basket { get; init; }
     public EarningsScale? PersonalScale { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Concession? Concession { get; init; }
@@ -266,6 +272,11 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
     public double LocalServiceShare { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double GrantServiceShare { get; init; }
+    // Annual changes to the standing force envelope. Temporary conflict
+    // supplements are released separately and must not be counted twice.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DefenceTransfer { get; init; }
+
     public double MonthlyRelease { get; init; }
     public double MonthlyDiversion { get; init; }
     [JsonIgnore]
@@ -273,7 +284,7 @@ public sealed record FiscalMandate(DateOnly Start, DateOnly Decided, string Stat
 
     public double Authorized(DateOnly month, string emergency) =>
         Reason == emergency && Supplement?.Passed == true &&
-        RevisedOn <= month && EmergencyUntil > month ? MonthlyRelease : 0;
+        Supplement.Date <= month && EmergencyUntil > month ? MonthlyRelease : 0;
 }
 
 public sealed record BudgetTalks(DateOnly Opened, string Phase, int Term, string Lead,

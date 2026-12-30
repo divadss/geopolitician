@@ -81,7 +81,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var last = war.Battles.LastOrDefault(b => b.RegionId == target && (b.LocalParties == null
                 ? member.Country == member.Side
                 : member.Country == (member.Side == war.SideA ? b.LocalParties.SideA : b.LocalParties.SideB)));
-            if (last == null || last.ClosedOn == null && aim.Progress < 90) continue;
+            if (last == null || last.ClosedOn == null && aim.Progress < 90 &&
+                (last.Line != null || last.ActiveDays == 0)) continue;
             var original = war.Battles.First(b => b.RegionId == target).Administrator;
             var initialSide = war.Members().FirstOrDefault(m => m.CountryId == original)?.Ally ?? original;
             var control = CurrentControl(last, war, state, date, member.Side, initialSide);
@@ -210,9 +211,23 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var history = war.Chronicle ?? new(null, null, "Mobilization", 0, 0, 0, 0, 24, 24, 35, [], []);
         var prior = history.Strategy;
         var surrender = war.Surrender?.SignedOn == date;
+        // Recheck possession and executive authority before any vote, including a
+        // vote between monthly strategy reviews. Never speed up attrition or support ticks.
+        var expedite = false;
+        if (prior is { Accepted: false } && Mandate(prior, war.Initiator, active: true) is { PeaceMode: not null } signer)
+        {
+            var current = WarTermination.Resolve(signer, war, state, countries[signer.Country], forces.GetValueOrDefault(signer.Country));
+            if (current != signer)
+            {
+                prior = prior with { Members = prior.Members.Replace(signer, current) };
+                history = history with { Strategy = prior };
+                war = war with { Chronicle = history };
+            }
+            expedite = current.PeaceMode != null && current.OpenToPeace;
+        }
         // A recorded unanimous vote can arrive between two strategy reviews.
         // Lock it in before the next monthly negotiation overwrites the vote.
-        if (!surrender && prior is { Accepted: false } && Unanimous(war, history, prior))
+        if (!surrender && prior is { Accepted: false } && Unanimous(war, history, prior) && PermittedSettlement(prior, countries))
         {
             var signed = Sign(prior, date);
             return war with { Chronicle = history with { Strategy = signed } };
@@ -228,6 +243,17 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             routine = date.DayNumber - prior.Reviewed.DayNumber >= interval;
         }
         var due = (surrender || routine) && prior?.Reviewed != date && prior?.Accepted != true;
+        if (expedite && !due && !surrender && prior != null && date > war.WarSince &&
+            (prior.Bids.IsEmpty || date.DayNumber - prior.Bids[^1].On.DayNumber >= 7))
+        {
+            var defender = countries[war.Initiator == war.SideA ? war.SideB : war.SideA];
+            var reply = WarTermination.Reply(war, state, prior, defender, date);
+            var offer = Bargain(war, history, reply, date, events, governments: countries);
+            prior = offer with { Reviewed = prior.Reviewed, Members = offer.Accepted ? offer.Members : prior.Members };
+            history = history with { Strategy = prior };
+            war = war with { Chronicle = history };
+            if (prior.Accepted) return war;
+        }
         var members = war.Members().ToDictionary(p => p.CountryId, p => p.Ally);
         members[war.SideA] = war.SideA;
         members[war.SideB] = war.SideB;
@@ -237,7 +263,11 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var mandates = ImmutableArray.CreateBuilder<WarMandate>();
         var declarations = war.Partners ?? [];
         var conflict = war.ActiveWarId ?? war.Id;
-        var inCrisis = state.NuclearAffairs?.Crises.Any(c => c.DisputeId == war.Id && c.ResolvedOn == null) == true;
+        var crisis = state.NuclearAffairs?.Crises.FirstOrDefault(c => c.DisputeId == war.Id && c.ResolvedOn == null);
+        // A live emergency can overtake a routine consultation before it is formally closed.
+        var routineTalks = crisis?.Response is "Mediation after a diplomatic dispute" or "Talks over a treaty compliance allegation" &&
+            state.NuclearAffairs?.Councils?.Any(c => c.DisputeId == war.Id && c.WarSince == war.WarSince && c.Level >= 2 && !c.Decided) != true &&
+            state.NuclearAffairs?.Reports?.Any(r => r.DisputeId == war.Id && r.WarSince == war.WarSince && r.Action != null) != true;
         var major = (forces.GetValueOrDefault(war.SideA)?.ActivePersonnel ?? 0) >= 500000 &&
             (forces.GetValueOrDefault(war.SideB)?.ActivePersonnel ?? 0) >= 500000;
         var areas = ConflictArea.ByPair[BilateralDiplomacy.Key(war.SideA, war.SideB)];
@@ -351,6 +381,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     new(secondAim, null, priority * .55, 0), Points(.6 * govt.GovernmentSupport + (attack ? 24 : 38)),
                     Minimum: 50 + priority * .3, PrestigeCost: priority * .15)
                 {
+                    OrderedByTerm = requested != null && id == war.Initiator && govt.DeploymentMandate != null
+                        ? govt.GovernmentTerm : null,
                     GroundDays = history.Days == 0 ? 0 : null,
                     Consent = id == war.Initiator && war.OpeningConsent is { Permitted: true } authorization
                         ? authorization : DeploymentAuthorization.Decide(govt, OpeningLaw(), date, mission)
@@ -511,8 +543,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             else if (attack && side == war.Initiator && war.Politics is { } politics &&
                 (flank ? politics.GoalA : politics.GoalB) == CivilTransition.Change && entry.Revisions == 0 && !major)
                 revised = new("Regime change", null, 76, 0);
-            if (entry.OrderedByTerm == govt.GovernmentTerm && govt.DeploymentMandate != null &&
-                consent?.Permitted != false && !repulsed) revised = primary;
+            var directed = entry.OrderedByTerm == govt.GovernmentTerm && govt.DeploymentMandate != null &&
+                consent?.Permitted != false;
+            if (directed && !repulsed) revised = primary;
             if (revised != primary)
             {
                 secondary = primary;
@@ -575,8 +608,10 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var escalation = Math.Max(0, (rival?.Sustainment?.Alert ?? 0) - 1) * (attack ? 2 : 1);
             var resourcesStrained = sustain != null && (attrition >= .45 || sustain.Officers < .4);
             var parallel = RegionalConferences.Pressure(state.Network, war, id, coverage);
+            // Mediation adds bargaining pressure, but cannot by itself override a standing order.
+            var inCrisis = crisis != null && !(directed && routineTalks);
             var pressureToSettle = parallel + operationalCost + escalation + fatigue * .72 + Math.Max(0, 50 - support) * (.28 + competition * .55) +
-                (governmentChanged ? 12 : 0) + (inCrisis ? 25 : 0) + Math.Min(18, lostAllies * 6) +
+                (governmentChanged ? 12 : 0) + (inCrisis ? 25 : crisis != null ? 6 : 0) + Math.Min(18, lostAllies * 6) +
                 (blocked ? 8 + Math.Min(24, stalled * .8) : 0);
             // A stalled offensive still needs a reason to concede. Quiet days alone are insufficient.
             var open = lostMandate || sponsorLeaving || resourcesStrained && stalled >= 3 && fatigue >= 32 || repulsed || !attack || !sovereign || unable || mandateStalled && (support < 45 || fatigue >= 30) || victory || fatigue >= 55 || inCrisis ||
@@ -608,7 +643,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var position = surrender && war.Surrender?.Country == id ? "Capitulation" : unable ? "Unable to continue" : victory ? "Objective reached" : lostMandate ? "Mandate lost" : fatigue >= 55 ? "Exhaustion" :
                 blocked ? "Stalled campaign" : governmentChanged ? "New government" : inCrisis ? "Escalation risk" :
                 open && willingness >= 45 ? "Seek a settlement" : "Continue fighting";
-            mandates.Add(entry with
+            var reviewed = entry with
             {
                 Entry = start with { Allies = Math.Max(start.Allies, allies) },
                 Term = govt.GovernmentTerm,
@@ -641,7 +676,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 Willingness = willingness,
                 Minimum = minimum,
                 Position = position
-            });
+            };
+            mandates.Add(WarTermination.Resolve(reviewed, war, state, govt, force));
         }
         var council = (prior ?? new(date, [], [])) with { Members = mandates.ToImmutable(), Reviewed = due ? date : prior?.Reviewed ?? date };
         if (scenario.Id == "world-2000" && war.Initiator != null)
@@ -653,8 +689,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 war.Surrender is { TerritoryLost: > .3 } || war.Surrender is { PopulationLost: > .3 })
             };
         council = council with { Character = WarDynamics.Character(war, council, history) };
-        if (due && !surrender && prior != null && (history.FirstContact != null || history.Operation?.Talks != null) && war.Initiator != null)
-            council = Bargain(war, history, council, date, events, Draw(conflict, date, "truce breach"));
+        if (due && !surrender && prior != null && (history.FirstContact != null || history.Operation?.Talks != null || expedite) && war.Initiator != null)
+            council = Bargain(war, history, council, date, events, Draw(conflict, date, "truce breach"), countries);
         return war with { Chronicle = history with { Strategy = council } };
     }
 
@@ -697,11 +733,29 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
     private static WarStrategy Sign(WarStrategy council, DateOnly date) =>
         council with { Accepted = true, AcceptedOn = date, FrozenSince = null };
 
+    private static SettlementLimits? Terms(IReadOnlyDictionary<string, CountryState>? governments, string id) =>
+        governments?.GetValueOrDefault(id) is { DeploymentMandate: not null, Directives: { Settlement: { } limits } orders } country &&
+        orders.Term == country.GovernmentTerm ? limits : null;
+
+    internal static bool PermittedSettlement(WarStrategy council, IReadOnlyDictionary<string, CountryState>? governments)
+    {
+        if (governments == null) return true;
+        var last = council.Bids.LastOrDefault();
+        foreach (var member in council.Members)
+        {
+            if (member.Left != null || Terms(governments, member.Country) is not { } terms) continue;
+            if (terms.Observers && last?.Observers != true || last?.Payer == member.Country &&
+                last.ReparationsUsd > Math.Max(0, member.Entry.Output) * terms.Reparations / 100) return false;
+        }
+        return true;
+    }
+
     internal static WarStrategy Bargain(DisputeState war, ConflictHistory history, WarStrategy council,
-        DateOnly date, ImmutableArray<WorldEvent>.Builder events, double incident = 1)
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events, double incident = 1,
+        IReadOnlyDictionary<string, CountryState>? governments = null)
     {
         if (council.Accepted) return council;
-        if (Unanimous(war, history, council)) return Sign(council, date);
+        if (Unanimous(war, history, council) && PermittedSettlement(council, governments)) return Sign(council, date);
         var active = council.Members.Where(m => m.Left == null).ToArray();
         var a = active.Single(p => p.Country == war.SideA);
         var b = active.Single(p => p.Country == war.SideB);
@@ -720,13 +774,40 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var share = last != null && !overlap ? .8 * compromise + .2 * last.ShareA : compromise;
         var emergency = a.Position == "Unable to continue" || b.Position == "Unable to continue";
         if (emergency) share = 50;
-        var observers = history.Grievance > 40 || war.MediationOfferedOn != null || last?.Observers == true;
+        var observers = history.Grievance > 40 || war.MediationOfferedOn != null || last?.Observers == true ||
+            WarAccountability.Severe(war) && history.FrontDays >= 30;
         var limited = council.Scale == "Limited war" || council.Character.HasFlag(WarCharacter.Border);
         var amount = history.FirstContact == null ? 0 : Math.Abs(share - 50) * history.CostUsd *
             (limited ? .003 : council.Scale == "Total war" ? .008 : .006);
         var payer = amount < .001 ? null : share > 50 ? war.SideB : war.SideA;
+        if (WarAccountability.Severe(war) && history.FirstContact != null && !emergency)
+        {
+            var attacker = a.Country == war.Initiator ? a : b;
+            var defender = attacker == a ? b : a;
+            // A failed territorial campaign may leave a reconstruction claim even at a 50/50 settlement.
+            var compensation = WarAccountability.Compensation(war, history, attacker, defender);
+            if (compensation > 0)
+            {
+                amount = payer == attacker.Country ? Math.Max(amount, compensation) : compensation;
+                payer = attacker.Country;
+            }
+        }
         var accept = last != null && (emergency || overlap && a.OpenToPeace && b.OpenToPeace &&
             a.Willingness >= 45 && b.Willingness >= 45 && JointConsent(war, council, recordedVote: false));
+        if (governments != null && !emergency)
+        {
+            foreach (var member in active)
+            {
+                if (Terms(governments, member.Country) is not { } terms) continue;
+                if (terms.Observers && !observers)
+                {
+                    observers = true;
+                    accept = false; // The changed text needs a fresh round.
+                }
+                if (payer == member.Country && amount > Math.Max(0, member.Entry.Output) * terms.Reparations / 100)
+                    accept = false;
+            }
+        }
         var status = accept ? "Accepted" : last == null ? "Proposal" : "Counterproposal";
         var bids = council.Bids.Add(new(date, author.Country, share, observers, payer == null ? 0 : amount, payer, status));
         // A mandate without a single hostile action has no ceasefire to
@@ -827,13 +908,19 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var enemy = member.Side == war.SideA ? war.SideB : war.SideA;
         var priority = goal switch
         {
-            "National survival" => 100, "Defend territory" => 94, "Restore borders" => 85,
-            "Capitulation" => 82, "Regime change" => 76, "Territorial control" => 74,
-            "Limited action" => 36, _ => 55
+            "National survival" => 100,
+            "Defend territory" => 94,
+            "Restore borders" => 85,
+            "Capitulation" => 82,
+            "Regime change" => 76,
+            "Territorial control" => 74,
+            "Limited action" => 36,
+            _ => 55
         };
         var target = new WarObjective(goal, region, priority, 0)
         {
-            StartDays = history.Days, StartSeaDays = war.Campaign?.MaritimeDays ?? history.SeaContactDays,
+            StartDays = history.Days,
+            StartSeaDays = war.Campaign?.MaritimeDays ?? history.SeaContactDays,
             StartWeakening = Points(100 * (1 - Strength(security.Defense.FirstOrDefault(d => d.CountryId == enemy)) /
                 Math.Max(1, member.Entry.EnemyStrength))),
             StartControl = war.Battles.Where(b => b.Administrator == enemy)
@@ -842,8 +929,12 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var next = goal == "automatic" ? member with { OrderedByTerm = null } :
             member with
             {
-                OrderedByTerm = government.GovernmentTerm, Primary = target, Secondary = member.Primary,
-                Revisions = member.Revisions + 1, BestProgress = 0, StalledMonths = 0,
+                OrderedByTerm = government.GovernmentTerm,
+                Primary = target,
+                Secondary = member.Primary,
+                Revisions = member.Revisions + 1,
+                BestProgress = 0,
+                StalledMonths = 0,
                 PrestigeCost = member.PrestigeCost + Math.Max(0, member.Primary.Priority - priority) *
                     (1 - member.Primary.Progress / 100) * .22
             };

@@ -25,6 +25,14 @@ public sealed record ConflictPolitics(string Cause, double Pressure, int Months,
     public bool Acute { get; init; }
 }
 
+// The casus belli belongs to the episode, even when a later cabinet revises its aims.
+public sealed record WarResponsibility(DateOnly Since, string Attacker, string Defender, string Goal,
+    double Severity, ImmutableArray<string> Coalition)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Suppliers { get; init; }
+}
+
 public sealed record EscalationBlock(DateOnly On, string Reason);
 
 public sealed record ForeignResponse(string CountryId, string Partner, string Decision, string Basis, DateOnly On, double Mediation)

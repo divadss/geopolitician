@@ -96,7 +96,7 @@ const worldEvent = computed(() => rows.value.find(entry => entry.id === expanded
       <label>Search dispatches <input v-model="search" type="search" placeholder="Search news"></label>
       <label>Country
         <CountryField>
-          <select v-model="country" @change="region = ''">
+          <select v-model="country" aria-label="Country" @change="region = ''">
             <option value="">All countries</option>
             <option v-for="item in countries" :key="item.id" :value="item.id">{{ item.label }}</option>
           </select>

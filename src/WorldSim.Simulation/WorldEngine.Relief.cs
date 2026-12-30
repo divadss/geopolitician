@@ -117,7 +117,7 @@ public sealed partial class WorldEngine
             var donor = world.Countries[owners[from]];
             var recipient = world.Countries[owners[to]];
             if (donor.Institutions?.HasState != true || recipient.Institutions?.HasState != true ||
-                recipient.Access is not { Rationing: > .25 } || settlement.Supplies[from] is not { } supply) continue;
+                recipient.CivicAccess is not { Rationing: > .25 } || settlement.Supplies[from] is not { } supply) continue;
 
             // Three months of domestic need stay protected, as for land relief.
             // Neither incoming cargo nor gifts may fund an outgoing donation.
@@ -254,7 +254,7 @@ public sealed partial class WorldEngine
             if (route.Shipping != null) continue;
             var to = _regionIndex[route.ToRegionId];
             var recipient = world.Countries[owners[to]];
-            var controls = recipient.Access;
+            var controls = recipient.CivicAccess;
             var request = world.Regions[to].Accounts?.Food?.Nutrition;
             if (controls is not { Rationing: > .25 } && request?.AidRequested != true) continue;
             var from = _regionIndex[route.FromRegionId];

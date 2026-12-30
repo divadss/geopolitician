@@ -20,7 +20,12 @@ public sealed partial class WorldEngine
             var country = countries[index];
             if (country is not { Institutions.HasState: true, Development: not null, EconomyReport: not null })
             {
-                countries[index] = country with { Politics = null, Access = country.Institutions?.HasState == false ? null : country.Access };
+                countries[index] = country with
+                {
+                    Politics = null,
+                    Access = country.Institutions?.HasState == false ? null : country.Access,
+                    DomesticAccess = country.Institutions?.HasState == false ? null : country.DomesticAccess
+                };
                 return;
             }
             var events = reports[index] = ImmutableArray.CreateBuilder<WorldEvent>();
@@ -44,7 +49,11 @@ public sealed partial class WorldEngine
             var settled = month.Close(regions.Select(i => (_regions[i], world.Regions[i],
                 Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(_regions[i].Id)))));
             settled = PoliticalDirection.Close(settled, world.Date, _scenario.EventSeed, events, month.ActiveArmy);
-            countries[index] = settled with { Access = AccessModel.Close(definition, settled, world, zoneShare) };
+            countries[index] = settled with
+            {
+                Access = AccessModel.Close(definition, settled, world, zoneShare),
+                DomesticAccess = definition.Access == null ? AccessModel.CloseDomestic(settled) : null
+            };
         });
         var published = world.Events.ToBuilder();
         foreach (var events in reports) if (events != null) published.AddRange(events);

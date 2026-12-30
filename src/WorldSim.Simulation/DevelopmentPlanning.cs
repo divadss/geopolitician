@@ -23,7 +23,7 @@ internal static class DevelopmentPlanning
             (long)Math.Round(people * .08 * urban);
         // Temporary residents leave more often. Local registration changes
         // access to services, never the number of people in the district.
-        var barrier = country.Access?.Residence ?? 0;
+        var barrier = country.CivicAccess?.Residence ?? 0;
         var exits = departures * Math.Min(1, 2.5 * before / Math.Max(1L, people + departures - arrivals));
         var conversions = before * (.0007 + .005 * (1 - barrier) * (1 - .6 * urban));
         return Math.Clamp((long)Math.Round(before + arrivals * Math.Min(1, .6 + .7 * barrier) - exits - conversions), 0, people);
@@ -49,7 +49,7 @@ internal static class DevelopmentPlanning
         var caucus = regime?.Committee?.Agenda ?? 0;
         var reform = .32 + .22 * (1 - score) + .1 * (economy.External.Other?.ExportDemand ?? 1) + .08 * caucus;
         var industry = .24 - .08 * caucus + .30 * (country.Access?.Planning ?? .5) + .18 * (1 - (economy.External.Other?.InputCoverage ?? 1));
-        var welfare = .20 + .5 * economy.Households.Poverty + .45 * (country.Access?.Grievance ?? 0);
+        var welfare = .20 + .5 * economy.Households.Poverty + .45 * (country.CivicAccess?.Grievance ?? 0);
         var sum = reform + industry + welfare;
         double Shift(double? old, double value) => old is null ? value / sum : .93 * old.Value + .07 * value / sum;
         var reformers = Shift(last?.Reformers, reform);

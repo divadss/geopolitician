@@ -11,17 +11,47 @@ internal static class GovernmentView
         if (state.Defense.FirstOrDefault(f => f.CountryId == id) is not { ActivePersonnel: > 0 } force) return null;
         var country = scenario.At(world).Countries.First(c => c.Id == id);
         var currency = world.Currencies.Single(c => c.Id == country.CurrencyId);
+        var law = world.Countries.First(c => c.Id == id).PublicAccounts?.Law;
         var control = ArmyFormations.Controllers(state);
         var nuclear = executive ? state.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine : null;
         return new
         {
-            force.ActivePersonnel, force.MobilizedPersonnel, force.Reserves, force.LastCallups, force.LastReleases,
-            force.ServiceSystem, force.Orders, force.Command?.Doctrine,
+            force.ActivePersonnel,
+            force.MobilizedPersonnel,
+            force.Reserves,
+            force.LastCallups,
+            force.LastReleases,
+            ServiceSystem = force.EffectiveService?.Contains("estimated", StringComparison.OrdinalIgnoreCase) == true
+                ? "Reserve call-up" : force.EffectiveService,
+            force.Orders,
+            force.Command?.Doctrine,
             Nuclear = nuclear == null ? null : new { nuclear.Available, nuclear.Pledged, Alert = force.Sustainment?.Alert ?? 0 },
-            Currency = country.CurrencyId, Budget = EquipmentMarket.AvailableBudget(force),
+            Currency = country.CurrencyId,
+            Budget = EquipmentMarket.AvailableBudget(force, law),
+            Ceiling = EquipmentMarket.MonthlyAuthority(force, law),
+            force.LastMonthlySpending,
+            force.Readiness,
+            Branches = force.Composition?.Services.Select(s => new
+            {
+                Id = s.Plan.Branch.ToString(),
+                s.Plan.Personnel,
+                s.Spent
+            }),
+            Service = force.Service is { } education ? new
+            {
+                education.Recruits,
+                education.Training,
+                education.Graduates,
+                education.Departures
+            } : null,
             Offers = EquipmentMarket.Offers.Select(e => new
             {
-                e.Type, Branch = e.Branch.ToString(), e.CrewPerUnit, Price = e.BasePriceUsdMillions * currency.UnitsPerDollar
+                e.Type,
+                Branch = e.Branch.ToString(),
+                e.CrewPerUnit,
+                Price = e.BasePriceUsdMillions * currency.UnitsPerDollar,
+                e.Instalments,
+                QualityLimit = EquipmentMarket.QualityLimit(scenario, world, force, e)
             }),
             Sites = force.Composition == null ? null : country.Regions.Where(r => control.GetValueOrDefault(r.Id, id) == id)
                 .Select(r => new
@@ -31,11 +61,22 @@ internal static class GovernmentView
                     Infantry = EquipmentMarket.AvailableCrew(force, CrewSource.Infantry, r.Id),
                     Unallocated = EquipmentMarket.AvailableCrew(force, CrewSource.Unallocated, r.Id)
                 }),
-            Purchases = (force.EquipmentPurchases ?? []).TakeLast(6).Select(p => new { p.Type, p.Quantity, p.RegionId, p.Status })
+            Purchases = (force.EquipmentPurchases ?? []).Where(p => p.Status == ProcurementStatus.Pending)
+                .Concat((force.EquipmentPurchases ?? []).Where(p => p.Status != ProcurementStatus.Pending).TakeLast(6))
+                .Select(p => new
+                {
+                    p.Type,
+                    p.Quantity,
+                    p.RegionId,
+                    p.Status,
+                    p.MonthlyPayment,
+                    Instalments = Math.Max(1, p.Instalments),
+                    p.Paid
+                })
         };
     }
 
-    internal static object Public(WorldState world, PlayerState player)
+    internal static object Public(WorldState world, PlayerState player, Scenario scenario)
     {
         var title = world.Constitution?.Order?.Status(player.Id);
         var country = world.Countries.First(c => c.Id == player.Id);
@@ -75,9 +116,49 @@ internal static class GovernmentView
             DissolvedOn = TerritorialViews.DissolvedOn(title, world.Date),
             Claimant = title?.Claimant,
             Host = title?.Host,
-            Member = title?.UnitedNations == true,
+            Member = PlayerAuthority.UnitedNationsMember(world, player, scenario),
             player.Diplomacy
         };
+    }
+
+    // Cash by chapter differs from the claims incurred this month. Opening
+    // invoices, including transfers of territory, follow FiscalPeriod.Paid.
+    internal static object? SettledBudget(PublicAccounts? book)
+    {
+        if (book == null || book.Months.IsEmpty) return null;
+        static object Read(FiscalPeriod period) => new
+        {
+            period.Last,
+            period.Paid,
+            Due = period.Charges.Spending,
+            Total = period.Charges.Revenue.Total,
+            period.Charges.Revenue,
+            Chapters = period.Charges.Chapters.Select((line, i) => new
+            {
+                Id = ((BudgetChapter)i).ToString(),
+                Paid = line.Total + period.InheritedDue(i) - (period.Overdue?[i] ?? 0)
+            })
+        };
+        var last = book.Months[^1];
+        var prior = book.Months.Length > 1 ? book.Months[^2] : null;
+        return new
+        {
+            Current = Read(last),
+            Previous = prior != null && prior.Last.DayNumber + 1 == last.First.DayNumber ? Read(prior) : null
+        };
+    }
+
+    internal static object? Opinions(WorldState world, PlayerState player, Scenario scenario)
+    {
+        if (world.Security is not { } security || player.Status is "Dissolved" or "In exile" ||
+            player.Diplomacy?.Positions is not { Length: > 0 } partners) return null;
+        var read = SecurityViews.OpinionReader(scenario.Security, security, player.Id,
+            security.Disputes.Where(d => d.SideA == player.Id || d.SideB == player.Id));
+        return partners.ToDictionary(p => p.Country, p =>
+        {
+            var current = read(p.Country);
+            return new { TowardPartner = current.FromFirst, FromPartner = current.FromSecond };
+        }, StringComparer.Ordinal);
     }
 
     internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today, Scenario map)
@@ -105,14 +186,19 @@ internal static class GovernmentView
         var frontier = StateFrontier.Read(map, world, c.Id, includeCrossings: true);
         return new
         {
-            State = Public(world, player),
+            State = Public(world, player, map),
+            Opinions = Opinions(world, player, map.At(world)),
             Defence = player.HasExecutive ? Defence(world, map, player.Id, true) : null,
             FlagId = player.Status == "Cabinet" ? map.At(world).Countries.First(x => x.Id == player.Id).Flag : null,
             Currency = map.At(world).Countries.First(x => x.Id == player.Id).CurrencyId,
             Transition = player.Transition == null ? null : new
             {
-                player.Transition.Route, player.Transition.From, player.Transition.To, player.Transition.On,
-                player.Transition.Incident, player.Transition.IncidentOn
+                player.Transition.Route,
+                player.Transition.From,
+                player.Transition.To,
+                player.Transition.On,
+                player.Transition.Incident,
+                player.Transition.IncidentOn
             },
             Today = today,
             Frontier = frontier,
@@ -122,11 +208,24 @@ internal static class GovernmentView
             Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&
                 leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
             Counterparts = world.PlayerStates?.States.Where(p => p.HasExecutive && p.Id != c.Id).Select(p => p.Id),
+            BankShortfall = c.Banking?.CapitalConstrained == true,
+            PeaceLimits = player.InOffice && c.Directives?.Term == c.GovernmentTerm ? c.Directives.Settlement : null,
+            StandingActions = WorldEngine.StandingActions,
+            Projects = WorldEngine.Projects,
+            Blocs = politics?.Power.Blocs.Select(b => new { b.Name, b.Influence, b.Loyalty, b.Ambition }),
+            Stability = politics?.Power.Stability,
+            Corruption = politics?.Power.Corruption,
+            Poll = c.NextElection == DateOnly.MaxValue ? (DateOnly?)null : c.NextElection,
+            Indicators = WorldEngine.Indicators,
+            Departments = WorldEngine.Departments,
+            Deputies = player.Seats?.Where(s => s.Role != GovernmentMarket.Executive).Select(s => new { s.Id, s.Role }),
             Age = leader.Age(date),
             Office = player.InOffice ? office.Checkpoint == null ? office with { Checkpoint = today } : office : office with
             {
+                Continuity = null,
                 Interests = [],
                 Agenda = [.. office.Agenda.Where(a => a.Mandate == leader.Mandate || a.Stage == "enacted")],
+                IntelligenceDirected = false,
                 IntelligenceStaff = 0,
                 IntelligenceSpending = 0,
                 IntelligenceSince = null,
@@ -163,6 +262,7 @@ internal static class GovernmentView
                     return new
                     {
                         m.Office,
+                        Occupied = player.Seats?.Any(seat => seat.Role == m.Office) == true,
                         Party = faction?.Id ?? "independent",
                         Name = faction != null ? PoliticalViews.PartyLabel(faction.Name) : PoliticalViews.Party(c, null, m.Party),
                         Skill = player.InOffice ? m.Skill : (double?)null,
@@ -180,6 +280,8 @@ internal static class GovernmentView
             Finances = new
             {
                 c.IncomeTaxRate,
+                Settlement = SettledBudget(c.PublicAccounts),
+                ProgrammeTraining = c.EconomyReport?.Labour.ProgrammeTraining,
                 Status = law?.Status,
                 Total = law?.Current.Spending,
                 Output = law?.ReferenceOutput / 12,
@@ -198,6 +300,7 @@ internal static class GovernmentView
                     w.SideA,
                     w.SideB,
                     w.WarSince,
+                    PeaceMode = player.InOffice ? WarTermination.Mode(w, c) : null,
                     Aim = player.InOffice ? w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
                         m.Country == c.Id && m.Left == null)?.Primary : null,
                     Truce = (w.SideA == c.Id || w.SideB == c.Id) && CeasefireAccords.CanNegotiate(w, world.Countries) &&

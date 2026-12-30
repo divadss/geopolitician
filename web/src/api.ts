@@ -1241,6 +1241,7 @@ export interface Country extends Territory {
   unitsPerDollar: number
   referenceUnitsPerDollar: number
   policyRate: number
+  canSetPolicyRate?: boolean
   regime: string
   form?: string
   politicalAxes: number[]
@@ -2117,7 +2118,8 @@ export interface ConflictEpisode {
     injured:number; displaced:number; costUsd:number; capitalLossUsd:number; quietDays:number
     factions:{name:string; support:number; consent:number}[]
     timeline:{date:string; days:number; intensity:number; phase:string; costUsd:number}[]
-    agreement?:{terms:string; autonomy:boolean; observers:boolean; recognition:number; reparationsUsd:number; paidUsd:number; payer?:string}
+    agreement?:{terms:string; autonomy:boolean; observers:boolean; recognition:number; reparationsUsd:number; paidUsd:number; payer?:string
+      demilitarizedUntil?:string|null; bufferRegions?:string[]|null; guarantors?:string[]|null}
   }
 }
 export interface DefenseCouncil {

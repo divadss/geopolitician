@@ -52,10 +52,11 @@ public sealed partial class WorldEngine
             return Minute(world, world.PlayerStates!.Find(signer.Id)!, motion, "failed", reason, division);
         }
         var security = world.Security!;
+        var constitution = world.Constitution ?? new ConstitutionalState([], [], []);
         if (position == null && player.Status == "Cabinet" && OneSided(action))
             position = new(partner, "government", false, false, false, false, false);
         if (position == null) return Deny("recognition");
-        var atWar = security.Disputes.Any(d => d.Opposes(player.Id, partner));
+        var atWar = security.AtWar(player.Id, partner, date);
         var unilateral = OneSided(action);
         var counterpart = world.PlayerStates!.Find(partner);
         var joint = !unilateral && (counterpart is { Status: "Founded", Retired: false } || counterpart?.HasExecutive == true);
@@ -72,21 +73,22 @@ public sealed partial class WorldEngine
         var amountUsd = draft?.Clause == "loan" && action == "loan" ?
             (accepted ? draft.AmountUsd : draft.AmountUsd * fraction / draft.Share) : ceiling * fraction / 100;
         if (action == "loan" && (amountUsd < .000001 || amountUsd > ceiling + 1e-10)) return Deny("funds");
+        var measures = world.PlayerStates.Restrictions(player.Id, partner, date);
         var willing = action switch
         {
             "citizenship" => partner == player.Parent && position.Recognition && interest >= 50 &&
-                !office.Active("sanctions", partner, date) && !office.Active("embargo", partner, date),
+                !measures.Sanctions && !measures.Embargo,
             "embassy" => position.Embassy,
-            "banking" => position.Settlement,
-            "loan" => position.Credit && office.Active("banking", partner, date),
-            "transit" => border?.Passage == true && ties > -55 && !office.Active("sanctions", partner, date),
+            "banking" => position.Settlement && !measures.Sanctions,
+            "loan" => position.Credit && !measures.Sanctions && office.Active("banking", partner, date),
+            "transit" => border?.Passage == true && ties > -55 && !measures.Embargo,
             "settlement" => partner == player.Parent && ties > -55 && player.Late == 0 &&
                 (interest >= 40 || date.DayNumber - player.Effective.DayNumber >= 180),
             "guarantee" => position.Recognition && hasBorders && player.Charter.Alignment != "neutral" &&
                 security.Defense.Any(d => d.CountryId == partner && d.ActivePersonnel > 1000 && d.Readiness > 35) &&
                 interest >= 65,
             "federation" => position.Recognition && hasBorders && interest >= 65 &&
-                world.Constitution!.Federations.All(f => !f.Members.Contains(partner) && !f.Members.Contains(player.Id)),
+                constitution.Federations.All(f => !f.Members.Contains(partner) && !f.Members.Contains(player.Id)),
             "union" => position.Recognition && interest >= 60 && CompatibleCrowns(country, peer),
             _ => unilateral
         };
@@ -94,18 +96,15 @@ public sealed partial class WorldEngine
             return Deny("duplicate");
         if (joint)
         {
-            var restricted = office.Active("sanctions", partner, date) ||
-                counterpart!.Diplomacy!.Active("sanctions", player.Id, date);
             var possible = action switch
             {
-                "transit" => border?.Passage == true && !office.Active("embargo", partner, date) &&
-                    !counterpart!.Diplomacy!.Active("embargo", player.Id, date),
+                "transit" => border?.Passage == true && !measures.Embargo,
                 "embassy" => true,
-                "banking" => !restricted,
-                "loan" => !restricted && office.Active("banking", partner, date) && country.Budget?.PaymentArrears <= 0,
+                "banking" => !measures.Sanctions,
+                "loan" => !measures.Sanctions && office.Active("banking", partner, date) && country.Budget?.PaymentArrears <= 0,
                 "guarantee" => counterpart!.Charter.Alignment != "neutral" &&
                     security.Defense.Any(d => d.CountryId == partner && d.ActivePersonnel > 1000 && d.Readiness > 35),
-                "federation" => hasBorders && world.Constitution!.Federations.All(f =>
+                "federation" => hasBorders && constitution.Federations.All(f =>
                     !f.Members.Contains(partner) && !f.Members.Contains(player.Id)),
                 "union" => CompatibleCrowns(country, peer),
                 _ => false
@@ -127,17 +126,17 @@ public sealed partial class WorldEngine
         string? pactId = null;
         var until = motion.Talks is { Years: > 0 } terms ?
             date.Year <= 9999 - terms.Years ? date.AddYears(terms.Years) : DateOnly.MaxValue : (DateOnly?)null;
-        var order = world.Constitution!.Order!;
-        var status = order.Status(player.Id);
+        var order = constitution.Order;
+        var status = order?.Status(player.Id);
         var proposal = "state-agreement-" + (draft?.Id ?? motion.Id).ToString("N");
         switch (action)
         {
             case "lift":
-                if (!office.Treaties.Any(t => t.Partner == partner && t.Ended == null && t.Kind is "sanctions" or "embargo"))
+                if (!office.Active("sanctions", partner, date) && !office.Active("embargo", partner, date))
                     return Deny("changed");
                 office = office with
                 {
-                    Treaties = [.. office.Treaties.Select(t => t.Partner == partner && t.Ended == null &&
+                    Treaties = [.. office.Treaties.Select(t => t.Partner == partner && t.InForce(date) &&
                         t.Kind is "sanctions" or "embargo" ? t with { Ended = date } : t)]
                 };
                 break;
@@ -170,12 +169,12 @@ public sealed partial class WorldEngine
                     : pacts.Replace(pact, pact with { Regions = pact.Regions!.Value.Add(area!) })
                 };
                 if (status != null)
-                    order = order with { Governments = order.Governments.Replace(status, status with { Guarantor = partner }) };
+                    order = order! with { Governments = order.Governments.Replace(status, status with { Guarantor = partner }) };
                 break;
             case "federation":
                 var federation = new Federation("F-" + player.Id, player.Name + " · " + _scenario.Countries[foreign].Name,
                     player.Flag.Symbol, [player.Id, partner], date, partner, 64, .5 * (country.IncomeTaxRate + peer.IncomeTaxRate));
-                world = world with { Constitution = world.Constitution with { Federations = world.Constitution.Federations.Add(federation) } };
+                constitution = constitution with { Federations = constitution.Federations.Add(federation) };
                 player = player with { FederalPartner = partner };
                 break;
             case "union":
@@ -201,7 +200,7 @@ public sealed partial class WorldEngine
                 break;
             case "settlement":
                 if (status == null) return Deny("changed");
-                order = order with { Governments = order.Governments.Replace(status, status with { Claimant = null }) };
+                order = order! with { Governments = order.Governments.Replace(status, status with { Claimant = null }) };
                 office = office with { Response = "agreement" };
                 break;
         }
@@ -219,12 +218,14 @@ public sealed partial class WorldEngine
             TreatyDescription(action), player.PreviousEvent, PartnerCountryId: partner);
         world = world with
         {
-            Constitution = world.Constitution with { Order = order },
+            Constitution = order == constitution.Order ? constitution : constitution with { Order = order },
             Security = security,
             Events = world.Events.Add(notice)
         };
         player = player with { Diplomacy = office, PreviousEvent = notice.Id };
         world = ReviewRelations(ReplaceState(world, player), player);
+        if (unilateral && counterpart is { Status: "Founded" or "Cabinet", Diplomacy: not null })
+            world = ReviewRelations(world, counterpart);
         if (joint)
         {
             // A loan has just one servicing account. The creditor and the

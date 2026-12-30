@@ -53,7 +53,18 @@ internal sealed class IndustrialTradeMarket(
         var roads = map == null || shipping == null ? null : new LandPassages.Month(map, world, transport, wars);
         var terms = new List<CommercialNetwork.Offer>();
         var openRoutes = new List<CapacitatedLink>();
-        var candidates = network?.Match(world, offers, changedOwners, customs, transport, waterways) ?? _routes.Select(route => new CommercialNetwork.Offer(route, 0, 0, 1, true, world.Date.AddMonths(6)));
+        var candidates = network?.Match(world, offers, changedOwners, customs, transport, waterways) ?? FixedContracts();
+        IEnumerable<CommercialNetwork.Offer> FixedContracts()
+        {
+            var access = new TransitRoutes.CommercialAccess(world);
+            foreach (var route in _routes)
+            {
+                var source = world.Countries[regionCountries[route.From]].Id;
+                var destination = world.Countries[regionCountries[route.To]].Id;
+                var payments = access.Fraction(BilateralDiplomacy.Key(source, destination));
+                yield return new(route, 0, 0, payments, true, world.Date.AddMonths(6), Restricted: payments < 1);
+            }
+        }
         foreach (var offer in candidates)
         {
             var route = offer.Route;

@@ -149,7 +149,7 @@ public sealed partial class WorldEngine
             }
         }
         if (leader != office.Leader) office = office with { Leader = leader };
-        if (monthly || office.NextReview <= date || office.NextCommitment <= date)
+        if (ProgrammeCloseDue(office, date) || office.NextReview <= date || office.NextCommitment <= date)
             office = ReviewProgramme(world, player, office);
         if (monthly)
         {
@@ -198,7 +198,7 @@ public sealed partial class WorldEngine
             LastCoup = position.Institutions?.Government?.LastCoup,
             GovernmentTerm = position.GovernmentTerm
         };
-        office = Minuted(office with { Terms = terms, Leader = holder, IntelligenceStaff = 0, IntelligenceSpending = 0, IntelligenceSince = null },
+        office = Minuted(office with { Terms = terms, Leader = holder, IntelligenceDirected = false, IntelligenceStaff = 0, IntelligenceSpending = 0, IntelligenceSince = null },
             new(world.Date, "term", status, reason, "constitution", "cabinet"));
         // Public law and signed international obligations survive. An
         // unsigned motion cannot be carried by a former officeholder.

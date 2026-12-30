@@ -63,7 +63,7 @@ export type Confirmation = { branchId: string; paused: boolean; enabled: boolean
 export type Claim = {
   world: string; order: Order; stateId: string; confirmed: string; effective: string; status: 'Preparing' | 'Founded' | 'Cancelled'; reason: string | null
 }
-export type Position = { country: string; basis: string; recognition: boolean; transit: boolean; embassy: boolean; settlement: boolean; credit: boolean }
+export type Position = { country: string; basis: string; sanctions?: boolean; embargo?: boolean; recognition: boolean; transit: boolean; embassy: boolean; settlement: boolean; credit: boolean }
 export type Relations = {
   reviewed: string; response: string; positions: Position[]
   treaties: { kind: string; partner: string; suspended?: boolean; on: string; expires: string | null; ended: string | null; amountUsd: number; subject?: string
@@ -123,15 +123,36 @@ export type Proposal = {
 export type ProgrammeTerm = { months: number; share: number }
 export type FiscalTerms = { value: number; option?: string | null; plan?: ProgrammeTerm | null; region?: string | null }
 export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
-export type Motion = { plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+export type PeaceMode = 'automatic' | 'manual' | 'objective' | 'urgent'
+export type Motion = { peaceMode?: PeaceMode; counterparty?: string; plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; quality?: number; origin?: string; act?: string | null }
-export type Note = { motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+export type Note = { peaceMode?: PeaceMode; counterparty?: string; motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   option?: string; region?: string; value?: number; quality?: number
   bill?: FiscalTerms
   chambers?: { lowerVotes: number; lowerRequired: number; upperVotes: number; upperRequired: number }
   target: string | null; cost: number; votes: number | null; required: number | null }
 export type CoalitionSeat = { party: string; outside: boolean; portfolio?: string; pledge?: string }
+export type InstructionEdit = {
+  kind: string; key?: string; area?: string; mode?: string; amount?: number; days?: number
+  metric?: string; comparison?: string; threshold?: number; priority?: number; partner?: string; item?: string; message?: string
+}
+export type StandingRule = {
+  id: string; key: string; metric: string; comparison: string; threshold: number; priority: number
+  until?: string; amount: number; partner?: string; last?: string; asked?: string; replyBy?: string; declined?: boolean; subject?: string
+}
+export type Scheme = {
+  name: string; ministries: { area: string; mode: string }[]; rules: StandingRule[]; forbidden: string[]
+  budget: number; responses: number
+}
+export type Continuity = {
+  scheme: Scheme; until?: string; deputy?: string; deputyUntil?: string; templates: Scheme[]
+  opening?: Checkpoint; hundred?: Checkpoint; annual?: Checkpoint
+  log: { on: string; key: string; reason: string; result: string; metric?: string; observed?: number; motion?: string; subject?: string }[]
+  letters: { id: string; sender: string; recipient: string; topic: string; on: string; expires: string; body: string; reply?: string; confidential: boolean }[]
+  assignments: { id: string; key: string; target?: string; on: string; review: string; status?: string; completed: number; paid: number }[]
+}
 export type Office = {
+  continuity?: Continuity
   agreement?: { lead: string; signedOn: string; confidenceOn?: string | null;
     partners: { seat: CoalitionSeat; target?: number; deadline?: string; departed?: string; cause?: string }[] }
   leader: {
@@ -147,23 +168,27 @@ export type Office = {
     metric: string; office: string; funding: string; opening: number; target: number; current: number; started: string
     deadline: string; status: string; mandate: number; decision: string | null; originalTarget: number | null; decidedOn: string | null
     interruptions: number; delivered: number; paid: number; routes: number }[]
-  auditDue: string | null; procurementCases: number; intelligenceStaff: number; intelligenceSpending: number
+  auditDue: string | null; procurementCases: number; intelligenceDirected?: boolean; intelligenceStaff: number; intelligenceSpending: number
   appointedHeir: string | null; coalition: string | null; party: string | null; platformSigned: string | null
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
 }
 export type Approval = { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null }
-export type DecisionChoice = { option: string; target?: string; region?: string; partner?: string; current?: number; max?: number; min: number }
+export type DecisionChoice = { option: string; target?: string; region?: string; partner?: string; current?: number; observed?: number; instruction?: number
+  standing?: boolean; active?: boolean; max?: number; min: number }
 export type Defence = {
   activePersonnel: number; mobilizedPersonnel: number; reserves?: number; lastCallups: number; lastReleases: number
-  serviceSystem?: string; doctrine?: string; orders?: { reservePercent?: number; doctrine?: string; recruitment?: number; alert?: number }
+  serviceSystem?: string; doctrine?: string; orders?: { reservePercent?: number; service?: string; doctrine?: string; doctrineOrderedOn?: string; recruitment?: number; alert?: number }
   nuclear?: { available: number; pledged: boolean; alert: number }
-  currency: string; budget: number
-  offers: { type: string; branch: string; crewPerUnit: number; price: number }[]
+  currency: string; budget: number; ceiling?: number; lastMonthlySpending?: number; readiness?: number
+  branches?: { id: string; personnel?: number; spent?: number }[]
+  service?: { recruits: number; training: number; graduates: number; departures: number }
+  offers: { type: string; branch: string; crewPerUnit: number; price: number; instalments: number; qualityLimit: number }[]
   sites?: { region: string; branches: string[]; infantry: number; unallocated: number }[]
-  purchases: { type: string; quantity: number; regionId: string; status: string }[]
+  purchases: { type: string; quantity: number; regionId: string; status: string; instalments: number; paid: number; monthlyPayment: number }[]
 }
 export type Legal = {
   choices?: DecisionChoice[]
+  amendments?: string[]
   returnRegions?: string[]
   nextRequestOn?: string
   id: string; power: Power; authority: string; sponsor: string; days: number; enactmentDays: number; mayReturn?: boolean; obstacle: string | null
@@ -175,7 +200,24 @@ export type Frontier = {
     contested: boolean; open: boolean; effective: string | null }[]
   borders: { country: string; legal: boolean; civil: boolean; passage: boolean; atWar: boolean; across: string[]; territorialTargets: string[] }[]
 }
+export type ReceiptId = 'income' | 'social' | 'health' | 'standard' | 'reduced' | 'excise' | 'company' | 'property'
+  | 'customs' | 'extraction' | 'dividends' | 'fees' | 'grants' | 'recovered' | 'production'
+export type BudgetPeriod = {
+  last: string; paid: number; due: number; total: number
+  revenue: Record<ReceiptId, number>; chapters: { id: string; paid: number }[]
+}
+export type BudgetSettlement = { current: BudgetPeriod; previous?: BudgetPeriod | null }
+export type PartnerOpinion = { towardPartner: number; fromPartner: number }
 export type Cabinet = {
+  clock?: { speed: number; paused: boolean; phase: number; branchId: string }
+  bankShortfall?: boolean
+  peaceLimits?: { reparations: number; observers: boolean }
+  standingActions: { key: string; area: string; action: string; option?: string; min: number; max: number }[]
+  indicators: string[]; departments: string[]; deputies?: { id: string; role: string }[]
+  projects: { key: string; chapter: string; metric: string }[]
+  blocs?: { name: string; influence: number; loyalty: number; ambition: number }[]
+  stability?: number; corruption?: number; poll?: string
+  opinions?: Record<string, PartnerOpinion>
   currency?: string; flagId?: string; defence?: Defence
   transition?: { route: string; from: string; to: string; on: string; incident?: string; incidentOn?: string }
   balance?: { debtRatio: number | null; employment: number | null; rail: { region: string; quality: number; inProgress: boolean; paidUsd: number; costUsd?: number }[] }
@@ -187,14 +229,15 @@ export type Cabinet = {
     party: string | null; nextElection: string | null; election: string | null; caretaker: boolean; coalition: string[] | null
     seats: number; upper: number; regime: string; regency: string | null; heir: boolean; heirAge: number | null; heirSupport: number | null; acceded: string | null; army: number
     parties: { id: string; name: string; eligible: boolean; poll: number; support: number; seats: number; upper: number }[] | null
-    ministries: { office: string; party: string; name: string; skill: number | null; integrity: number | null }[] | null
+    ministries: { office: string; party: string; name: string; occupied: boolean; skill: number | null; integrity: number | null }[] | null
   }
   finances: {
-    incomeTaxRate: number; status: string; total: number; output: number; chapters: { id: string; total: number }[] | null
-    cash: number; held: number; arrears: number; limit: number | null; issued: number; debtLimit: number | null
+    settlement?: BudgetSettlement | null; programmeTraining?: number | null
+    incomeTaxRate: number; status: string | null; total: number | null; output: number | null; chapters: { id: string; total: number }[] | null
+    cash: number | null; held: number | null; arrears: number | null; limit: number | null; issued: number | null; debtLimit: number | null
   }
   sheets?: Record<string, string>
-  wars: { id: string; sideA: string; sideB: string; warSince: string; truce?: boolean; conference?: boolean
+  wars: { id: string; sideA: string; sideB: string; warSince: string; peaceMode?: PeaceMode | null; truce?: boolean; conference?: boolean
     aim?: { goal: string; region?: string; progress: number } | null
     districts?: { regionId: string; sovereign: string; controller: string; disrupted: boolean }[] }[]
   settlements?: { regionId: string; term: string; outcome?: string; respondedOn: string;
@@ -210,20 +253,24 @@ export type Cabinet = {
 export type Career = { seat: string; country: string; branch: string; scenario: string; role: string
   availableOn: string | null; ready: boolean; reason: string | null }
 export type Appointment = {
+  opinions?: Cabinet['opinions']
+  settlement?: BudgetSettlement | null
+  currency?: string; flagId?: string
   defence?: Defence
   portfolio: { transferLimit: number; chapters: string[]; emergency: string | null; reliefLimit: number; priority: boolean } | null
   name: string; role: string; party: string; since: string; form: string; term: number; title: string; mandate: number
   incomeTaxRate: number; policy: Policy; powers: Legal[]; executive: boolean
   countries: string[]; wars: { id: string; opponent: string }[]
+  restrictions?: { partner: string; kind: string; expires?: string }[]
   truces: { id: string; clause: string; dispute: string; country: string; expires: string }[]
   parties: { id: string; name: string }[]; ministries: { office: string; party: string; occupied: boolean }[]
   chapters: { id: string; total: number }[] | null
-  agenda: Pick<Motion, 'id' | 'action' | 'stage' | 'review' | 'target' | 'option' | 'value' | 'quality' | 'region'>[]
+  agenda: Pick<Motion, 'id' | 'action' | 'stage' | 'review' | 'target' | 'option' | 'value' | 'quality' | 'region' | 'plan' | 'cost' | 'counterparty'>[]
   minutes: Pick<Note, 'on' | 'action' | 'result' | 'reason'>[]
 }
-export type Mine = { branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
+export type Mine = { speed: number; phase: number; branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   career?: Career | null; appointment?: Appointment | null
   available: boolean; story?: Story | null; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { action: string; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }

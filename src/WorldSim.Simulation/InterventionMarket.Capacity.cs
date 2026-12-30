@@ -42,13 +42,6 @@ public sealed partial class InterventionMarket
             }
             switch (_metric.Id)
             {
-                case "attractiveness" when region.Community is { } community && _scenario.Migration != null:
-                    var value = Valid(community.Attractiveness + _delta / 100, 0, 1);
-                    _regions[i] = region with { Community = community with { Attractiveness = value } };
-                    weight += People(i);
-                    before += community.Attractiveness * People(i);
-                    after += value * People(i);
-                    continue;
                 case "construction" when region.Housing is { Homes: > 0 } homes:
                     effect = effect with { Construction = Scale(effect.Construction, homes.Homes) };
                     break;
@@ -66,7 +59,7 @@ public sealed partial class InterventionMarket
             SetEffect(i, effect);
         }
         if (weight <= 0) throw Invalid();
-        Record(_metric.Id, before / weight, after / weight, _metric.Mode == "pp" ? "share" : "×");
+        Record(_metric.Id, before / weight, after / weight, "×");
     }
 
     private void Activists()

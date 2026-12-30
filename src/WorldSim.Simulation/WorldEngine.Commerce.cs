@@ -449,8 +449,7 @@ public sealed partial class WorldEngine
         var requested = new double[count];
         var status = world.Countries.Select(c => world.Constitution?.Order?.Status(c.Id)).ToArray();
         var corridors = TransitRoutes.Bilateral(world, "transit");
-        var barriers = TransitRoutes.Bilateral(world, "embargo");
-        var blockedPayments = TransitRoutes.Bilateral(world, "sanctions");
+        var access = new TransitRoutes.CommercialAccess(world);
         var settlement = TransitRoutes.Bilateral(world, "banking");
         var sellers = new double[count];
         var buyers = new double[count];
@@ -467,7 +466,8 @@ public sealed partial class WorldEngine
             {
                 if (i == j || supply[j] <= 0) continue;
                 var seller = world.Countries[j];
-                if (barriers?.Contains(geography.Keys[i, j]) == true) continue;
+                var fraction = access.Fraction(geography.Keys[i, j]);
+                if (fraction == 0) continue;
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
                     ? 1 + geography.Elasticity[j] * exports.Exposure * geography.Demand[i] * exports.CommodityCycle : 1;
@@ -482,7 +482,7 @@ public sealed partial class WorldEngine
                 if (status[j] is { Claimant: not null } exporter && !exporter.Recognition.Contains(buyer.Id)) preference *= .55;
                 if (corridors?.Contains(geography.Keys[i, j]) == true) preference *= 1.3;
                 if (settlement?.Contains(geography.Keys[i, j]) == true &&
-                    blockedPayments?.Contains(geography.Keys[i, j]) != true) preference *= 1.12;
+                    fraction == 1) preference *= 1.12;
                 weights[i * count + j] = supply[j] * (1 + 4 * repeatable * repeat) * preference * (1 + 3 * ties) *
                     geography.Access[i, j];
             }
@@ -525,7 +525,7 @@ public sealed partial class WorldEngine
                     value *= .45;
                 double Access(TradeSector sector) => TradeAccess.Fraction(seller.Id, buyer.Id, month, sector);
                 value *= Access(TradeSector.Payments);
-                if (blockedPayments?.Contains(geography.Keys[i, j]) == true) value *= .35;
+                value *= access.Fraction(geography.Keys[i, j]);
                 if (development != null)
                 {
                     if (seller.Id == development.Partner) value *= CivilRelations.Access(buyer, seller.Id);

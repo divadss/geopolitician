@@ -82,7 +82,7 @@ internal sealed partial class TechnologyModel
         if (months <= 0 || diffusion <= 0 || buyer.Institutions?.HasState == false ||
             partner.Institutions?.HasState == false) return 0;
         var openness = Math.Clamp((buyer.Institutions?.Practice.Axes.InternationalOpenness ?? 50) / 100, 0, 1);
-        var absorption = (1 - .65 * (buyer.Access?.Censorship ?? 0)) * (1 - .7 * (buyer.Access?.Isolation ?? 0));
+        var absorption = (1 - .65 * (buyer.CivicAccess?.Censorship ?? 0)) * (1 - .7 * (buyer.Access?.Isolation ?? 0));
         var contact = Math.Sqrt(Math.Min(1, months / 12d));
         var cooperation = buyer.Society?.Office?.Agenda.Any(n => n.Partner == partner.Id && n is
         { Topic: DiplomaticFlows.Technology, Stage: "In force", Terms: { Delay: 0, LastDelivery: > 0 } }) == true;

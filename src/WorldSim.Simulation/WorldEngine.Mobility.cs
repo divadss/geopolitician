@@ -81,13 +81,13 @@ public sealed partial class WorldEngine
             if (home == host || !borders.Add((from, to)) || pools[home].Wage <= 0 || pools[host].Wage <= pools[home].Wage) continue;
             var source = countries[home];
             var destination = countries[host];
-            if (source.Access?.Exit >= .9 || destination.Access?.Entry >= .9 ||
+            if (source.TravelAccess?.Exit >= .9 || destination.TravelAccess?.Entry >= .9 ||
                 communities.Wars.Contains(BilateralDiplomacy.Key(source.Id, destination.Id))) continue;
-            var affinity = source.Access is null && destination.Access is null ? 0 :
+            var affinity = source.TravelAccess is null && destination.TravelAccess is null ? 0 :
                 AccessModel.Affinity(_scenario, world, source.Id, destination.Id);
             var labourAccess = OrganizationPolicy.LabourAccess(opening, source.Id, destination.Id);
             var openBorder = opening.Europe?.OpenBorder(source.Id, destination.Id) == true;
-            var permission = AccessModel.Permission(source.Access, destination.Access, false, affinity, labourAccess, openBorder);
+            var permission = AccessModel.Permission(source.TravelAccess, destination.TravelAccess, false, affinity, labourAccess, openBorder);
             permission *= Math.Min(CivilRelations.Access(source, destination.Id), CivilRelations.Access(destination, source.Id));
             var attraction = Math.Clamp(1 - pools[home].Wage / pools[host].Wage, 0, .8);
             var origin = world.Regions[from].Accounts!;

@@ -152,6 +152,23 @@ internal sealed class TransitRoutes
         return (name, Math.Max(0, best));
     }
 
+    // Commercial goods and services use two markets. Both settle payments
+    // under the same bilateral limits, before a transport mode is chosen.
+    // Basic civilian supplies clear separately and remain exempt.
+    internal readonly struct CommercialAccess(WorldState world)
+    {
+        private readonly HashSet<string>? _embargo = Bilateral(world, "embargo");
+        private readonly HashSet<string>? _sanctions = Bilateral(world, "sanctions");
+
+        // New armament contracts require payment and an export licence. The
+        // commercial allowance under financial sanctions does not fund these.
+        public string? DefenceRestriction(string pair) => _embargo?.Contains(pair) == true ? "Trade embargo" :
+            _sanctions?.Contains(pair) == true ? "Financial sanctions" : null;
+
+        public double Fraction(string pair) => _embargo?.Contains(pair) == true ? 0 :
+            _sanctions?.Contains(pair) == true ? .35 : 1;
+    }
+
     internal static HashSet<string>? Bilateral(WorldState world, string kind)
     {
         HashSet<string>? pairs = null;
@@ -161,11 +178,11 @@ internal sealed class TransitRoutes
                     (pairs ??= new(StringComparer.Ordinal)).Add(BilateralDiplomacy.Key(state.Id, partner));
         foreach (var state in world.PlayerStates?.States ?? [])
         {
-            if (state.Status != "Founded" || state.Diplomacy == null) continue;
+            if (state.Status is not ("Founded" or "Cabinet") || state.Diplomacy == null) continue;
             foreach (var treaty in state.Diplomacy.Treaties)
-                if (treaty.Kind == kind && treaty.Ended == null && (treaty.Expires == null || treaty.Expires > world.Date))
+                if (treaty.Kind == kind && treaty.InForce(world.Date))
                     (pairs ??= new(StringComparer.Ordinal)).Add(BilateralDiplomacy.Key(state.Id, treaty.Partner));
-            if (kind == "embargo" && state.Diplomacy.Response == "blockade")
+            if (kind == "embargo" && state.Status == "Founded" && state.Diplomacy.Response == "blockade")
                 (pairs ??= new(StringComparer.Ordinal)).Add(BilateralDiplomacy.Key(state.Id, state.Parent));
         }
         return pairs;
