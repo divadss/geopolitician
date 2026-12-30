@@ -15,7 +15,13 @@ public sealed record DomesticOrders(int Term, string? Strategy = null, int? Entr
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SettlementLimits? Settlement { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CabinetSafeguards? Safeguards { get; init; }
 }
+
+public sealed record CabinetSafeguards(DateOnly? Food = null, DateOnly? Power = null,
+    DateOnly? Exchange = null, DateOnly? Evacuation = null, string? District = null);
 
 // The ceiling is a percentage of the signatory's own pre-war output.
 public sealed record SettlementLimits(int Reparations, bool Observers);

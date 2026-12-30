@@ -313,6 +313,8 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   expect(after.office.minutes.findLast(n => n.action === 'war')?.result).toBe('implemented')
   expect(after.wars.some(w => [w.sideA, w.sideB].includes('SVK') && w.peaceMode === 'objective')).toBe(true)
   await panel.locator('[data-section=standing]').click()
+  // A crisis or incoming proposal opens its own agenda first.
+  await panel.locator('.standing-pages').getByRole('button', { name: 'Řízení', exact: true }).click()
   const apply = panel.getByTestId('apply-preset')
   await expect(apply).toBeEnabled()
   const recording = page.waitForResponse(r => r.url().endsWith('/states/orders'))
@@ -320,6 +322,10 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   const accepted = await recording
   expect(accepted.ok(), await accepted.text()).toBe(true)
   expect((await mine()).cabinet.office.continuity.scheme.responses).toBe(276)
+  const key = await (await api.get(world + '/states/push-key')).json()
+  expect(key.publicKey).toMatch(/^[a-zA-Z0-9_-]{87}$/)
+  expect((await (await api.get(world + '/states/push-key')).json()).publicKey).toBe(key.publicKey)
+  expect((await api.get('/cabinet-worker.js')).headers()['content-type']).toContain('javascript')
   const controls = panel.locator('.standing-pages')
   for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(size)
@@ -328,6 +334,17 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
       await section.click()
       await expect(section).toHaveAttribute('aria-pressed', 'true')
       await expect(panel.locator('.standing fieldset')).toBeVisible()
+      if (name === 'Investice') {
+        const measures = panel.locator('.council-order')
+        await expect(measures).toBeVisible()
+        await measures.locator('select').first().selectOption('foodReserve')
+        await expect(measures).toContainText('184 dní')
+      }
+      if (name === 'Ambasáda') {
+        const accords = panel.locator('.council-order')
+        await accords.locator('select').first().selectOption('ultimatum')
+        await expect(accords).toContainText('samo nevyhlásí válku')
+      }
       expect(await panel.locator('.standing').evaluate(el => el.scrollWidth <= el.clientWidth + 2)).toBe(true)
     }
   }

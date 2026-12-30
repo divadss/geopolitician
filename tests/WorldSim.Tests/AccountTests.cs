@@ -13,6 +13,24 @@ public sealed class AccountTests : IDisposable
     private string Database => Path.Combine(_directory.FullName, "test.db");
 
     [Fact]
+    public void OfflineDevicesKeepOneSigningKeyAndCannotBeRevokedByAnotherAccount()
+    {
+        using var db = new SqliteRunStore(Database);
+        var id = new SqliteAccountStore(db).SignIn("Google", "device-test", "Test", FirstSignIn, FirstDay);
+        var key = db.PushKey(() => [1, 2, 3]);
+        Assert.Equal(key, db.PushKey(() => throw new InvalidOperationException()));
+        var device = new CabinetDevice("https://example.invalid/disabled", id, "world", Guid.NewGuid(), "PS-A", 1, "");
+        db.Subscribe(device, 1000);
+        db.UpdateDevice(Guid.NewGuid(), device.Endpoint, null);
+        db.UpdateDevice(id, device.Endpoint, null, device.Branch, 2);
+        Assert.Equal(device, Assert.Single(db.Devices()));
+        db.UpdateDevice(id, device.Endpoint, "received");
+        Assert.Equal("received", Assert.Single(db.Devices()).Marker);
+        db.UpdateDevice(id, device.Endpoint, null);
+        Assert.Empty(db.Devices());
+    }
+
+    [Fact]
     public void CreditsAccumulateAcrossActiveDaysAndSurviveRestart()
     {
         Guid id;

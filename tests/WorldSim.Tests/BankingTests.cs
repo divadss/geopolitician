@@ -16,7 +16,9 @@ public sealed class BankingTests
         var model = new BankingModel(bank with
         {
             Opening = bank.Opening with { Equity = 0, OtherFunding = bank.Opening.OtherFunding + bank.Opening.Equity },
-            AutomaticCapitalSupport = false, Recapitalizations = null, Shocks = null
+            AutomaticCapitalSupport = false,
+            Recapitalizations = null,
+            Shocks = null
         }, .04);
         var order = new BankRecapitalization(fixture.Start, 0, .002, .003);
         var backstop = model.Prepare(model.Open(), fixture.Start, .04, 0, 0, .001, .002, rescue: order);

@@ -147,16 +147,16 @@ internal static class WartimeDiplomacy
             // Build current land adjacency once for the monthly donor search.
             var neighbors = new Dictionary<string, HashSet<string>>();
             foreach (var country in scenario.Countries)
-            foreach (var region in country.Regions)
-            {
-                if (Owner(region.Id) is not { } home) continue;
-                foreach (var border in topology.Neighbors(region.Id))
-                    if (Owner(border) is { } next && home != next)
-                    {
-                        if (!neighbors.TryGetValue(home, out var set)) neighbors[home] = set = [];
-                        set.Add(next);
-                    }
-            }
+                foreach (var region in country.Regions)
+                {
+                    if (Owner(region.Id) is not { } home) continue;
+                    foreach (var border in topology.Neighbors(region.Id))
+                        if (Owner(border) is { } next && home != next)
+                        {
+                            if (!neighbors.TryGetValue(home, out var set)) neighbors[home] = set = [];
+                            set.Add(next);
+                        }
+                }
             bool Adjacent(string a, string b) => neighbors.GetValueOrDefault(a)?.Contains(b) == true;
             var calls = new List<(DisputeState War, string Recipient, double Priority)>();
             var campaigns = wars.Where(w => w.DomesticOpposition == null && !WarStrategyCalendar.Paused(w) &&

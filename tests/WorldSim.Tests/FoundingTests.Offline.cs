@@ -136,7 +136,7 @@ public sealed partial class FoundingTests
         Assert.DoesNotContain(Office(expired).Agenda, m => m.Action == "emergency");
         Assert.True(Office(expired).Continuity!.Scheme.Rules[0].Declined);
         var replaced = ChangeOffice(waiting, Office(waiting) with
-            { Leader = Office(waiting).Leader with { Mandate = Office(waiting).Leader.Mandate + 1 } });
+        { Leader = Office(waiting).Leader with { Mandate = Office(waiting).Leader.Mandate + 1 } });
         Assert.Null(Office(Calendar(engine, replaced)).Continuity);
     }
 

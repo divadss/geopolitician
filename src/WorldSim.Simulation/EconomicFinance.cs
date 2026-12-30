@@ -792,6 +792,11 @@ internal static class EconomicFinance
         if (flow < 0 && !peg && !band && !commonCurrency && !euroMember && risk < .025 && flight < .35)
             interventionShare *= 1 - InputSecurity.ImportBuffer(country.Development?.Stocks,
                 previous?.Other?.Inputs ?? 0, procurement);
+        // The mandate changes the fraction of a deficit covered by the bank.
+        // Market depth, pledged reserves and common currency rules still bind.
+        if (flow < 0 && !euroMember && !commonCurrency && !currencyBoard && country.Directives is { } order &&
+            order.Term == country.GovernmentTerm && order.Safeguards?.Exchange > calibratedMonth)
+            interventionShare = Math.Min(1, interventionShare + .35 * (1 - independence));
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;

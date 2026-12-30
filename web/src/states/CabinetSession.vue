@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import CouncilAgenda from './CouncilAgenda.vue'
+import AccordDesk from './AccordDesk.vue'
 import { dated, decimal, place, tx } from './catalog'
 import { term, topic } from './actions'
-import { label, timeLeft } from './standing'
+import { addDays, label, timeLeft } from './standing'
 import type { Cabinet, InstructionEdit } from './model'
 
 const props = defineProps<{ cabinet: Cabinet; page: string }>()
@@ -59,7 +61,10 @@ const rescue = ref(1)
 const metric = ref('power')
 const chapter = ref('Healthcare')
 const topics = ['note','energy','investment','aid','summit','mediation','protest','alliance','ultimatum']
-const costs: Record<string, number> = { recapitalize: 7, analysis: 3, speech: 5, hearing: 3, referendum: 12, election: 15, inquiry: 6,
+const transitionParty = ref('')
+const transition = computed(() => [...records.value?.assignments ?? []].reverse().find(a => a.key === 'handover'))
+const windowEnd = computed(() => transition.value && addDays(transition.value.review, records.value?.scheme.responses ?? 138))
+const costs: Record<string, number> = { handover: 8, recapitalize: 7, analysis: 3, speech: 5, hearing: 3, referendum: 12, election: 15, inquiry: 6,
   campaignFocus: 8, purge: 16, concessions: 8, liberalize: 8, privileges: 8, fast: 8, negotiate: 6, amend: 3, confidence: 10 }
 const sessions = computed(() => {
   const c = props.cabinet
@@ -86,6 +91,8 @@ watch(project, () => { region.value = ''; if (proposal.value.chapter === source.
 </script>
 
 <template>
+  <AccordDesk v-if="page === 'letters'" :cabinet="cabinet" @submit="emit('submit', $event)" />
+  <CouncilAgenda v-else :key="page" :cabinet="cabinet" :politics="page === 'session'" @submit="emit('submit', $event)" @locate="emit('locate',$event)" />
   <div v-if="page === 'session'" class="standing-columns">
     <section>
       <h4>{{ tx('Cabinet meeting', 'Jednání vlády') }}</h4>
@@ -135,6 +142,25 @@ watch(project, () => { region.value = ''; if (proposal.value.chapter === source.
         <small v-else-if="s.note">{{ term(s.note.result) }} · {{ dated(s.note.on) }}</small>
         <small v-else-if="!s.power">{{ tx('Outside this mandate', 'Mimo pravomoc vlády') }}</small>
       </article>
+      <template v-if="available('resign') && cabinet.people.parties?.some(p => p.eligible) && !cabinet.model.crown">
+        <h4>{{ label('handover') }}</h4>
+        <p>{{ tx('An agreement supports a peaceful transition. Resignation always requires a separate decision.',
+                 'Dohoda usnadní předání moci. O demisi vždy rozhodnete samostatně.') }}</p>
+        <template v-if="transition && windowEnd && windowEnd > cabinet.today.on">
+          <p>{{ cabinet.people.parties?.find(p => p.id === transition?.target)?.name }} · {{ transition.status ? label(transition.status) : dated(transition.review) }}</p>
+          <button v-if="transition.status === 'agreed'" type="button" class="state-text" @click="emit('decide','resign')">
+            {{ topic('resign') }} · {{ timeLeft(cabinet, windowEnd) }} →
+          </button>
+        </template>
+        <template v-else>
+          <label>{{ tx('Opposition party', 'Opoziční strana') }}
+            <select v-model="transitionParty"><option value="">—</option>
+              <option v-for="p in cabinet.people.parties.filter(p => p.eligible)" :key="p.id" :value="p.id">{{ p.name }}</option>
+            </select>
+          </label>
+          <button type="button" :disabled="!transitionParty || !ready('handover')" @click="session('handover',transitionParty)">{{ tx('Open talks', 'Zahájit jednání') }} · 8</button>
+        </template>
+      </template>
       <h4>{{ tx('Legislative agenda', 'Legislativní program') }}</h4>
       <p v-if="!bills.length">{{ tx('Filed tax and budget bills can be amended here before a vote.', 'Před hlasováním zde můžete upravit podané daňové a rozpočtové návrhy.') }}</p>
       <template v-else>
@@ -229,6 +255,7 @@ watch(project, () => { region.value = ''; if (proposal.value.chapter === source.
     <article v-for="x in [...records.assignments].reverse().slice(0,12)" :key="x.id">
       <b>{{ label(x.key) }} · {{ x.status ? label(x.status) : dated(x.review) }}</b>
       <small v-if="!x.status">{{ timeLeft(cabinet, x.review) }}</small>
+      <small v-if="x.paid > 0">{{ decimal(x.paid) }} {{ cabinet.currency }}</small>
     </article>
   </section>
 </template>

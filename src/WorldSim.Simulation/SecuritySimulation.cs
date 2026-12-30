@@ -1173,7 +1173,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             detail.Next("intelligence");
             if (_field != null) current = FieldOperations.ClearMines(current, date);
             detail.Next("mines");
-            if (_impacts is not null) current = _impacts.Accumulate(current, date, migration, events, state);
+            if (_impacts is not null) current = _impacts.Accumulate(current, date, migration, events, state, governments);
             clock.Next("air-and-recovery");
             detail.Next("other");
             var changes = new List<ServiceChange>();

@@ -14,11 +14,15 @@ const plan = computed(() => props.cabinet.office.continuity)
 const scheme = computed(() => plan.value?.scheme)
 const requests = computed(() => plan.value?.scheme.rules.filter(r => r.asked) ?? [])
 const letters = computed(() => plan.value?.letters.filter(n => n.recipient === props.cabinet.state.id && !n.reply) ?? [])
-const page = ref(requests.value.length ? 'build' : letters.value.length ? 'letters' : 'rules')
+const proposals = computed(() => plan.value?.accords?.filter(a => a.proposer !== props.cabinet.state.id && a.status === 'pending') ?? [])
+const council = computed(() => plan.value?.dilemmas?.filter(i => !i.choice && !i.result) ?? [])
+const page = ref(requests.value.length ? 'build' : letters.value.length || proposals.value.length ? 'letters' : council.value.length ? 'session' : 'rules')
 const review = computed(() => agenda(props.cabinet))
 const deadlines = computed(() => [
   ...review.value.required.map(e => e.on),
   ...letters.value.map(l => l.expires),
+  ...proposals.value.map(a => a.due),
+  ...council.value.map(i => i.due),
   ...requests.value.map(r => r.replyBy ?? addDays(r.asked!, scheme.value!.responses)),
   ...(plan.value?.until ? [plan.value.until] : []),
 ].sort())
@@ -107,9 +111,10 @@ function actionLabel(id: string) {
           <p>{{ tx('Waiting for you', 'Čeká na vás') }} · {{ review.count }} <span v-if="deadlines[0]"> · {{ timeLeft(cabinet, deadlines[0]) }}</span></p>
           <p v-if="urgent.length" class="state-negative">{{ tx('Deadlines or orders expiring within 24 hours', 'Lhůty a pokyny končící do 24 hodin') }} · {{ urgent.length }}</p>
           <p v-else-if="cabinet.clock && !cabinet.clock.paused">{{ tx('No recorded deadline expires within 24 hours. Events and elections continue.', 'Do 24 hodin nevyprší žádná evidovaná lhůta. Události a volby probíhají dál.') }}</p>
-          <div v-if="requests.length || letters.length" class="standing-line">
+          <div v-if="requests.length || letters.length || council.length || proposals.length" class="standing-line">
+            <button v-if="council.length" type="button" @click="page = 'session'">{{ label('council') }} · {{ council.length }}</button>
             <button v-if="requests.length" type="button" @click="page = 'build'">{{ tx('Reply to rules', 'Žádosti resortů') }} · {{ requests.length }}</button>
-            <button v-if="letters.length" type="button" @click="page = 'letters'">{{ label('letter') }} · {{ letters.length }}</button>
+            <button v-if="letters.length || proposals.length" type="button" @click="page = 'letters'">{{ label('letter') }} · {{ letters.length + proposals.length }}</button>
           </div>
           <p v-if="!scheme || scheme.name === 'legacy'">{{ tx('Existing cabinet delegation is in force. Starting a plan replaces its automatic petition handling.', 'Platí dosavadní pověření vlády. První plán nahradí automatické vyřizování žádostí jeho pravidly.') }}</p>
           <label>{{ tx('Choose a preset', 'Předvolba') }}<select v-model="preset"><option v-for="name in presets" :key="name" :value="name">{{ label(name) }}</option></select></label>
@@ -226,7 +231,9 @@ function actionLabel(id: string) {
         <article v-for="(entry, i) in log" :key="i">
           <small>{{ dated(entry.on) }} · {{ label(entry.reason) }}</small>
           <b>{{ label(entry.key) }} · {{ label(entry.result) }}</b>
-          <span v-if="entry.observed != null">{{ label(entry.metric) }} {{ decimal(entry.observed) }}</span>
+          <span v-if="entry.reason === 'accord' && entry.subject">{{ place(entry.subject) }}</span>
+          <span v-if="entry.observed != null && entry.reason !== 'measure'">{{ label(entry.metric) }} {{ decimal(entry.observed) }}</span>
+          <span v-if="entry.reason === 'measure' && entry.observed">{{ decimal(entry.observed) }} {{ cabinet.currency }}</span>
           <span v-if="entry.motion && cabinet.office.minutes.some(n => n.motionId === entry.motion)"> → {{ term([...cabinet.office.minutes].reverse().find(n => n.motionId === entry.motion)?.result) }}</span>
         </article>
       </template>

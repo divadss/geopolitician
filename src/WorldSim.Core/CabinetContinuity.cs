@@ -22,10 +22,25 @@ public sealed record CabinetAssignment(Guid Id, string Key, string? Target, stri
     DateOnly Review, int Amount, int Completed = 0, double Paid = 0, double Opening = 0, string? Status = null);
 public sealed record EmbassyNote(Guid Id, DateOnly On, string Sender, string Recipient, string Topic,
     string Body, DateOnly Expires, string? Reply = null, bool Confidential = false);
+// The proposer changes with every counteroffer. The payer and beneficiary
+// only change when both sides agree to a new instrument.
+public sealed record CabinetAccord(Guid Id, string Kind, string From, string To, string Proposer,
+    int Scale, int Months, bool Secret, DateOnly Offered, DateOnly Due, int Round = 1,
+    string Status = "pending", int Delivered = 0, double PaidUsd = 0, int Missed = 0,
+    string? Third = null, long? OtherMandate = null, int? OtherTerm = null);
+
+public sealed record CabinetDilemma(Guid Id, string Issue, string? Subject, DateOnly On, DateOnly Due,
+    string? Choice = null, string? Result = null, double Opening = 0);
+
 public sealed record CabinetPlan(long Mandate, Guid? Seat, int Term, CabinetScheme Scheme,
     ImmutableArray<CabinetEntry> Log, ImmutableArray<CabinetScheme> Templates,
     ImmutableArray<CabinetAssignment> Assignments, ImmutableArray<EmbassyNote> Letters)
 {
+    public ImmutableArray<CabinetAccord> Accords { get; init; } = [];
+    public ImmutableArray<CabinetDilemma> Dilemmas { get; init; } = [];
+    public bool ReceiveRelief { get; init; }
+    public DateOnly? LastContact { get; init; }
+    public DateOnly? LastCouncil { get; init; }
     public DateOnly? Until { get; init; }
     public DateOnly? Reviewed { get; init; }
     public DateOnly? SpentOn { get; init; }

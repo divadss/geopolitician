@@ -48,6 +48,14 @@ public sealed partial class SqliteRunStore
                 UNIQUE(polity,subject,reporter,cycle)
             );
             CREATE INDEX IF NOT EXISTS pending_state_reports ON state_reports(polity,subject) WHERE decision IS NULL;
+            CREATE TABLE IF NOT EXISTS cabinet_push_key (
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1), seed BLOB NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS cabinet_devices (
+                endpoint TEXT PRIMARY KEY, account TEXT NOT NULL REFERENCES account_users(id) ON DELETE CASCADE,
+                scenario TEXT NOT NULL, branch TEXT NOT NULL, polity TEXT NOT NULL, mandate INTEGER NOT NULL,
+                marker TEXT NOT NULL, updated INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS state_orders (
                 polity TEXT NOT NULL REFERENCES state_foundings(polity), request TEXT NOT NULL,
                 decision TEXT NOT NULL, receipt TEXT NOT NULL, PRIMARY KEY(polity,request)

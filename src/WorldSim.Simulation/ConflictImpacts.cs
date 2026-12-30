@@ -87,7 +87,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     }
 
     public SecurityState Accumulate(SecurityState state, DateOnly date, MigrationState? migration,
-        ImmutableArray<WorldEvent>.Builder events, SecurityState previousDay)
+        ImmutableArray<WorldEvent>.Builder events, SecurityState previousDay, IReadOnlyDictionary<string, CountryState>? governments = null)
     {
         var days = state.BattleUpdates.Where(item => item.Intensity is > BattleIntensity.Quiet &&
             item.RegionId is { } region && _policies.ContainsKey(region)).ToLookup(item => item.RegionId!, StringComparer.Ordinal);
@@ -399,6 +399,15 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 Math.Max(0, homePopulation - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
             // Sustained fighting makes evacuation more likely than a single strike.
             weight *= 1 + 18 * fighting.GetValueOrDefault(entry.RegionId);
+            if (weight > 0 && governments != null)
+            {
+                var authority = state.Administration?.FirstOrDefault(a => a.RegionId == entry.RegionId)?.AccountingAuthority ??
+                    _regions.GetValueOrDefault(entry.RegionId);
+                if (authority != null && governments.TryGetValue(authority, out var hostState) &&
+                    hostState.Directives is { Safeguards: { } protection } orders && orders.Term == hostState.GovernmentTerm &&
+                    protection.Evacuation > date && protection.District == entry.RegionId)
+                    weight *= 1.4;
+            }
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
             if (scenario.GlobalCalibration && emergency?.On == date && emergency.Aftermath is { } damage)
                 arrivals = Math.Max(arrivals, (int)Math.Min(Math.Max(0, limit - ledger.Away),

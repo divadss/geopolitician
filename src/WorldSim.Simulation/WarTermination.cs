@@ -48,7 +48,10 @@ public static class WarTermination
         return member.OpenToPeace && member.Willingness == 100 && member.Minimum == minimum && member.ContinueUntil == null
             ? member : member with
             {
-                OpenToPeace = true, Willingness = 100, Minimum = minimum, ContinueUntil = null,
+                OpenToPeace = true,
+                Willingness = 100,
+                Minimum = minimum,
+                ContinueUntil = null,
                 Position = member.PeaceMode == "urgent" ? "Seek a settlement" : "Objective reached"
             };
     }
@@ -68,10 +71,16 @@ public static class WarTermination
         var benefit = Math.Clamp(65 + .22 * member.Exhaustion - .3 * member.Radicalization -
             .18 * (war.Chronicle?.Grievance ?? 0) + .1 * member.Threat, 0, 100);
         if (!TreatyBallots.Decide(defender, date, "Defense", benefit, benefit >= 50, true).Approved) return council;
-        return council with { Members = council.Members.Replace(member, member with
+        return council with
         {
-            OpenToPeace = true, Willingness = Math.Max(55, member.Willingness), Minimum = 50, Position = "Seek a settlement"
-        }) };
+            Members = council.Members.Replace(member, member with
+            {
+                OpenToPeace = true,
+                Willingness = Math.Max(55, member.Willingness),
+                Minimum = 50,
+                Position = "Seek a settlement"
+            })
+        };
     }
 
     internal static WorldState Set(WorldState world, DisputeState war, CountryState government, string mode)
@@ -83,7 +92,9 @@ public static class WarTermination
         {
             PeaceMode = mode == "automatic" ? null : mode,
             Term = government.GovernmentTerm,
-            OpenToPeace = false, Willingness = 0, Position = "Continue fighting"
+            OpenToPeace = false,
+            Willingness = 0,
+            Position = "Continue fighting"
         };
         updated = Resolve(updated, war, security, government, security.Defense.FirstOrDefault(f => f.CountryId == government.Id));
         var strategy = council with { Members = council.Members.Replace(prior, updated) };

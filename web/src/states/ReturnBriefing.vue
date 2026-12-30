@@ -14,7 +14,10 @@ const changes = computed(() => {
   return keys.filter(k => props.cabinet.today[k] !== baseline.value[k]).map(k =>
     [label(k), measure(k, props.cabinet.today[k] - baseline.value[k], true)].join(' '))
 })
-const areas = computed(() => [...new Set(props.cabinet.office.minutes.filter(n => n.on > baseline.value.on && n.region).map(n => n.region!))])
+const areas = computed(() => [...new Set([
+  ...props.cabinet.office.minutes.filter(n => n.on > baseline.value.on && n.region).map(n => n.region!),
+  ...recent.value.filter(n => n.reason === 'measure' && n.result === 'implemented' && n.subject).map(n => n.subject!),
+])])
 </script>
 
 <template>

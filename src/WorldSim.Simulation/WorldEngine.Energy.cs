@@ -118,6 +118,9 @@ public sealed partial class WorldEngine
                 var market = government.Institutions?.Practice.Axes.MarketCoordination ?? 60;
                 var reserve = _economies[origin].HouseholdEnergyDemand(month.Month) +
                     _economies[origin].IndustrialDemand(state.Regions[origin]) * (0.65 - market * 0.0025);
+                if (government.Directives is { } orders && orders.Term == government.GovernmentTerm &&
+                    orders.Safeguards?.Power > state.Date)
+                    reserve += .5 * _economies[origin].HouseholdEnergyDemand(month.Month);
                 allowance = Math.Clamp(state.Regions[origin].EnergyStock + _regions[origin].EnergyProduction - domestic - reserve,
                     0, abroad);
             }

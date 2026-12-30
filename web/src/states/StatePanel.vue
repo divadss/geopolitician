@@ -245,7 +245,7 @@ function reservation(claim: Claim) {
       <StateRelations :state="record" :archive="!!archive" @locate="locate" @map="showMap" @report="report" />
     </div>
     <GovernmentDesk
-      v-else-if="player" :cabinet="player" :busy="working" @submit="submit" @locate="locate"
+      v-else-if="player" :world="world" :cabinet="player" :busy="working" @submit="submit" @locate="locate"
       @map="showMap"
     />
     <OfficeDesk

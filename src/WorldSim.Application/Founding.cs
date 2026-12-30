@@ -28,6 +28,8 @@ public sealed partial class WorldRunner
 {
     private readonly Lazy<FrozenDictionary<string, RegionPrice>> _stateTariff;
 
+    public CabinetOptions CabinetChoices(WorldState world, PlayerState state) => _engine.CabinetChoices(world, state);
+
     // A resumed world may already contain player effects. Prepare the tariff
     // from a pristine engine once, not from visited, paid or occupied regions.
     private Lazy<FrozenDictionary<string, RegionPrice>> Tariff(WorldState? fresh)

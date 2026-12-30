@@ -64,7 +64,9 @@ export function agenda(cabinet: Cabinet) {
   const invitations = active && powers.some(p => p.id === 'peace' && !p.obstacle)
     ? cabinet.conferences?.filter(c => c.invited).length ?? 0 : 0
   const plan = office.continuity
-  const reminders = (plan?.scheme.rules.filter(rule => rule.asked).length ?? 0) +
+  const reminders = (plan?.dilemmas?.filter(d => !d.choice && !d.result).length ?? 0) +
+    (plan?.accords?.filter(a => a.status === 'pending' && a.proposer !== cabinet.state.id).length ?? 0) +
+    (plan?.scheme.rules.filter(rule => rule.asked).length ?? 0) +
     (plan?.letters.filter(note => !note.reply && note.recipient === cabinet.state.id).length ?? 0)
   return { required, pending: entries.filter(e => !e.needsReview), reminders, count: required.length + invitations + reminders }
 }

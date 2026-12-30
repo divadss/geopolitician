@@ -40,6 +40,8 @@ builder.Services.AddSingleton(_ => new SqliteRunStore(database,
     () => accounts.CreditDay(TimeProvider.System.GetUtcNow())));
 builder.Services.AddSingleton<IRunStore>(services => services.GetRequiredService<SqliteRunStore>());
 builder.Services.AddSingleton<SqliteAccountStore>();
+builder.Services.AddSingleton<CabinetPush>();
+builder.Services.AddHostedService(services => services.GetRequiredService<CabinetPush>());
 if (proxy is not null)
 {
     if (!IPAddress.TryParse(proxy, out var address))

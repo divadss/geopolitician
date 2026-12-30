@@ -144,7 +144,14 @@ export type Scheme = {
   name: string; ministries: { area: string; mode: string }[]; rules: StandingRule[]; forbidden: string[]
   budget: number; responses: number
 }
+export type CabinetAccord = {
+  id: string; kind: string; from: string; to: string; proposer: string; scale: number; months: number; secret: boolean
+  offered: string; due: string; round: number; status: string; delivered: number; paidUsd: number; missed: number; third?: string
+}
 export type Continuity = {
+  receiveRelief?: boolean
+  accords?: CabinetAccord[]
+  dilemmas?: { id: string; issue: string; subject?: string; on: string; due: string; choice?: string; result?: string; opening: number }[]
   scheme: Scheme; until?: string; deputy?: string; deputyUntil?: string; templates: Scheme[]
   opening?: Checkpoint; hundred?: Checkpoint; annual?: Checkpoint
   log: { on: string; key: string; reason: string; result: string; metric?: string; observed?: number; motion?: string; subject?: string }[]
@@ -210,6 +217,8 @@ export type BudgetSettlement = { current: BudgetPeriod; previous?: BudgetPeriod 
 export type PartnerOpinion = { towardPartner: number; fromPartner: number }
 export type Cabinet = {
   clock?: { speed: number; paused: boolean; phase: number; branchId: string }
+  choices?: { measures: Record<string, string[]>; partners: string[]; suppliers: string[] }
+  safeguards?: { food?: string; power?: string; exchange?: string; evacuation?: string; district?: string }
   bankShortfall?: boolean
   peaceLimits?: { reparations: number; observers: boolean }
   standingActions: { key: string; area: string; action: string; option?: string; min: number; max: number }[]

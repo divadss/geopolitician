@@ -329,6 +329,9 @@ internal sealed class FoodMarket
             demand[index] = people > 0 ? profile.MonthlyDemand * Math.Max(1, people + populationChanges!.GetValueOrDefault(profile.RegionId)) / people
                 : profile.MonthlyDemand;
             offers[index] = ExportOffer(index, profile, available, demand[index], humanitarian.Received);
+            if (owners != null && world.Countries[owners[index]] is { Directives: { } order } holder &&
+                order.Term == holder.GovernmentTerm && order.Safeguards?.Food > world.Date)
+                offers[index] = Math.Min(offers[index], Math.Max(0, available - 2 * demand[index] - humanitarian.Received));
             if (priorReceipts != null) priorReceipts[index] = terminals!.OpeningFood(profile.RegionId);
             needs[index] = Math.Max(0, demand[index] - available - (priorReceipts?[index] ?? 0));
             totalDemand += demand[index];

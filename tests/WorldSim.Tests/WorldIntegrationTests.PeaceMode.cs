@@ -17,7 +17,8 @@ public sealed partial class WorldIntegrationTests
         var (world, seat) = CabinetEntry(engine, February.Value, actor);
         var target = StateFrontier.Read(Scenario, world, actor).With(other)!.TerritorialTargets[0];
         var order = new PlayerOrder(Guid.NewGuid(), Guid.NewGuid(), actor, world.PlayerStates!.Find(actor)!.Office!.Leader.Mandate,
-            "war", other, "territory", Confirm: true, Region: target, Seat: seat) { PeaceMode = mode };
+            "war", other, "territory", Confirm: true, Region: target, Seat: seat)
+        { PeaceMode = mode };
         Assert.Throws<InvalidOperationException>(() => engine.Govern(world, order with { PeaceMode = "force" }));
         Assert.Throws<InvalidOperationException>(() => engine.Govern(world, order with { Action = "audit", Target = null, Region = null, Option = null }));
         var filed = engine.Govern(world, order).World;
@@ -35,7 +36,11 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(WarStrategyCalendar.Mandate(war.Chronicle.Strategy, other)!.PeaceMode);
         var change = order with
         {
-            Id = Guid.NewGuid(), Action = "peace", Option = "timing", Region = null, Target = war.Id,
+            Id = Guid.NewGuid(),
+            Action = "peace",
+            Option = "timing",
+            Region = null,
+            Target = war.Id,
             PeaceMode = mode == "urgent" ? "manual" : "urgent"
         };
         Assert.Throws<InvalidOperationException>(() => engine.Govern(first, change with { Confirm = false }));
@@ -66,8 +71,10 @@ public sealed partial class WorldIntegrationTests
         var war = new DisputeState("war", "", "SVK", id, "", "", 0, 0, date, null, null, "", [], Initiator: id);
         var member = DelegateFor(id, id) with
         {
-            Primary = new("Territorial control", target, 74, 100), PeaceMode = "objective",
-            Term = cabinet.GovernmentTerm, OpenToPeace = true
+            Primary = new("Territorial control", target, 74, 100),
+            PeaceMode = "objective",
+            Term = cabinet.GovernmentTerm,
+            OpenToPeace = true
         };
         var occupation = new RegionalOccupation(target, "SVK", id, war.Id, war.Id, "battle", date);
         WarMandate Review(WarMandate actor, SecurityState state) => WarTermination.Resolve(actor, war, state, cabinet, force);

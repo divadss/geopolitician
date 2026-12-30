@@ -4,6 +4,43 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    // Extending a personal deadline must update both copies of a live
+    // proposal, or a later reply would be rejected as a stale counteroffer.
+    private static (WorldState World, CabinetPlan Plan) ExtendCabinetReplies(WorldState world, string id, CabinetPlan plan, int days)
+    {
+        foreach (var request in plan.Dilemmas)
+        {
+            if (request.Result != null || request.Choice != null || request.Due <= world.Date) continue;
+            var revised = LimitDate(request.On, days);
+            if (revised > request.Due)
+                plan = plan with { Dilemmas = plan.Dilemmas.Replace(request, request with { Due = revised }) };
+        }
+        foreach (var note in plan.Letters)
+        {
+            if (note.Recipient != id || note.Reply != null || note.Expires <= world.Date ||
+                world.PlayerStates!.Find(note.Sender) is not { Office.Continuity: { } copy } other ||
+                !copy.Letters.Contains(note)) continue;
+            var revised = note with { Expires = LimitDate(note.On, days) };
+            if (revised.Expires <= note.Expires) continue;
+            plan = plan with { Letters = plan.Letters.Replace(note, revised) };
+            world = StorePlan(world, other, copy with { Letters = copy.Letters.Replace(note, revised) });
+        }
+        foreach (var accord in plan.Accords)
+        {
+            if (accord.Proposer == id || accord.Status != "pending" || accord.Due <= world.Date) continue;
+            var revised = accord with { Due = LimitDate(accord.Offered, days) };
+            if (revised.Due <= accord.Due) continue;
+            if (accord.OtherMandate != null)
+            {
+                if (world.PlayerStates!.Find(accord.Proposer) is not { Office.Continuity: { } copy } other ||
+                    !copy.Accords.Contains(accord)) continue;
+                world = StorePlan(world, other, copy with { Accords = copy.Accords.Replace(accord, revised) });
+            }
+            plan = plan with { Accords = plan.Accords.Replace(accord, revised) };
+        }
+        return (world, plan);
+    }
+
     // Private correspondence is deliberately separate from a ratified international
     // agreement. Accepting a letter cannot move funds or create a casus belli.
     private (WorldState World, StateReceipt Receipt) Embassy(WorldState world, PlayerState player,

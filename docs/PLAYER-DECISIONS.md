@@ -25,13 +25,28 @@ Stálý pokyn nemůže sám vyhlásit útočnou válku, použít jaderné zbran�
 
 Dopisy přes ambasádu jsou sdělení mezi hráčskými vládami. Označení důvěrnosti je součástí korespondence. Odpověď na dopis nevytvoří smlouvu ani finanční závazek. Závazné podmínky musí obě strany schválit v diplomacii.
 
+V části **Ambasáda** máš vedle dopisů samostatné návrhy dohod. Oslovit lze také vládu řízenou simulací. Protistrana může návrh přijmout, odmítnout nebo změnit velikost splátky. Po šesti kolech zůstává volba mezi přijetím a odmítnutím. Změna osobní lhůty na delší prodlouží otevřenou nabídku v obou kancelářích. Odesílatel může návrh stáhnout. Odstoupení od již plněné dohody poškozuje vztahy i autoritu vlády. U dohody dvou hráčů potřebuje každá strana souhlas podle vlastní formy vlády. Válka, sankce či ukončení mandátu mohou dohodu zrušit.
+
+- Pomoc se vyplácí během krize, válečná pomoc během války příjemce. Automatické přijímání veřejné krizové pomoci vyžaduje samostatný souhlas a automatické řízení zahraniční politiky. Nezahrnuje výdaje přijímající vlády.
+- U společné investice přispívají obě strany stejnou částkou. V kombinovaném balíčku příjemce dorovnává polovinu převodu. Příjemce investuje do průmyslu v regionu s nejnižší zaměstnaností. Energetická prémie předpokládá skutečný dovoz po existujícím spojení.
+- Velikost jedné splátky určuje 1 až 10 promile měsíčního produktu menší ekonomiky. Přepočet používá aktuální kurzy. Plnění se kontroluje každých 31 herních dní. Třetí neuhrazená splátka poruší závazek. Utajenou dohodu může odhalit porušení nebo vysoká korupce.
+- Ministři mohou zprostředkovat mír dvěma válčícím zemím nebo uspořádat třístranný summit s další vládou řízenou simulací. Protest a odmítnuté či prošlé ultimátum ovlivňují vztahy. O válce se rozhoduje samostatně.
+
 ### Jednání a investice
 
+Krizová rada se zabývá zásobováním, válkou, hospodářskými potížemi, stávkou, škodami na službách, regionálními žádostmi, jednotou strany, opozicí, korupcí a rizikem převratu. Vyber kompromis, tvrdší postup nebo zachování současného stavu. Po uplynutí lhůty vláda ponechá dosavadní politiku. Obhajoba vedení podezřelého resortu může vyvolat další jednání o vyšetřování. Změny programu strany a zásahy do médií nebo voleb mají politickou cenu.
+
 V části **Jednání** vyber situaci nebo balíček opatření. Jednotlivé položky otevřou odpovídající návrh. V programu můžeš sledovat, co už se projednává a jak skončilo poslední rozhodnutí. Daně, dávky a výdaje mají každé vlastní hlasování. U rozjednaného návrhu jde za politický kapitál zrychlit hlasování, změnit částku nebo vyjednat podporu jedné strany. V parlamentním či poloprezidentském systému může spojení s důvěrou po zamítnutí přivést kabinet do demise.
+
+Jednání s opozicí o předání moci trvá 21 herních dní. Výsledek závisí na důvěře, stabilitě, autoritě vlády a důvěryhodnosti protistrany. Při dohodě lze do uplynutí osobní lhůty podat samostatnou demisi se stabilnějším předáním pravomocí. Obsazení uvolněné funkce se nadále řídí ústavou.
 
 U veřejného projevu záleží na důvěře oslovené skupiny a autoritě vlády. Vážně narušené vztahy může projev zhoršit. Rozbor trvá deset herních dní. V části **Hlášení** uvidíš hodnotu naměřenou při dokončení. Předvolební pravidlo může v posledních 120 dnech před volbami svolat jednání za osm bodů politického kapitálu. Při hrozící ztrátě důvěry lze povolit vyjednávání podpory mimo koalici.
 
 V části **Investice** určuj zdrojovou kapitolu, její podíl a dobu sledování. Přesun ovlivní rozpočet celé země. Výběr regionu určuje měřené území. U víceletých závazků s účelově vázaným čerpáním použij **Program**.
+
+U **Hospodářských opatření** určuje vybraný region přímo místo zásahu. U silnic, železnice, přístavu, technologií, průmyslu, dotace ceny potravin a evakuace se při provedení znovu ověří místní podmínky, pravomoci a financování. Domácí dluhopisy se zapisují do skutečného dluhu a kalendáře splátek. Při změně vlastnictví průmyslu se převádí majetkový podíl za účetní hodnotu. Prodej je omezen domácími úsporami.
+
+Ochrana zásob na 184 dní omezuje dostupný vývoz. Kurzovou intervenci omezují režim měny, nezávislost banky a likvidní rezervy. Evakuace na 92 dní pomáhá přesunu ohrožených obyvatel do dostupných přístřeší. Boje a přirozené změny obyvatelstva pokračují.
 
 Pokud bankám chybí kapitál, lze předložit návrh pomoci do výše 1 až 5 % měsíčního produktu. Schválený limit platí pro jedinou měsíční uzávěrku. Lze použít hotovost nad chráněnou rezervou, zbývající úvěrovou kapacitu nebo kombinaci v tomto pořadí. Při zlepšení kapitálové přiměřenosti banka nemusí příspěvek potřebovat.
 
@@ -39,7 +54,7 @@ Pokud bankám chybí kapitál, lze předložit návrh pomoci do výše 1 až 5 %
 
 Po návratu uvidíš změny od předchozího zavření kanceláře v témže prohlížeči. Hlášení uchovává posledních 96 záznamů, stav po prvních sto dnech pokynů a poslední výroční stav. Návrh má samostatný výsledek po hlasování a po provedení. U investice se porovnává vývoj vybraného ukazatele. Samotné zlepšení neprokazuje, že jej způsobila investice.
 
-Volitelná oznámení prohlížeče fungují jen při otevřené kanceláři. Plnění pokynů na serveru na otevřeném okně ani přihlášení nezávisí. Nový mandát nepřebírá oprávnění předchozího kabinetu.
+Upozornění zapni samostatně na každém zařízení. V podporovaných prohlížečích přes HTTPS používají Web Push a fungují i při zavřené hře. Služba dostává prázdnou zprávu. Doručení závisí na prohlížeči a systému zařízení. Pokud registrace není dostupná, rozhraní označí režim pro otevřenou kancelář. Server sleduje nejvýše pět zařízení na účet a před odesláním znovu ověřuje mandát. Provozovatel může nastavit kontakt služby pomocí `WebPush__Subject`. Při zálohování chraň databázi, obsahuje i podpisový klíč a adresy zařízení. Plnění pokynů na serveru na otevřeném okně ani přihlášení nezávisí. Nový mandát nepřebírá oprávnění předchozího kabinetu.
 
 ## Od návrhu k výsledku
 

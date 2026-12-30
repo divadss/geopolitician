@@ -74,7 +74,8 @@ public sealed partial class WorldEngine
     {
         if (player.Office!.Continuity is { } existing && CurrentPlan(player, country, existing)) return existing;
         return new(player.Office.Leader.Mandate, player.Seats?.FirstOrDefault(s => s.Role == GovernmentMarket.Executive)?.Id,
-            country.GovernmentTerm, EmptyScheme with { Name = "legacy" }, [], [], [], []) { Opening = MeasureOffice(world, player.Id) };
+            country.GovernmentTerm, EmptyScheme with { Name = "legacy" }, [], [], [], [])
+        { Opening = MeasureOffice(world, player.Id) };
     }
 
     private static CabinetPlan Logged(CabinetPlan plan, CabinetEntry entry) => plan with
@@ -119,7 +120,9 @@ public sealed partial class WorldEngine
         }
         return scheme with
         {
-            Name = key, Rules = rules.ToImmutable(), Responses = key is "weekend" or "vacation" ? 276 : 138,
+            Name = key,
+            Rules = rules.ToImmutable(),
+            Responses = key is "weekend" or "vacation" ? 276 : 138,
             Ministries = [.. scheme.Ministries.Select(m => m with { Mode = m.Area == "foreign" && key != "war" ? "ask" : "rules" })]
         };
     }
@@ -168,8 +171,12 @@ public sealed partial class WorldEngine
                 plan = plan with { Templates = plan.Templates.RemoveAll(t => t.Name == key).Add(scheme with { Name = key }) };
                 break;
             case "load" when plan.Templates.FirstOrDefault(t => t.Name == key) is { } template:
-                scheme = template with { Forbidden = [.. template.Forbidden.Union(scheme.Forbidden)], Rules = [.. template.Rules.Where(r => r.Until == null || r.Until > on)
-                    .Select(r => r with { Asked = null, Declined = false, Subject = null })] };
+                scheme = template with
+                {
+                    Forbidden = [.. template.Forbidden.Union(scheme.Forbidden)],
+                    Rules = [.. template.Rules.Where(r => r.Until == null || r.Until > on)
+                    .Select(r => r with { Asked = null, Declined = false, Subject = null })]
+                };
                 plan = plan with { Until = null };
                 break;
             case "ministry" when command.Area != null && Departments.Contains(command.Area) && command.Mode is "manual" or "ask" or "rules" or "auto":
@@ -188,8 +195,11 @@ public sealed partial class WorldEngine
                 scheme = scheme with { Budget = command.Amount, Responses = command.Days };
                 break;
             case "forbid" or "permit" when StandingActions.Any(a => a.Key == key):
-                scheme = scheme with { Forbidden = command.Kind == "permit" ? scheme.Forbidden.Remove(key) :
-                    scheme.Forbidden.Contains(key) ? scheme.Forbidden : scheme.Forbidden.Add(key) };
+                scheme = scheme with
+                {
+                    Forbidden = command.Kind == "permit" ? scheme.Forbidden.Remove(key) :
+                    scheme.Forbidden.Contains(key) ? scheme.Forbidden : scheme.Forbidden.Add(key)
+                };
                 break;
             case "add" when scheme.Rules.Length < 32 && StandingActions.FirstOrDefault(a => a.Key == key) is { } action &&
                 command.Metric != null && Indicators.Contains(command.Metric) && command.Comparison is "lt" or "gt" or "eq" or "le" or "ge" &&
@@ -198,8 +208,11 @@ public sealed partial class WorldEngine
                 (key != "intelligence" || command.Amount is 10 or 25) &&
                 (command.Partner == null || command.Partner != player.Id && _countryIndex.ContainsKey(command.Partner) && action.Area == "foreign") &&
                 !scheme.Rules.Any(r => r.Id == order.Id):
-                scheme = scheme with { Rules = scheme.Rules.Add(new(order.Id, key, command.Metric, command.Comparison,
-                    command.Threshold, command.Priority, command.Days == 0 ? null : LimitDate(on, command.Days), command.Amount, command.Partner)) };
+                scheme = scheme with
+                {
+                    Rules = scheme.Rules.Add(new(order.Id, key, command.Metric, command.Comparison,
+                    command.Threshold, command.Priority, command.Days == 0 ? null : LimitDate(on, command.Days), command.Amount, command.Partner))
+                };
                 break;
             case "remove" when rule != null:
                 scheme = scheme with { Rules = scheme.Rules.Remove(rule) };
@@ -226,6 +239,10 @@ public sealed partial class WorldEngine
                 player.Seats?.Any(s => s.Id == command.Item && s.Role != GovernmentMarket.Executive) == true:
                 plan = plan with { Deputy = command.Item, DeputyUntil = command.Item == null ? null : LimitDate(on, command.Days) };
                 break;
+            case "accord" or "answer" or "reliefPolicy":
+                return NegotiateAccord(world, player, order, plan);
+            case "council" or "measure":
+                return CouncilOrder(world, player, order, plan);
             default:
                 return CabinetSession(world, player, country, order, plan);
         }
@@ -235,13 +252,22 @@ public sealed partial class WorldEngine
                 scheme = scheme with { Name = "custom" };
             // Personal response periods already running can only be extended.
             if (scheme.Responses > ResponseDays(office))
-                office = office with { Agenda = [.. office.Agenda.Select(m => m.Stage is "request" or "assent" or "clearance" &&
-                    m.Review < LimitDate(m.Filed, scheme.Responses) ? m with { Review = LimitDate(m.Filed, scheme.Responses) } : m)] };
+            {
+                (world, plan) = ExtendCabinetReplies(world, player.Id, plan, scheme.Responses);
+                office = office with
+                {
+                    Agenda = [.. office.Agenda.Select(m => m.Stage is "request" or "assent" or "clearance" &&
+                    m.Review < LimitDate(m.Filed, scheme.Responses) ? m with { Review = LimitDate(m.Filed, scheme.Responses) } : m)]
+                };
+            }
             if (command.Kind is "ministry" or "forbid")
-                scheme = scheme with { Rules = [.. scheme.Rules.Select(r =>
+                scheme = scheme with
+                {
+                    Rules = [.. scheme.Rules.Select(r =>
                     r.Asked != null && (scheme.Forbidden.Contains(r.Key) || scheme.Ministries.Any(m => m.Mode == "manual" &&
                         StandingActions.Any(a => a.Key == r.Key && a.Area == m.Area))) ?
-                        r with { Asked = null, Subject = null } : r)] };
+                        r with { Asked = null, Subject = null } : r)]
+                };
             plan = plan with { Scheme = scheme };
         }
         plan = Logged(plan, new(on, key, command.Kind, result, Subject: command.Area));

@@ -200,6 +200,20 @@ public sealed partial class WorldEngine
                 cabinet = cabinet with { Leader = leader with { Campaigning = true } };
                 break;
             case "resign":
+                if (cabinet.Continuity is { } plan && CurrentPlan(player, country, plan) &&
+                    plan.Assignments.LastOrDefault(a => a.Key == "handover") is { Status: "agreed" } pact &&
+                    LimitDate(pact.Review, plan.Scheme.Responses) > date && country.Politics is { } transition &&
+                    transition.Parties.FirstOrDefault(p => p.Id == pact.Target && PlayerAuthority.OppositionParty(country, p)) is { } signatory)
+                {
+                    var balance = transition.Power;
+                    transition = transition with
+                    {
+                        Trust = Math.Min(100, transition.Trust + 3),
+                        Power = balance with { Stability = Math.Min(100, balance.Stability + 4) },
+                        Parties = transition.Parties.Replace(signatory, signatory with { Credibility = Math.Min(100, signatory.Credibility + 2) })
+                    };
+                    world = world with { Countries = world.Countries.SetItem(index, country with { Politics = transition }) };
+                }
                 return EndTenure(world, player, "opposition", "resignation", null);
             case "inherit":
                 return EnterOffice(world, player, "succession", true);

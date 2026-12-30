@@ -47,12 +47,18 @@ public sealed partial class WorldEngine
                 plan = plan with { Annual = MeasureOffice(world, player.Id) };
         }
         if (plan != office.Continuity) world = StorePlan(world, player, plan);
-        if (plan.Assignments.Any(x => x.Status == null && x.Review <= date) ||
+        if (plan.Assignments.Any(x => x.Status == null && x.Review <= date && !x.Option.StartsWith("fund/", StringComparison.Ordinal)) ||
             plan.Letters.Any(x => x.Reply == null && x.Expires <= date))
         {
             world = ReviewAssignments(world, world.PlayerStates!.Find(player.Id)!);
             plan = world.PlayerStates!.Find(player.Id)!.Office!.Continuity!;
         }
+        if (plan.Dilemmas.Any(x => x.Result == null && x.Due <= date) ||
+            plan.Assignments.Any(x => x.Status == null && x.Option.StartsWith("fund/", StringComparison.Ordinal) && x.Review <= date))
+            world = ReviewCouncil(world, player.Id);
+        if (!plan.Accords.IsEmpty)
+            world = ReviewAccords(world, player.Id);
+        plan = world.PlayerStates!.Find(player.Id)!.Office!.Continuity!;
         if (plan.Scheme.Rules.IsEmpty || plan.Reviewed is { } previous && date.DayNumber - previous.DayNumber < 3) return world;
         var state = world.PlayerStates!.Find(player.Id)!;
         plan = plan with { Reviewed = date };
@@ -76,8 +82,12 @@ public sealed partial class WorldEngine
 
     private static bool Meets(StandingRule r, double value) => double.IsFinite(value) && r.Comparison switch
     {
-        "lt" => value < r.Threshold, "gt" => value > r.Threshold, "eq" => Math.Abs(value - r.Threshold) < .000001,
-        "le" => value <= r.Threshold, "ge" => value >= r.Threshold, _ => false
+        "lt" => value < r.Threshold,
+        "gt" => value > r.Threshold,
+        "eq" => Math.Abs(value - r.Threshold) < .000001,
+        "le" => value <= r.Threshold,
+        "ge" => value >= r.Threshold,
+        _ => false
     };
 
     private WorldState ApplyInstruction(WorldState world, PlayerState player, CabinetPlan plan,
@@ -115,7 +125,8 @@ public sealed partial class WorldEngine
                 "killed" => member?.Killed ?? double.NaN,
                 "cost" => member?.Entry.Output > 0 ? 100 * member.CostUsd / member.Entry.Output : double.NaN,
                 "support" => member?.Support ?? double.NaN,
-                "exhaustion" => member?.Exhaustion ?? double.NaN, _ => double.NaN
+                "exhaustion" => member?.Exhaustion ?? double.NaN,
+                _ => double.NaN
             };
         }
         var perWar = rule.Metric is "duration" or "killed" or "cost" or "support" or "exhaustion";
@@ -125,17 +136,25 @@ public sealed partial class WorldEngine
              (offer == null || offer.Dispute == w.Id))) : null;
         double observed = rule.Metric switch
         {
-            "always" => 1, "food" => snapshot.Food * 100, "power" => snapshot.Power * 100,
-            "approval" => snapshot.Approval, "cash" => snapshot.Cash / output * 100,
-            "debt" => snapshot.Debt / (output * 12) * 100, "corruption" => power?.Corruption ?? double.NaN,
-            "loyalty" => power?.Loyalty ?? double.NaN, "stability" => power?.Stability ?? double.NaN,
+            "always" => 1,
+            "food" => snapshot.Food * 100,
+            "power" => snapshot.Power * 100,
+            "approval" => snapshot.Approval,
+            "cash" => snapshot.Cash / output * 100,
+            "debt" => snapshot.Debt / (output * 12) * 100,
+            "corruption" => power?.Corruption ?? double.NaN,
+            "loyalty" => power?.Loyalty ?? double.NaN,
+            "stability" => power?.Stability ?? double.NaN,
             "warning" => office.IntelligenceStaff <= 0 || office.IntelligenceSince == null ? double.NaN :
                 world.Security.Intelligence?.FirstOrDefault(s => s.CountryId == player.Id && s.Quality > 0)?.Reports
                     .Where(r => r.Concerned == player.Id && r.On >= office.IntelligenceSince && r.PreparedOn != null &&
                         r.ConfirmedOn == null && r.On <= on && on.DayNumber - r.On.DayNumber <= 30)
                     .Select(r => r.Confidence).DefaultIfEmpty().Max() ?? double.NaN,
-            "fronts" => snapshot.Fronts, "war" => active.Count(), "confidence" => office.Agreement?.ConfidenceOn == null ? 0 : 1,
-            "offers" => offer == null ? 0 : 1, "renewal" => renewal == null ? 0 : 1,
+            "fronts" => snapshot.Fronts,
+            "war" => active.Count(),
+            "confidence" => office.Agreement?.ConfidenceOn == null ? 0 : 1,
+            "offers" => offer == null ? 0 : 1,
+            "renewal" => renewal == null ? 0 : 1,
             _ => war == null ? double.NaN : WarValue(war)
         };
         TreatyReply? talks = null;
@@ -213,10 +232,12 @@ public sealed partial class WorldEngine
             serial = CabinetId(on, index, sequence++);
         var order = new PlayerOrder(serial, Guid.Empty, player.Id, office.Leader.Mandate, action.Action, target,
             action.Option, rule.Amount, Confirm: true, Talks: talks, Coalition: coalition, Seat: plan.Seat)
-            { PeaceMode = rule.Key == "talks" ? "urgent" : null };
+        { PeaceMode = rule.Key == "talks" ? "urgent" : null };
         if (action.Action == "campaign") order = order with
         {
-            Action = "standing", Target = null, Cabinet = new("session", "campaignFocus", Partner: target)
+            Action = "standing",
+            Target = null,
+            Cabinet = new("session", "campaignFocus", Partner: target)
         };
         var done = rule with { Asked = null, Subject = null, Last = on, ReplyBy = null };
         try
@@ -224,8 +245,12 @@ public sealed partial class WorldEngine
             var submitted = Govern(world, order);
             var revised = submitted.World with { Revision = world.Revision, Events = world.Events };
             var applied = revised.PlayerStates!.Find(player.Id)!.Office!.Continuity!;
-            var updated = applied with { Scheme = scheme with { Rules = scheme.Rules.Replace(rule, done) },
-                SpentOn = on, Spent = spent + cost };
+            var updated = applied with
+            {
+                Scheme = scheme with { Rules = scheme.Rules.Replace(rule, done) },
+                SpentOn = on,
+                Spent = spent + cost
+            };
             var recorded = Logged(updated, new(on, rule.Key, authorized ? "authorized" : rule.Asked != null ? "fallback" : "condition",
                 submitted.Receipt.Result, rule.Metric, observed, action.Action == "assent" ? Guid.Parse(target!) : serial, subject));
             return StorePlan(revised, revised.PlayerStates!.Find(player.Id)!, recorded);

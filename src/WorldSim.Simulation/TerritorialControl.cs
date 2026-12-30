@@ -56,8 +56,15 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     groups.Any(g => g.Branch == MilitaryBranch.Land && g.Personnel > 0 &&
                         DeploymentLogistics.PresentAt(g, b.Id, b.RegionId));
                 if (Holds(visitor) || war.Members().Any(p => p.Ally == visitor && p.On <= date && Holds(p.CountryId))) continue;
-                battles = battles.SetItem(j, b with { Line = null, Score = 0, RecentScores = [],
-                    CandidateSide = 0, LeadingSide = 0, LeadingStreak = 0 });
+                battles = battles.SetItem(j, b with
+                {
+                    Line = null,
+                    Score = 0,
+                    RecentScores = [],
+                    CandidateSide = 0,
+                    LeadingSide = 0,
+                    LeadingStreak = 0
+                });
             }
             if (battles != war.Battles) disputes = disputes.SetItem(i, war with { Battles = battles });
         }

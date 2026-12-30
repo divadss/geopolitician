@@ -161,7 +161,7 @@ internal static class GovernmentView
         }, StringComparer.Ordinal);
     }
 
-    internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today, Scenario map)
+    internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today, Scenario map, CabinetOptions? choices = null)
     {
         var c = world.Countries.First(x => x.Id == player.Id);
         var office = player.Office!;
@@ -207,6 +207,8 @@ internal static class GovernmentView
                 .Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => ScenarioIndex.For(map).Owners.GetValueOrDefault(id)),
             Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&
                 leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
+            Choices = choices,
+            Safeguards = c.Directives?.Term == c.GovernmentTerm ? c.Directives.Safeguards : null,
             Counterparts = world.PlayerStates?.States.Where(p => p.HasExecutive && p.Id != c.Id).Select(p => p.Id),
             BankShortfall = c.Banking?.CapitalConstrained == true,
             PeaceLimits = player.InOffice && c.Directives?.Term == c.GovernmentTerm ? c.Directives.Settlement : null,

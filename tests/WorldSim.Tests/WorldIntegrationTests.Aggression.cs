@@ -51,8 +51,11 @@ public sealed partial class WorldIntegrationTests
             Initiator: actor, Chronicle: new(world.Date, world.Date, "Open conflict", 1, 1, 1, 0, 0, 0, 0, [], []));
         DefensePact Review(ImmutableArray<string> votes, bool combat = true)
         {
-            var attack = war with { Responsibility = new(world.Date, actor, other, "Territorial control", 1, votes),
-                Chronicle = combat ? war.Chronicle : null };
+            var attack = war with
+            {
+                Responsibility = new(world.Date, actor, other, "Territorial control", 1, votes),
+                Chronicle = combat ? war.Chronicle : null
+            };
             var security = world.Security! with { DefensePacts = [pact], Disputes = [attack] };
             return service.Review(security, countries, new(), world.Date.AddDays(1), events).DefensePacts!.Value.Single();
         }
@@ -142,14 +145,16 @@ public sealed partial class WorldIntegrationTests
         var field = SuppliedLine();
         var line = new FieldFront(start, "Holding", 0, 50, .4, 1, .2, .5, field, field, [new(1, 0, 0, 0)], 0, 0, 0);
         var battle = new BattleState("sector", "SK-TC", "SVK", start, 20, 1, 0, 0, [],
-            CeasefireUntil: start.AddDays(30)) { Line = line, Track = [line.Sample()] };
+            CeasefireUntil: start.AddDays(30))
+        { Line = line, Track = [line.Sample()] };
         var war = new DisputeState("war", "", "CZE", "SVK", "", "", 0, 0, start, null, null, "", [battle]);
         BattleState Review(string region)
         {
             var composition = force.Composition! with { Formations = [new("column", region, MilitaryBranch.Land, 250)] };
             return TerritorialControl.WithdrawnLines(state with
             {
-                Disputes = [war], Defense = [force with { Composition = composition }]
+                Disputes = [war],
+                Defense = [force with { Composition = composition }]
             }, start.AddDays(1)).Disputes.Single().Battles.Single();
         }
         Assert.Same(line, Review("SK-TC").Line);

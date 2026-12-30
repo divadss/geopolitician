@@ -155,6 +155,12 @@ public sealed partial class WorldEngine
                 price = 6;
                 due = LimitDate(on, 45);
                 break;
+            case "handover" when politics?.Parties.Any(p => p.Id == target && PlayerAuthority.OppositionParty(country, p)) == true &&
+                country.Institutions?.Government is { Suspended: false } regime && regime.Charter?.SovereignExecutive != true &&
+                !plan.Assignments.Any(x => x.Key == key && (x.Status == null || on.DayNumber - x.Review.DayNumber < plan.Scheme.Responses)):
+                price = 8;
+                due = LimitDate(on, 21);
+                break;
             case "campaignFocus" when politics?.Parties.Any(p => p.Id == office.Party && p.Admitted) == true &&
                 office.Interests.Any(g => g.Id == target) && country.NextElection < DateOnly.MaxValue:
                 price = 8;
@@ -199,7 +205,7 @@ public sealed partial class WorldEngine
             if (note.Topic == "ultimatum" && note.Sender == player.Id)
                 office = office with { Leader = office.Leader with { Standing = Math.Max(0, office.Leader.Standing - 2) } };
         }
-        foreach (var task in plan.Assignments.Where(x => x.Status == null && x.Review <= on))
+        foreach (var task in plan.Assignments.Where(x => x.Status == null && x.Review <= on && !x.Option.StartsWith("fund/", StringComparison.Ordinal)))
         {
             var life = country.Politics;
             var leader = office.Leader;
@@ -221,8 +227,11 @@ public sealed partial class WorldEngine
                 if (project != null && task.Completed == 0 && resolution?.Result == "implemented")
                 {
                     var close = LimitDate(on, task.Amount);
-                    plan = Logged(plan with { Assignments = plan.Assignments.Replace(task,
-                        task with { Completed = 1, Paid = resolution.Cost, Review = close }) },
+                    plan = Logged(plan with
+                    {
+                        Assignments = plan.Assignments.Replace(task,
+                        task with { Completed = 1, Paid = resolution.Cost, Review = close })
+                    },
                         new(on, task.Key, "appropriation", "implemented", Motion: task.Id));
                     continue;
                 }
@@ -243,10 +252,16 @@ public sealed partial class WorldEngine
                 var reading = MeasureOffice(world, country.Id);
                 observation = task.Target switch
                 {
-                    "food" => reading.Food * 100, "power" => reading.Power * 100, "approval" => reading.Approval,
-                    "debt" => reading.Debt * 100 / (12 * OutputOf(country)), "cash" => reading.Cash * 100 / OutputOf(country),
-                    "corruption" => life?.Power.Corruption, "loyalty" => life?.Power.Loyalty,
-                    "stability" => life?.Power.Stability, "fronts" => reading.Fronts, _ => null
+                    "food" => reading.Food * 100,
+                    "power" => reading.Power * 100,
+                    "approval" => reading.Approval,
+                    "debt" => reading.Debt * 100 / (12 * OutputOf(country)),
+                    "cash" => reading.Cash * 100 / OutputOf(country),
+                    "corruption" => life?.Power.Corruption,
+                    "loyalty" => life?.Power.Loyalty,
+                    "stability" => life?.Power.Stability,
+                    "fronts" => reading.Fronts,
+                    _ => null
                 };
                 if (observation == null) outcome = "unavailable";
             }
@@ -256,8 +271,14 @@ public sealed partial class WorldEngine
                 if (task.Key == "hearing") reception = 2;
                 office = office with { Interests = office.Interests.Replace(interest, interest with { Trust = Score(interest.Trust + reception) }) };
                 if (task.Key == "campaignFocus" && life?.Parties.FirstOrDefault(p => p.Id == office.Party && p.Admitted) is { } party)
-                    country = country with { Politics = life with { Parties = life.Parties.Replace(party,
-                        party with { Campaign = Score(party.Campaign + reception) }) } };
+                    country = country with
+                    {
+                        Politics = life with
+                        {
+                            Parties = life.Parties.Replace(party,
+                        party with { Campaign = Score(party.Campaign + reception) })
+                        }
+                    };
                 if (task.Key == "speech") country = country with { GovernmentSupport = Score(country.GovernmentSupport + reception * .45) };
                 observation = reception;
                 if (reception < 0) outcome = "backlash";
@@ -271,16 +292,32 @@ public sealed partial class WorldEngine
                 else outcome = "rejected";
                 observation = publicVote;
             }
-            else if (task.Key == "election" && country is { Assembly: { Caretaker: false } chamber,
-                ElectionCycle: { EarlyElectionCalledOn: null } cycle } && country.NextElection > LimitDate(on, 138))
+            else if (task.Key == "election" && country is
+            {
+                Assembly: { Caretaker: false } chamber,
+                ElectionCycle: { EarlyElectionCalledOn: null } cycle
+            } && country.NextElection > LimitDate(on, 138))
             {
                 var votes = chamber.Seats.Where(s => s.Key == office.Party || chamber.Cabinet?.Contains(s.Key) == true).Sum(s => s.Value);
                 var total = chamber.Seats.Values.Sum();
                 if (total > 0 && votes * 3 >= total * 2)
-                    country = country with { NextElection = LimitDate(on, 138), ElectionCycle = cycle with
-                        { OrdinaryPoll = country.NextElection, EarlyElectionCalledOn = on } };
+                    country = country with
+                    {
+                        NextElection = LimitDate(on, 138),
+                        ElectionCycle = cycle with
+                        { OrdinaryPoll = country.NextElection, EarlyElectionCalledOn = on }
+                    };
                 else outcome = "rejected";
                 observation = votes;
+            }
+            else if (task.Key == "handover" && life?.Parties.FirstOrDefault(p => p.Id == task.Target &&
+                PlayerAuthority.OppositionParty(country, p)) is { } opposition)
+            {
+                var confidence = .35 * opposition.Credibility + .3 * life.Trust + .2 * life.Power.Stability + .15 * leader.Standing;
+                // Talks cannot end a mandate. The player still has to submit
+                // a separate resignation through the normal constitutional path.
+                outcome = confidence >= 42 ? "agreed" : "rejected";
+                observation = confidence;
             }
             else if (task.Key == "recapitalize" && task.Completed == 0)
             {
@@ -294,8 +331,11 @@ public sealed partial class WorldEngine
                     if (division.Approved && on.Year < 9999)
                     {
                         var close = new DateOnly(on.Year, on.Month, 1).AddMonths(1);
-                        plan = Logged(plan with { Assignments = plan.Assignments.Replace(task,
-                            task with { Completed = 1, Review = close }) }, new(on, task.Key, "appropriation", "approved"));
+                        plan = Logged(plan with
+                        {
+                            Assignments = plan.Assignments.Replace(task,
+                            task with { Completed = 1, Review = close })
+                        }, new(on, task.Key, "appropriation", "approved"));
                         continue;
                     }
                     outcome = "rejected";
@@ -312,8 +352,14 @@ public sealed partial class WorldEngine
                 var finding = office.ProcurementCases > 0 || life.Power.Corruption > 55;
                 var correction = finding ? -4 : 1;
                 office = office with { Leader = leader with { Standing = Score(leader.Standing + correction) } };
-                country = country with { Politics = life with { Trust = Score(life.Trust + correction),
-                    Power = life.Power with { Corruption = Score(life.Power.Corruption - (finding ? 2 : 0)) } } };
+                country = country with
+                {
+                    Politics = life with
+                    {
+                        Trust = Score(life.Trust + correction),
+                        Power = life.Power with { Corruption = Score(life.Power.Corruption - (finding ? 2 : 0)) }
+                    }
+                };
                 outcome = finding ? "scandal" : "cleared";
             }
             else if (task.Key is "purge" or "privileges" or "liberalize" or "concessions" &&
@@ -323,14 +369,26 @@ public sealed partial class WorldEngine
                 var purge = task.Key == "purge";
                 var open = task.Key == "liberalize";
                 var patronage = task.Key == "privileges";
-                var revised = group with { Loyalty = Score(group.Loyalty + (purge ? -12 : open ? -3 : 6)),
-                    Influence = Score(group.Influence + (purge ? -8 : open ? -2 : 2)) };
-                country = country with { Politics = life with { Trust = Score(life.Trust + (purge ? -5 : open ? 3 : -1)),
-                    Power = power with { Blocs = power.Blocs.Replace(group, revised),
-                        Stability = Score(power.Stability + (purge ? -5 : open ? -2 : 1)),
-                        Competition = Score(power.Competition + (open ? 4 : purge ? -3 : 0)),
-                        Patronage = Score(power.Patronage + (patronage ? 4 : 0)),
-                        MediaControl = Score(power.MediaControl - (open ? 4 : 0)) } } };
+                var revised = group with
+                {
+                    Loyalty = Score(group.Loyalty + (purge ? -12 : open ? -3 : 6)),
+                    Influence = Score(group.Influence + (purge ? -8 : open ? -2 : 2))
+                };
+                country = country with
+                {
+                    Politics = life with
+                    {
+                        Trust = Score(life.Trust + (purge ? -5 : open ? 3 : -1)),
+                        Power = power with
+                        {
+                            Blocs = power.Blocs.Replace(group, revised),
+                            Stability = Score(power.Stability + (purge ? -5 : open ? -2 : 1)),
+                            Competition = Score(power.Competition + (open ? 4 : purge ? -3 : 0)),
+                            Patronage = Score(power.Patronage + (patronage ? 4 : 0)),
+                            MediaControl = Score(power.MediaControl - (open ? 4 : 0))
+                        }
+                    }
+                };
                 observation = revised.Loyalty;
             }
             else outcome = "cancelled";
@@ -339,10 +397,22 @@ public sealed partial class WorldEngine
             if (task.Key is "referendum" or "election" or "inquiry" or "speech" or "confidence")
             {
                 var notice = new WorldEvent($"{country.Id}/cabinet/{task.Id:N}", "cabinet_review", on, country.Id, null,
-                    player.Name + " · " + (task.Key switch { "election" => "Předčasné volby", "speech" => "Projev vlády",
-                        "referendum" => "Konzultativní referendum", "confidence" => "Důvěra vládě", _ => "Parlamentní vyšetřování" }),
-                    outcome switch { "rejected" => "Návrh neprošel.", "scandal" => "Komise zjistila pochybení.",
-                        "backlash" => "Projev vyvolal nesouhlas.", "cancelled" => "Jednání bylo zrušeno.", _ => "Jednání skončilo." }, player.PreviousEvent);
+                    player.Name + " · " + (task.Key switch
+                    {
+                        "election" => "Předčasné volby",
+                        "speech" => "Projev vlády",
+                        "referendum" => "Konzultativní referendum",
+                        "confidence" => "Důvěra vládě",
+                        _ => "Parlamentní vyšetřování"
+                    }),
+                    outcome switch
+                    {
+                        "rejected" => "Návrh neprošel.",
+                        "scandal" => "Komise zjistila pochybení.",
+                        "backlash" => "Projev vyvolal nesouhlas.",
+                        "cancelled" => "Jednání bylo zrušeno.",
+                        _ => "Jednání skončilo."
+                    }, player.PreviousEvent);
                 world = world with { Events = world.Events.Add(notice) };
             }
         }

@@ -121,8 +121,13 @@ internal static class WarAccountability
                 if (c.Id == actor)
                 {
                     if (c.Progress is { } progress)
-                        countries[j] = c with { Progress = progress with {
-                            Reputation = Math.Max(0, progress.Reputation - 18 * severity) } };
+                        countries[j] = c with
+                        {
+                            Progress = progress with
+                            {
+                                Reputation = Math.Max(0, progress.Reputation - 18 * severity)
+                            }
+                        };
                     continue;
                 }
                 if (severity <= 0 || c.Id == victim || w.Involves(c.Id) || c.Institutions?.HasState != true) continue;
@@ -153,7 +158,11 @@ internal static class WarAccountability
                 events.Add(new($"{date:yyyyMMdd}/aggression/{w.Id}", "international_condemnation", date, actor, null,
                     "International condemnation of offensive war", goal, w.ActiveWarId, PartnerCountryId: victim));
         }
-        return world with { Countries = countries.ToImmutable(), Events = events.ToImmutable(),
-            Security = security with { Disputes = wars.ToImmutable(), DiplomaticRelations = relations.ToImmutable() } };
+        return world with
+        {
+            Countries = countries.ToImmutable(),
+            Events = events.ToImmutable(),
+            Security = security with { Disputes = wars.ToImmutable(), DiplomaticRelations = relations.ToImmutable() }
+        };
     }
 }

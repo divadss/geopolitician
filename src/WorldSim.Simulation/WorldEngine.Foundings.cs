@@ -127,6 +127,8 @@ public sealed partial class WorldEngine
             }
             if ((!player.Retired || player.HasExecutive) && world.PlayerStates!.States[i].Office?.Agreement != null)
                 world = active.ReviewCoalition(world, world.PlayerStates.States[i]);
+            if (monthly && world.PlayerStates!.States[i] is { HasExecutive: true, InOffice: true } incumbent)
+                world = active.ConveneCouncil(world, incumbent);
             if (world.PlayerStates!.States[i].Office?.Continuity != null)
                 world = active.ReviewInstructions(world, world.PlayerStates.States[i]);
         }

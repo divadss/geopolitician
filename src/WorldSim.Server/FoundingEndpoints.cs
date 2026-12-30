@@ -26,6 +26,13 @@ internal static class FoundingEndpoints
             context.HttpContext.Response.Headers.CacheControl = "private, no-store";
             return await next(context);
         });
+        authenticated.MapGet("/push-key", (string id, Worlds worlds, CabinetPush push) =>
+            worlds.Find(id) == null ? Results.NotFound() : Results.Ok(new { push.PublicKey }));
+        authenticated.MapPost("/push", (string id, CabinetSubscription input, ClaimsPrincipal user, CabinetPush push) =>
+        {
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            return push.Change(id, account, input) ? Results.Ok(new { input.Enabled }) : Results.BadRequest();
+        }).AddEndpointFilter(Accounts.ValidateCsrf);
         authenticated.MapGet("/regions", (string id, Worlds worlds) =>
         {
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
@@ -73,7 +80,8 @@ internal static class FoundingEndpoints
                 Appointment = career is { AvailableOn: null, Role: not "founder" } && career.Branch == run.BranchId
                     ? Appointment(run.World, career, runner.Scenario) : null,
                 Story = state?.Status == "Preparing" ? state.Story : null,
-                Cabinet = today != null && state?.Office != null ? GovernmentView.Private(run.World, state, today, runner.Scenario) : null
+                Cabinet = today != null && state?.Office != null ? GovernmentView.Private(run.World, state, today, runner.Scenario,
+                    state.InOffice ? runner.CabinetChoices(run.World, state) : null) : null
             });
         });
         authenticated.MapGet("/offices", (string id, Worlds worlds, SqliteRunStore db) =>

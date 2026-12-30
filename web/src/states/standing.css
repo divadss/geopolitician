@@ -38,3 +38,8 @@
   .standing-columns { grid-template-columns: minmax(0,1fr); gap: .5em }
   :root .government-window .standing-pages button { padding: 8px; flex: 1 1 30% }
 }
+
+.government-window .standing .council-order,
+.government-window .standing .council-issues { border-bottom: 1px solid var(--divider); padding: 0 0 1em; margin-bottom: .8em }
+.council-buttons { display: flex; flex-wrap: wrap; gap: .6em; margin: .6em 0 }
+.government-window .standing .council-buttons button { white-space: normal; max-width: 100%; text-align: left }

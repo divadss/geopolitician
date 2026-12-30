@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { registerCabinet } from './cabinetPush'
 import { durationLabel } from '../format'
 import { flagAsset } from '../map-assets'
 import { displayCountry } from '../observer/preferences'
@@ -22,7 +23,7 @@ import GovernmentRecord from './GovernmentRecord.vue'
 
 const StandingOrders = stateView(() => import('./StandingOrders.vue'))
 const StateRelations = stateView(() => import('./StateRelations.vue'))
-const props = defineProps<{ cabinet: Cabinet; busy: boolean }>()
+const props = defineProps<{ cabinet: Cabinet; busy: boolean; world: string }>()
 const emit = defineEmits<{ submit: [decision: Decision]; locate: [id: string]; map: [] }>()
 const tab = ref<Section>('desk')
 const statement = shallowRef<StatementReview>()
@@ -47,23 +48,51 @@ const inbox = computed(() => agenda(props.cabinet))
 const visitKey = computed(() => ['cabinet.visit', props.cabinet.clock?.branchId, state.value.id, leader.value.mandate].join('.'))
 const last = shallowRef<Checkpoint>()
 const notifications = ref(false)
+const background = ref(false)
+const registering = ref(false)
+const alertError = ref('')
 const canNotify = typeof Notification === 'function'
 watch(visitKey, id => {
   last.value = undefined
   try {
     const saved = JSON.parse(localStorage.getItem(id) ?? 'null') as Checkpoint | null
     if (saved && saved.on <= props.cabinet.today.on) last.value = saved
-    notifications.value = canNotify && Notification.permission === 'granted' && localStorage.getItem(id + '.alerts') === 'yes'
+    const mode = localStorage.getItem(id + '.alerts')
+    notifications.value = canNotify && Notification.permission === 'granted' && (mode === 'yes' || mode === 'push')
+    background.value = mode === 'push'
+    alertError.value = ''
   } catch { /* Optional local briefing. */ }
 }, { immediate: true })
 async function alerts() {
+  if (registering.value) return
+  const key = visitKey.value
+  const cabinet = props.cabinet
+  const enable = !notifications.value
+  alertError.value = ''
+  registering.value = true
   try {
-    notifications.value = !notifications.value && await Notification.requestPermission() === 'granted'
-    localStorage.setItem(visitKey.value + '.alerts', notifications.value ? 'yes' : 'no')
-  } catch { notifications.value = false }
+    if (enable && await Notification.requestPermission() !== 'granted') {
+      alertError.value = tx('Notifications are blocked in this browser.', 'Prohlížeč nepovolil oznámení.')
+      return
+    }
+    let push = false
+    if (enable || background.value) {
+      try { push = await registerCabinet(props.world, cabinet, enable) }
+      catch {
+        if (!enable) {
+          alertError.value = tx('Could not unsubscribe. Try again.', 'Odhlášení se nezdařilo. Zkuste to znovu.')
+          return
+        }
+      }
+    }
+    if (key !== visitKey.value) return
+    background.value = push
+    notifications.value = enable
+    localStorage.setItem(key + '.alerts', push ? 'push' : enable ? 'yes' : 'no')
+  } finally { registering.value = false }
 }
 watch(() => inbox.value.count, (count, before) => {
-  if (notifications.value && count > before && document.hidden && Notification.permission === 'granted') {
+  if (notifications.value && !background.value && count > before && document.hidden && Notification.permission === 'granted') {
     try { new Notification(countryName.value, { body: tx('Decisions awaiting you', 'Čeká na vaše rozhodnutí') + ' · ' + count, tag: visitKey.value }) }
     catch { /* Notification delivery is optional. */ }
   }
@@ -163,9 +192,11 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
           v-else-if="tab === 'standing'" :cabinet="cabinet" :busy="busy" :active="active"
           @submit="emit('submit', $event)" @locate="emit('locate', $event)" @decide="decide"
         />
-        <button v-if="tab === 'standing' && canNotify && active" type="button" class="state-text" :aria-pressed="notifications" @click="alerts">
-          {{ notifications ? tx('Disable notifications', 'Vypnout upozornění') : tx('Notify me while the office is open', 'Upozornit při otevřené kanceláři') }}
+        <button v-if="tab === 'standing' && canNotify && active" type="button" class="state-text" :aria-pressed="notifications" :disabled="registering" @click="alerts">
+          {{ notifications ? tx('Disable notifications', 'Vypnout upozornění') : tx('Enable notifications on this device', 'Zapnout upozornění na tomto zařízení') }}
         </button>
+        <small v-if="tab === 'standing' && (notifications || alertError)" role="status">{{ alertError ||
+          (background ? tx('Also when the game is closed', 'I při zavřené hře') : tx('Only while this office is open', 'Pouze při otevřené kanceláři')) }}</small>
         <GovernmentPolitics v-if="tab === 'politics'" :cabinet="cabinet" :active="active" :died="died" @decide="decide" />
         <GovernmentProgramme
           v-else-if="tab === 'programme'" :cabinet="cabinet" :commitments="commitments" :currency="currency"
