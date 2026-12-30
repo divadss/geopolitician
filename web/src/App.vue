@@ -661,6 +661,13 @@ function preset(mode:Mode) {
   }
   if(mode==='borders') showBattles.value=true
 }
+function locateCity(x: number, y: number) {
+  if (observer.value) closePerspective(false)
+  recognitionMap.value = undefined
+  closeDetails()
+  showPlaces.value = true
+  map.value?.place(x, y)
+}
 function inspect(id:string,politics=false) {
   const item = atlasIndex.value.get(id)
   if (!item) return
@@ -1704,7 +1711,7 @@ onUnmounted(() => {
             :rows="rows" :subscribed="followedIds" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector"
             @inspect="inspect" @story="openNews" @events="openEvents" @layers="openLayers" @metric="chooseIndicator" @pause="command('pause')" @archive="date=$event" @retry="retry++"
             @ranks="journal?.ranks($event)" @journal="journal?.show($event)" @trace="journal?.chainOf($event)" @expand="toggleFocus"
-            @place="(x,y)=>{ closeDetails(); showPlaces=true; map?.place(x,y) }"
+            @place="locateCity"
             @site="(site,sites)=>{ infrastructure={referenceYear:2000,sites};showInfrastructure=true;selectInfrastructure(site.id) }"
           />
           <PerspectivePanel
@@ -1812,7 +1819,7 @@ onUnmounted(() => {
                   <label v-if="scenario?.map === 'earth'"><input v-model="rivers" type="checkbox"> Rivers</label>
                   <label v-if="scenario?.map === 'earth'"><input v-model="lakes" type="checkbox"> Lakes</label>
                   <label v-if="scenario?.map === 'earth' && basemap !== 'political'"><input v-model="landscapeNames" type="checkbox"> Landscape names</label>
-                  <label v-if="scenario?.map === 'earth'"><input v-model="showPlaces" type="checkbox"> Settlements</label>
+                  <label><input v-model="showPlaces" type="checkbox"> Settlements</label>
                   <label v-if="scenario?.map === 'earth' && basemap === 'physical'"><input v-model="politicalBorders" type="checkbox"> Political borders</label>
                   <label v-if="scenario?.map === 'earth'"><input v-model="politicalNames" type="checkbox"> Political names</label>
                   <fieldset class="overlay-presets">
@@ -2256,12 +2263,14 @@ onUnmounted(() => {
                 </details>
                 <TerritoryOverview
                   v-if="tab === 'overview'" :key="selected" :country="country" :region="region"
+                  :earth="scenario?.map === 'earth'" :undivided="atlasEntry?.country.regions.length === 0"
                   :intervention="inlineContext" :migration-routes="world?.migrationRoutes ?? []"
                   :population-balance="world?.populationBalance"
                   :displacement-routes="world?.displacementRoutes ?? []"
                   :rows="detailRows"
                   :comparisons="comparisons"
-                  :world="world" :constitution="world?.constitution" :control="regionalControl" @map="preset" @applied="interventionApplied" @budget="showBudget" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
+                  :world="world" :constitution="world?.constitution" :control="regionalControl"
+                  @place="locateCity" @map="preset" @applied="interventionApplied" @budget="showBudget" @trend="journal?.trend($event)" @story="openNews" @select="tab = $event" @cause="openCause"
                 />
                 <template v-else-if="tab === 'profile'">
                   <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" section="place" />

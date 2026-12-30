@@ -588,7 +588,7 @@ function styleMap() {
   const physical = earth && props.basemap !== 'political'
   const landscapeVisible = physical && props.landscapeNames
   const regionalLakesVisible = earth && props.lakes && zoom.value >= 4
-  const placesVisible = earth && props.showPlaces
+  const placesVisible = props.showPlaces
   if (changed('visible-names', [regionVisible, props.politicalNames, placesVisible, prefs.language])) namesChanged = true
   if (landscapeVisible && !landscapeRequested) {
     landscapeRequested = true
@@ -616,7 +616,7 @@ function styleMap() {
     context.fillStyle = '#18242d'
     context.fill()
     map.addImage('capital', context.getImageData(0, 0, 24, 24), { pixelRatio: 2 })
-    map.getSource<GeoJSONSource>('places')?.setData(mapAsset('places.geojson'))
+    map.getSource<GeoJSONSource>('places')?.setData(mapPath('places.geojson'))
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
@@ -2375,7 +2375,10 @@ async function focusFront(id: string) {
   }
 }
 
-function place(x:number,y:number) { map?.easeTo({ center:[x,y],zoom:8,duration:reducedMotion()?0:450 }) }
+function place(x: number, y: number) {
+  // The six laboratory regions span an entire continent.
+  map?.easeTo({ center: [x, y], zoom: props.scenario.map === 'earth' ? 8 : 5, duration: reducedMotion() ? 0 : 450 })
+}
 function zoomToSites() {
   if (map) map.easeTo({ zoom: Math.max(4.5, map.getZoom()), duration: reducedMotion() ? 0 : 400 })
 }
@@ -2647,7 +2650,7 @@ onMounted(() => {
             visibility: 'none', 'icon-image': ['match', ['concat', ['get', 'id'], '|', ['get', 'name']], capitalPlaces, 'capital', 'settlement'], 'icon-padding': 1,
             'text-field': ['get', 'name'], 'text-font': ['Arial', 'sans-serif'],
             'text-variable-anchor': ['left', 'right', 'top', 'bottom'],
-            'text-radial-offset': 0.55,
+            'text-radial-offset': 0.55, 'text-optional': true,
             'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 7, 13, 11, 16],
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 3,
           }, paint: {
@@ -2662,6 +2665,7 @@ onMounted(() => {
       },
     })
     home(0)
+    const openingFocus = focusRequest
     // Keep the Mercator transform continuous across the date line. Crop the
     // extra copies at low zoom without forcing a different scale or centre.
     function cropWorld() {
@@ -2703,7 +2707,8 @@ onMounted(() => {
         drawJourneys()
         drawMilitary()
         fictionalBounds = await countrySource.getBounds()
-        home(0)
+        // A search or pan can finish before the fictional coastline loads.
+        if (focusRequest === openingFocus) home(0)
       })
       if (props.scenario.map === 'earth') {
         map?.getSource<GeoJSONSource>('territory-labels')?.setData(mapAsset('territory-labels.geojson'))

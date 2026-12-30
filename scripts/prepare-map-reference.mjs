@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { preparePlaces } from './prepare-places.mjs'
 
 const [inputs, mapshaper, atlas = 'web/public/maps'] = process.argv.slice(2)
 if (!inputs || !mapshaper) throw new Error('Provide the extracted Natural Earth inputs and the Mapshaper CLI.')
@@ -79,18 +80,11 @@ try {
     .map(({ geometry, properties }) => ({
       type: 'Feature', properties: { zoom: properties.min_zoom }, geometry,
     }))
-  const places = convert('cities/ne_50m_populated_places_simple.shp',
-    '-filter', 'featurecla !== "Scientific station" && !!name',
-    '-join', resolve(atlas, 'regions.geojson'), 'fields=id,name', 'prefix=territory_')
-    .flatMap(({ geometry, properties: p }) => p.territory_id ? [{
-      type: 'Feature', geometry,
-      properties: { id: p.territory_id, territory: p.territory_name, name: p.name, zoom: Math.max(2, p.min_zoom), rank: p.scalerank },
-    }] : [])
-  if (landscape.length < 1000 || regionalLakes.length < 500 || places.length < 1000) throw new Error('Incomplete Natural Earth coverage.')
+  if (landscape.length < 1000 || regionalLakes.length < 500) throw new Error('Incomplete Natural Earth coverage.')
   write('landscape-labels', landscape)
   write('regional-lakes', regionalLakes)
-  write('places', places)
-  console.log(`Prepared ${landscape.length} geographic labels, ${regionalLakes.length} lakes and ${places.length} settlements.`)
+  const settlements = preparePlaces(atlas)
+  console.log(`Prepared ${landscape.length} geographic labels, ${regionalLakes.length} lakes and ${settlements} settlements.`)
 } finally {
   for (const file of outputs) rmSync(file, { force: true })
   rmdirSync(temporary)

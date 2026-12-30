@@ -4,21 +4,27 @@ using System.Text.Json;
 
 namespace WorldSim.Server;
 
-// Read exactly the settlements shipped with this map. A region with no
-// named settlement can retain its administrative seat without inventing one.
+// The map and the charter must offer the same set of seats. Custom maps
+// without a settlement layer can still use their local administrative seat.
 internal sealed class FoundingPlaces(string web)
 {
-    private readonly Lazy<FrozenDictionary<string, ImmutableArray<string>>> _cities = new(() =>
-        Read(web, "places").GroupBy(p => p.Region, StringComparer.Ordinal).ToFrozenDictionary(g => g.Key,
-            g => g.OrderBy(p => p.Rank).Select(p => p.Name).Distinct(StringComparer.Ordinal).ToImmutableArray(), StringComparer.Ordinal));
+    private readonly Lazy<FrozenDictionary<string, ImmutableArray<string>>> _cities = new(() => Cities(web, "places"));
+    private readonly Lazy<FrozenDictionary<string, ImmutableArray<string>>> _fiction = new(() => Cities(web, "fiction/places"));
+
+    private static FrozenDictionary<string, ImmutableArray<string>> Cities(string web, string layer) =>
+        Read(web, layer).GroupBy(p => p.Region, StringComparer.Ordinal).ToFrozenDictionary(g => g.Key,
+            g => g.OrderBy(p => p.Rank).Select(p => p.Name).Distinct(StringComparer.Ordinal).ToImmutableArray(), StringComparer.Ordinal);
 
     private readonly Lazy<string[]> _names = new(() => Read(web, "country-labels")
         .Concat(Read(web, "country-labels.cs")).Select(p => p.Name).Distinct(StringComparer.Ordinal).ToArray());
 
     public IEnumerable<string> Names => _names.Value;
 
-    public ImmutableArray<string> In(string? region) =>
-        region != null && _cities.Value.TryGetValue(region, out var matches) ? matches : [];
+    public ImmutableArray<string> In(string map, string? region)
+    {
+        var cities = map == "fiction" ? _fiction : _cities;
+        return region != null && cities.Value.TryGetValue(region, out var matches) ? matches : [];
+    }
 
     private static IEnumerable<(string Region, string Name, int Rank)> Read(string web, string layer)
     {

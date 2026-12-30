@@ -40,7 +40,7 @@ internal static class FoundingEndpoints
             var policy = db.Rules(id);
             try
             {
-                var cities = map.In(region);
+                var cities = map.In(runner.Scenario.Map, region);
                 var market = runner.FoundingMarketFor(run, region, cities);
                 return Results.Ok(new { run.BranchId, run.Paused, policy.Version, policy.Enabled, Cities = cities, market.Offer });
             }
@@ -123,7 +123,7 @@ internal static class FoundingEndpoints
             {
                 var run = runner.Current;
                 var policy = db.Rules(id);
-                var market = runner.FoundingMarketFor(run, draft.Region, map.In(draft.Region));
+                var market = runner.FoundingMarketFor(run, draft.Region, map.In(runner.Scenario.Map, draft.Region));
                 var quote = market.Quote(draft, policy.Version, map.Names);
                 return Results.Ok(new { run.BranchId, run.Paused, run.World.Date, policy.Enabled, Quote = quote, market.Offer });
             }
@@ -137,7 +137,7 @@ internal static class FoundingEndpoints
                 return Results.Unauthorized();
             try
             {
-                var receipt = runner.ReserveState(account, order, map.In(order.Draft?.Region), map.Names);
+                var receipt = runner.ReserveState(account, order, map.In(runner.Scenario.Map, order.Draft?.Region), map.Names);
                 await hub.Clients.Group(id).SendAsync("updated", id);
                 return Results.Ok(receipt);
             }

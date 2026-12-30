@@ -346,6 +346,15 @@ button.trade-marker {
 .overview-disclosure[open] { padding-bottom: 8px; }
 .overview-disclosure ul li { align-items: center; }
 .overview-disclosure .text-button { flex: none; }
+.region-settlements .overview-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+}
+.region-settlements .territory-icon { flex: none; width: 15px; height: 15px; }
 .territory-inspector .cause:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 .cause-link { color: var(--mint); margin-top: 9px; font-size: 12px; }

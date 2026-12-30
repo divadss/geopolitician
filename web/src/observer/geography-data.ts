@@ -2,8 +2,8 @@ import { request, type AtlasCountry, type CivilTerminalView, type HistoricalInfr
 import { mapAsset } from '../map-assets'
 import { sitePosition, terminalPosition } from '../port-points'
 
-export type Place = { properties: { name: string; territory: string }; geometry: { coordinates: [number, number] } }
-let cities: Promise<Place[]> | undefined
+export type Place = { properties: { id: string; name: string; territory: string; aliases?: string[] }; geometry: { coordinates: [number, number] } }
+const cities = new Map<string, Promise<Place[]>>()
 const infrastructure = new Map<string, Promise<HistoricalInfrastructure>>()
 
 // The historical port catalogue uses short names and sometimes names a territory.
@@ -41,11 +41,17 @@ export function nearbyPorts(site: HistoricalTransportSite, terminals: CivilTermi
 }
 
 // Only the static atlas is shared. Never cache live or historical simulation state here.
-export function loadPlaces() {
-  return cities ??= fetch(mapAsset('places.geojson')).then(async response => {
-    if (!response.ok) throw Error('Atlas HTTP ' + response.status)
-    return (await response.json()).features as Place[]
-  }).catch(error => { cities = undefined; throw error })
+export function loadPlaces(earth: boolean) {
+  const path = mapAsset(earth ? 'places.geojson' : 'fiction/places.geojson')
+  let value = cities.get(path)
+  if (!value) {
+    value = fetch(path).then(async response => {
+      if (!response.ok) throw Error('Atlas HTTP ' + response.status)
+      return (await response.json()).features as Place[]
+    }).catch(error => { cities.delete(path); throw error })
+    cities.set(path, value)
+  }
+  return value
 }
 export function loadInfrastructure(id: string) {
   let value = infrastructure.get(id)

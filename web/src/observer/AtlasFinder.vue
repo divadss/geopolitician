@@ -14,16 +14,15 @@ const emit = defineEmits<{ inspect: [id:string, politics?:boolean]; story:[item:
 const input = ref<HTMLInputElement>()
 const query = ref('')
 const error = ref(false)
-const pending = ref(props.earth ? (props.infrastructure ? 2 : 1) : 0)
+const pending = ref(props.earth && props.infrastructure ? 2 : 1)
 function done() { pending.value-- }
 const cities = shallowRef<Place[]>([])
 const sites = shallowRef<HistoricalInfrastructure['sites']>([])
 onMounted(() => {
   input.value?.focus()
-  if (!props.earth) return
   const failed = () => { error.value = true }
-  void loadPlaces().then(value => { cities.value = value }, failed).finally(done)
-  if (props.infrastructure) void loadInfrastructure(props.worldId).then(value => { sites.value = value.sites }, failed).finally(done)
+  void loadPlaces(props.earth).then(value => { cities.value = value }, failed).finally(done)
+  if (props.earth && props.infrastructure) void loadInfrastructure(props.worldId).then(value => { sites.value = value.sites }, failed).finally(done)
 })
 function entry(name: string, hint: string, go: () => void, aliases = '') {
   const key = fold(name)
@@ -55,9 +54,20 @@ const groups = computed(() => [
   ...(props.worldId === 'world-2000' ? Object.keys(organizations).map(org => entry(org,t('Opening membership'),()=>emit('organization',org))) : []),
 ])
 const news = computed(() => props.news.map(e => entry(t(e.title),e.date,()=>emit('story',e),[e.title,e.explanation,reportText(e.explanation)].join(' '))))
-const places = computed(() => cities.value.map(({properties:p,geometry}) =>
-  entry(localPlace(p.name),t('City')+' · '+localPlace(p.territory),()=>emit('place',...geometry.coordinates),
-    [p.name,czechPlaces[p.name],p.territory].join(' '))))
+const places = computed(() => {
+  const label = t('City') + ' · '
+  const territories = new Map<string, string>()
+  for (const country of props.atlas) {
+    const name = displayCountry(country)
+    if (!country.regions.length) territories.set(country.id, name)
+    for (const region of country.regions) territories.set(region.id, t(localRegion(region)) + ' · ' + name)
+  }
+  return cities.value.map(({ properties: p, geometry }) => {
+    const location = territories.get(p.id) ?? localPlace(p.territory)
+    return entry(localPlace(p.name), label + location, () => emit('place', ...geometry.coordinates),
+      [p.name, czechPlaces[p.name], ...(p.aliases ?? []), p.territory, location].join(' '))
+  })
+})
 const siteTypes = { airport:'Airport', rail:'Rail infrastructure', canal:'Canal', port:'Seaport' }
 const locations = computed(() => sites.value.map(s =>
   entry(localPlace(s.name),t(siteTypes[s.kind])+' · '+localLocation(s.location, props.atlas),()=>emit('site',s,sites.value),

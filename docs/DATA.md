@@ -242,11 +242,35 @@ The overview layer in `web/public/maps/lakes.geojson` uses generalized Natural E
 
 The physical and combined maps show mountains, plateaus, deserts, lowlands, islands and water names at zoom levels suited to their map extent. The additional lakes layer loads at regional zoom. Settlements use points joined against the final ADM1 boundaries. Selecting one opens its mapped administrative region. The label and lake geometry is generalized reference geography. Dated reservoirs built after 1999 are excluded where the input records a build year. [Natural Earth physical labels](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/) · [Lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) · [Populated places](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-populated-places/) · [Public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/)
 
-To rebuild, extract Natural Earth v5.0.0 files `ne_10m_geography_regions_polys`, `ne_10m_geography_regions_points` and `ne_10m_lakes` under `landscapes`, `regions` and `lakes` respectively. Extract `ne_50m_populated_places_simple` under `cities`. Run the following after building the final region and river files. The locally selected world and Czech labels are maintained in `data/inputs/landscape-labels.geojson`.
+To rebuild, extract Natural Earth v5.0.0 files `ne_10m_geography_regions_polys`, `ne_10m_geography_regions_points` and `ne_10m_lakes` under `landscapes`, `regions` and `lakes` respectively. Run the following after building the final region and river files. The locally selected world and Czech labels are maintained in `data/inputs/landscape-labels.geojson`.
 
 ```powershell
 node scripts/prepare-map-reference.mjs .local/map-reference .local/map-reference/node_modules/mapshaper/bin/mapshaper
 ```
+
+### Cities in the atlas
+
+`data/inputs/settlements.tsv` is the reviewed crosswalk for the World 2000 map. Its 4,804 named places cover 3,465 regions and five states represented by a single map unit. The original Natural Earth 1:50m populated places layer (public domain) supplied the initial labels. The extended selection includes 1,935 distinct markers linked to records **strictly above 500,000** in at least one of the catalogues below. The sources use different urban boundaries and dates. Their counts overlap and must never be added together.
+
+| Input and credit | Selection | Qualifying records |
+| --- | --- | ---: |
+| [GeoNames geographical database](https://www.geonames.org/), [cities500.zip](https://download.geonames.org/export/dump/cities500.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Populated places in the 2026-12-29 snapshot. Exclude PPLX city sections except the separately administered cities Navi Mumbai and Subang Jaya. | 1,170 |
+| United Nations, Department of Economic and Social Affairs, Population Division (2025), [World Urbanization Prospects 2025, F21](https://population.un.org/wup/assets/Download/Cities/WUP2025-F21-DEGURBA-Cities_Pop.xlsx) | DEGURBA urban centres in 2000 or 2025, thousands converted to persons. 759 qualify in 2000, 1,105 in 2025. | 1,128 |
+| [SimpleMaps World Cities Database](https://simplemaps.com/data/world-cities), Pareto Software, [Basic v1.77](https://simplemaps.com/static/data/world-cities/basic/simplemaps_worldcities_basicv1.77.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Cities by the published population column. | 1,473 |
+
+The crosswalk groups spelling variants by name, location and jurisdiction. A shared urban footprint can include multiple municipalities. Distinct neighbouring cities retain separate markers. Reviewed corrections include Beirut, Cotonou, the Laredo border crossing, and the WUP centre at Cuttack (ID 11569, India, labelled Cape Town in the workbook). Each remaining region gets a regional seat or a major local settlement. Small islands without a town use a named station, former settlement or locality. The display point may move inland to respect the atlas coastline, national and regional borders and lakes.
+
+The three source fields store original IDs and population counts separated by `:` (2000 and 2025 for WUP). A pipe separates multiple references or search aliases. A dash means no link. Only labels, aliases, region links, coordinates and display priority reach the map. Regional population, budget totals and ownership remain part of the simulation. The six laboratory settlements are maintained separately in `web/public/maps/fiction/places.geojson`.
+
+Run `node scripts/prepare-places.mjs` to rebuild only the settlement layer. The map reference build also runs this step. The generator checks a digest of every qualifying source ID and population, independent of how aliases are grouped. The web build's `node verify-tiles.mjs` checks the published files against the crosswalk, validates all region and country assignments and rejects markers in lakes.
+
+To audit against the original downloads, put the three files in one directory and name the SimpleMaps archive `simplemaps.zip`. Run `python scripts/verify-settlement-sources.py <directory>` with `openpyxl` installed. GeoNames replaces its daily export. When refreshing the data, review differences in the source audit, update the crosswalk and then update the coverage digests.
+
+| Snapshot | SHA-256 |
+| --- | --- |
+| cities500.zip | `ef5a6ac97c3d1fd261565c5f3364706d7452e0ab9623ced2e7c8e94d9b0ae1aa` |
+| WUP2025-F21-DEGURBA-Cities_Pop.xlsx | `3a96030d87aec6c1c50f658d5321067d6345e1ab936c5d2854524f972caa75c0` |
+| simplemaps.zip | `870b7948428b8acaae402497ac1344c2f81333da9ee37ffe37730b60fd3809d2` |
 
 ## Historical transport infrastructure
 
