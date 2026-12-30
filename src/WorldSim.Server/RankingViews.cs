@@ -447,8 +447,13 @@ internal static class RankingViews
                 History = series
             });
         }
+        var wars = world.Security?.Disputes.Count(d => d.WarSince != null && d.PeaceOn == null &&
+            (d.Chronicle?.FirstContact != null || d.WarSince <= scenario.Start &&
+                ConflictHistory.UnderwayAtOpening(d.WarSince, scenario.Start, scenario.Security?.Disputes.FirstOrDefault(x => x.Id == d.Id))));
+        var pressures = world.Countries.Select(c => c.Progress?.Review?.Affairs?.History.LastOrDefault()?.Score).ToArray();
+        int? severe = pressures.Any(n => n.HasValue) ? pressures.Count(n => n >= 70) : null;
         if (map)
-            return JsonSerializer.SerializeToUtf8Bytes(new { world.Date, world.Revision, run.BranchId, Rows = rows, Published = published }, JsonSerializerOptions.Web);
+            return JsonSerializer.SerializeToUtf8Bytes(new { world.Date, world.Revision, run.BranchId, Rows = rows, Published = published, Wars = wars, Severe = severe }, JsonSerializerOptions.Web);
         // Count each regional labour force once, even when the tax authority changes.
         double workers = 0, employed = 0;
         foreach (var c in scenario.Countries)
@@ -465,9 +470,8 @@ internal static class RankingViews
             Unemployment = Ratio(workers - employed, workers),
             Recessions = world.Countries.Any(c => c.EconomyReport != null)
                 ? (int?)world.Countries.Count(c => c.EconomyReport?.Cycle is "Recession" or "Depression") : null,
-            Wars = world.Security?.Disputes.Count(d => d.WarSince != null && d.PeaceOn == null &&
-                (d.Chronicle?.FirstContact != null || d.WarSince <= scenario.Start &&
-                    ConflictHistory.UnderwayAtOpening(d.WarSince, scenario.Start, scenario.Security?.Disputes.FirstOrDefault(x => x.Id == d.Id)))),
+            Wars = wars,
+            Severe = severe,
             Directory = world.Countries.Where(c => c.Institutions?.HasState == true && c.Politics != null).Select(c => new
             {
                 c.Id,

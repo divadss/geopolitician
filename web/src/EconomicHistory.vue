@@ -122,6 +122,10 @@ const events = computed(() => [...props.links.shocks].reverse())
         <strong>{{ t('Quintile') }} {{ b.fifth }}</strong>
         <div class="line">{{ t('Real household income') }}<b>{{ money(b.realIncome) }}</b></div>
         <div class="line">{{ t('Monthly inflation') }}<b>{{ percent(b.monthlyInflation) }}</b></div>
+        <div class="quintile-bars" aria-hidden="true">
+          <i :style="{width:100*Math.max(0,b.realIncome)/Math.max(1,...links.baskets.map(x=>x.realIncome))+'%'}" />
+          <i :style="{width:100*Math.abs(b.monthlyInflation)/Math.max(.0001,...links.baskets.map(x=>Math.abs(x.monthlyInflation)))+'%',background:b.monthlyInflation>0?'var(--bad)':'var(--ok)'}" />
+        </div>
         <div class="line">{{ t('Rent / owner burden') }}<b>{{ percent(b.tenantBurden) }} / {{ percent(b.ownerBurden) }}</b></div>
         <div class="line">{{ t('Deposits') }}<b>{{ money(b.deposits) }}</b></div>
         <div class="line">{{ t('Securities') }}<b>{{ money(b.securities) }}</b></div>

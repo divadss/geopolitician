@@ -192,9 +192,24 @@ const descriptions: Record<string, string> = {
   campaign: 'Contest the next election. Forming a government still depends on the result.',
   succession: 'Record a preferred successor subject to the succession law.',
 }
+const waiting=localList<string>('later')
+const prefix=computed(()=>[c.value.clock?.branchId,c.value.state.id,c.value.office.leader.since,''].join('/'))
+const postponed=computed(()=>waiting.value.filter(k=>k.startsWith(prefix.value)).map(k=>k.slice(prefix.value.length)))
+function postpone(){
+  const k=prefix.value+action.value
+  waiting.value=waiting.value.includes(k)?waiting.value.filter(item=>item!==k):[k,...waiting.value].slice(0,100)
+}
+const context=computed(()=>{
+  const n=c.value.today
+  const rows=[tx('Approval','Podpora')+' '+decimal(n.approval)+' %']
+  if(['war','peace','mobilize','defence','army'].includes(action.value))rows.push(tx('Personnel','Vojáci')+' '+decimal(n.personnel),tx('Fronts','Fronty')+' '+n.fronts)
+  else if(['tax','budget','transfer','plan'].includes(action.value))rows.push(tx('Cash','Hotovost')+' '+decimal(n.cash),tx('Debt','Dluh')+' '+decimal(n.debt))
+  else if(['emergency','prioritize'].includes(action.value))rows.push(tx('Food','Potraviny')+' '+ratio(n.food),tx('Electricity','Elektřina')+' '+ratio(n.power))
+  return rows.join(' · ')
+})
 const favorites=localList<string>('decisions')
 const lastUsed=localList<string>('recent')
-const shortcuts=computed(()=>[...new Set([...favorites.value,...lastUsed.value])]
+const shortcuts=computed(()=>[...new Set([...postponed.value,...favorites.value,...lastUsed.value])]
   .filter(id=>groups.value.some(g=>g.items.some(item=>item.id===id))))
 function bookmark(){
   favorites.value=favorites.value.includes(action.value)?favorites.value.filter(a=>a!==action.value):[...favorites.value,action.value]
@@ -373,7 +388,7 @@ function submit() {
       <div ref="choicesPanel" class="state-options">
         <section v-if="shortcuts.length && !query" class="office-shortcuts">
           <h4>{{ tx('Saved and recent','Oblíbené a nedávné') }}</h4>
-          <button v-for="id in shortcuts" :key="id" class="state-text" type="button" :disabled="busy" @click="openPower(id)">{{ favorites.includes(id)?'★':'↶' }} {{ topic(id) }}</button>
+          <button v-for="id in shortcuts" :key="id" class="state-text" type="button" :disabled="busy" @click="openPower(id)">{{ postponed.includes(id)?tx('Later','Později'):favorites.includes(id)?'★':'↶' }} {{ topic(id) }}</button>
         </section>
         <section v-for="group in groups" :key="group.id" :data-group="group.id">
           <h4><OfficeIcon :name="group.icon" />{{ group.title }}</h4>
@@ -399,8 +414,10 @@ function submit() {
       <div class="office-heading">
         <h3 tabindex="-1">{{ topic(action) }}</h3>
         <button type="button" class="state-text" :aria-pressed="favorites.includes(action)" :aria-label="tx('Favourite','Oblíbené')" @click="bookmark">{{ favorites.includes(action)?'★':'☆' }}</button>
+        <button type="button" class="state-text" :aria-pressed="postponed.includes(action)" @click="postpone">{{ postponed.includes(action)?tx('Remove from later','Odebrat z odložených'):tx('Read later','Odložit na později') }}</button>
         <small>{{ powerName(law.power) }} · {{ term(law.sponsor) }}</small>
       </div>
+      <small>{{ context }}</small>
       <div class="decision-process">
         <span><OfficeIcon name="office" />{{ term(law.authority) }}</span>
         <span><OfficeIcon name="clock" />{{ 'Time to decision' }} {{ durationLabel(law.days, 'day') }}</span>
@@ -661,6 +678,12 @@ function submit() {
           <input v-model="lobby" type="checkbox" :disabled="cabinet.office.leader.capital < 10">
           {{ 'Negotiate with undecided members' }} · {{ 'Political capital' }} −10
         </label>
+        <div v-if="mustConfirm" class="panel-line">
+          <b>{{ topic(action) }}</b>
+          <span v-if="selected">{{ selected.label }}</span>
+          <span v-if="region">{{ place(region) }}</span>
+          <span>{{ term(law.authority) }} · {{ durationLabel(law.days,'day') }}</span>
+        </div>
         <label v-if="mustConfirm" class="state-check">
           <input v-model="confirm" type="checkbox" required>
           <span v-if="action === 'war' && selected">

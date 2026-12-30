@@ -60,6 +60,12 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
 <template>
   <section class="field-report">
     <h4>{{ t('Front line') }} · {{ t(line.phase) }} · {{ t(line.on) }}</h4>
+    <div v-for="(force,i) of [line.left,line.right]" :key="i" class="panel-line">
+      <b>{{ i?b:a }}</b>
+      <span :class="{decline:force.delivery<.2}">{{ t('Supply coverage') }} · {{ percent.format(force.delivery) }}</span>
+      <strong v-if="pockets[i]?.sectors" class="decline">{{ t('Encirclement') }} · {{ pockets[i]?.sectors }} / {{ line.sectors.length }}</strong>
+      <span v-if="force.cutOffDays">{{ t('Days cut off by land') }} · {{ force.cutOffDays }}</span>
+    </div>
     <div class="front-heading">
       <span>{{ t('Sectors in combat') }} <b>{{ active.length }} / {{ line.sectors.length }}</b></span>
       <button v-if="canLocate" class="locate-front" type="button" @click="$emit('locate')">{{ t('Show units on map') }}</button>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
-import { copy } from '../folio'
+import InsetAtlas from '../InsetAtlas.vue'
+import { nationalSeats, type seatIndex } from '../capital-places'
+import {localPlace} from './place-names'
+import {watch,shallowRef} from 'vue'
+import { copy,localList } from '../folio'
 import CountryCompare from './CountryCompare.vue'
 import { budgetTotals } from '../budget'
 import { computed, ref } from 'vue'
@@ -11,9 +15,16 @@ import TerritoryIcon from '../TerritoryIcon.vue'
 import Spark from './AtlasSpark.vue'
 import { displayCountry, currency, priority, concerns } from './preferences'
 import { t } from './locale'
-const props = defineProps<{ country:Country; rows:RankedCountry[]; comparisons?: Pulse['comparisons']; world:World }>()
-defineEmits<{ budget:[]; trend:[key:Indicator]; story:[item:WorldEvent] }>()
-// Only build the charts, rankings and supplier breakdown while expanded.
+const props = defineProps<{ country:Country; membershipError?:boolean; profile?:import('../api').TerritoryProfile; rows:RankedCountry[]; comparisons?: Pulse['comparisons']; world:World }>()
+defineEmits<{ memberships:[]; budget:[]; trend:[key:Indicator]; story:[item:WorldEvent] }>()
+declare const __ATLAS_SEATS__: ReturnType<typeof seatIndex>
+const seats = __ATLAS_SEATS__
+const capital = computed(() => nationalSeats(seats, props.country.id, props.country.regions).map(localPlace).join(' · '))
+const memberships=computed(()=>props.profile?.organizations?.filter(org=>org.active!==false).map(o=>o.name))
+type Visit={key:string;date:string;values:Partial<Record<Indicator,number>>}
+const visits=localList<Visit>('visits')
+const prior=shallowRef<Visit>()
+let seen=''
 const trendsOpen = ref(false)
 const budgetOpen = ref(false)
 const row = computed(()=>props.rows.find(r=>r.id===props.country.id))
@@ -51,6 +62,19 @@ const cards = computed(()=>{
       ?currency(r[k]!*(k==='perCapita'?1:1e6),props.world.countries):formatValue(r,k) }]
   })
 })
+watch(cards,list=>{
+  if(!list.length||props.world.historical)return
+  const key=props.world.branchId+'/'+props.country.id
+  if(seen!==key){seen=key;prior.value=visits.value.find(r=>r.key===key&&r.date<=props.world.date)}
+  const values=Object.fromEntries(list.map(c=>[c.k,row.value![c.k]]))
+  const last=visits.value.find(r=>r.key===key)
+  if(last?.date===props.world.date && list.every(c=>last.values[c.k]===values[c.k]))return
+  visits.value=[{key,date:props.world.date,values},...visits.value.filter(r=>r.key!==key)].slice(0,320)
+},{immediate:true})
+const changes=computed(()=>cards.value.flatMap(({k,label})=>{
+  const before=prior.value?.values[k],current=row.value?.[k]
+  return before&&current!=null&&before!==current?[{k,label,diff:(current-before)/Math.abs(before)}]:[]
+}))
 const advantages: Partial<Record<Indicator,string>> = {
   corruption:'Relatively low corruption', waterStress:'Relatively low water stress', foodShortfall:'Relatively small food shortfall',
 }
@@ -95,6 +119,24 @@ const spending = computed(()=>{
   return [{label:'Total revenue',v:income},{label:'Total spending',v:spending}]
     .map(s=>({...s,width:100*s.v/Math.max(.001,spending,income)}))
 })
+const waterfall=computed(()=>{
+  const b=props.country.budget
+  if(!b)return []
+  const {income,spending,balance}=budgetTotals(b)
+  const max=Math.max(.001,income,spending)
+  const min=Math.min(balance,0)
+  let running=0
+  return ([
+    ['Total revenue',income],['Public consumption',-b.publicConsumption],['Public investment',-b.publicInvestment],
+    ['Transfers',-b.transfers],['Debt interest',-b.interest],
+    ['International transfers',-spending+b.publicConsumption+b.publicInvestment+b.transfers+b.interest],['Balance',balance]
+  ] as const).map(([label,v])=>{
+    if(label==='Balance')running=0
+    const start=running
+    running+=v
+    return {label,v,left:100*(Math.min(start,running)-min)/(max-min),width:100*Math.abs(v)/(max-min)}
+  }).filter(r=>Math.abs(r.v)>.000001||r.label==='Balance')
+})
 const sectors = computed(()=>{
   const p = row.value?.sectors
   if(!p) return []
@@ -119,6 +161,18 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
 </script>
 <template>
   <section v-if="row" class="pulse">
+    <div class="country-id">
+      <InsetAtlas :ids="[country.id]" :label="displayCountry(country)" />
+      <div>
+        <b v-if="capital">{{ capital }}</b>
+        <small>{{ t(country.regime) }}</small>
+        <details @toggle.self="($event.target as HTMLDetailsElement).open && $emit('memberships')">
+          <summary>{{ copy('Memberships','Členství') }}</summary>
+          <p v-if="membershipError">{{ copy('Memberships unavailable','Členství nelze načíst') }}</p>
+          <p v-else>{{ memberships?.join(' · ') || (profile?'—':copy('Loading…','Načítání…')) }}</p>
+        </details>
+      </div>
+    </div>
     <div class="folio ledger-strip">
       <div class="cap">{{ copy('World rank · monthly change','Světové pořadí · změna za měsíc') }}</div>
       <button v-for="c in cards" :key="c.k" @click="$emit('trend',c.k)">
@@ -129,6 +183,10 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
       <p v-if="strengths[0]?.length"><b class="bad">{{ t('Relative pressures') }}</b> · {{ strengths[0].map(s=>t(indicators[s.k][0])).join(' · ') }}</p>
       <p v-if="improved.length"><b class="good">{{ copy('Improved','Zlepšení') }}</b> · {{ improved.map(c=>t(c.label)).join(' · ') }}</p>
     </div>
+    <details v-if="prior && changes.length">
+      <summary>{{ copy('Since your visit','Od poslední návštěvy') }} · {{ date.format(new Date(prior.date)) }}</summary>
+      <button v-for="c in changes" :key="c.k" class="desk-row" @click="$emit('trend',c.k)">{{ t(c.label) }}<b :class="direction(c.k,c.diff)">{{ delta.format(c.diff) }}</b></button>
+    </details>
     <CountryCompare :country="country" :row="row" />
     <section v-if="recent.length" class="latest-reports">
       <h4>Recent reports</h4>
@@ -162,6 +220,10 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
       <template v-if="budgetOpen">
         <small v-if="country.economyReport">{{ periodLabel(country.economyReport.month) }}</small>
         <div v-for="s of spending" :key="s.label" class="flow">{{ t(s.label) }} · {{ currency(s.v*1e6/country.unitsPerDollar,world.countries) }}<i :style="{width:s.width+'%'}" /></div>
+        <div v-for="r in waterfall" :key="r.label" class="chart-block budget-step">
+          <span>{{ t(r.label) }} · {{ currency(r.v*1e6/country.unitsPerDollar,world.countries) }}</span>
+          <span class="axis"><i :style="{marginLeft:r.left+'%',width:r.width+'%',background:r.v<0?'var(--bad)':'var(--ok)'}" /></span>
+        </div>
         <button v-if="spending.length" class="overview-link" @click="$emit('budget')">Open public finances →</button>
         <h4 v-if="sectors.length">Gross value added by sector</h4>
         <div v-if="sectors.length" class="duo composition">

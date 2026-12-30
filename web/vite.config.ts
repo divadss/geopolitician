@@ -3,6 +3,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { seatIndex } from './src/capital-places.ts'
+import { borderFiles } from './src/state-borders.ts'
 import { shapes } from './src/atlas-silhouette.ts'
 import type { FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson'
 import { defineConfig } from 'vite'
@@ -29,6 +31,13 @@ const countries: FeatureCollection<Geometry, { id: string; color: string }> =
   JSON.parse(readFileSync(new URL('./public/maps/countries.geojson', import.meta.url), 'utf8'))
 const colors = Object.fromEntries(countries.features.map(({ properties }) => [properties.id, properties.color]))
 const regions = regionGeometry(JSON.parse(readFileSync(new URL('./public/maps/regions.geojson', import.meta.url), 'utf8')))
+function links(){
+  const pairs=new Set<string>()
+  for(const arcs of borderFiles(regions.features).values()){
+    for(const [a,b] of arcs)if(b)pairs.add(a<b?a+'/'+b:b+'/'+a)
+  }
+  return Array.from(pairs).join(' ')
+}
 const regionData = JSON.stringify(regions)
 export default defineConfig(({command})=>({
   build: {
@@ -72,6 +81,8 @@ export default defineConfig(({command})=>({
     buildTiles(join(options.dir!, 'maps'))
   }}],
   define: {
+    __ATLAS_LINKS__: JSON.stringify(links()),
+    __ATLAS_SEATS__: JSON.stringify(seatIndex(regions.features)),
     __PORT_ANCHORS__: JSON.stringify(portAnchors()),
     __SHIPPING_WATER__: JSON.stringify(shippingWater([...countries.features,
       ...JSON.parse(readFileSync(new URL('./public/maps/neutral.geojson', import.meta.url), 'utf8')).features])),

@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { seatIndex, nationalSeats } from '../src/capital-places.ts'
+import { contrastPalette } from '../src/adjacency.ts'
 import { politicalRgb } from '../src/political-palette.ts'
 
 // CIE76 distance on paper in D65, also screening for common red/green
@@ -16,6 +18,17 @@ function lab(rgb,matrix) {
   const z = f((.0193*r+.1192*g+.9505*b)/1.08883)
   return [116*y-16,500*(x-y),200*(y-z)]
 }
+
+test('capital labels follow retained seats, including countries with multiple seats', () => {
+  const { features } = JSON.parse(readFileSync(new URL('../public/maps/regions.geojson', import.meta.url), 'utf8'))
+  const index = seatIndex(features)
+  const regions = (...ids) => ids.map(id => ({ id }))
+  expect(nationalSeats(index, 'CZE', regions('CZ-10', 'DE-BE'))).toEqual(['Prague'])
+  expect(nationalSeats(index, 'CZE', regions('DE-BE'))).toEqual([])
+  expect(nationalSeats(index, 'DEU', regions('DE-BE'))).toEqual(['Berlin'])
+  expect(nationalSeats(index, 'ZAF', regions('ZA-FS', 'ZA-GT', 'ZA-WC'))).toHaveLength(3)
+  expect(nationalSeats(index, 'NEW', regions('CZ-10'))).toEqual([])
+})
 
 test('all shared political edges have separated paper inks', () => {
   const edges=new Map()
@@ -44,6 +57,28 @@ test('all shared political edges have separated paper inks', () => {
   expect(neighbours.size).toBeGreaterThanOrEqual(315)
 })
 
+test('install manifest references local application icons',async({request})=>{
+  const result=await request.get('/manifest.json')
+  expect(result.ok()).toBe(true)
+  const manifest=await result.json()
+  expect(manifest.display).toBe('standalone')
+  for(const icon of manifest.icons){
+    const r=await request.get(icon.src)
+    expect(r.headers()['content-type']).toContain('image/png')
+    const bytes=await r.body()
+    expect(bytes.readUInt32BE(16)+'x'+bytes.readUInt32BE(20)).toBe(icon.sizes)
+  }
+})
+
+test('transfers assign distinct inks to the new neighbours without changing unrelated countries',()=>{
+  const base=new Map([['A','#d19a8c'],['B','#d19a8c'],['C','#9adbaf'],['D','#34678e']])
+  const borders=new Map([['B',new Set(['A'])],['X',new Set(['B','A'])]])
+  const changes=contrastPalette(base,borders,['X','B'])
+  expect([...changes.keys()]).toEqual(['B','X'])
+  expect(new Set([...changes.values(),base.get('A')]).size).toBe(3)
+  expect(changes).toEqual(contrastPalette(base,borders,['B','X']))
+})
+
 for (const [width,height,theme] of [[1440,900,'light'],[390,844,'dark']]) {
   test('atlas and country ledger fit the viewport at '+width,async ({page},info)=>{
     test.setTimeout(120000)
@@ -69,8 +104,27 @@ for (const [width,height,theme] of [[1440,900,'light'],[390,844,'dark']]) {
     await page.locator('select.country-picker').selectOption('CZE')
     await expect(page.locator('.ledger-strip')).toBeVisible({timeout:30000})
     await check('overview','.territory-body')
+    const inset=page.locator('.country-id')
+    await expect(inset).toBeVisible()
+    expect(await inset.evaluate(el=>{
+      const svg=el.querySelector('svg').getBoundingClientRect()
+      const text=el.lastElementChild.getBoundingClientRect()
+      return svg.right<=text.left+1
+    })).toBe(true)
+    const sheet=page.locator('.territory-navigation')
+    await page.mouse.move(0,0)
+    const baseline=await sheet.screenshot({animations:'disabled'})
+    await info.attach('Navigation '+theme,{body:baseline,contentType:'image/png'})
+    await page.locator('.find-section').click()
+    await page.locator('.chapter-query').fill('porovnat')
+    await expect(page.locator('.section-hits button').first()).toBeVisible()
+    await page.locator('.chapter-query').press('Escape')
+    await page.mouse.move(0,0)
+    const restored=await sheet.screenshot({animations:'disabled'})
+    expect(restored.equals(baseline),'stable navigation after search').toBe(true)
     await page.locator('.compare-folio summary').click()
     await expect(page.locator('.compare-folio table')).toBeVisible({timeout:20000})
+    await expect(page.locator('.compare-folio option[value="near"]')).toHaveCount(1)
     await page.locator('.compare-folio select').first().selectOption('JPN')
     await expect(page.locator('.compare-folio table')).toContainText('Japonsko')
     await check('compare','.compare-folio')

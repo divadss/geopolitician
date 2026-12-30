@@ -23,6 +23,8 @@ const props = defineProps<{
   intervention?: InterventionContext
   country: Country
   rows: RankedCountry[]
+  membershipError?:boolean
+  profile?:import('./api').TerritoryProfile
   comparisons?: Pulse['comparisons']
   world?: World
   region?: Region
@@ -35,7 +37,7 @@ const props = defineProps<{
 const unit = computed(() => currencyUnits.value[props.country.currency])
 const currencyCode = computed(() => unit.value?.code ?? props.country.currency)
 const localAmount = (value: number) => number.format(value / (unit.value?.divisor ?? 1))
-const emit = defineEmits<{ map: [mode: 'borders']; place: [x: number, y: number]; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
+const emit = defineEmits<{ memberships:[]; map: [mode: 'borders']; place: [x: number, y: number]; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const territory = computed(() => props.region ?? props.country)
 const settlements = shallowRef<Place[]>()
@@ -184,7 +186,7 @@ const indicators = computed(() => {
         :title="t('Show on map')" @click="emit('place', ...city.geometry.coordinates)"
       ><TerritoryIcon name="locate" /> {{ localPlace(city.properties.name) }}</button>
     </details>
-    <CountryPulse v-if="!prefs.briefOverview && !region && world && rows.length" :country="country" :world="world" :rows="rows" :comparisons="comparisons" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
+    <CountryPulse v-if="!prefs.briefOverview && !region && world && rows.length" :country="country" :world="world" :rows="rows" :membership-error="membershipError" :profile="profile" :comparisons="comparisons" @memberships="emit('memberships')" @budget="emit('budget')" @trend="emit('trend',$event)" @story="emit('story',$event)" />
     <section v-if="ballots.length || initiatives.length || status || zones.length || movements.length || federation" class="overview-section" aria-label="Statehood and borders">
       <div class="overview-section-header">
         <h3 class="overview-heading"><TerritoryIcon name="profile" />Statehood and borders</h3>

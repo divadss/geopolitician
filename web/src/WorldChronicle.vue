@@ -10,7 +10,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ open: [event: WorldEvent]; trace: [id: string] }>()
 interface Chronicle {
-  from: string; through: string; total: number; pageSize: number; highlights: WorldEvent[]
+  from: string; through: string; total: number; pageSize: number; highlights: WorldEvent[]; annual?:WorldEvent[]
   sections: { name: string; count: number }[]; items: WorldEvent[]
 }
 const latest = computed(() => Number(props.date.slice(0, 4)))
@@ -63,6 +63,10 @@ watch([year, local, section, page, retry, () => props.selected, () => props.revi
           <span class="bar"><i :style="{width:100*s.count/Math.max(1,data.total)+'%'}" /></span>
         </div>
       </div>
+      <details v-if="data.annual?.length">
+        <summary>{{ copy('Yearbook by topic','Ročenka podle témat') }} · {{ year }}</summary>
+        <button v-for="r of data.annual" :key="r.id" class="desk-row" @click="emit('trace',r.id)">{{ r.date }} · {{ r.title }}</button>
+      </details>
       <p>{{ data.total }} events through {{ data.through }} · {{ list ? 'Latest first' : 'Highest-impact story each month' }}</p>
       <div v-if="data.sections.length" class="tools">
         <button :aria-pressed="!section" @click="section = ''">All topics</button>

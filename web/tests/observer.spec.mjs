@@ -4865,6 +4865,42 @@ test('reads the journal and compares monthly results without exposing later hist
   await expect(modal).not.toBeVisible()
 })
 
+test('compares five countries and exports the chart without leaking later editions', async ({ request, page }) => {
+  test.setTimeout(90_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-03-01')
+  const endpoint = world + '/journal?country=CZE&partner=SVK'
+  const peers = await (await request.get(endpoint + '&date=2000-01-01&extra=USA,JPN,PLW&milestones=true')).json()
+  expect(peers.peers.map(c => c.id)).toEqual(['USA','JPN','PLW'])
+  expect(peers.peers.every(c => c.history.length === 0)).toBe(true)
+  expect(peers.milestones.every(e => e.date <= '2000-01-01')).toBe(true)
+  expect((await request.get(endpoint + '&extra=USA,JPN,PLW,BRA')).status()).toBe(400)
+  expect((await request.get(endpoint + '&extra=SVK')).status()).toBe(400)
+  expect((await request.get(endpoint + '&date=2000-01-01&since=2000-01-02')).status()).toBe(400)
+  const foreign=await (await request.get(endpoint + '&abroad=true&since=2000-02-01')).json()
+  expect(foreign.items.length).toBeGreaterThan(0)
+  expect(foreign.items.every(e=>e.countryId!=='CZE' && e.partnerCountryId!=='CZE' && e.date>='2000-02-01')).toBe(true)
+  const topic=await (await request.get(endpoint + '&since=2000-02-01&topic='+encodeURIComponent(foreign.items[0].type))).json()
+  expect(topic.items.every(e=>e.type===foreign.items[0].type)).toBe(true)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  const modal = page.getByRole('dialog', { name: 'World journal' })
+  await page.getByRole('button', { name: 'Journal', exact: true }).click()
+  await modal.getByLabel('Main country').selectOption('CZE')
+  await modal.getByRole('button', { name: 'Compare & trends' }).click()
+  await modal.getByLabel('Compare with').selectOption('SVK')
+  await modal.getByLabel('Chart metric').selectOption('births')
+  for (const id of ['JPN', 'USA', 'PLW']) await modal.getByLabel('Add country', { exact: true }).selectOption(id)
+  await expect(modal.locator('.chart .series-key strong')).toHaveCount(5)
+  const [file] = await Promise.all([page.waitForEvent('download'), modal.getByRole('button', { name: '↓ PNG' }).click()])
+  expect(file.suggestedFilename()).toMatch(/\.png$/)
+  const png = await readFile(await file.path())
+  expect(png.toString('ascii', 1, 4)).toBe('PNG')
+  expect(png.readUInt32BE(16)).toBeGreaterThan(1000)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+})
+
 test('compares countries and traces decisions only up to the selected date', async ({ request, page }) => {
   test.setTimeout(120_000)
   const world = '/api/v1/worlds/world-2000'

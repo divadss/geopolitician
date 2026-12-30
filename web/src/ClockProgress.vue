@@ -2,6 +2,7 @@
 import { numberFormat, periodLabel } from './format'
 import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import type { World } from './api'
+import { copy } from './folio'
 import { prefs } from './observer/preferences'
 
 const props = defineProps<{ world: World; loadedAt: number; published?: string }>()
@@ -56,6 +57,15 @@ const progress = computed(() => {
   if (state.paused || state.historical) return state.dayProgress
   return Math.min(1, state.dayProgress + Math.max(0, now.value - props.loadedAt) * rate.value / 60000)
 })
+const day=computed(()=>new Date(props.world.date))
+const length=computed(()=>new Date(Date.UTC(day.value.getUTCFullYear(),day.value.getUTCMonth()+1,0)).getUTCDate())
+const elapsed=computed(()=>day.value.getUTCDate()-1+progress.value)
+const close=computed(()=>{
+  const label=copy('Month close','Uzávěrka')+' · '+length.value+'.'
+  if(props.world.paused||props.world.historical||rate.value<=0)return label
+  const mins=Math.ceil((length.value-elapsed.value)/rate.value)
+  return label+' · '+Math.floor(mins/60)+' h '+mins%60+' min'
+})
 const seconds = computed(() => Math.max(1, Math.ceil((1-progress.value)*60/rate.value)))
 </script>
 <template>
@@ -66,6 +76,7 @@ const seconds = computed(() => Math.max(1, Math.ceil((1-progress.value)*60/rate.
     <span v-else-if="!world.paused && !world.historical">{{ numbers.format(world.achievedSpeed / 60) }} days / s achieved</span>
     <span v-else-if="lastPeriod">Settled · {{ periodLabel(lastPeriod) }}</span>
     <span v-else>Before first close</span>
+    <div class="month-progress" :title="close"><progress :aria-label="close" :value="elapsed" :max="length" /><span>{{ close }}</span></div>
     <progress v-if="!world.paused && !world.historical" aria-label="Progress to next simulated day" :value="progress" max="1" />
   </div>
 </template>

@@ -23,6 +23,21 @@ watch([then,()=>props.country.id,()=>props.snapshot],async([day,id],_,cleanup)=>
     }
   }catch{if(!ctl.signal.aborted)error.value=true}
 })
+const play=ref(false)
+const datesList=computed(()=>props.dates.filter(d=>!props.snapshot||d<props.snapshot).sort())
+watch([play,past,error],(_,__,cleanup)=>{
+  if(!play.value)return
+  const list=datesList.value
+  if(!list.length||error.value){play.value=false;return}
+  if(!then.value){then.value=list[0]!;return}
+  if(!past.value)return
+  const timer=setTimeout(()=>{
+    const next=list.find(d=>d>then.value)
+    if(next)then.value=next
+    else play.value=false
+  },1200)
+  cleanup(()=>clearTimeout(timer))
+})
 const bands=computed(()=>{
   const values=props.country.ageBands??[]
   const max=Math.max(1,...values,...(past.value??[]))
@@ -30,6 +45,7 @@ const bands=computed(()=>{
 })
 </script>
 <template>
+  <button v-if="datesList.length>1" :aria-pressed="play" @click="if(!play&&then===datesList.at(-1))then='';play=!play">{{ play?copy('Stop','Zastavit'):copy('Play archive','Přehrát archiv') }}</button>
   <select v-if="dates.length" v-model="then" :aria-label="copy('Age structure comparison','Porovnání věkové struktury')">
     <option value="">{{ copy('Compare with a saved date','Porovnat s uloženým datem') }}</option>
     <option v-for="d in dates.filter(d=>!snapshot||d<snapshot)" :key="d" :value="d">{{ d }}</option>

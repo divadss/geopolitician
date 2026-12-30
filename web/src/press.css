@@ -1,0 +1,152 @@
+/* Use the engraved title face for places and a compact humanist face for data. */
+:root {
+  --serif: Georgia, "Noto Serif", "Liberation Serif", serif;
+  --body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --datum: "Segoe UI", Arial, sans-serif;
+  --blue-ink: #78b9d1;
+  --amber-ink: #efbe76;
+  font-family: var(--body);
+}
+:root[data-theme=light] {--blue-ink:#246078;--amber-ink:#90521b}
+:root[data-theme=dark] {
+  --panel:#1b2b32; --raised:#243840; --mint:#e7bd87; --hover:#344b53;
+  --ok:#9ad5b8; --bad:#f6aa9a; --muted:#c0cfd3;
+}
+:root[data-theme].contrast {
+  --text:white;--muted:#e5e5e5;--panel:black;--raised:#101010;--line:#b8c2c7;
+  --mint:#ffdf80;--hover:#243442;--ok:#70f9d1;--bad:#ff9b97;--ink:#030609;
+}
+:root[data-theme=light].contrast {
+  --panel:white;--text:black;--raised:#f7f7f7;--muted:#202020;--line:#364958;
+  --mint:#752300;--hover:#d9ecf4;--ok:#005440;--bad:#9d0b00;--blue-ink:#003b70;
+}
+:root.contrast button:disabled{opacity:.79}
+:root.contrast [aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
+:root.contrast :focus-visible{outline:3px double currentColor}
+:root :is(.territory-body,dialog) :is(td,dd,output,.figure){
+  font-family:var(--datum);font-variant-numeric:tabular-nums lining-nums;letter-spacing:0;
+}
+:root :is(.territory-body,dialog) td[data-decimal]::after{content:'';display:inline-block;width:var(--pad,0)}
+:root :is(.territory-body,dialog) :is(h3,h4){letter-spacing:-.012em}
+:root .territory-body :is(table,dl) :is(tr,dt,dd){border-color:var(--ruling)}
+:root :is(.territory-body,dialog) :is(.growth,.improvement){color:var(--ok)}
+:root :is(.territory-body,dialog) :is(.loss,.decline){color:var(--bad)}
+:root .territory-body details[open]>summary{color:var(--mint)}
+:root .territory-body :is(button,select){text-overflow:ellipsis}
+.boot-atlas{height:100dvh;background:#15313c;color:#f5e2bd;display:grid;place-content:center;font:26px var(--serif)}
+.boot-atlas progress{accent-color:var(--brass);width:100%;height:4px;margin-top:12px}
+@keyframes close-highlight{0%,20%{background-color:color-mix(in srgb,var(--gold) 32%,transparent)}100%{background-color:transparent}}
+@media(prefers-reduced-motion:no-preference){
+  :root:not(.still) .updated-number {animation:close-highlight 1.6s ease-out}
+  :root:not(.still) .territory-inspector{animation:panel-in .17s ease-out}
+}
+@keyframes panel-in{from{opacity:.7;translate:8px 0}}
+:root .atlas-caption{color:var(--muted);font:600 var(--caption)/1.4 var(--body);letter-spacing:.055em;text-transform:uppercase}
+:root .inspector .chart-block, .chart-block{margin:16px 0;padding-top:10px;border-top:1px solid var(--line);font-size:var(--copy);min-width:0}
+.chart-block button{white-space:normal}
+.chart-block .figure{font-weight:600}
+.chart-block .axis{height:6px;display:block;background:var(--raised)}
+.chart-block .axis i{background:var(--blue-ink);display:block;height:100%}
+:root .panel-line{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ruling)}
+:root .progress-line{min-height:44px;background:linear-gradient(90deg,transparent,var(--ruling),transparent) 0 100%/100% 2px no-repeat;padding:10px 0;color:var(--muted)}
+
+.shell .maplibregl-ctrl-bottom-left{bottom:var(--lower-height,52px);left:56px;pointer-events:none}
+.shell .maplibregl-ctrl-scale{pointer-events:none;font:11px var(--datum);border:1px solid #163640;border-top:0;background:#f8f2dfcb;color:#13262e}
+.shell.no-scale .maplibregl-ctrl-scale,.shell.immersive .maplibregl-ctrl-scale{display:none}
+.country-id{display:grid;grid-template-columns:30% 1fr;gap:12px;align-items:center;margin:10px 0}
+.country-id small{display:block;color:var(--muted)}
+.country-id svg.inset-atlas{width:100%;margin:0;max-height:85px}
+.near-list,.world-status{display:flex;align-items:center;gap:4px}
+.near-list{flex-wrap:wrap}
+:root .world-status button{font-size:12px;padding:4px}
+:root .world-status select{width:66px}
+:root .timeline .recent-places{max-width:110px}
+:root .shell .clock-date strong{font:600 19px/1.05 var(--serif);font-variant-numeric:tabular-nums}
+.shell .clock-date{border-left:2px solid var(--brass);padding-inline-start:9px}
+.shell.archived .clock-date{border-color:#9fcbde}
+:root .clock-secondary{position:relative;gap:3px}
+.month-progress{display:flex;align-items:center;gap:6px;max-width:100%}
+.month-progress span{white-space:nowrap;font-size:10px}
+:root .month-progress progress{width:30px;accent-color:var(--brass);height:4px}
+:root .quick-maps button{display:inline-flex;align-items:center;gap:5px}
+:root .quick-maps button[aria-pressed=true]{box-shadow:inset 0 -3px var(--mint);background:var(--raised)}
+:root .quick-maps svg{width:16px}
+:root .quick-maps.retract:not(:focus-within,:hover){max-width:38px;overflow:hidden}
+:root .quick-maps.retract:not(:focus-within,:hover) button{font-size:0}
+.tool-prefs{font-size:var(--caption);padding-block:5px}
+.tool-prefs button{padding:5px}
+.folio-nav .section-hits{position:absolute;inset:100% 0 auto;background:var(--panel);padding:10px;overflow:auto;max-height:36dvh;box-shadow:var(--shadow)}
+:root .section-hits :is(button,input){display:block;width:100%;max-width:none;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px}
+:root .section-hits button:hover{background:var(--raised)}
+@media(max-width:1260px){.world-status{display:none}.month-progress span{display:none}}
+@media(max-width:960px){.shell .maplibregl-ctrl-bottom-left{left:0}.shell .timeline .recent-places{display:none}.shell .territory-header.thin:not(:focus-within){padding-block:2px}.shell .territory-header.thin small{display:none}}
+
+
+:root .country-id svg.inset-atlas{max-width:100%;margin:0;float:none;width:100%;align-self:start}
+:root .country-id{grid-template-columns:minmax(0,30%) minmax(0,1fr)}
+:root #atlas-scale .maplibregl-ctrl-scale{float:none;margin:0;display:block}
+#atlas-scale:empty,.shell.no-scale #atlas-scale{display:none}
+.map-footer .focus-war{pointer-events:auto;background:var(--panel);color:var(--text);max-width:100%}
+.quintile-bars i{display:block;height:4px;background:var(--blue-ink);margin:3px 0}
+:root .budget-step.chart-block{padding:3px 0;margin:6px 0}
+
+
+:root .timeline > button:has(> svg){display:inline-flex;align-items:center;gap:6px}
+.timeline > button svg{width:16px;height:16px}
+:root .map-options .active-layer{display:block;color:var(--mint);max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.report-tools{display:flex;flex-wrap:wrap;gap:6px}
+:root .report-tools button{border:0;border-bottom:1px solid var(--ruling);background:none;color:var(--blue-ink);font-size:var(--caption)}
+:root .report-tools button[aria-pressed=true]{color:var(--mint)}
+:root .journal .edition-stories .report:first-child h3 button{font:600 clamp(20px,2.1vw,30px)/1.15 var(--serif);letter-spacing:-.02em;text-align:left}
+:root .journal .edition-stories .report:first-child{border-top:3px double var(--line);margin-block:12px}
+:root .journal .series-key{flex-wrap:wrap}
+:root .journal .chart > svg{touch-action:pan-y}
+:root .journal .chart button+button{margin-inline-start:12px}
+@media(min-width:741px) and (max-width:1180px){
+  .shell .clock-secondary .month-progress{display:none}
+  .shell .timeline > button:not(.my-state) svg{display:none}
+  .shell .map-toolbar .map-preview{display:none}
+  .shell .timeline .recent-places{max-width:84px}
+}
+@media(max-width:740px){
+  :root .shell .timeline{gap:2px;min-height:54px;padding:2px 6px max(2px,env(safe-area-inset-bottom))}
+  :root .shell .timeline > button:has(>svg){min-width:44px;min-height:46px;gap:2px;flex-direction:column;justify-content:center;line-height:1.05;font-size:11px;padding:3px 4px;position:relative}
+  :root .shell .timeline > button svg{width:19px;height:19px}
+  :root .shell .timeline .inbox-count{position:absolute;right:0;top:0}
+  .shell .timeline label{flex:1;min-width:0}
+  :root .shell .timeline label select{width:100%;min-height:44px}
+  :root .territory-body .folio-nav :is(button,select),:root .territory-body .ledger-strip button,:root .report-tools button,:root .territory-body .near-list button{min-height:42px}
+  :root .territory-body .find-section{min-width:42px}
+  :root .shell .clock-date strong{font-size:15px}
+  :root .shell .territory-header.thin .inspector-meta,:root .shell .territory-header.thin .country-field{display:none}
+  :root .shell .territory-header.thin h2{font-size:19px}
+  :root .territory-body table:not([aria-rowcount]){font-size:12px;line-height:1.32}
+  :root .territory-body :is(.table-scroll,.table-wrap,.table-container){overflow-x:auto;overscroll-behavior-x:contain}
+  :root .territory-body :is(.table-scroll,.table-wrap) tbody th:first-child{position:sticky;left:0;background:var(--panel)}
+}
+@media(orientation:landscape) and (max-height:550px){
+  :root dialog.journal .chart-wide{overflow:auto;padding:8px 18px}
+  :root dialog.journal .chart-wide svg{height:42dvh}
+  :root dialog.journal .chart-wide h3{margin:0;font-size:16px}
+}
+
+
+.recent-places{position:relative;font-size:12px}
+.recent-places summary{cursor:pointer;white-space:nowrap;list-style:none;padding:7px}
+.recent-places div{position:absolute;bottom:calc(100% + 10px);min-width:170px;background:var(--ink);box-shadow:var(--shadow);padding:5px}
+.recent-places button{display:block;width:100%;text-align:left}
+:root .world-status:empty{display:none}
+@media(max-height:740px) and (max-width:740px){
+  :root .shell.inspector-modal .inspector[data-sheet="1"]{height:min(100dvh,max(76dvh,540px))}
+  :root .territory-body .folio-nav{gap:4px;padding-block:0}
+}
+@media(max-width:355px){
+  :root .shell .clock-date strong{font-size:14px}
+  :root .shell .masthead .identity{display:none}
+  :root .shell .masthead .country-field{flex:1}
+}
+@media(min-width:741px) and (max-width:900px){
+  :root .shell .masthead .identity{display:none}
+  :root .shell .clock .account-trigger{max-width:106px}
+  :root .shell .clock-date strong{font-size:16px}
+}

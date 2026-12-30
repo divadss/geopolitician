@@ -201,3 +201,22 @@ export const capitalPlaces = [
   "ZM-09|Lusaka",
   "ZW-HA|Harare",
 ]
+
+type SeatIndex = Record<string, [string, string][]>
+
+// Build the index once from the opening atlas. A territorial transfer does
+// not appoint the transferred city as the recipient's seat of government.
+export function seatIndex(features: { properties: { id: string; countryId: string } }[]): SeatIndex {
+  const opening = new Map(features.map(({ properties: p }) => [p.id, p.countryId]))
+  const seats: SeatIndex = {}
+  for (const pair of capitalPlaces) {
+    const [region, place] = pair.split('|')
+    const owner = region && opening.get(region)
+    if (owner && place) (seats[owner] ??= []).push([region, place])
+  }
+  return seats
+}
+
+export function nationalSeats(seats: SeatIndex, country: string, regions: { id: string }[]) {
+  return (seats[country] ?? []).filter(([region]) => regions.some(r => r.id === region)).map(([, place]) => place)
+}

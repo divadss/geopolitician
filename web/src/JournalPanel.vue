@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {dashes,inks,night,lineSample,savePlot} from './chart-print'
 import {followedWars} from './conflict-watch'
 import InsetAtlas from './InsetAtlas.vue'
 import {atlasContext} from './atlas-context'
@@ -23,8 +24,8 @@ const WorldChronicle = defineAsyncComponent(() => import('./WorldChronicle.vue')
 const SocietyPanel = defineAsyncComponent(() => import('./SocietyPanel.vue'))
 const { data: rankings, failed: rankingError, refresh, tableOpen: rankingsOpen } = inject(rankingKey)!
 
-const props = defineProps<{ worldId: string; selected?: string; countries: Country[]; snapshot: string; period: string; records?: WorldRecord[] | null }>()
-const emit = defineEmits<{ open: [entry: WorldEvent]; inspect: [id: string]; map:[key:Indicator] }>()
+const props = defineProps<{ worldId: string; dates?:string[]; selected?: string; countries: Country[]; snapshot: string; period: string; records?: WorldRecord[] | null }>()
+const emit = defineEmits<{ snapshot:[date:string]; open: [entry: WorldEvent]; inspect: [id: string]; map:[key:Indicator] }>()
 type Observation = Record<Exclude<Metric, 'gdp' | 'realGdp' | 'populationGrowth' | 'perCapita' | 'annualGdp' | 'growth' | 'inflation'>, number> & { published: string; parties?: {id:string; name:string; support:number}[] }
 interface Profile {
   id: string
@@ -43,7 +44,7 @@ interface Profile {
 interface Edition {
   date: string; opening: string; from: string; through: string; total: number; pageSize: number; countries: number
   sections: { name: string; lead: WorldEvent; count: number }[]
-  items: WorldEvent[]; primary: Profile; comparison?: Profile
+  peers?:Profile[]; milestones?:WorldEvent[]; items: WorldEvent[]; primary: Profile; comparison?: Profile
 }
 const dialog = ref<HTMLDialogElement>()
 const active = ref(false)
@@ -54,6 +55,8 @@ watch(() => active.value && tab.value === 'ranks', open => {
 onUnmounted(() => { rankingsOpen.value = false })
 type Tab = 'news' | 'compare' | 'ranks' | 'chronicle' | 'society'
 const primary = ref('')
+const extra=ref<string[]>([])
+const annotations=ref(false)
 const partner = ref('')
 const tab = ref<Tab>('news')
 const traceId = ref('')
@@ -104,6 +107,7 @@ const second=ref<Metric|''>('')
 const wideChart=ref(false)
 const indexed = ref(false)
 watch(metric,()=>{if(metric.value===second.value)second.value=''})
+watch([primary,partner],()=>{extra.value=partner.value?extra.value.filter(id=>id!==primary.value&&id!==partner.value):[]})
 watch(partner,()=>{second.value=''})
 watch(second,key=>{if(key)indexed.value=true})
 const months = ref(60)
@@ -138,9 +142,50 @@ watch(primary, () => { if (partner.value === primary.value) partner.value = '' }
 const geo=inject(atlasContext)
 const tracked=computed(()=>followedWars.value.filter(w=>w.branch===geo?.world.value?.branchId&&(!w.start||w.start<=(edition.value?.date??''))))
 const war=ref('')
-const scope=ref<'all'|'watched'|'local'|'saved'|'major'|'conflicts'>('all')
+const lastReads=localList<{branch:string;date:string}>('last-news')
+const subscriptions=localList<{type:string;title:string;branch:string;on:string}>('topics')
+const branch=computed(()=>geo?.world.value?.branchId)
+watch(branch,()=>{topic.value='';previous.value=''})
+const topics=computed(()=>subscriptions.value.filter(t=>t.branch===branch.value&&(!props.snapshot||t.on<=props.snapshot)))
+const topic=ref('')
+const previous=ref('')
+const reportDates=computed(()=>(props.dates??[]).filter(day=>day<=(edition.value?.date??'')).sort())
+watch(active,open=>{
+  if(open)previous.value=lastReads.value.find(r=>r.branch===branch.value)?.date??''
+})
+watch([active,tab,edition],()=>{
+  const current=edition.value
+  if(active.value&&tab.value==='news'&&current&&!props.snapshot&&branch.value&&!through.value&&current.date===geo?.world.value?.date)
+    lastReads.value=[{branch:branch.value,date:current.date},...lastReads.value.filter(v=>v.branch!==branch.value)].slice(0,20)
+})
+function subscribe(e:WorldEvent){
+  if(!branch.value)return
+  if(topics.value.some(t=>t.type===e.type)){
+    subscriptions.value=subscriptions.value.filter(t=>t.branch!==branch.value||t.type!==e.type)
+    if(topic.value===e.type)topic.value=''
+  }else subscriptions.value=[{type:e.type,title:e.title,branch:branch.value,on:e.date},...subscriptions.value].slice(0,60)
+}
+function bookmarksAround(day:string){
+  const before=reportDates.value.filter(d=>d<day).at(-1)
+  const after=reportDates.value.find(d=>d>day)
+  return [before,after].flatMap((date,i)=>date?[{date,title:i?copy('After','Po'):copy('Before','Před')}]:[])
+}
+function storyGraph(e:WorldEvent){
+  const key:Metric=/inflation|price/.test(e.type)?'priceIndex':/food|famine/.test(e.type)?'shortfall':/energy|power/.test(e.type)?'energyCoverage':/debt|fiscal|budget/.test(e.type)?'debtUsd':/migr|population|birth/.test(e.type)?'population':/government|poll|regime|election/.test(e.type)?'support':'realGdp'
+  primary.value=e.countryId
+  partner.value=second.value=''
+  metric.value=key
+  indexed.value=false
+  tab.value='compare'
+}
+const scope=ref<'all'|'return'|'foreign'|'watched'|'local'|'saved'|'major'|'conflicts'>('all')
 const editionFilter = computed(() => {
   const params = new URLSearchParams()
+  if(tab.value==='compare'&&annotations.value)params.set('milestones','true')
+  if(extra.value.length&&tab.value==='compare')params.set('extra',extra.value.join(','))
+  if(scope.value==='return'&&previous.value && previous.value<=(through.value||geo?.world.value?.date||''))params.set('since',previous.value)
+  if(scope.value==='foreign')params.set('abroad','true')
+  if(topic.value)params.set('topic',topic.value)
   if(scope.value==='local') params.set('local','true')
   if(scope.value==='major') params.set('major','true')
   if(scope.value==='watched') params.set('watched',prefs.stars.join(',')||'-')
@@ -210,7 +255,7 @@ function openEntry(entry: WorldEvent) {
 }
 const number = numberFormat({ maximumFractionDigits: 2 })
 const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
-const profiles = computed(() => [edition.value?.primary, edition.value?.comparison].filter((x): x is Profile => !!x))
+const profiles = computed(() => [edition.value?.primary, edition.value?.comparison,...edition.value?.peers??[]].filter((x): x is Profile => !!x))
 const partyLines = computed(()=>{
   const rows=edition.value?.primary.history.slice(-months.value) ?? []
   return (rows.at(-1)?.parties ?? []).map(p=>({...p, values:rows.flatMap(h=>h.parties?.filter(a=>a.id===p.id).map(a=>a.support) ?? [])}))
@@ -298,6 +343,17 @@ function plot(events: WorldEvent[]) {
     return x === undefined ? [] : [{ ...e, x }]
   })
 }
+const colors=computed(()=>prefs.theme==='dark'?night:inks)
+const turning=computed(()=>plot(edition.value?.milestones??[]).map(e=>({...e,military:/war_|peace_|armistice/.test(e.type)})))
+const declines=computed(()=>{
+  const h=edition.value?.primary.history??[]
+  const dates=new Set(h.filter((v,i)=>i>0&&v.realOutputUsd<h[i-1]!.realOutputUsd).map(v=>v.published))
+  return chart.value.dates.flatMap((d,i)=>i>0&&dates.has(d)?[chartX(i,chart.value.dates.length)]:[])
+})
+const extremes=computed(()=>chart.value.lines.map(line=>{
+  const values=line.values.filter((n):n is number=>n!=null)
+  return [Math.min(...values),Math.max(...values)].map(n=>line.values.indexOf(n))
+}))
 const markers = computed(() => plot(playerEvents.value))
 const stories = computed(() => plot(edition.value?.items.filter(e =>
   (e.countryId === primary.value||e.partnerCountryId===primary.value) && e.type !== 'player_intervention') ?? []))
@@ -363,6 +419,7 @@ function format(n?: number) {
               <small>{{ i + 1 }} / {{ chain.links.length }} · {{ link.date }} · {{ name(link.countryId) }}</small>
               <h3><button @click="openEntry(link)">{{ link.title }}</button></h3>
               <p>{{ reportText(link.explanation) }}</p>
+              <button v-for="e of edition?.items.filter(item=>item.causeId===link.id&&!chain?.links.some(s=>s.id===item.id))" :key="e.id" @click="trace(e.id)">{{ copy('Consequence','Následek') }} → {{ e.title }}</button>
             </article>
           </template>
         </section>
@@ -395,8 +452,14 @@ function format(n?: number) {
               <span>{{ edition.from }} – {{ edition.through }} · {{ edition.total }} stories · {{ edition.countries }} countries</span>
             </div>
             <p v-if="!edition.total && scope==='all'">No reports in this edition. Try a longer interval or a different day.</p>
+            <p v-if="scope==='return' && previous<edition.from">{{ copy('Showing the most recent 366 days.','Zobrazeno posledních 366 dní.') }}</p>
             <nav class="controls reading">
-              <button v-for="k in (['all','local','watched','major','saved'] as const)" :key="k" :aria-pressed="scope===k" @click="scope=k">{{ ({all:copy('Edition','Vydání'),local:name(primary),watched:t('Watchlist'),major:copy('Major','Významné'),saved:copy('Saved','Uložené')+' · '+bookmarks.length})[k] }}</button>
+              <button v-for="k in (['all','local','foreign','watched','major','saved'] as const)" :key="k" :aria-pressed="scope===k" @click="scope=k">{{ ({all:copy('Edition','Vydání'),local:name(primary),foreign:copy('Abroad','Zahraničí'),watched:t('Watchlist'),major:copy('Major','Významné'),saved:copy('Saved','Uložené')+' · '+bookmarks.length})[k] }}</button>
+              <button v-if="!snapshot && previous && previous<edition.date" :aria-pressed="scope==='return'" @click="through='';scope='return'">{{ copy('Since your visit','Od poslední návštěvy') }} · {{ previous }}</button>
+              <select v-if="topics.length" v-model="topic" :aria-label="copy('Followed topics','Sledovaná témata')">
+                <option value="">{{ copy('All topics','Všechna témata') }}</option>
+                <option v-for="s of topics" :key="s.type" :value="s.type">{{ s.title }}</option>
+              </select>
               <button v-if="tracked.length" :aria-pressed="scope==='conflicts'" @click="scope='conflicts'">{{ copy('Followed wars','Sledované války') }}</button>
               <select v-if="scope==='conflicts'" v-model="war" :aria-label="t('Conflict filter')">
                 <option value="">{{ t('World conflicts') }}</option><option v-for="w in tracked" :key="w.id" :value="w.id">{{ w.title }}</option>
@@ -419,6 +482,11 @@ function format(n?: number) {
                   <p>{{ reportText(story.explanation) }}</p>
                   <button v-if="story.causeId" @click="trace(story.id)">Trace causes</button>
                 </template>
+                <div class="report-tools">
+                  <button :aria-pressed="topics.some(t=>t.type===story.type)" @click="subscribe(story)">{{ topics.some(t=>t.type===story.type)?copy('Unfollow topic','Přestat sledovat téma'):copy('Follow topic','Sledovat téma') }}</button>
+                  <button v-if="countries.some(c=>c.id===story.countryId)" @click="storyGraph(story)">{{ copy('Country trend','Vývoj ukazatele') }}</button>
+                  <button v-for="b in bookmarksAround(story.date)" :key="b.date" @click="dialog?.close();emit('snapshot',b.date)">{{ b.title }} · {{ b.date }}</button>
+                </div>
                 <details v-if="related.length">
                   <summary>{{ copy('Related developments','Související vývoj') }} · {{ related.length }}</summary>
                   <button v-for="e in related" :key="e.id" @click="openEntry(e)">{{ e.date }} · {{ e.title }}</button>
@@ -439,6 +507,11 @@ function format(n?: number) {
                   <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
                 </select>
               </CountryField>
+              <select v-if="partner&&extra.length<3" value="" :aria-label="copy('Add country','Přidat stát')" @change="extra.push(($event.target as HTMLSelectElement).value);($event.target as HTMLSelectElement).value=''">
+                <option value="" disabled>{{ copy('Add country','Přidat stát') }} · {{ 2+extra.length }}/5</option>
+                <option v-for="c in sorted.filter(c=>![primary,partner,...extra].includes(c.id))" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+              </select>
+              <button v-for="id of extra" :key="id" @click="extra=extra.filter(i=>i!==id)">{{ name(id) }} ×</button>
               <select v-model="metric" aria-label="Chart metric">
                 <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
               </select>
@@ -449,6 +522,7 @@ function format(n?: number) {
                 <option value="">{{ copy('Overlay indicator…','Překrýt ukazatel…') }}</option>
                 <option v-for="(label,key) in metrics" :key="key" :value="key" :disabled="metric===key||!!federations.length&&!federalMetric(key)">{{ label }}</option>
               </select>
+              <label><input v-model="annotations" type="checkbox">{{ copy('Wars, government and output declines','Války, vlády a poklesy výroby') }}</label>
               <label><input v-model="indexed" :disabled="!!second" type="checkbox"> First value = 100</label>
             </div>
             <details v-if="edition.items.some(e=>e.countryId===primary || e.partnerCountryId===primary)">
@@ -470,15 +544,20 @@ function format(n?: number) {
             <template v-else>
               <div class="chart" :class="{'chart-wide':wideChart}">
                 <button type="button" class="text-button" @click="wideChart=!wideChart">{{ wideChart?copy('Restore','Zmenšit'):copy('Full screen','Celá obrazovka') }}</button>
+                <button v-if="chart.dates.length>1" type="button" class="text-button" @click="savePlot(chart,(second?name(primary):t(metrics[metric]))+(indexed?' · '+t('First value = 100'):''),format)">↓ PNG</button>
                 <h3 v-if="wideChart">{{ second ? name(primary) : t(metrics[metric]) }}<small v-if="indexed"> · {{ t('First value = 100') }}</small></h3>
                 <div class="series-key">
-                  <strong v-for="(line, i) in chart.lines" :key="line.name" :class="{ secondary: i === 1 }">{{ line.name }} · {{ format(line.values[point]) }}</strong>
+                  <strong v-for="(line, i) in chart.lines" :key="i" :style="{color:colors[i],'--sample':lineSample(i)}">{{ line.name }} · {{ format(line.values[point]) }}</strong>
                   <time :datetime="chart.dates[point]">{{ chart.dates[point] }}</time>
                 </div>
                 <template v-if="chart.dates.length > 1">
                   <small>{{ format(chart.high) }}</small>
                   <svg viewBox="0 0 640 180" preserveAspectRatio="none" role="img" :aria-label="t(metrics[metric]) + ' · ' + t('By publication date')" @pointermove="choosePoint" @click="choosePoint">
                     <path d="M8 10H632M8 90H632M8 170H632" stroke="var(--line)" />
+                    <g v-if="annotations">
+                      <rect v-for="x of declines" :key="x" :x="Math.max(8,x-624/(chart.dates.length-1))" y="10" :width="624/(chart.dates.length-1)" height="160" fill="var(--bad)" opacity=".15" />
+                      <line v-for="e of turning" :key="e.id" :x1="e.x" :x2="e.x" y1="8" y2="170" :stroke="e.military?'var(--bad)':'var(--blue-ink)'" stroke-dasharray="3 4"><title>{{ e.date }} · {{ e.title }}</title></line>
+                    </g>
                     <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="var(--gold)" cy="170" @click.stop="trace(e.id)">
                       <title>{{ e.title }}</title>
                     </circle>
@@ -486,7 +565,7 @@ function format(n?: number) {
                       <title>{{ e.date }} · {{ e.title }}</title>
                     </circle>
                     <path
-                      v-for="(line, i) in chart.lines" :key="line.name" :class="{ secondary: i === 1 }" :d="line.path" fill="none" stroke="currentColor"
+                      v-for="(line, i) in chart.lines" :key="line.name" :style="{color:colors[i]}" :stroke-dasharray="dashes[i]||undefined" :d="line.path" fill="none" stroke="currentColor"
                       stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
                     />
                     <line
@@ -502,6 +581,17 @@ function format(n?: number) {
                   <div class="date-range">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
                 </template>
               </div>
+              <div v-if="annotations" class="chart-block">
+                <small>{{ name(primary) }} · {{ copy('Shaded periods show a monthly decline in real GDP.','Podbarvené měsíce označují meziměsíční pokles reálného HDP.') }}</small>
+                <button v-for="e in turning" :key="e.id" class="text-button" :style="{color:e.military?'var(--bad)':'var(--blue-ink)'}" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
+              </div>
+              <details>
+                <summary>{{ copy('Highs and lows','Nejnižší a nejvyšší hodnoty') }}</summary>
+                <div v-for="(line,i) in chart.lines" :key="i" class="panel-line">
+                  <b>{{ line.name }}</b>
+                  <button v-for="(n,j) in extremes[i]" :key="j" :disabled="n<0" @click="cursor=n">{{ j?'↑':'↓' }} {{ format(line.values[n]) }} · {{ chart.dates[n] }}</button>
+                </div>
+              </details>
               <details v-if="markers.length">
                 <summary>● Player interventions in the selected months (latest 50)</summary>
                 <p v-for="e in markers" :key="e.id">
@@ -598,14 +688,13 @@ h3 button:hover { color: var(--mint); text-decoration: underline; }
 .chart input { width: 100%; margin: 0; cursor: pointer; }
 .series-key { gap: 4px 20px; margin-bottom: 4px; }
 .series-key time { margin-left: auto; color: var(--muted); }
-.series-key strong::before { content: ''; display: inline-block; vertical-align: middle; width: 24px; border-top: 3px solid; margin-right: 6px; }
-.series-key .secondary::before { border-top-style: dashed; }
+.series-key strong::before { content: ''; display: inline-block; vertical-align: middle; width: 38px; height: 3px; background: var(--sample); margin-right: 6px; }
 .date-range { color: var(--muted); font-size: 12px; }
 .chart svg { display: block; width: 100%; cursor: crosshair; }
 .chart svg :is(path,line) { pointer-events: none; }
 .chart circle { cursor: pointer; }
 strong, .chart svg { color: var(--mint); }
-.chart .secondary { color: var(--ok); stroke-dasharray: 8 4; }
+
 .pressure { color: var(--gold); }
 .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px; }
 .profiles article h3 { font-size: 18px; }

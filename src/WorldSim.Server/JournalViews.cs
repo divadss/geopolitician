@@ -43,7 +43,8 @@ internal static partial class JournalViews
 
     public static IResult Read(string id, Worlds worlds, string country, string? partner, DateOnly? date,
         DateOnly? through, int? days, bool? local, int? page, bool? fullHistory,
-        string? watched = null, bool? major = null, string? conflicts = null)
+        string? watched = null, bool? major = null, string? conflicts = null, string? extra = null,
+        bool? milestones = null, DateOnly? since = null, bool? abroad = null, string? topic = null)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
         var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
@@ -55,8 +56,13 @@ internal static partial class JournalViews
         var unions = world.Constitution?.Federations ?? [];
         bool Known(string key) => world.Countries.Any(c => c.Id == key) || unions.Any(f => f.Id == key);
         if (!Known(country) || partner != null && !Known(partner)) return Results.NotFound();
+        var peers = (extra ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
+        if (peers.Length > 3 || peers.Any(k => !Known(k) || k == partner || k == country) ||
+            since > end || topic?.Length > 120) return Results.BadRequest();
         var members = unions.FirstOrDefault(f => f.Id == country)?.Members ?? [country];
         var start = DateOnly.FromDayNumber(Math.Max(runner.Scenario.Start.DayNumber, end.DayNumber - (days ?? 7) + 1));
+        if (since is { } first)
+            start = DateOnly.FromDayNumber(Math.Max(Math.Max(first.DayNumber, runner.Scenario.Start.DayNumber), end.DayNumber - 365));
         // Filter before grouping and paging so sparse matches remain discoverable in long editions.
         IReadOnlyCollection<string>? selected = local == true ? members : null;
         if (watched != null)
@@ -67,6 +73,8 @@ internal static partial class JournalViews
         }
         var wars = conflicts == null ? null : WarFilter(world, conflicts);
         var news = runner.Edition(start, end, world.Revision, selected)
+            .Where(e => (topic == null || e.Type == topic) && (abroad != true ||
+                (!members.Contains(e.CountryId) && (e.PartnerCountryId == null || !members.Contains(e.PartnerCountryId)))))
             .Where(e => (major != true || Priority(e) >= 3) && (wars == null || wars(e)))
             .OrderByDescending(Significance).ThenByDescending(e => e.Date).ThenBy(e => e.Id, StringComparer.Ordinal).ToArray();
         var digest = Group(news);
@@ -84,6 +92,15 @@ internal static partial class JournalViews
             Sections = digest.GroupBy(g => Section(g.First())).OrderByDescending(g => g.Count())
                 .Select(g => new { Name = g.Key, Count = g.Count(), Lead = WorldViews.DescribeEvent(runner.Scenario, g.First().First()) }),
             Items = digest.Skip((page ?? 0) * pageSize).Take(pageSize).Select(g => Describe(runner.Scenario, g)),
+            Peers = peers.Select(Profile),
+            Milestones = milestones == true ? runner.Edition(
+                    fullHistory == true || world.Date.Year < 51 ? runner.Scenario.Start :
+                        DateOnly.FromDayNumber(Math.Max(runner.Scenario.Start.DayNumber, world.Date.AddYears(-50).DayNumber)),
+                    world.Date, world.Revision, members)
+                .Where(e => e.Type is "war_opened" or "war_renewed" or "war_declared" or "war_started" or
+                    "peace_agreement" or "peace_signed" or "war_entry" or "war_withdrawal" or "separate_armistice" ||
+                    GovernmentNews(e.Type) >= 4 || e.Type is "cabinet_formed" or "executive_inauguration")
+                .Select(e => WorldViews.DescribeEvent(runner.Scenario, e)) : null,
             Primary = Profile(country),
             Comparison = partner == null ? null : Profile(partner)
         });
@@ -306,6 +323,9 @@ internal static partial class JournalViews
             Total = filtered.Length,
             PageSize = size,
             Sections = events.GroupBy(Section).Select(g => new { Name = g.Key, Count = g.Count() }).OrderBy(x => x.Name),
+            Annual = filtered.GroupBy(Section).OrderByDescending(group => group.Count())
+                .Select(group => WorldViews.DescribeEvent(runner.Scenario,
+                    group.OrderByDescending(Significance).ThenBy(e => e.Id, StringComparer.Ordinal).First())),
             Highlights = leads.Select(e => WorldViews.DescribeEvent(runner.Scenario, e)),
             Items = filtered.Skip((page ?? 0) * size).Take(size).Select(e => WorldViews.DescribeEvent(runner.Scenario, e))
         });

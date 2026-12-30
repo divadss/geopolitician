@@ -110,6 +110,11 @@ onBeforeUnmount(() => { pause(); pending?.abort() })
         </svg>
       </button>
       <button type="button" :aria-label="t('Next day')" :disabled="selected === length" @click="show(selected + 1)">›</button>
+      <select v-if="length>=7" :aria-label="t('Front history')" value="" @change="show(length-Number(($event.target as HTMLSelectElement).value));($event.target as HTMLSelectElement).value=''">
+        <option value="" disabled>↶</option>
+        <option value="7">−7 d</option><option v-if="length>=30" value="30">−30 d</option>
+        <option value="0">{{ t(iso(length)) }}</option>
+      </select>
       <label class="date">
         <input
           type="date" :aria-label="t('Fronts on date')" :min="review.openedOn" :max="review.through"

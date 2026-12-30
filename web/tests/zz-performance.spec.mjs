@@ -491,6 +491,8 @@ test('the compact atlas reports the same confirmed values as rankings', async ({
   const map = await compact.json()
   const edition = await full.json()
   expect(map.date).toBe(edition.date)
+  expect(map.wars).toBe(edition.summary.wars)
+  expect(map.severe).toBe(edition.summary.severe)
   expect(map.branchId).toBe(edition.branchId)
   expect(map.published).toBe(edition.rows.find(row => row.history.length)?.history.at(-1)?.published ?? null)
   expect(map.rows).toEqual(edition.rows.map(({ id, gdp, growth, stability, members }) =>

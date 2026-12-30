@@ -3,7 +3,7 @@ import { computed, type InjectionKey, shallowRef, watch, type Ref } from 'vue'
 import { request, type World, type SecurityProfile } from '../api'
 import { formatValue, type Indicator, type RankedCountry, indicators } from '../rankings'
 import type { Metric } from '../map-metrics'
-export type AtlasSummary = { wars:number|null; unemployment:number|null; recessions:number|null; directory:{ id:string; names:string[] }[] }
+export type AtlasSummary = { severe?:number|null; wars:number|null; unemployment:number|null; recessions:number|null; directory:{ id:string; names:string[] }[] }
 type Alignment = { countryId: string; economy: string[]; defense: string[]; talks: string[]; frozen?: string[] }
 export type Lens = Indicator | 'relations' | 'borders' | 'blocs'
 export type Mode = keyof typeof modes
@@ -25,7 +25,7 @@ export interface Pulse {
   comparisons: Partial<Record<Indicator, { higher: number; lower: number; count: number }>>
 }
 export type MapRow = Pick<RankedCountry, 'id' | 'gdp' | 'growth' | 'stability' | 'members'>
-interface MapSnapshot { date: string; branchId?: string; rows: MapRow[]; published?: string }
+interface MapSnapshot { wars?:number|null; severe?:number|null; date: string; branchId?: string; rows: MapRow[]; published?: string }
 export const rankingKey: InjectionKey<{
   data: Ref<RankingSnapshot | undefined>; failed: Ref<boolean>; refresh: (staleOnly?: boolean) => void
   compareOpen: Ref<boolean>; tableOpen: Ref<boolean>; deskOpen: Ref<boolean>
@@ -257,5 +257,6 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
       i===0 && frozen && bounds.length ? '< ' + formatValue({[key]:bounds[0]},key) : '≥ ' + formatValue({ [key]: n },key)) : []
     return { label:indicators[key][0], legend, bounds, values, display }
   })
-  return { rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
+  const worldCounts=computed(()=>rows.value.length?snapshot.value?.summary:current(overview.value)?overview.value:undefined)
+  return { worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
 }

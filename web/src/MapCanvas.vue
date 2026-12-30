@@ -7,6 +7,7 @@ import { frontSurface } from './front-surface'
 import { addChevron, addControlPatterns, occupationPattern } from './front-symbols'
 import { unitInk } from './unit-colors'
 import { colorWeight, tint, inkAdjustments } from './political-palette'
+import { adjacent, contrastPalette } from './adjacency'
 import { additionalColors, atlasColors, earthFills, politicalFill } from './country-colors'
 import FrontMapKey from './FrontMapKey.vue'
 import CountryMap from './CountryMap.vue'
@@ -26,7 +27,7 @@ import { indicatorColors, regionOnly } from './map-metrics'
 import { supplyLayer } from './campaignReview'
 import { inject, computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, shallowReactive, shallowRef, watch } from 'vue'
 import { badgeBatch, badgeLayers, Spacing, symbols, type Badge } from './map-badges'
-import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
+import { Map as MapLibreMap, NavigationControl, ScaleControl, Marker } from 'maplibre-gl'
 import type { LayerSpecification, MapMouseEvent } from 'maplibre-gl'
 import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, LngLatBounds, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection } from 'geojson'
@@ -272,9 +273,24 @@ const riverLayers: LineLayerSpecification[] = riverTiers.map(([first, last, minz
   },
 }))
 
+// Precomputed place labels already have fitted line breaks. Live names do not.
+function balancedName(name:string){
+  if(name.length<14 || name.includes('\n'))return name
+  const words=name.split(' ')
+  let width=name.length,text=name
+  for(let i=1;i<words.length;i++){
+    const left=words.slice(0,i).join(' '),right=words.slice(i).join(' ')
+    const longest=Math.max(left.length,right.length)
+    if(longest<width && Math.min(left.length,right.length)>=4){
+      width=longest
+      text=left+'\n'+right
+    }
+  }
+  return text
+}
 function territoryLabels(id: string, country: boolean): SymbolLayerSpecification {
-  const largest = country ? 48 : 32
-  const baseTracking = country ? 0.19 : 0.06
+  const largest = country ? 46 : 29
+  const baseTracking = country ? 0.155 : 0.045
   const sizeStops: (number | ExpressionSpecification)[] = []
   const trackingStops: (number | ExpressionSpecification)[] = []
   // The lowest GeoJSON tile starts at zoom 0. Its size stops must also cover the zoomed-out views below 0.
@@ -293,7 +309,7 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
       'text-letter-spacing': ['interpolate', ['exponential', 2], ['zoom'], ...trackingStops],
       'text-size': ['interpolate', ['exponential', 2], ['zoom'], ...sizeStops],
       'text-max-width': 64,
-      'text-line-height': 1.12,
+      'text-line-height': 1.18,
       'text-rotate': ['get', 'angle'],
       'text-rotation-alignment': 'map',
       'text-pitch-alignment': 'map',
@@ -400,9 +416,27 @@ function unitColor(id: string) {
 }
 const mapPath = (name: string) => mapAsset((props.scenario.map === 'fiction' ? 'fiction/' : '') + name)
 
+let appliedInks=new Map<string,string>()
+const adjustments=computed(()=>{
+  const ids=props.cessions.flatMap(c=>c.sovereign?[c.sovereign]:[])
+  return ids.length && props.scenario.map==='earth'?contrastPalette(earthFills,
+    adjacent(props.atlasIndex,new Map(props.cessions.map(t=>[t.regionId,t.sovereign]))),ids):new Map<string,string>()
+})
 function styleTerritorialControl() {
   if (!map || !ready) return
   const active = map
+  if(appliedInks!==adjustments.value){
+    for(const id of appliedInks.keys()){
+      active.removeFeatureState(countryTarget(id),'newInk')
+      if(earthFills.has(id))countryPalette.set(id,earthFills.get(id)!)
+      else countryPalette.delete(id)
+    }
+    appliedInks=adjustments.value
+    for(const [id,color] of appliedInks){
+      countryPalette.set(id,color)
+      active.setFeatureState(countryTarget(id),{newInk:color})
+    }
+  }
   for (const entity of [...props.constitution?.states ?? [], ...props.constitution?.federations ?? []]) {
     if (countryPalette.has(entity.id)) continue
     countryPalette.set(entity.id, countryFill(entity.id))
@@ -517,6 +551,12 @@ function loadLabels(layer: 'country-labels' | 'region-labels') {
 }
 // Only touch two individual features on a country switch. Filtering a
 // vector layer for each selection would reparse its visible tiles.
+function countryTarget(id:string){return useTiles ? {source:'countries',sourceLayer:'atlas',id}:{source:'countries',id}}
+watch(hoverId,(id,old)=>{
+  if(!map||!ready)return
+  if(old)map.removeFeatureState(countryTarget(ownerId(old)??old),'peek')
+  if(id && !revised?.selection(ownerId(id)??id,props.constitution?.federations))map.setFeatureState(countryTarget(ownerId(id)??id),{peek:true})
+})
 let highlighted: string | undefined
 let outlined: string | undefined
 let revised: ReturnType<typeof import('./state-borders').holdings> | undefined
@@ -539,14 +579,17 @@ function styleSelection(view: MapLibreMap, owner?: string) {
   const areas = selection?.areas
   const shade = owner && props.metric === 'none'
   paint('selection-shade', 'fill-opacity', shade && !areas ? .18 : 0)
+  paint('countries-rim','line-opacity',country && !areas ? .85 : 0)
   paint('countries-selected', 'line-opacity', country && !areas ? 1 : 0)
   layout('revised-shade', 'visibility', shade && areas?.length ? 'visible' : 'none')
   if (shade && areas?.length) filterLayer('revised-shade', ['!', ['in', ['get', 'id'], ['literal', areas]]])
   if (view.getSource('revised-borders')) {
     paint('revised-selected', 'line-color', ink)
-    layout('revised-selected', 'visibility', country && areas?.length ? 'visible' : 'none')
-    if (country && selection) filterLayer('revised-selected', ['any',
-      ['==', ['get', 'left'], selection.sovereign], ['==', ['get', 'right'], selection.sovereign]])
+    for(const layer of ['revised-rim','revised-selected']){
+      layout(layer, 'visibility', country && areas?.length ? 'visible' : 'none')
+      if (country && selection) filterLayer(layer, ['any',
+        ['==', ['get', 'left'], selection.sovereign], ['==', ['get', 'right'], selection.sovereign]])
+    }
   }
   filterLayer('regions-selected', ['==', ['get', 'id'], owner && !country ? props.selected : ''])
   filterLayer('neutral-selected', ['==', ['get', 'id'], owner ? '' : props.selected])
@@ -567,7 +610,24 @@ function styleMap() {
   const paper = props.basemap === 'political' && props.metric === 'none' && props.scenario.map === 'earth'
   const lightOcean = paper ? '#78a5b4' : '#aac9d1'
   container.value?.style.setProperty('--map-water', prefs.theme==='light'?lightOcean:'#18333e')
-  paint('shelf','line-opacity',paper ? .14 : 0)
+  const depth=paper && !prefs.saver && !prefs.contrast
+  if(depth && !map.getSource('bathymetry')){
+    map.addSource('bathymetry',{type:'image',url:mapAsset('bathymetry.png'),coordinates:[[-179.99,85.051],[179.99,85.051],[179.99,-85.051],[-179.99,-85.051]]})
+    map.addLayer({id:'bathymetry',type:'raster',source:'bathymetry'},'sea-regions-fill')
+    const grain=new Uint8ClampedArray(64*64*4)
+    let seed=7361
+    for(let i=3;i<grain.length;i+=4){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0
+      grain[i]=seed>>>27
+    }
+    map.addImage('paper',new ImageData(grain,64))
+    map.addLayer({id:'paper',type:'fill',source:'countries',...vectorLayer,paint:{'fill-pattern':'paper'}},'regions-fill')
+  }
+  if(map.getSource('bathymetry')){
+    paint('bathymetry','raster-opacity',depth?(prefs.theme==='light' ? .74 : .18):0)
+    paint('paper','fill-opacity',depth ? .24 : 0)
+  }
+  paint('shelf','line-opacity',depth ? .09 : 0)
   layout('ocean-names','visibility',earthMapLabels()?'visible':'none')
   layout('ocean-names','text-field',['get',prefs.language==='cs'?'cs':'en'])
   function earthMapLabels(){return props.scenario.map==='earth' && props.politicalNames && props.landscapeNames && props.metric==='none'}
@@ -627,7 +687,7 @@ function styleMap() {
     context.stroke()
     map.addImage('settlement', context.getImageData(0, 0, 24, 24), { pixelRatio: 3 })
     context.beginPath()
-    context.arc(12, 12, 3.5, 0, Math.PI * 2)
+    context.arc(12, 12, 4.5, 0, Math.PI * 2)
     context.fillStyle = '#18242d'
     context.fill()
     map.addImage('capital', context.getImageData(0, 0, 24, 24), { pixelRatio: 2 })
@@ -635,7 +695,7 @@ function styleMap() {
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const engraved=paper && zoom.value>=2.6 && !prefs.saver && !prefs.contrast
-  const alpha = props.basemap === 'political' ? (engraved ? .93 : 1) : props.basemap === 'combined' ? props.opacity : 0.72
+  const alpha = props.basemap === 'political' ? (engraved ? .92 : 1) : props.basemap === 'combined' ? props.opacity : 0.72
   applyShades(map, 'countries', countryShades.value)
   applyShades(map, 'regions', regionShades.value)
   paint('neutral-land', 'fill-opacity', props.basemap === 'physical' ? 0 : alpha)
@@ -648,7 +708,7 @@ function styleMap() {
     map.addLayer({ id: 'relief', type: 'raster', source: 'relief' },
       props.scenario.hasPhysicalAtlas ? Object.keys(physicalLayers)[0] : 'sea-regions-fill')
   }
-  if (map.getSource('relief')) paint('relief', 'raster-opacity', physical ? 0.84 : engraved ? .36 : 0)
+  if (map.getSource('relief')) paint('relief', 'raster-opacity', physical ? 0.84 : engraved ? .72 : 0)
   if (props.scenario.hasPhysicalAtlas) {
     for (const layer of Object.keys(physicalLayers)) {
       layout(layer, 'visibility', props.physicalLayer === layer ? 'visible' : 'none')
@@ -709,14 +769,17 @@ function styleMap() {
     ...(props.constitution?.states ?? []).filter(s => !members.includes(s.id)).map(s => ({ id: s.id, name: displayCountry(s), size: 0.95 })),
     ...identities.filter(g => !g.lost && !props.constitution?.federations.some(f => f.members.includes(g.id)))
       .map(g => ({ id: g.id, name: displayCountry(g), size: 0.95 })),
-    ...(props.constitution?.federations ?? []).map(f => ({ id: f.chair, name: f.name, size: f.id === 'USE' ? 2.4 : 1.15, union: true })),
+    ...(props.constitution?.federations ?? []).map(f => ({ id:f.id, name:f.name, size:1.15, chair:f.chair })),
   ].flatMap(label => {
-    const changed = !('union' in label) && (formed.has(label.id) || revised?.labels.has(label.id))
-    const site = changed && revised?.labels.get(label.id)
-    const seat = changed ? site : props.atlasIndex.get(label.id)?.country
+    const changed=formed.has(label.id)||revised?.labels.has(label.id)
+    const site=revised?.labels.get(label.id)
+    const seatId = 'chair' in label && typeof label.chair === 'string' ? label.chair : label.id
+    const seat = changed ? site : props.atlasIndex.get(seatId)?.country
     if (!seat) return []
-    const size = site ? Math.min(4, .68 * site.width / Math.max(4, label.name.length)) : label.size
-    return [{ ...label, size, point: [seat.longitude, seat.latitude] }]
+    const text=balancedName(label.name)
+    const longest=Math.max(4,...text.split('\n').map(s=>s.length))
+    const size = site ? Math.min(4, .68 * site.width / longest) : label.size
+    return [{ ...label, text, size, point: [seat.longitude, seat.latitude] }]
   })
   // The flag points to the capital. Leave the lettering underneath it free
   // once the state is wide enough to show its name at this zoom.
@@ -731,7 +794,7 @@ function styleMap() {
   if (source && key !== sovereignKey) {
     sovereignKey = key
     source.setData({ type: 'FeatureCollection', features: labels.map(({ point, ...l }) => ({
-      type: 'Feature', geometry: { type: 'Point', coordinates: point }, properties: { ...l, angle: 0, text: l.name },
+      type: 'Feature', geometry: { type: 'Point', coordinates: point }, properties: { ...l, angle: 0 },
     })) })
   }
 }
@@ -2471,6 +2534,8 @@ watch([frontMap, () => props.openingCountries, () => JSON.stringify(props.cessio
         source = view.getSource<GeoJSONSource>('revised-borders')!
         view.addLayer(countryBorder(true, true), 'opposition-outline')
         view.addLayer(countryBorder(false, true), 'front-movement')
+        view.addLayer({id:'revised-rim',source:'revised-borders',type:'line',layout:{visibility:'none'},
+          paint:{'line-width':5.5,'line-color':'#fffbea','line-opacity':.85}},'countries-selected')
         view.addLayer({ id: 'revised-selected', source: 'revised-borders', type: 'line', layout: { visibility: 'none' },
           paint: { 'line-width': 3, 'line-color': '#9b361c' } }, 'countries-selected')
         styleBorders()
@@ -2483,7 +2548,7 @@ watch([frontMap, () => props.openingCountries, () => JSON.stringify(props.cessio
         signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
       }
       if (signal.aborted) return
-      revised = ids.length ? holdings(countries, changes, data, territoryPoint, props.constitution?.states) : undefined
+      revised = ids.length ? holdings(countries, changes, data, territoryPoint, [...props.constitution?.states??[],...props.constitution?.federations??[]]) : undefined
       replace(ids)
       queueDraw(styleMap)
     } catch {
@@ -2596,9 +2661,9 @@ onMounted(() => {
             'line-color':'#c6e1d9','line-width':['interpolate',['linear'],['zoom'],0,3,5,15,9,34],
             'line-blur':6,'line-opacity':.14 }},
           { id: 'neutral-land', type: 'fill', source: 'neutral',
-            paint: { 'fill-color': geographicLandColor, 'fill-outline-color': '#5d5547' } },
+            paint: { 'fill-color': ['match',['get','id'],'ATA','#d5e0dc',geographicLandColor], 'fill-outline-color': '#5d5547' } },
           { id: 'countries-fill', type: 'fill', source: 'countries', ...vectorLayer,
-            paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], politicalColor] } },
+            paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], ['feature-state','newInk'], politicalColor] } },
           { id: 'regions-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
             paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], 'rgba(0,0,0,0)'], 'fill-opacity': 0 } },
           { id: 'administration-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],
@@ -2667,6 +2732,8 @@ onMounted(() => {
           } },
           { id: 'revised-shade', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
             paint: { 'fill-color': '#041921', 'fill-opacity': .10 } },
+          { id:'countries-hover',type:'fill',source:'countries',...vectorLayer,paint:{'fill-color':'#fffbea','fill-opacity':['case',['boolean',['feature-state','peek'],false],.16,0]} },
+          { id:'countries-rim',type:'line',source:'countries',...vectorLayer,paint:{'line-width':5.5,'line-color':['case',['boolean',['feature-state','outlined'],false],'#fffbea','transparent'],'line-opacity':0} },
           { id: 'countries-selected', type: 'line', source: 'countries', ...vectorLayer,
             paint: { 'line-color': ['case', ['boolean', ['feature-state', 'outlined'], false], '#9b361c', 'transparent'],
               'line-width': 3, 'line-opacity': 0 } },
@@ -2722,6 +2789,10 @@ onMounted(() => {
     cropWorld()
     map.on('resize', cropWorld)
     let previousZoom = map.getZoom()
+    map.addControl(new ScaleControl({maxWidth:96,unit:'metric'}),'bottom-left')
+    const scale=map.getContainer().querySelector('.maplibregl-ctrl-scale')
+    const holder=document.getElementById('atlas-scale')
+    if(scale && holder)holder.replaceChildren(scale)
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
     map.on('load', () => {
       ready = true
@@ -2839,7 +2910,26 @@ onMounted(() => {
       coversName = visibleNames(map, localPlace)
       drawMilitary()
     })
+    const node=map.getCanvas()
+    let down=0,x=0,y=0
+    const cancelHold=()=>{clearTimeout(down);down=0}
+    node.addEventListener('pointerdown',e=>{
+      cancelHold()
+      if(!e.isPrimary||e.pointerType!=='touch'||props.recognition||!ready)return
+      x=e.clientX;y=e.clientY
+      down=window.setTimeout(()=>{
+        if(!map||map.isMoving())return
+        const rect=node.getBoundingClientRect()
+        const id=map.queryRenderedFeatures([x-rect.left,y-rect.top],{layers:landLayers})[0]?.properties?.id
+        if(id){lastTouch=performance.now();emit('context',String(id),x,y)}
+      },570)
+    })
+    node.addEventListener('pointermove',e=>{if(down&&Math.hypot(e.clientX-x,e.clientY-y)>10)cancelHold()})
+    for(const action of ['pointerup','pointercancel','pointerleave'])node.addEventListener(action,cancelHold)
+    let lastTouch=-Infinity
     map.on('contextmenu', event=>{
+      cancelHold()
+      if(performance.now()-lastTouch<900){event.preventDefault();return}
       if(!map || props.recognition)return
       const hit=map.queryRenderedFeatures(event.point,{layers:landLayers})[0]
       if(hit?.properties?.id){
@@ -2848,6 +2938,7 @@ onMounted(() => {
       }
     })
     map.on('click', event => {
+      if(performance.now()-lastTouch<900)return
       if (!ready || !map) return
       if (picking.value) {
         countryMap.value?.choose(countryAt(map, event.point))

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MandateLedger from './MandateLedger.vue'
 import {computed,ref} from 'vue'
 import {dated,decimal,place,tx} from './catalog'
 import {label,timeLeft} from './standing'
@@ -50,6 +51,7 @@ function line(values:number[]){
 }
 const pct=(v?:number)=>v==null?'—':decimal(100*v)+' %'
 const automatic=computed(()=>p.value?.log.filter(e=>e.on>(props.last?.on??c.value.office.checkpoint.on)&&!e.motion&&e.result==='implemented')??[])
+const missed=computed(()=>recent.value.filter(r=>['skipped','failed','rejected','expired','unfunded','breached'].includes(r.result)))
 const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemmas?.some(i=>!i.choice&&!i.result)||top.value.some(e=>Math.abs(e.amount)>=5)))
 </script>
 <template>
@@ -57,6 +59,10 @@ const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemm
     <button class="state-text quick" type="button" @click="compact=!compact">{{ compact?tx('Quick review','Rychlé vyřízení'):tx('Close','Zavřít') }}</button>
     <details :open="!compact">
       <summary>{{ tx('Since last visit','Od poslední návštěvy') }} · {{ dated(last?.on??cabinet.office.leader.since) }} · {{ tx('Entries','Záznamy') }} {{ recent.length+automatic.length }}</summary>
+      <div v-if="missed.length" class="decline">
+        <strong>{{ tx('Not carried out','Neprovedeno') }} · {{ missed.length }}</strong>
+        <p v-for="(r,i) in missed.slice(0,4)" :key="i">{{ dated(r.on) }} · {{ label(r.key) }} · {{ label(r.reason) }} · {{ label(r.result) }}</p>
+      </div>
       <strong v-if="top.length">{{ tx('Key changes','Důležité změny') }}</strong>
       <div class="changes">
         <button v-for="r in top" :key="r.name" type="button" class="state-text" @click="emit('decide',r.key)">{{ r.name }} <strong>{{ r.amount>0?'+':'' }}{{ decimal(r.amount) }} {{ r.key==='peace'?'':r.key==='emergency'||r.key==='prioritize'?'p. b.':'%' }}</strong></button>
@@ -65,7 +71,7 @@ const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemm
       <strong v-if="automatic.length">{{ tx('Standing orders executed','Provedené stálé pokyny') }} · {{ automatic.length }}</strong>
       <p v-for="(e,i) in automatic.slice(-5).reverse()" :key="'done'+i">{{ dated(e.on) }} · {{ label(e.key) }} · {{ label(e.reason) }}</p>
       <strong v-if="recent.length">{{ tx('Cabinet record','Zápisy vlády') }}</strong>
-      <p v-for="(e,i) in recent.slice(0,5)" :key="i">{{ dated(e.on) }} · {{ label(e.key) }} · {{ label(e.reason) }} · {{ label(e.result) }}</p>
+      <p v-for="(e,i) in recent.filter(e=>!missed.includes(e)).slice(0,5)" :key="i">{{ dated(e.on) }} · {{ label(e.key) }} · {{ label(e.reason) }} · {{ label(e.result) }}</p>
       <button v-if="recent.length" type="button" class="state-text" @click="emit('jump','report','')">{{ tx('All cabinet actions','Všechny kroky kabinetu') }} →</button>
     </details>
     <details><summary>{{ tx('Economic changes and peer countries','Vývoj ekonomiky a srovnatelné země') }}</summary>
@@ -95,6 +101,7 @@ const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemm
       <p v-for="a in p?.outcomes?.filter(t=>t.annualService>0)" :key="a.key+a.on">{{ label(a.key) }} · {{ decimal(a.annualService) }} {{ cabinet.currency }} / {{ tx('year','rok') }}</p>
       <p v-for="(e,i) in upcoming" :key="i">{{ dated(e.on) }} · {{ e.text }} · {{ timeLeft(cabinet,e.on) }}</p>
     </details>
+    <MandateLedger :cabinet="cabinet" />
   </section>
 </template>
 <style scoped>

@@ -29,13 +29,13 @@ export function visibleNames(view: MapLibreMap, localPlace: (name: string) => st
     }
     const lines = String(properties.text).split('\n')
     const national = layer.id === 'country-labels' || layer.id === 'sovereign-labels'
-    const limit = national ? 48 : 32
+    const limit = national ? 46 : 29
     const fitted = properties.size * 2 ** zoom
     const size = Math.min(limit, fitted)
     const tracking = Math.min(.34, Math.max(0, .32 * (fitted / limit - 1)))
-    const width = Math.max(...lines.map(line => line.length)) * size * ((national ? .88 : .62) + tracking)
+    const width = Math.max(...lines.map(line => line.length)) * size * ((national ? .845 : .605) + tracking)
     const angle = ((properties.angle ?? 0) - bearing) * Math.PI / 180
-    add({ x, y, w: width / 2 + 2, h: size * (national ? lines.length * 1.12 - .43 : lines.length * 1.12 - .11) + 2, c: Math.cos(angle), s: Math.sin(angle) })
+    add({ x, y, w: width / 2 + 2, h: size * (national ? lines.length * 1.18 - .43 : lines.length * 1.18 - .11) + 2, c: Math.cos(angle), s: Math.sin(angle) })
   }
   return (x: number, y: number, w: number, h: number) => bounds.some(x, y, w, h, p => {
     const dx = x - p.x, dy = y - p.y

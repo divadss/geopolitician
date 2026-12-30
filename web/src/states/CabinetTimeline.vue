@@ -35,6 +35,21 @@ const entries = computed(() => {
     label(n.key) + ' · ' + label(n.reason) + ' · ' + label(n.result), undefined, n.reason === 'measure' ? n.subject : undefined)
   return rows.sort((a,b) => b.level - a.level || (a.due && b.due ? a.due.localeCompare(b.due) : b.on.localeCompare(a.on)))
 })
+const calendar=computed(()=>{
+  const dates=new Map<string,Row[]>()
+  function placeRow(r:Row){
+    if(!r.due)return
+    if(!dates.has(r.due))dates.set(r.due,[])
+    dates.get(r.due)!.push(r)
+  }
+  entries.value.forEach(placeRow)
+  for(const g of props.cabinet.office.goals)if(g.deadline>=props.cabinet.today.on&&!g.unavailable)placeRow({id:g.metric,page:'desk',on:g.started,level:2,due:g.deadline,text:label(g.metric)})
+  const now=Date.now()
+  return Array.from(dates,([day,rows])=>{
+    const secs=secondsLeft(props.cabinet,day)
+    return {day,rows,urgent:secs<86400,local:Number.isFinite(secs)?new Date(now+secs*1000).toLocaleString(undefined,{dateStyle:'short',timeStyle:'short'}):''}
+  }).sort((a,b)=>a.day.localeCompare(b.day))
+})
 const groups = computed(() => [3,2,1].map(level => entries.value.filter(x => x.level === level && (show.value || !props.settings.handled.includes(x.id) && (level===3 || !props.settings.handled.includes('later/'+x.id))))))
 function status(id:string){
   const flags=props.settings.handled
@@ -57,6 +72,14 @@ const points = computed(() => {
 <template>
   <details class="cabinet-timeline">
     <summary>{{ tx('Decision timeline', 'Časová osa rozhodnutí') }} · {{ dated(since) }} — {{ dated(cabinet.today.on) }}</summary>
+    <details v-if="calendar.length">
+      <summary>{{ tx('Calendar','Kalendář') }} · {{ calendar.length }}</summary>
+      <small>{{ tx('Local time at the current speed','Místní čas při současné rychlosti') }}</small>
+      <div v-for="d in calendar" :key="d.day" class="panel-line">
+        <strong :class="{decline:d.urgent}">{{ dated(d.day) }} · {{ d.local||timeLeft(cabinet,d.day) }}</strong>
+        <button v-for="(r,i) in d.rows" :key="i" type="button" class="state-text" @click="emit('jump',r.page,r.id)">{{ r.text }} →</button>
+      </div>
+    </details>
     <div><label><input v-model="recentOnly" type="checkbox">{{ tx('Since last visit', 'Od návštěvy') }}</label>
       <label><input v-model="show" type="checkbox">{{ tx('Include handled', 'Včetně vyřízených') }}</label></div>
     <p>{{ tx('Marking an entry only changes your reading list.', 'Označení vyřízené položky nemění rozhodnutí vlády.') }}</p>

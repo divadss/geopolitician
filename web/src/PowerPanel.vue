@@ -50,7 +50,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
       <div class="line"><strong>Electricity generation</strong><small>{{ period }}</small></div>
       <div class="total">{{ num(total) }} <small>TWh</small></div>
       <div v-if="total" class="mix">
-        <i v-for="(value,i) in mix" :key="i" :style="{width:100*value/total+'%', background:colors[i]}" />
+        <i v-for="(value,i) in mix" :key="i" :title="t(sources[i]!)+' · '+num(value)+' TWh · '+pct(value/total)" :style="{width:100*value/total+'%', background:colors[i]}" />
       </div>
       <div class="key">
         <template v-for="(value,i) in mix" :key="i">

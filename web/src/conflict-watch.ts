@@ -1,3 +1,5 @@
+import {shallowRef} from 'vue'
+export const isolatedWar=shallowRef<{id:string;branch:string;title:string;fronts:Set<string>}>()
 import {localList} from './folio'
 import type {WorldEvent} from './api'
 export type FollowedWar={id:string;branch:string;title:string;regions:string[];countries:string[];start?:string;end?:string}
