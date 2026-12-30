@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { localList } from '../folio'
 import CountryField from '../CountryField.vue'
 import { durationLabel } from '../format'
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from 'vue'
@@ -191,7 +192,15 @@ const descriptions: Record<string, string> = {
   campaign: 'Contest the next election. Forming a government still depends on the result.',
   succession: 'Record a preferred successor subject to the succession law.',
 }
+const favorites=localList<string>('decisions')
+const lastUsed=localList<string>('recent')
+const shortcuts=computed(()=>[...new Set([...favorites.value,...lastUsed.value])]
+  .filter(id=>groups.value.some(g=>g.items.some(item=>item.id===id))))
+function bookmark(){
+  favorites.value=favorites.value.includes(action.value)?favorites.value.filter(a=>a!==action.value):[...favorites.value,action.value]
+}
 function openPower(id: string) {
+  lastUsed.value=[id,...lastUsed.value.filter(a=>a!==id)].slice(0,4)
   if (id !== action.value) choose(id)
   void nextTick(() => {
     const form = detail.value
@@ -362,13 +371,17 @@ function submit() {
         {{ tx('Available now', 'Jen dostupná rozhodnutí') }}
       </label>
       <div ref="choicesPanel" class="state-options">
+        <section v-if="shortcuts.length && !query" class="office-shortcuts">
+          <h4>{{ tx('Saved and recent','Oblíbené a nedávné') }}</h4>
+          <button v-for="id in shortcuts" :key="id" class="state-text" type="button" :disabled="busy" @click="openPower(id)">{{ favorites.includes(id)?'★':'↶' }} {{ topic(id) }}</button>
+        </section>
         <section v-for="group in groups" :key="group.id" :data-group="group.id">
           <h4><OfficeIcon :name="group.icon" />{{ group.title }}</h4>
           <button
             v-for="a in group.items" :key="a.id" type="button" class="state-option" :aria-pressed="action === a.id"
             :data-action="a.id" :disabled="busy" @click="openPower(a.id)"
           >
-            <span>{{ topic(a.id) }}<small v-if="a.obstacle">{{ explain(a.obstacle) }}</small></span>
+            <span>{{ topic(a.id) }}<small v-if="a.obstacle" class="state-negative">{{ explain(a.obstacle) }}</small></span>
             <OfficeIcon :name="a.obstacle ? 'lock' : 'chevron'" />
           </button>
         </section>
@@ -385,6 +398,7 @@ function submit() {
     <form v-if="law" v-show="listed" ref="detail" class="state-detail" @submit.prevent="submit">
       <div class="office-heading">
         <h3 tabindex="-1">{{ topic(action) }}</h3>
+        <button type="button" class="state-text" :aria-pressed="favorites.includes(action)" :aria-label="tx('Favourite','Oblíbené')" @click="bookmark">{{ favorites.includes(action)?'★':'☆' }}</button>
         <small>{{ powerName(law.power) }} · {{ term(law.sponsor) }}</small>
       </div>
       <div class="decision-process">
@@ -633,6 +647,12 @@ function submit() {
             :region="region" :available="new Set(selectable)" @pick="id => region = id"
           />
         </template>
+        <div class="decision-review">
+          <span v-if="action==='tax'">{{ topic(action) }} · {{ ratio(cabinet.finances.incomeTaxRate) }} → <b>{{ value }} %</b></span>
+          <span v-if="action==='prioritize'">{{ chapter(cabinet.office.policy.priority) }} → <b>{{ chapter(target) }}</b></span>
+          <span v-if="action==='budget'">{{ chapter(option) }} → <b>{{ chapter(target) }}</b></span>
+          <span v-if="approval">{{ t('Political capital') }} · {{ cabinet.office.leader.capital }} → <b>{{ cabinet.office.leader.capital-(lobby?10:0) }}</b></span>
+        </div>
         <div v-if="cost > 0" class="state-row">
           <span>{{ action === 'intelligence' ? 'Monthly allocation' : tx('Cost', 'Náklady') }}</span>
           <b>{{ decimal(cost) }} {{ t('million') }} {{ cabinet.currency ?? cabinet.state.monetary?.code ?? cabinet.state.partition?.currency }}</b>

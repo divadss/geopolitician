@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BalanceBars from './BalanceBars.vue'
 import CreditButton from './CreditButton.vue'
 import { percentLabel, language, numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
@@ -143,6 +144,7 @@ function units(value: number) {
     <template v-else>
       <dl><div><dt>{{ partialMarket ? 'Stock in market regions' : 'Food stock' }}</dt><dd>{{ units(stock) }}<CreditButton v-if="!partialMarket" metric="food" /></dd></div></dl>
       <p v-if="partialMarket" class="scope-note">Totals for participating regions</p>
+      <BalanceBars v-if="national && market" :rows="[['Food production',national.harvest],['Food consumed',national.consumed],['Imports dispatched',national.imports],['Exports',national.exports],['Food stock',stock]]" />
       <dl v-if="national && market">
         <div><dt>Food production</dt><dd>{{ units(national.harvest) }}</dd></div>
         <div v-if="national.demand"><dt>Domestic demand served</dt><dd>{{ percent(national.consumed / national.demand) }}</dd></div>

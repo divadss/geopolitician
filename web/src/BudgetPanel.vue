@@ -146,8 +146,8 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
       </div>
       <div v-for="(label, i) of summary" :key="label" class="row main" :class="{ single: !reference, net: i === 2 }">
         <span>{{ label }}</span>
-        <span v-if="reference">{{ money(reference.summary[i]!) }}</span>
-        <strong v-if="actual" :class="{ warn: i === 2 && actual.balance < 0 }">{{ money(actual.summary[i]!) }}</strong>
+        <span v-if="reference">{{ money(reference.summary[i]!) }}<i v-if="i<2" class="plan-bar" :style="{width:100*reference.summary[i]!/Math.max(1,...reference.summary.slice(0,2),...actual?.summary.slice(0,2)??[])+'%'}" /></span>
+        <strong v-if="actual" :class="{ warn: i === 2 && actual.balance < 0 }">{{ money(actual.summary[i]!) }}<i v-if="i<2" class="plan-bar" :style="{width:100*actual.summary[i]!/Math.max(1,...actual.summary.slice(0,2),...reference?.summary.slice(0,2)??[])+'%'}" /></strong>
         <span v-else>—</span>
       </div>
     </div>
@@ -346,6 +346,8 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
 </template>
 
 <style scoped>
+.plan-bar{display:block;height:4px;margin:4px 0 0 auto;background:var(--muted)}
+strong .plan-bar{background:var(--mint)}
 .treasury { container-type:inline-size; font-size:13px; margin-block:12px 18px; font-variant-numeric:tabular-nums }
 .treasury header,.scope,.ratios,.ends { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px }
 .treasury header h3 { margin:0; font: bold 20px/1.2 var(--serif); color:var(--text); text-transform:none; letter-spacing:-.02em }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { copy } from '../folio'
+import CountryCompare from './CountryCompare.vue'
 import { budgetTotals } from '../budget'
 import { computed, ref } from 'vue'
 import { numberFormat, periodLabel, dateFormat } from '../format'
@@ -72,6 +74,12 @@ const strengths = computed(()=>{
   }).sort((a,b)=>a.score-b.score)
   return [scores.filter(s=>s.score<-.2).slice(0,3),scores.filter(s=>s.score>.2).reverse().slice(0,3)]
 })
+function direction(key: Indicator, change: number|null) {
+  if (!change || !['employment','support','debt'].includes(key)) return ''
+  return (key === 'debt' ? change < 0 : change > 0) ? 'good' : 'bad'
+}
+const improved=computed(()=>cards.value.filter(c=>direction(c.k,c.monthly)==='good')
+  .sort((a,b)=>Math.abs(b.monthly!)-Math.abs(a.monthly!)).slice(0,3))
 const delta = numberFormat({ style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 2 })
 const percent = numberFormat({ style:'percent', maximumFractionDigits:2 })
 const date = dateFormat({ day:'numeric', month:'short', year:'numeric', timeZone:'UTC' })
@@ -111,6 +119,17 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
 </script>
 <template>
   <section v-if="row" class="pulse">
+    <div class="folio ledger-strip">
+      <div class="cap">{{ copy('World rank · monthly change','Světové pořadí · změna za měsíc') }}</div>
+      <button v-for="c in cards" :key="c.k" @click="$emit('trend',c.k)">
+        <span>{{ t(c.label) }}</span><b>{{ c.rank==null?'—':'#'+c.rank }}</b>
+        <span><Spark v-if="c.line.length>1" :values="c.line.slice(-12)" :label="t(c.label)" /></span>
+        <span :class="direction(c.k,c.monthly)">{{ c.monthly!=null?delta.format(c.monthly):'—' }}</span>
+      </button>
+      <p v-if="strengths[0]?.length"><b class="bad">{{ t('Relative pressures') }}</b> · {{ strengths[0].map(s=>t(indicators[s.k][0])).join(' · ') }}</p>
+      <p v-if="improved.length"><b class="good">{{ copy('Improved','Zlepšení') }}</b> · {{ improved.map(c=>t(c.label)).join(' · ') }}</p>
+    </div>
+    <CountryCompare :country="country" :row="row" />
     <section v-if="recent.length" class="latest-reports">
       <h4>Recent reports</h4>
       <button v-for="e of recent" :key="e.id" class="desk-row" @click="$emit('story',e)">{{ e.title }}<small>{{ date.format(new Date(e.date)) }}</small></button>
@@ -121,7 +140,7 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
         <p v-if="cards.some(c=>c.line.length>1)" class="note">Select a chart for its history. Changes compare the last published month with the previous month and the same month last year.</p>
         <div class="tile-grid">
           <button v-for="c in cards" :key="c.k" class="data-tile" @click="$emit('trend',c.k)">
-            <small>{{ t(c.label) }} · #{{ c.rank }}</small>
+            <small>{{ t(c.label) }}<template v-if="c.rank!=null"> · #{{ c.rank }}</template></small>
             <strong>{{ c.value }}</strong>
             <Spark :values="c.line" :label="t(c.label)" />
             <span v-if="c.monthly != null" class="movement">Monthly change · {{ delta.format(c.monthly) }}</span>

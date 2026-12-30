@@ -17,6 +17,10 @@ export function agreementStatus(status: string) {
 }
 
 export function reportText(text: string) {
+  if (prefs.language === 'cs' && text.startsWith('Support for ')) {
+    const strain = /^Support for (.+) is under strain[.]$/.exec(text)
+    if (strain) return t(strain[1]!) + ' · Podpora slábne.'
+  }
   const claim = /^([\w-]+) → ([\w-]+) · (Pending|Accepted|Refused|Withdrawn)$/.exec(text)
   if (claim) {
     const status = prefs.language === 'cs' && claim[3] === 'Withdrawn' ? 'Staženo' : t(claim[3]!)

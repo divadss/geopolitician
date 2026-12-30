@@ -449,3 +449,20 @@
   .government-window .state-contacts tr td button { justify-content: space-between; width: 100%; min-height: 34px }
   .government-window .state-contacts td:nth-child(2) b { font-size: .88em }
 }
+.state-heading .career-tools{position:relative;flex:none;margin:0;padding:0;border:0}
+.state-heading .career-tools summary{list-style:none;padding:9px;min-width:36px;color:inherit;cursor:pointer}
+:root .state-panel .state-heading .career-tools button.career-exit{position:absolute;right:0;top:100%;z-index:6;background:var(--ink);color:var(--brass);min-width:155px;padding:12px;box-shadow:var(--shadow);border:1px solid var(--brass);white-space:nowrap}
+.office-shortcuts{padding-bottom:8px;border-block-end:1px solid var(--line)}
+.office-shortcuts button{display:inline-block;margin:2px 6px 2px 0;text-align:start}
+.decision-review:not(:empty){display:flex;flex-wrap:wrap;gap:12px;padding:12px;border-left:3px solid var(--mint);background:var(--raised)}
+:root .office-page .return>details:first-of-type[open]{background:var(--raised);border-inline-start:3px solid var(--mint);padding:10px}
+:root .office-page .return>details:first-of-type summary{font-family:var(--serif);font-size:var(--heading);color:var(--text)}
+@media(max-width:940px){
+  :root .government-window .state-desk-tabs{display:flex;flex-direction:row;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;padding:0;gap:0;flex:none;width:100%}
+  :root .state-panel.government-window .state-desk-tabs button[data-section]{display:flex;flex:none;flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:8px 12px;width:auto;white-space:nowrap;margin:0;scroll-snap-align:start}
+  :root .government-window .state-desk-tabs b{position:static}
+  .government-window .scrolled .office-holder,.government-window .scrolled .office-stat{display:none}
+  .government-window .scrolled .state-office-banner{display:flex;padding-block:4px}
+  .government-window .scrolled .office-country{display:flex;align-items:center}
+  :root .government-window .office-page .decision-send{position:sticky;bottom:0;background:var(--panel);padding-block:10px;z-index:1}
+}

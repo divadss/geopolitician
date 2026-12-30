@@ -28,7 +28,7 @@ export type MapRow = Pick<RankedCountry, 'id' | 'gdp' | 'growth' | 'stability' |
 interface MapSnapshot { date: string; branchId?: string; rows: MapRow[]; published?: string }
 export const rankingKey: InjectionKey<{
   data: Ref<RankingSnapshot | undefined>; failed: Ref<boolean>; refresh: (staleOnly?: boolean) => void
-  tableOpen: Ref<boolean>; deskOpen: Ref<boolean>
+  compareOpen: Ref<boolean>; tableOpen: Ref<boolean>; deskOpen: Ref<boolean>
 }> = Symbol('rankings')
 
 export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | undefined>, date: Ref<string>,
@@ -40,7 +40,8 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
   const pulse = shallowRef<Pulse>()
   const tableOpen = shallowRef(false)
   const deskOpen = shallowRef(false)
-  const details = computed(() => tableOpen.value || deskOpen.value || thematic.value)
+  const compareOpen=shallowRef(false)
+  const details = computed(() => compareOpen.value || tableOpen.value || deskOpen.value || thematic.value)
   const alignment = shallowRef<Alignment>()
   const ties = shallowRef<SecurityProfile['relationships']>()
   const failed = shallowRef(false)
@@ -78,6 +79,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     } catch { if (!signal.aborted) failed.value = true }
   }, { immediate: true })
   watch([scenario, date, period, selected, details, retry], async (_, __, clean) => {
+    if (details.value && pulse.value?.territory === selected.value && current(pulse.value)) return
     pulse.value = undefined
     if (scenario.value !== 'world-2000' || !world.value || !selected.value || details.value || snapshot.value) return
     const controller = new AbortController()
@@ -132,7 +134,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
   const published = computed(() => rows.value.length ? rows.value.find(r => r.history.length)?.history.at(-1)?.published :
     current(overview.value) ? overview.value?.published : undefined)
   const rankings = {
-    tableOpen, deskOpen,
+    tableOpen, deskOpen, compareOpen,
     data: computed(() => rows.value.length ? snapshot.value : undefined),
     failed,
     refresh(staleOnly = false) {

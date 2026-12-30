@@ -1,4 +1,5 @@
 <script setup lang="ts">
+const partyInks=['#47877c','#da9251','#587ca5','#be6961','#8c78a8','#8ca360','#b09764','#55767f']
 import CreditButton from './CreditButton.vue'
 import { durationLabel, numberFormat, dateFormat } from './format'
 import { prefs } from './observer/preferences'
@@ -232,12 +233,23 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
           </template>
         </p>
       </template>
+      <svg v-if="country.assembly.seats" viewBox="0 0 210 110" style="display:block;width:min(60%,240px);margin:12px auto" role="img" :aria-label="t('Seat allocation')">
+        <path d="M20 102 A85 85 0 0 1 190 102" fill="none" stroke="var(--line)" stroke-width="31" />
+        <path
+          v-for="(g,i) in country.assembly.groups" :key="g.id" d="M20 102 A85 85 0 0 1 190 102" fill="none" :stroke="partyInks[i%partyInks.length]" stroke-width="30" pathLength="100"
+          :stroke-dasharray="100*g.seats/country.assembly.seats+' 101'" :stroke-dashoffset="-100*country.assembly.groups.slice(0,i).reduce((s,v)=>s+v.seats,0)/country.assembly.seats"
+        >
+          <title>{{ g.name }} · {{ g.seats }}</title>
+        </path>
+        <path d="M105 0v38" stroke="var(--text)" stroke-width="1.5" />
+        <text x="105" y="92" text-anchor="middle" fill="currentColor" font-size="24">{{ country.assembly.seats }}</text>
+      </svg>
       <table aria-label="Seat allocation">
         <thead><tr><th scope="col">Group</th><th scope="col">Seats</th></tr></thead>
         <tbody>
-          <tr v-for="group in country.assembly.groups" :key="group.id">
+          <tr v-for="(group,i) in country.assembly.groups" :key="group.id">
             <th scope="row">
-              {{ t(group.name) }}
+              <span aria-hidden="true" :style="{color:partyInks[i%partyInks.length]}">●</span> {{ t(group.name) }}
               <small v-if="group.governing">Government</small>
               <small v-else-if="group.supportsGovernment">Confidence support</small>
               <small v-else-if="group.toleratesGovernment">Tolerance agreement</small>

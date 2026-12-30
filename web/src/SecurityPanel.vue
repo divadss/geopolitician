@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import InsetAtlas from './InsetAtlas.vue'
+import {copy} from './folio'
 import { reportText } from './observer/reports'
 import { localCountry, localPlace } from './observer/place-names'
 import { fold, prefs } from './observer/preferences'
@@ -1251,6 +1253,15 @@ async function loadDay(date: string, continuous = false) {
       >
         <h3 v-if="national">{{ countryName }} · Bilateral relations</h3>
         <summary v-else>{{ countryName }} · Bilateral relations</summary>
+        <details class="folio">
+          <summary>{{ copy('Relations and defence pacts on the map','Vztahy a obranné smlouvy na mapě') }}</summary>
+          <InsetAtlas wide :ids="relationships.map(i=>i.countryId)" :label="t('Bilateral relations')" :colors="Object.fromEntries(relationships.map(i=>[i.countryId,i.towardPartner>25?'#14584d':i.towardPartner< -25?'#a3341c':'#d7c697']))" />
+          <small>{{ copy('From our perspective · green above 25, red below −25, sand in between','Z našeho pohledu · zelená nad 25, červená pod −25, písková mezi nimi') }}</small>
+          <details v-for="pact in profile.defensePacts?.filter(p=>p.member&&!p.dissolvedOn)" :key="pact.id">
+            <summary>{{ pact.name }} · {{ pact.members.length }}</summary>
+            <InsetAtlas wide :label="pact.name" :ids="pact.members" :routes="pact.members.filter(id=>id!==profile!.countryId).map(id=>[profile!.countryId,id])" />
+          </details>
+        </details>
         <label class="relationship-search">
           Find a country
           <input v-model="relationshipFilter" type="search" placeholder="Name or code">
@@ -1282,7 +1293,7 @@ async function loadDay(date: string, continuous = false) {
                   <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
                 </td>
                 <template v-else>
-                  <td>{{ score.format(item.towardPartner) }}
+                  <td><meter min="-100" max="100" :value="item.towardPartner" style="width:36px;margin-right:6px" :aria-label="t('Toward partner')" />{{ score.format(item.towardPartner) }}
                     <button
                       v-if="intervention" type="button" class="text-button edit-stat"
                       :aria-label="t('Change opinion of') + ' ' + localCountry(item.country)"

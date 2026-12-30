@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InsetAtlas from './InsetAtlas.vue'
 import FieldEquipment from './FieldEquipment.vue'
 import { computed, ref, watch } from 'vue'
 import { numberFormat } from './format'
@@ -93,6 +94,12 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
       </p>
     </template>
     <p>{{ t('Front width') }} {{ number.format(line.widthKm) }} km · {{ t('Intensity') }} {{ percent.format(line.intensity) }}</p>
+    <div class="folio">
+      <div class="line"><strong>{{ a }} · {{ number.format(line.left.committed) }}</strong><small>{{ t('Deployed personnel') }}</small><strong>{{ number.format(line.right.committed) }} · {{ b }}</strong></div>
+      <span v-if="line.left.committed+line.right.committed>0" class="bar" style="background:#52799a"><i style="background:#b96043" :style="{width:100*line.left.committed/(line.left.committed+line.right.committed)+'%'}" /></span>
+      <div class="line"><b>{{ percent.format(line.left.delivery) }}</b>{{ t('Supply coverage') }}<b>{{ percent.format(line.right.delivery) }}</b></div>
+      <InsetAtlas v-if="line.left.supplyRoute?.length||line.right.supplyRoute?.length" wide :ids="[]" :routes="[line.left.supplyRoute??[],line.right.supplyRoute??[]]" :label="t('Supply coverage')" />
+    </div>
     <details v-if="reversals.length" class="security-relation">
       <summary>{{ t('Recent reversals') }}</summary>
       <p v-for="item of reversals" :key="item.on">

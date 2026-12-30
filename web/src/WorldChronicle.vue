@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {copy} from './folio'
 import { reportText } from './observer/reports'
 import { displayCountry } from './observer/preferences'
 import { computed, ref, shallowRef, watch } from 'vue'
@@ -55,6 +56,13 @@ watch([year, local, section, page, retry, () => props.selected, () => props.revi
     <p v-else-if="!data" role="status">Reading the archive…</p>
     <template v-else>
       <h3>{{ local ? names.get(selected) : 'World' }} · {{ year }}</h3>
+      <div v-if="data.sections.length" class="folio">
+        <b>{{ copy('Year in review','Přehled roku') }}</b>
+        <div v-for="s of data.sections.slice().sort((a,b)=>b.count-a.count).slice(0,3)" :key="s.name">
+          <div class="line"><span>{{ s.name }}</span><strong>{{ s.count }}</strong></div>
+          <span class="bar"><i :style="{width:100*s.count/Math.max(1,data.total)+'%'}" /></span>
+        </div>
+      </div>
       <p>{{ data.total }} events through {{ data.through }} · {{ list ? 'Latest first' : 'Highest-impact story each month' }}</p>
       <div v-if="data.sections.length" class="tools">
         <button :aria-pressed="!section" @click="section = ''">All topics</button>

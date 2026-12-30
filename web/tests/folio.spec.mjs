@@ -1,0 +1,82 @@
+import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { politicalRgb } from '../src/political-palette.ts'
+
+// CIE76 distance on paper in D65, also screening for common red/green
+// deficiencies. The two full-severity Machado matrices act on linear RGB.
+const deutan = [[.367322,.860646,-.227968],[.280085,.672501,.047413],[-.011820,.042940,.968881]]
+const protan = [[.152286,1.052583,-.204868],[.114503,.786281,.099216],[-.003882,-.048116,1.051998]]
+const distance = (a,b) => Math.hypot(...a.map((v,i)=>v-b[i]))
+function lab(rgb,matrix) {
+  const linear = rgb.map(n=>n/255).map(v=>v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4)
+  const [r,g,b] = matrix ? matrix.map(row=>Math.max(0,Math.min(1,row.reduce((s,n,i)=>s+n*linear[i],0)))) : linear
+  const f = v=>v>216/24389 ? Math.cbrt(v) : (841/108)*v+4/29
+  const x = f((.4124*r+.3576*g+.1805*b)/.95047)
+  const y = f(.2126*r+.7152*g+.0722*b)
+  const z = f((.0193*r+.1192*g+.9505*b)/1.08883)
+  return [116*y-16,500*(x-y),200*(y-z)]
+}
+
+test('all shared political edges have separated paper inks', () => {
+  const edges=new Map()
+  const neighbours=new Set()
+  const atlas=JSON.parse(readFileSync(new URL('../public/maps/countries.geojson',import.meta.url),'utf8'))
+  for (const {geometry,properties} of atlas.features) {
+    const ink=politicalRgb(properties.color)
+    for (const ring of geometry.type==='Polygon'?geometry.coordinates:geometry.coordinates.flat()) {
+      for(let i=1;i<ring.length;i++){
+        const edge=[ring[i-1].join(','),ring[i].join(',')].sort().join('/')
+        const other=edges.get(edge)
+        if(!other)edges.set(edge,{ink,id:properties.id})
+        else if(other.id!==properties.id){
+          const pair=[properties.id,other.id].sort().join(' / ')
+          if(neighbours.has(pair))continue
+          neighbours.add(pair)
+          expect(distance(ink,other.ink),pair).toBeGreaterThanOrEqual(60)
+          expect(distance(lab(ink),lab(other.ink)),pair).toBeGreaterThanOrEqual(21)
+          for(const matrix of [deutan,protan]){
+            expect(distance(lab(ink,matrix),lab(other.ink,matrix)),pair).toBeGreaterThanOrEqual(9)
+          }
+        }
+      }
+    }
+  }
+  expect(neighbours.size).toBeGreaterThanOrEqual(315)
+})
+
+for (const [width,height,theme] of [[1440,900,'light'],[390,844,'dark']]) {
+  test('atlas and country ledger fit the viewport at '+width,async ({page},info)=>{
+    test.setTimeout(120000)
+    const errors=[]
+    page.on('pageerror',err=>errors.push(err.message))
+    await page.setViewportSize({width,height})
+    await page.addInitScript(theme=>localStorage.setItem('geo.atlas.v1',JSON.stringify({theme,language:'cs',tourDone:true,reduced:true})),theme)
+    await page.goto('/')
+    await expect(page.locator('.map-canvas')).toBeVisible()
+    await expect(page.locator('.map-error')).toHaveCount(0)
+    const check=async (name,selector)=>{
+      const panel=page.locator(selector).first()
+      await expect(panel).toBeVisible()
+      const box=await panel.boundingBox()
+      expect(box.x).toBeGreaterThanOrEqual(-1)
+      expect(box.x+box.width).toBeLessThanOrEqual(width+1)
+      expect(await panel.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(2)
+      if(process.env.WORLDSIM_GUI_SHOTS){
+        await info.attach(name,{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'})
+      }
+    }
+    await check('atlas','.timeline')
+    await page.locator('select.country-picker').selectOption('CZE')
+    await expect(page.locator('.ledger-strip')).toBeVisible({timeout:30000})
+    await check('overview','.territory-body')
+    await page.locator('.compare-folio summary').click()
+    await expect(page.locator('.compare-folio table')).toBeVisible({timeout:20000})
+    await page.locator('.compare-folio select').first().selectOption('JPN')
+    await expect(page.locator('.compare-folio table')).toContainText('Japonsko')
+    await check('compare','.compare-folio')
+    await page.locator('.territory-navigation').getByRole('button',{name:'Ekonomika',exact:true}).click()
+    await expect(page.locator('.treasury')).toBeVisible()
+    await check('treasury','.territory-body')
+    expect(errors).toEqual([])
+  })
+}

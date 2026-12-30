@@ -135,7 +135,12 @@ const queues = computed(() => [
               {{ tx('Full programme', 'Celý program') }}<OfficeIcon name="arrow" />
             </button>
           </div>
-          <GoalGauge v-for="entry in goals" :key="entry.goal.metric" :entry="entry" compact />
+          <div v-for="entry in goals" :key="entry.goal.metric">
+            <GoalGauge :entry="entry" compact />
+            <button v-if="!entry.met" type="button" class="state-text office-link" @click="emit('navigate','programme')">
+              {{ tx('Review measures','Možná opatření') }} →
+            </button>
+          </div>
         </section>
         <section v-if="schedule.length" class="office-calendar">
           <h3>{{ tx('Upcoming dates', 'Nejbližší termíny') }}</h3>
@@ -143,7 +148,7 @@ const queues = computed(() => [
             <OfficeIcon name="calendar" />
             <time :datetime="event.on">{{ dated(event.on) }}</time>
             <span>{{ event.title }}</span>
-            <small>{{ durationLabel(days(current.on, event.on), 'day') }}</small>
+            <small>{{ durationLabel(days(current.on, event.on), 'day') }} · {{ timeLeft(cabinet,event.on) }}</small>
             <OfficeIcon name="chevron" />
           </button>
         </section>
@@ -159,7 +164,7 @@ const queues = computed(() => [
       <section v-for="(group, index) in groups" :key="group.title">
         <h4 v-if="index">{{ group.title }} <small v-if="index === 1">{{ 'million' }} {{ currency }}</small></h4>
         <dl class="office-ledger">
-          <div v-for="[key, title] in group.metrics" :key="key">
+          <div v-for="[key, title] in group.metrics.filter(([k])=>compare || !(k==='approval'||goals.some(g=>g.goal.metric===k)))" :key="key">
             <dt>{{ title }}</dt>
             <dd>
               {{ measure(key, current[key]) }}

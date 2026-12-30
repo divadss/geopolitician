@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import {agenda} from './desk'
 import { creditUnit, t } from '../observer/locale'
 import { amount, dated, formName, place, routeName, tx } from './catalog'
 import { orderStatus, term } from './actions'
@@ -25,7 +26,7 @@ const props = defineProps<{
   world: string; initial: string; country: string; paused: boolean; today: string; revision: number; branch: string
   polity?: string; archive?: string; administrator?: boolean; signedIn: boolean
 }>()
-const emit = defineEmits<{ close: []; updated: []; locate: [id: string]; map: [map: RecognitionMap]; login: []; credit: [amount: number] }>()
+const emit = defineEmits<{ pending:[count:number]; close: []; updated: []; locate: [id: string]; map: [map: RecognitionMap]; login: []; credit: [amount: number] }>()
 const dialog = ref<HTMLDialogElement>()
 const review = ref<'reports' | 'submit' | 'appeal'>()
 function report() {
@@ -70,12 +71,30 @@ const title = computed(() => props.polity ? 'State profile' : player.value?.stat
 const limited = computed(() => known.value && known.value.status !== 'Cancelled' && !player.value)
 const inFlight = computed(() => working.value || sending.value)
 function close() { if (!inFlight.value) dialog.value?.close() }
-function locate(id: string) { emit('locate', id); close() }
+// A map visit is reversible. Keep the actual editor and its validated inputs
+// mounted, but never let it poll or act on a different game or account.
+const parked=ref(false)
+watch(player,value=>{if(!props.polity)emit('pending',value?agenda(value).count:0)})
+function leaveForMap(){
+  if (inFlight.value) return
+  parked.value = !!player.value && !props.polity
+  if (timer) { clearTimeout(timer); timer = undefined }
+  close()
+}
+function resume(){
+  if(!parked.value)return false
+  parked.value=false
+  dialog.value?.showModal()
+  void load()
+  return true
+}
+defineExpose({resume})
+function locate(id: string) { emit('locate', id); leaveForMap() }
 function showMap() {
   if (!state.value) return
   const s = state.value
   emit('map', { name: s.name, stateId: s.id, reviewed: s.diplomacy.reviewed, positions: s.diplomacy.positions, basis: term })
-  close()
+  leaveForMap()
 }
 function afterOrder() {
   emit('updated')
@@ -117,7 +136,7 @@ async function load() {
   }
 }
 function refreshSoon() {
-  if (props.archive || timer || document.hidden || (!props.polity && !player.value && !appointment.value && known.value?.status !== 'Preparing')) return
+  if (parked.value || props.archive || timer || document.hidden || (!props.polity && !player.value && !appointment.value && known.value?.status !== 'Preparing')) return
   timer = setTimeout(() => { timer = undefined; void load() }, 1500)
 }
 watch(() => props.revision, refreshSoon)
@@ -194,16 +213,18 @@ function reservation(claim: Claim) {
 <template>
   <dialog
     ref="dialog" class="state-panel" :class="{ 'government-window': inOffice }" aria-labelledby="state-panel-title" @keydown.stop @cancel.prevent="close"
-    @close="emit('close')"
+    @close="!parked && emit('close')"
   >
     <header class="state-heading">
       <h2 id="state-panel-title"><OfficeIcon v-if="inOffice" name="office" />{{ title }}</h2>
       <time v-if="record || mine"><OfficeIcon v-if="inOffice" name="calendar" />{{ dated(record?.date ?? (limited || inOffice ? mine?.date : today)) }}</time>
       <span v-if="mine"><OfficeIcon v-if="inOffice" name="coins" />{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>
-      <button
-        v-if="(player || appointment) && career && !polity && !retiring" type="button" class="state-text career-exit"
-        :disabled="inFlight" @click="retiring = true"
-      ><OfficeIcon name="exit" />{{ tx('End career', 'Ukončit kariéru') }}</button>
+      <details v-if="(player || appointment) && career && !polity && !retiring" class="career-tools">
+        <summary :aria-label="tx('Manage career','Správa kariéry')" :title="tx('Manage career','Správa kariéry')">•••</summary>
+        <button type="button" class="state-text career-exit" :disabled="inFlight" @click="retiring=true">
+          <OfficeIcon name="exit" />{{ tx('End career','Ukončit kariéru') }}
+        </button>
+      </details>
       <button
         v-if="administrator && !archive && !polity" type="button" class="state-queue"
         aria-label="Reported identities" title="Reported identities" :disabled="inFlight" @click="review = 'reports'"

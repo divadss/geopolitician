@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import {t} from './observer/locale'
+import Spark from './observer/AtlasSpark.vue'
 import CountryField from './CountryField.vue'
 import { displayCountry } from './observer/preferences'
 import { durationLabel, numberFormat } from './format'
@@ -44,6 +46,10 @@ function display(value?: number | null, format = number) {
       </dl>
       <details>
         <summary>Personnel and spending · {{ durationLabel(months.length, 'month') }}</summary>
+        <div v-if="months.length>1" class="folio">
+          <div class="line">{{ t('Mobilized reserves') }}<Spark style="width:55%;height:44px" :values="months.map(r=>r.service!.mobilized).reverse()" label="Mobilized reserves" /></div>
+          <div class="line">{{ t('Regulars') }}<Spark style="width:55%;height:44px" :values="months.map(r=>r.service!.regulars).reverse()" label="Regulars" /></div>
+        </div>
         <div class="scroll">
           <table aria-label="Monthly defense ledger">
             <thead><tr><th>Month</th><th>Regulars</th><th>Called up</th><th>Spending (m {{ profile.currencyId }})</th><th>GDP share¹</th></tr></thead>

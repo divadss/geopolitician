@@ -22,6 +22,12 @@
 - Na počítači lze mezi uloženými stavy přecházet také posuvníkem. Na telefonu zůstává výběr data ve spodní liště. Prohlížení historie nemění hodiny světa. Pozastavit simulaci smí jen správce.
 - Nový návštěvník začíná ve světlém motivu. Uložený tmavý motiv má přednost. Na telefonu se panel země otevře jen přes část mapy. Tažením za horní okraj lze panel zvětšit nebo zmenšit.
 
+### Čitelnost barev sousedních států
+
+[Test palety a rozložení](../web/tests/folio.spec.mjs) hledá společné úsečky ve všech prstencích výchozí politické mapy. Zahrnuje enklávy, například Vatikán. Po smíchání barev s podkladem kontroluje 315 dvojic. Pro běžný pohled vyžaduje vzdálenost v RGB alespoň 60 a ΔE76 alespoň 21. Pro modely protanopie a deuteranopie kontroluje ΔE76 alespoň 9. Tyto mezní hodnoty slouží ke kontrole změn palety. Výsledek závisí také na displeji, přiblížení a čitelnosti hranic. Test nehodnotí nové sousedy vzniklé v rozehrané hře.
+
+Stejný test při šířkách 1440 a 390 px otevře Česko, porovná je s Japonskem a přepne do rozpočtu. [Test deníku](../web/tests/observer.spec.mjs) navíc kontroluje šířku porovnání při 320 px a práci s uloženými články.
+
 ### Opakovatelná kontrola
 
 [Regresní testy rozhraní](../web/tests/ui-audit.spec.mjs) spouštějí v oddělené testovací databázi mobilní průchod Prahou a kontrolu českého rozpočtu po uzávěrce. V adresáři `web` je po sestavení serveru a webu lze spustit příkazem `npx playwright test ui-audit.spec.mjs`. Pokrývají také různé kombinace příspěvků a grantů a navigaci podle dostupnosti sekcí. Širší průchody jsou v testech [atlasu](../web/tests/atlas-tools.spec.mjs), [pozorovatele](../web/tests/observer.spec.mjs) a [hráče](../web/tests/player.spec.mjs).

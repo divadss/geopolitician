@@ -71,6 +71,7 @@ const closed = computed(() => props.commitments.filter(c => c.goal.status !== 'o
         >
           {{ topic('emergency') }}<OfficeIcon name="arrow" />
         </button>
+        <button v-if="!entry.met && can('budget')" class="state-text office-link" type="button" @click="emit('decide','budget',entry.goal.funding)">{{ topic('budget') }} →</button>
         <button v-if="amend(entry.goal)" type="button" class="state-text office-link" @click="emit('decide', 'pledge', entry.goal.metric)">
           {{ topic('pledge') }}<OfficeIcon name="arrow" />
         </button>

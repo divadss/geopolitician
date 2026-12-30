@@ -5,8 +5,45 @@ namespace WorldSim.Server;
 
 internal static partial class JournalViews
 {
+    private static Func<WorldEvent, bool> WarFilter(WorldState world, string conflicts)
+    {
+        var ids = conflicts.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+        var tests = new List<Func<WorldEvent, bool>>();
+        foreach (var d in world.Security?.Disputes ?? [])
+        {
+            void Include(string id, DateOnly? start, DateOnly? end, IEnumerable<BattleState> battles,
+                IEnumerable<string> participants)
+            {
+                if (!ids.Contains(id)) return;
+                var places = battles.Select(b => b.RegionId).ToHashSet(StringComparer.Ordinal);
+                var countries = participants.Append(d.SideA).Append(d.SideB).ToHashSet(StringComparer.Ordinal);
+                tests.Add(e => !(e.Date < start || e.Date > end) && (e.Id == id || e.CauseId == id ||
+                    countries.Contains(e.CountryId) && (e.RegionId != null && places.Contains(e.RegionId) ||
+                    e.PartnerCountryId != null && countries.Contains(e.PartnerCountryId)) && MilitaryReport(e.Type)));
+            }
+
+            // Resolve membership from the displayed checkpoint, including previous wars between the same sides.
+            if (ids.Contains(d.ActiveWarId ?? d.Id))
+                Include(d.ActiveWarId ?? d.Id, d.WarSince, d.PeaceOn, d.Battles,
+                    SecurityViews.Participants(d.Chronicle, d.Campaign, d.Battles, d.Members().Where(p => p.On <= world.Date)));
+            foreach (var p in d.EarlierWars ?? [])
+                if (ids.Contains(p.Id))
+                    Include(p.Id, p.BeganOn, p.EndedOn, p.Battles,
+                        SecurityViews.Participants(p.Chronicle, p.Campaign, p.Battles,
+                            WarCoalition.Members(p.Partners, p.Councils).Where(m => m.On <= world.Date)));
+        }
+        return e => tests.Any(test => test(e));
+    }
+
+    private static readonly string[] MilitaryTopics = ["war", "military", "front", "army", "battle", "occupation",
+        "peace", "strike", "bombard", "naval", "siege", "invasion", "air_raid", "armistice", "ceasefire", "missile"];
+
+    private static bool MilitaryReport(string type) =>
+        MilitaryTopics.Any(topic => type.Contains(topic, StringComparison.Ordinal));
+
     public static IResult Read(string id, Worlds worlds, string country, string? partner, DateOnly? date,
-        DateOnly? through, int? days, bool? local, int? page, bool? fullHistory)
+        DateOnly? through, int? days, bool? local, int? page, bool? fullHistory,
+        string? watched = null, bool? major = null, string? conflicts = null)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
         var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
@@ -20,7 +57,17 @@ internal static partial class JournalViews
         if (!Known(country) || partner != null && !Known(partner)) return Results.NotFound();
         var members = unions.FirstOrDefault(f => f.Id == country)?.Members ?? [country];
         var start = DateOnly.FromDayNumber(Math.Max(runner.Scenario.Start.DayNumber, end.DayNumber - (days ?? 7) + 1));
-        var news = runner.Edition(start, end, world.Revision, local == true ? members : null)
+        // Filter before grouping and paging so sparse matches remain discoverable in long editions.
+        IReadOnlyCollection<string>? selected = local == true ? members : null;
+        if (watched != null)
+        {
+            var ids = watched.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+            selected = world.Countries.Where(c => ids.Contains(c.Id)).Select(c => c.Id)
+                .Concat(unions.Where(u => ids.Contains(u.Id)).SelectMany(u => u.Members)).Distinct().ToArray();
+        }
+        var wars = conflicts == null ? null : WarFilter(world, conflicts);
+        var news = runner.Edition(start, end, world.Revision, selected)
+            .Where(e => (major != true || Priority(e) >= 3) && (wars == null || wars(e)))
             .OrderByDescending(Significance).ThenByDescending(e => e.Date).ThenBy(e => e.Id, StringComparer.Ordinal).ToArray();
         var digest = Group(news);
         const int pageSize = 25;

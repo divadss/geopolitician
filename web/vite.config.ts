@@ -3,7 +3,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { brotliCompressSync, constants } from 'node:zlib'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { FeatureCollection, Geometry } from 'geojson'
+import { shapes } from './src/atlas-silhouette.ts'
+import type { FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson'
 import { defineConfig } from 'vite'
 import { localize } from './localize.mjs'
 import vue from '@vitejs/plugin-vue'
@@ -77,6 +78,7 @@ export default defineConfig(({command})=>({
     __INLAND_EXITS__: JSON.stringify(inlandExits()),
     __TERRITORY_ANCHORS__: JSON.stringify(territoryAnchors(regions)),
     __ATLAS_REVISION__: JSON.stringify(atlas.update(regionData).update('tiles-v6-insets-v2').digest('hex').slice(0, 16)),
+    __LAND_SHAPES__: JSON.stringify(shapes(countries as FeatureCollection<Polygon|MultiPolygon>)),
     __TILED__: command === 'build', __COUNTRY_COLORS__: JSON.stringify(colors),
   },
 }))

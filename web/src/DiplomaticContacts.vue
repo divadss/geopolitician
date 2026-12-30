@@ -6,6 +6,7 @@ import { t } from './observer/locale'
 
 defineProps<{ items: DiplomaticContact[]; privateView?: boolean }>()
 const emit = defineEmits<{ trace: [id: string] }>()
+const ordered=(item:DiplomaticContact)=>item.experiences.slice().sort((a,b)=>b.on.localeCompare(a.on))
 const points = numberFormat({ maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format
 const score = numberFormat({ maximumFractionDigits: 1 }).format
 const day = dateFormat({ dateStyle: 'medium', timeZone: 'UTC' }).format
@@ -21,9 +22,9 @@ const day = dateFormat({ dateStyle: 'medium', timeZone: 'UTC' }).format
     </summary>
     <p v-if="item.experiences.length">{{ t('Impact still felt today') }}</p>
     <p v-else>{{ day(Date.parse(item.lastContact)) }} · {{ t('Last contact') }}</p>
-    <div v-for="entry in item.experiences" :key="[entry.kind, entry.topic, entry.confidential].join('/')" class="experience">
+    <div v-for="entry in ordered(item)" :key="[entry.kind, entry.topic, entry.confidential].join('/')" class="experience">
       <span>{{ t(entry.kind) }}</span>
-      <strong :class="entry.effect < 0 ? 'negative' : 'positive'">{{ points(entry.effect) }}</strong>
+      <meter min="-100" max="100" :value="entry.effect" :aria-label="t(entry.topic)" style="width:50px" /><strong :class="entry.effect < 0 ? 'negative' : 'positive'">{{ points(entry.effect) }}</strong>
       <small>{{ day(Date.parse(entry.on)) }} · {{ t(entry.topic) }}<template v-if="entry.confidential"> · {{ t('Confidential') }}</template></small>
       <button v-if="entry.eventId && !privateView" type="button" @click="emit('trace', entry.eventId)">{{ t('View record') }}</button>
     </div>

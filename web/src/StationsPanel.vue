@@ -5,6 +5,7 @@ import {computed,ref} from 'vue'
 import type {ConflictEpisode, SecurityProfile} from './api'
 import {formatMoney} from './money'
 import FrontMonths from './FrontMonths.vue'
+import WarSituation from './WarSituation.vue'
 import CampaignStatus from './CampaignStatus.vue'
 import { groupCampaigns, operationPhase } from './campaignReview'
 import WarMandates from './WarMandates.vue'
@@ -140,6 +141,7 @@ const groups = computed(() => groupCampaigns(episodes.value))
           <summary>{{ e.sideA }} · {{ e.domestic ? 'Domestic' : e.sideB }} · <span>{{ t(operationPhase(e)) }}</span></summary>
           <strong>{{ e.name }}</strong>
           <template v-if="expanded.has(e.id)">
+            <WarSituation :episode="e" :location="location" />
             <CampaignStatus v-if="e.chronicle?.operation" :episode="e" :op="e.chronicle.operation" :location="location" />
             <WarCoalitions :episode="e" :location="location" />
             <p v-if="e.start">{{ e.underwayAtOpening ? 'War began' : 'Military action authorized' }} · {{ e.start }}</p>

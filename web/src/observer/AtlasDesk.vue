@@ -134,7 +134,7 @@ defineExpose({ open, pauseLevel })
         </button>
       </Teleport>
       <template v-for="(label,key) of pages" :key="key">
-        <button v-if="key!=='news' && key!=='search' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
+        <button v-if="key!=='news' && key!=='modes' && key!=='search' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
           <Glyph :name="key" /><span>{{ t(label) }}</span>
         </button>
       </template>

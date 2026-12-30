@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { durationLabel } from './format'
 import {computed,ref,shallowRef,watch} from 'vue'
 import {request,type AtlasCountry} from './api'
 import {mapAsset} from './map-assets'
@@ -141,7 +142,7 @@ const risks=computed(()=>{
         <div><dt>{{ tx('Days of food','Dní zásob') }}</dt><dd>{{ fmt(report.stock*30) }}</dd></div>
         <div><dt>{{ tx('Import share','Podíl dovozu') }}</dt><dd>{{ pct(report.foodImportShare) }}</dd></div>
       </dl>
-      <small>{{ tx('Production / needs over the last','Produkce vůči potřebě za posledních') }} {{ Math.min(12,history.length) }} {{ tx('months','měsíců') }} · {{ data.date }}</small>
+      <small>{{ tx('Production / needs','Produkce vůči potřebě') }} · {{ durationLabel(Math.min(12,history.length),'month') }} · {{ data.date }}</small>
       <ul v-if="risks.length" class="alerts"><li v-for="risk in risks" :key="String(risk)">{{ risk }}</li></ul>
       <label>{{ tx('Monthly history','Měsíční vývoj') }}
         <select v-model="metric">
@@ -153,7 +154,8 @@ const risks=computed(()=>{
           <option value="volume">{{ tx('Standing volume','Zásoba dříví v lese') }} (m³)</option>
         </select>
       </label>
-      <svg viewBox="0 0 300 65" class="history" role="img" :aria-label="tx('Monthly values','Měsíční hodnoty')">
+      <p v-if="trend.length < 2" class="folio-note">{{ tx("Trend starts with the second monthly report","Vývoj se zobrazí po druhé měsíční uzávěrce") }} · {{ fmt(trend[0]??0) }}</p>
+      <svg v-else viewBox="0 0 300 65" class="history" role="img" :aria-label="tx('Monthly values','Měsíční hodnoty')">
         <g v-for="(v,i) in trend" :key="i">
           <rect :x="300*i/trend.length+1" :width="Math.min(22,300/trend.length-2)" :y="64-61*v/max" :height="61*v/max" fill="#65bfa1">
             <title>{{ history[i]?.date }} · {{ fmt(v) }}</title>
@@ -161,7 +163,7 @@ const risks=computed(()=>{
           <path v-if="metric==='food'" :d="'M'+300*i/trend.length+','+(64-61*(history[i]?.demand??0)/max)+'h'+300/trend.length" stroke="#f4cb73" stroke-width="1.5" />
         </g>
       </svg>
-      <small>{{ history[0]?.date }} · {{ fmt(trend[0]??0) }} → {{ history.at(-1)?.date }} · {{ fmt(trend.at(-1)??0) }}
+      <small v-if="trend.length>1">{{ history[0]?.date }} · {{ fmt(trend[0]??0) }} → {{ history.at(-1)?.date }} · {{ fmt(trend.at(-1)??0) }}
         <template v-if="metric==='food'"> · {{ tx('Demand in gold','Žlutě potřeba') }} {{ fmt(history.at(-1)?.demand??0) }}</template>
       </small>
       <dl>

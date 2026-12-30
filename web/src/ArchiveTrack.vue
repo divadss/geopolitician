@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import {copy} from './folio'
 import { t } from './observer/locale'
 
-const props = defineProps<{ dates: string[], formatDate: (date: string) => string }>()
+const props = defineProps<{ loaded?:string; dates: string[], formatDate: (date: string) => string }>()
 const date = defineModel<string>({ required: true })
 const steps = computed(() => [...props.dates].sort())
 const current = computed(() => date.value ? steps.value.indexOf(date.value) : steps.value.length)
@@ -24,12 +25,26 @@ function hover(event: PointerEvent) {
   preview.value = Math.round(fraction * steps.value.length)
 }
 
+const replay=ref(false)
+function toggle(){
+  if(!replay.value && (current.value<0||current.value>=steps.value.length-1))date.value=steps.value[0]??''
+  replay.value=!replay.value
+}
+watch([date,()=>props.loaded,replay],([day,loaded,playing],_,clean)=>{
+  if(!playing)return
+  if(!day||current.value<0||current.value>=steps.value.length-1){replay.value=false;return}
+  if(day!==loaded)return
+  const timer=setTimeout(()=>{if(!document.hidden)date.value=steps.value[current.value+1]??'';else replay.value=false},2000)
+  clean(()=>clearTimeout(timer))
+})
 function commit(event: Event) {
+  replay.value=false
   date.value = steps.value[(event.target as HTMLInputElement).valueAsNumber] ?? ''
   dragging.value = preview.value = undefined
 }
 </script>
 <template>
+  <button v-if="steps.length>1" type="button" class="play-archive" :aria-pressed="replay" :title="copy('Replay saved maps','Přehrát uložené mapy')" :aria-label="copy('Replay saved maps','Přehrát uložené mapy')" @click="toggle">{{ replay?'■':'▷' }}</button>
   <div class="archive-track" :style="{ '--thumb': thumb + 'px' }">
     <input
       type="range" class="time-track" aria-label="Browse saved dates"

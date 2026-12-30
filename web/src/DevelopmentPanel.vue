@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AgeComparison from './AgeComparison.vue'
 import ReviewPanel from './ReviewPanel.vue'
 import RuralPanel from './RuralPanel.vue'
 import MineralAtlas from './MineralAtlas.vue'
@@ -12,7 +13,7 @@ import type { AtlasCountry, Country, CountryProgress, Region } from './api'
 import { displayCountry } from './observer/preferences'
 import { formatMoney } from './money'
 
-const props = defineProps<{ country:Country; report:CountryProgress; countries:Country[]; region?:Region; atlas:AtlasCountry[]; snapshot:string; scenario?:string }>()
+const props = defineProps<{ dates:string[]; country:Country; report:CountryProgress; countries:Country[]; region?:Region; atlas:AtlasCountry[]; snapshot:string; scenario?:string }>()
 const names = computed(()=>new Map(props.countries.map(c=>[c.id,displayCountry(c)])))
 const insurance = computed(() => props.region?.district?.insurance)
 const domestic = (value: number) => formatMoney(value, props.country.currency, props.country.unitsPerDollar)
@@ -24,11 +25,6 @@ const date = dateFormat({dateStyle:'medium',timeZone:'UTC'})
 const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy']; locate: [metric: 'learningGap' | 'returnRisk'] }>()
 const weight = numberFormat({ maximumSignificantDigits: 5 })
 const tonnes = (x:number) => weight.format(x) + ' t'
-const ages = computed(() => {
-  const values = props.country.ageBands ?? []
-  const max = Math.max(1,...values)
-  return values.map((n,i)=>({label:i === 17 ? '85+' : (5*i)+'–'+(5*i+4), width:100*n/max, n}))
-})
 const flows = computed(()=>props.report.finance)
 const project = computed(()=>props.report.industry)
 const course = computed(() => props.region ? undefined : props.report.course)
@@ -103,9 +99,7 @@ const recovery = computed(()=>props.report.reconstruction)
     </template>
     <details>
       <summary>Age and social mobility</summary>
-      <div v-for="row in ages" :key="row.label" class="age">
-        <span>{{ row.label }}</span><div><i :style="{width:row.width+'%'}" /></div><span>{{ num(row.n,0) }}</span>
-      </div>
+      <AgeComparison :country="country" :dates="dates" :snapshot="snapshot" />
       <p>Relative poverty <b>{{ pct(country.economyReport?.households.poverty ?? 0) }}</b></p>
       <p>Moving up / down one fifth <b>{{ num(report.upwardMoves) }} / {{ num(report.downwardMoves) }}</b></p>
       <p>Regional income gap <b>{{ num(report.regionalGap,3) }}</b></p>
@@ -132,6 +126,7 @@ const recovery = computed(()=>props.report.reconstruction)
     </details>
     <details v-if="project">
       <summary>{{ project.name }} · {{ pct(project.progress) }}</summary>
+      <progress :value="project.progress" max="1" :aria-label="project.name" style="width:100%;accent-color:var(--mint)" />
       <p>Construction progress <b>{{ pct(project.progress) }}</b></p>
       <p>Spent / total budget <b>{{ money(project.spentUsd) }} / {{ money(project.budgetUsd) }}</b></p>
       <p>Invested this month <b>{{ money(project.investmentUsd) }}</b></p>
@@ -252,7 +247,4 @@ details details summary,article strong {color:var(--mint)}
 article {margin-top:7px}
 p {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:8px 0}
 .note {color:var(--muted);font-size:.87em}
-.age {display:grid;grid-template-columns:45px 1fr auto;align-items:center;font-size:.86em;gap:10px;margin:6px 0}
-.age div {background:var(--line);height:6px;border-radius:4px;overflow:hidden}
-.age i {display:block;height:100%;background:var(--mint)}
 </style>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { copy, localList } from './folio'
+import {atlasContext} from './atlas-context'
 import CountryField from './CountryField.vue'
 import { reportText } from './observer/reports'
 import { hasAmmunitionReports, type StrategicLocation } from './strategic-map'
@@ -77,6 +79,7 @@ const TerritoryOverview = defineAsyncComponent(panels.overview)
 
 const scenarios = ref<Scenario[]>([])
 const scenario = ref<Scenario>()
+const RuralPanel=defineAsyncComponent(()=>import('./RuralPanel.vue'))
 const world = shallowRef<World>()
 const frontSource = computed<DeploymentSource | undefined>(previous => {
   const id = scenario.value?.id, view = world.value
@@ -255,11 +258,12 @@ const infrastructureFailed = ref(false)
 const infrastructureRetry = ref(0)
 const selectedInfrastructureId = ref('')
 const siteReturn = ref<{ site: string; label: string; territory: string; name: string; tab: TerritoryTab; terminal: string }>()
-const resetMapSettings = mapSettings(scenario, {
+const switches = {
   rivers, lakes, graticule, landscapeNames, showPlaces, politicalBorders, politicalNames,
   showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showFrontControl, showStrategic, showAmmunition, showInfrastructure,
   showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration, showLogistics, showFreight,
-})
+}
+const resetMapSettings=mapSettings(scenario,switches)
 const visibleCivic = ref(0)
 function resetMap() {
   lockScale(false)
@@ -367,7 +371,26 @@ watch([world, balance], ([current, signedIn]) => {
   history.replaceState(history.state, '', url.href)
   openFromNotification()
 })
+const officeRef=ref<{resume:()=>boolean}>()
+const outstanding=ref(0)
+const signed= computed(()=>balance.value!=null)
+watch([signed,()=>world.value?.branchId,()=>world.value?.date,visible,()=>!!date.value],async([auth,branch,,seen,archive],old,cleanup)=>{
+  if(!auth||archive||branch!==old[1]){
+    outstanding.value=0
+    if(!auth||archive||old[1]!==undefined)stateWindow.value=undefined
+  }
+  if(!auth||!branch||!seen||archive||scenario.value?.id!=='world-2000'||stateWindow.value)return
+  const ctl=new AbortController()
+  cleanup(()=>ctl.abort())
+  try{
+    const mine=await request<import('./states/model').Mine>('/world-2000/states/mine',{signal:ctl.signal,cache:'no-store'})
+    if(mine.branchId!==branch||ctl.signal.aborted)return
+    const n=mine.cabinet?(await import('./states/desk')).agenda(mine.cabinet).count:0
+    if(!ctl.signal.aborted&&!stateWindow.value)outstanding.value=n
+  }catch{ /* The office itself remains available for a retry. */ }
+})
 function openState(polity?: string) {
+  if(!polity&&officeRef.value?.resume())return
   stateWindow.value = { polity, initial: region.value?.id ?? '', country: selectedAuthority.value?.sovereign ?? '' }
 }
 function goToState(id: string) {
@@ -499,6 +522,7 @@ const atlasIndex = computed(() => {
   }
   return entries
 })
+provide(atlasContext,{points:atlasIndex,world})
 watch(atlasIndex, index => indexCountryNames(atlasCountries.value, index))
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
 const flagLabel = computed(() => {
@@ -654,6 +678,64 @@ function modeAvailable(mode:Mode) {
   if (mode === 'conflicts') return scenario.value?.hasSecurity
   return metricAvailable(presets[mode] ?? 'none', scenario.value)
 }
+const fastModes:Mode[]=['atlas','economy','people','relations','conflicts']
+const inks:Partial<Record<Mode,string[]>>={atlas:['#8bc796','#edc47a','#d88270'],economy:['#baded5','#359f96','#195965'],people:['#ebdb97','#dd9259','#c34b35'],relations:['#c2514e','#d6d4bd','#528ecd'],conflicts:['#b79e75','#b53e28','#5485ac']}
+function sample(mode:Mode){
+  const [a,b,c]=inks[mode]!
+  return {'--a':a,'--b':b,'--c':c}
+}
+const context=ref<{id:string;x:number;y:number}>()
+const menu=ref<HTMLElement>()
+function contextAt(id:string,x:number,y:number){
+  if(observer.value||!atlasIndex.value.has(id))return
+  context.value={id,x:Math.max(3,Math.min(innerWidth-235,x)),y:Math.max(4,Math.min(innerHeight-295,y))}
+  void nextTick(()=>menu.value?.querySelector('button')?.focus())
+}
+function contextOpen(id:string,section:TerritoryTab){
+  context.value=undefined
+  inspect(id)
+  if(availableTabs.value.includes(section))tab.value=section
+}
+const mapName=ref('')
+function captureMap(){
+  return {scenario:scenario.value?.id,base:basemap.value,metric:metric.value,lens:lens.value,level:level.value,
+    physical:physicalLayer.value,opacity:opacity.value,front:frontLayer.value,
+    flags:Object.fromEntries(Object.entries(switches).map(([k,v])=>[k,v.value]))}
+}
+type MapView=ReturnType<typeof captureMap>
+const views=localList<{name:string;view:MapView}>('views')
+const prior=shallowRef<MapView>()
+watch(captureMap,(next,last)=>{
+  prior.value=next.scenario===last.scenario?last:undefined
+})
+function recall(view:MapView){
+  if(view.scenario!==scenario.value?.id)return
+  chooseOverlays('none')
+  chooseBasemap(view.base)
+  lens.value=view.lens
+  metric.value=view.metric
+  level.value=view.level
+  physicalLayer.value=view.physical
+  opacity.value=view.opacity
+  frontLayer.value=view.front
+  for(const [key,flag] of Object.entries(switches))flag.value=!!view.flags[key]
+  closeLayers()
+}
+function saveView(){
+  const name=mapName.value.trim()
+  if(!name)return
+  views.value=[{name,view:captureMap()},...views.value.filter(v=>v.name!==name||v.view.scenario!==scenario.value?.id)].slice(0,40)
+  mapName.value=''
+}
+const hidePins=ref(false)
+function releasePins(e:Event){if(!(e instanceof KeyboardEvent)||e.code==='KeyH')hidePins.value=false}
+function cleanView(){
+  preset('atlas')
+  graticule.value=false
+  showPlaces.value=false
+  closeLayers()
+  toggleFocus()
+}
 function preset(mode:Mode) {
   if (!mode || !modeAvailable(mode)) return
   chooseOverlays(mode==='trade' ? 'trade' : mode==='conflicts' ? 'military' : 'none')
@@ -702,7 +784,7 @@ function endSwipe(e:TouchEvent){
   if (!swipe || !to || !compactInspector.value) return
   const dx = to.clientX-swipe.clientX, dy=to.clientY-swipe.clientY
   swipe=undefined
-  if (Math.abs(dy)>50 && Math.abs(dx)<Math.abs(dy)) sheet.value=Math.min(2,Math.max(0,sheet.value-Math.sign(dy)))
+  if (Math.abs(dy)>Math.min(50,innerHeight*.055) && Math.abs(dx)<Math.abs(dy)) sheet.value=Math.min(2,Math.max(0,sheet.value-Math.sign(dy)))
   else if(Math.abs(dx)>65) {
     const next = adjacentTab(tab.value, territoryTabs.value, -Math.sign(dx))
     if (next) tab.value=next
@@ -916,7 +998,7 @@ function resume() {
 }
 
 const detailPanel = computed(() => tab.value === 'economy' || tab.value === 'tax' ? tab.value :
-  tab.value === 'politics' || tab.value === 'development' ? 'politics' : 'basic')
+  tab.value === 'politics' || tab.value === 'development' || tab.value==='food' ? 'politics' : 'basic')
 
 function viewUrl(id: string, territoryId: string) {
   const at = date.value, layers = viewLayers.value, transportScope = terminalScope.value
@@ -1210,6 +1292,34 @@ function selectSeaRegion(id: string, name: string, area: number) {
   if (fleet) openFleet(fleet)
 }
 
+const recentPlaces=ref<string[]>([])
+const scrollPositions=new Map<string,number>()
+function collectChapters(){
+  chapters.value=Array.from(inspectorBody.value?.querySelectorAll<HTMLElement>('h3,h4,details>summary')??[])
+    .filter(h=>h.textContent?.trim()&&!h.closest('dialog,.folio-nav')).map(h=>({h,title:h.textContent!.trim().slice(0,80)}))
+}
+const chapters=shallowRef<{h:HTMLElement;title:string}[]>([])
+function chapter(select:HTMLSelectElement){
+  const node=chapters.value[select.selectedIndex-1]?.h
+  select.selectedIndex=0
+  if(!node)return
+  let parent=node.closest('details')
+  while(parent){parent.open=true;parent=parent.parentElement?.closest('details')??null}
+  void nextTick(()=>node.scrollIntoView({block:'start'}))
+}
+watch(scenario,()=>{recentPlaces.value=[];scrollPositions.clear()})
+watch(selected,(id,old)=>{
+  if(id && old && old!==id && atlasIndex.value.has(old)){
+    recentPlaces.value=[old,...recentPlaces.value.filter(v=>v!==id&&v!==old)].slice(0,10)
+    if(inspectorBody.value)scrollPositions.set(old+'/'+tab.value,inspectorBody.value.scrollTop)
+  }
+  chapters.value=[]
+})
+watch(loadedTerritory,id=>{
+  if(id!==selected.value)return
+  const top=scrollPositions.get(id+'/'+tab.value)
+  if(top)void nextTick(()=>inspectorBody.value?.scrollTo(0,top))
+},{flush:'post'})
 function chooseAtlasCountry(id: string) {
   id = world.value?.constitution?.federations.find(f => f.id === id)?.chair ?? id
   if (observer.value) {
@@ -1463,6 +1573,11 @@ function openNews(entry: WorldEvent) {
 function keyboard(event: KeyboardEvent) {
   // A refresh of a quote can remove the focused input while the modal stays open.
   if (document.querySelector('dialog:modal') || (event.target instanceof Element && event.target.closest('dialog'))) return
+  if (event.key==='Escape' && context.value){context.value=undefined;return}
+  if(!event.ctrlKey&&!event.altKey&&!event.metaKey&&!(event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]'))){
+    if(event.code==='KeyH')hidePins.value=true
+    if(event.code==='KeyV'&&!event.repeat&&prior.value&&!observer.value)recall(prior.value)
+  }
   if (event.key === 'Escape' && frontReview.value) { exitFrontReview(); return }
   if (event.key === 'Escape' && observer.value) { closePerspective(); return }
   if (event.key==='Escape' && immersive.value) { toggleFocus(); return }
@@ -1621,6 +1736,8 @@ onMounted(async () => {
   if (optionsButton.value) controlsObserver.observe(optionsButton.value)
   compactViewport.addEventListener('change', updateInspectorLayout)
   document.addEventListener('keydown', keyboard)
+  window.addEventListener('keyup',releasePins)
+  window.addEventListener('blur',releasePins)
   document.addEventListener('visibilitychange',resume)
   fallback = setInterval(checkLive, 2500)
   hub.on('updated', (id: string, token?: string) => {
@@ -1656,12 +1773,14 @@ onUnmounted(() => {
   activeRequest?.abort()
   compactViewport.removeEventListener('change', updateInspectorLayout)
   document.removeEventListener('keydown', keyboard)
+  window.removeEventListener('keyup',releasePins)
+  window.removeEventListener('blur',releasePins)
   void hub.stop()
 })
 </script>
 
 <template>
-  <div class="shell" :style="!compactInspector && panelOpen ? { '--inspector-width': maximized ? 'calc(100vw - 24px)' : prefs.panel+'vw' } : {}" :class="{ immersive, 'inspector-open': panelOpen, 'inspector-modal': modalInspector, archived: !!date }">
+  <div class="shell" :style="!compactInspector && panelOpen ? { '--inspector-width': maximized ? 'calc(100vw - 24px)' : prefs.panel+'vw' } : {}" :class="{ 'no-pins':hidePins, immersive, 'inspector-open': panelOpen, 'inspector-modal': modalInspector, archived: !!date }">
     <div ref="controls" class="top-controls">
       <header class="masthead" :inert="modalInspector || undefined">
         <div class="identity">
@@ -1769,13 +1888,22 @@ onUnmounted(() => {
             :nuclear-reserves="!focusLayer && unitLayer && !frontReview ? reservesOnMap : emptyLayer"
             @close-freight="toggleFreight(false)" @recognition-home="recognitionHome" @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
-            @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
+            @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @context="contextAt" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <FrontHistory
             v-if="frontReview && frontSource" :key="frontReview.id" :review="frontReview" :source="frontSource"
             @frame="setFrontDay" @close="exitFrontReview"
           />
+          <div
+            v-if="context && atlasIndex.get(context.id)" ref="menu" class="atlas-context" :style="{left:context.x+'px',top:context.y+'px'}"
+            @focusout="!menu?.contains($event.relatedTarget as Node) && (context=undefined)"
+          >
+            <strong>{{ displayCountry(atlasIndex.get(context.id)!.country) }}</strong>
+            <button @click="contextOpen(context.id,'overview')">{{ context.id===atlasIndex.get(context.id)!.country.id?t('Overview'):localRegion(atlasIndex.get(context.id)!.region!) }}</button>
+            <button v-for="section in (['economy','diplomacy','military'] as const)" :key="section" @click="contextOpen(atlasIndex.get(context.id)!.country.id,section)">{{ t(territoryTabLabels[section]) }}</button>
+            <button @click="star(atlasIndex.get(context.id)!.country.id);context=undefined">{{ prefs.stars.includes(atlasIndex.get(context.id)!.country.id)?'★':'☆' }} {{ t('Watchlist') }}</button>
+          </div>
           <div v-if="recognitionMap" class="map-toolbar recognition-tools">
             <span v-if="recognitionEnded" role="status">{{ recognitionName }} · {{ 'Dissolved on' }} {{ displayDate(recognitionEnded) }}</span>
             <button v-else-if="atlasIndex.has(recognitionMap.stateId)" type="button" class="recognition-locate" @click="recognitionHome">
@@ -1812,11 +1940,17 @@ onUnmounted(() => {
               <option value="auto">Auto level</option><option value="country">Countries</option><option value="region">Regions</option>
             </select>
             <details ref="layers" class="map-layers" @toggle="layers?.open && (historyOpen = false)">
-              <summary><AtlasGlyph name="modes" /> <span>Map layers</span></summary>
+              <summary role="button"><AtlasGlyph name="modes" /> <span>Map layers</span></summary>
               <div class="map-layer-options">
                 <div class="geographic-layers">
                   <p v-if="metric!=='none' && regional && nationalMetric(metric)" class="map-layer-hint">The map shows country totals.</p>
                   <label v-if="relative"><input type="checkbox" :checked="!!locked" :disabled="!coverage" @change="lockScale(($event.target as HTMLInputElement).checked)"> Keep scale when changing dates</label>
+                  <div class="saved-maps">
+                    <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" @click="preset(mode);closeLayers()"><i class="map-preview" :style="sample(mode)" />{{ modes[mode] }}</button>
+                    <button v-if="scenario?.map==='earth'" @click="cleanView">{{ copy('Clean atlas','Čistý atlas') }}</button>
+                    <button v-if="prior" @click="recall(prior)">⇄ {{ copy('Previous view','Předchozí pohled') }} · V</button>
+                    <small>{{ copy('Hold H to hide markers','Podržením H skryjete značky') }}</small>
+                  </div>
                   <label class="layer-picker layer-preset">Map preset
                     <select :value="''" @change="preset(($event.target as HTMLSelectElement).value as Mode); ($event.target as HTMLSelectElement).value = ''">
                       <option value="" disabled>Choose preset</option>
@@ -1831,11 +1965,19 @@ onUnmounted(() => {
                     <option value="">Physical relief</option>
                     <option v-for="(layer, id) in physicalLayers" :key="id" :value="id">{{ layer.label }}</option>
                   </select>
+                  <form class="saved-maps" @submit.prevent="saveView">
+                    <input v-model="mapName" maxlength="32" :aria-label="copy('View name','Název pohledu')" :placeholder="copy('View name','Název pohledu')">
+                    <button :disabled="!mapName.trim()">{{ copy('Save layers','Uložit vrstvy') }}</button>
+                    <span v-for="item in views.filter(i=>i.view.scenario===scenario?.id)" :key="item.name">
+                      <button type="button" @click="recall(item.view)">{{ item.name }}</button>
+                      <button type="button" :aria-label="copy('Remove','Odebrat')+' '+item.name" @click="views=views.filter(v=>v!==item)">×</button>
+                    </span>
+                  </form>
                   <h3 class="layer-title">Geography</h3>
                   <label v-if="scenario?.map === 'earth'"><input v-model="graticule" type="checkbox"> Latitude and longitude</label>
                   <label v-if="scenario?.map === 'earth'"><input v-model="rivers" type="checkbox"> Rivers</label>
                   <label v-if="scenario?.map === 'earth'"><input v-model="lakes" type="checkbox"> Lakes</label>
-                  <label v-if="scenario?.map === 'earth' && basemap !== 'political'"><input v-model="landscapeNames" type="checkbox"> Landscape names</label>
+                  <label v-if="scenario?.map === 'earth'"><input v-model="landscapeNames" type="checkbox"> Landscape names</label>
                   <label><input v-model="showPlaces" type="checkbox"> Settlements</label>
                   <label v-if="scenario?.map === 'earth' && basemap === 'physical'"><input v-model="politicalBorders" type="checkbox"> Political borders</label>
                   <label v-if="scenario?.map === 'earth'"><input v-model="politicalNames" type="checkbox"> Political names</label>
@@ -2001,6 +2143,10 @@ onUnmounted(() => {
                 </div>
               </div>
             </details>
+            <nav class="quick-maps" :aria-label="t('Map preset')">
+              <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" @click="preset(mode)"><i class="map-preview" :style="sample(mode)" />{{ modes[mode] }}</button>
+              <button v-if="prior" :title="copy('Previous view','Předchozí pohled')+' · V'" @click="recall(prior)">⇄</button>
+            </nav>
           </div>
           <div class="map-tools">
             <button aria-label="Reset world view" title="Reset world view" @click="resetAtlas">
@@ -2218,7 +2364,7 @@ onUnmounted(() => {
                         ← {{ displayCountry(atlasEntry.country) }}
                       </button>
                       <span v-if="otherTerritory">Geographic area</span>
-                      <span v-else>{{ atlasEntry?.region || region ? 'Region' : atlasEntry?.country.administration ?? 'Country' }}</span>
+                      <span v-else>{{ atlasEntry?.region || region ? t('Region') : country?.regime ? t(country.regime) : t(atlasEntry?.country.administration ?? 'Country') }}</span>
                       <span v-if="world?.constitution?.states.some(s => s.id === selected)">Simulated national flag</span>
                       <time v-if="date && territory && world" :datetime="world.date">Snapshot · {{ displayDate(world.date) }}</time>
                     </p>
@@ -2258,6 +2404,14 @@ onUnmounted(() => {
             />
             <div :key="selected" ref="inspectorBody" class="inspector-body territory-body">
               <template v-if="territory && country && loadedTerritory === selected">
+                <div v-if="tab!=='battle'" class="folio-nav">
+                  <button v-if="recentPlaces[0]" class="text-button" @click="inspect(recentPlaces[0])">← {{ localPlace(atlasIndex.get(recentPlaces[0])?.region?.name??atlasIndex.get(recentPlaces[0])?.country.name??'') }}</button>
+                  <select :aria-label="copy('Jump to section','Přejít na část')" @pointerdown="collectChapters" @focus="collectChapters" @change="chapter($event.target as HTMLSelectElement)">
+                    <option>{{ copy('Contents','Obsah') }}</option>
+                    <option v-for="(ch,i) of chapters" :key="i">{{ ch.title }}</option>
+                  </select>
+                  <button v-if="tab==='development' && territoryTabs.includes('food')" class="text-button" @click="tab='food'">{{ t('Food') }} →</button>
+                </div>
                 <h3 v-if="tab !== 'battle' && !primary.includes(tab)" class="territory-topic-title">
                   <TerritoryIcon :name="tab" />{{ territoryTabLabels[tab] }}
                 </h3>
@@ -2388,13 +2542,16 @@ onUnmounted(() => {
                     </div>
                   </dl>
                 </template>
-                <FoodPanel
-                  v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null"
-                  :market-regions="foodMarketRegions" :domestic="country.regions" :period="region?.accounts?.month ?? country.economyReport?.month"
-                  :partial-market="!region && foodMarketRegions.length < country.regions.length"
-                  :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
-                  :stock="region?.foodStock ?? foodMarketRegions.reduce((sum, item) => sum + item.foodStock, 0)" @cause="openCause"
-                />
+                <template v-else-if="tab==='food'">
+                  <RuralPanel v-if="country.progress" :country="country.id" :region="region?.id" :snapshot="date" :scenario="scenario?.id" :period="country.progress.published" :atlas="atlasCountries" />
+                  <FoodPanel
+                    :region="region" :market="world?.foodMarket ?? null"
+                    :market-regions="foodMarketRegions" :domestic="country.regions" :period="region?.accounts?.month ?? country.economyReport?.month"
+                    :partial-market="!region && foodMarketRegions.length < country.regions.length"
+                    :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
+                    :stock="region?.foodStock ?? foodMarketRegions.reduce((sum, item) => sum + item.foodStock, 0)" @cause="openCause"
+                  />
+                </template>
                 <TourismPanel
                   v-else-if="tab === 'tourism'" :region="region" :country="country"
                   :has-terminals="!!scenario?.hasCivilTransport" :routes="world?.passengerRoutes ?? []"
@@ -2405,7 +2562,8 @@ onUnmounted(() => {
                   :routes="world?.healthcareRoutes ?? []" @cause="openCause"
                 />
                 <DevelopmentPanel
-                  v-else-if="tab === 'development' && country.progress" :report="country.progress" :atlas="atlasCountries" :snapshot="date" :scenario="scenario?.id"
+                  v-else-if="tab === 'development' && country.progress"
+                  :dates="savedDates" :report="country.progress" :atlas="atlasCountries" :snapshot="date" :scenario="scenario?.id"
                   :country="country" :region="region" :countries="world?.countries ?? []" @select="tab = $event" @locate="locateRecovery"
                 />
                 <p v-else-if="tab === 'development'" class="comparison-note">The first report is published after the monthly close.</p>
@@ -2476,7 +2634,7 @@ onUnmounted(() => {
             v-if="scenario?.id === 'world-2000' && !date && balance != null"
             class="primary my-state" type="button" aria-haspopup="dialog" @click="openState()"
           >
-            <TerritoryIcon name="politics" /> My state
+            <TerritoryIcon name="politics" /> {{ t('My state') }} <b v-if="outstanding" class="inbox-count">{{ outstanding }}</b>
           </button>
           <button v-if="!observer" ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="toggleDispatches">Events</button>
           <JournalPanel
@@ -2485,7 +2643,7 @@ onUnmounted(() => {
             :selected="country?.id" :snapshot="date" @map="setLens" @open="openNews" @inspect="inspect"
           />
           <div id="atlas-headlines" />
-          <ArchiveTrack v-if="savedDates.length" v-model="date" :dates="savedDates" :format-date="displayDate" />
+          <ArchiveTrack v-if="savedDates.length" v-model="date" :loaded="world?.date" :dates="savedDates" :format-date="displayDate" />
           <label><span>Saved snapshot</span>
             <select v-model="date" aria-label="Saved snapshot">
               <option value="">Live view</option>
@@ -2507,8 +2665,9 @@ onUnmounted(() => {
     </main>
     <SelectSearch />
     <StatePanel
-      v-if="stateWindow && scenario && world" v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date" :today="world.date"
-      :paused="world.paused" :signed-in="balance != null" :administrator="canControl" :revision="world.revision"
+      v-if="stateWindow && scenario && world" ref="officeRef" :key="stateWindow?.polity??'own'"
+      v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date" :today="world.date" :paused="world.paused"
+      :signed-in="balance != null" :administrator="canControl" :revision="world.revision" @pending="outstanding=$event"
       @close="stateWindow = undefined" @locate="goToState" @map="showRecognition" @updated="interventionApplied"
       @login="stateWindow = undefined; accountPanel?.open()" @credit="balance = $event"
     />

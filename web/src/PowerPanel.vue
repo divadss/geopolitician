@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BalanceBars from './BalanceBars.vue'
 import CreditButton from './CreditButton.vue'
 import { computed } from 'vue'
 import { durationLabel, numberFormat, periodLabel } from './format'
@@ -57,6 +58,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         </template>
       </div>
       <template v-if="p">
+        <BalanceBars :rows="[['Electricity generation',total],['Delivered',p.used],['Imports',p.imports],['Exports',p.exports]]" unit="TWh" />
         <p v-if="p.accident" class="alert">Industrial energy accident · {{ location(p.accident) }}</p>
         <div class="figures">
           <div><small>Delivered</small><b>{{ num(p.used) }} TWh</b></div>

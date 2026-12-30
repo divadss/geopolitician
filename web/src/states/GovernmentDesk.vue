@@ -181,6 +181,7 @@ const pendingTreaty = computed(() => props.cabinet.office.agenda.find(m => m.act
 function navigate(id: Section, action = '', target = '') {
   if (!tabs.value.some(t => t.id === id)) id = 'desk'
   tab.value = id
+  void nextTick(()=>page.value?.previousElementSibling?.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'nearest'}))
   if (id !== 'finance') statement.value = undefined
   if (action) {
     requested.value = action
@@ -250,11 +251,11 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
           :data-section="item.id" :disabled="busy" @click="navigate(item.id)"
         >
           <OfficeIcon :name="item.id" />
-          <span class="desk-wide" v-text="item.title" /><span class="desk-short" v-text="item.short" />
+          <span v-text="item.title" />
           <b v-if="item.id === 'desk' && inbox.count">{{ inbox.count }}</b>
         </button>
       </nav>
-      <div ref="page" class="state-scroll office-page" role="region" :aria-label="tabs.find(t => t.id === tab)?.title">
+      <div ref="page" class="state-scroll office-page" role="region" :aria-label="tabs.find(t => t.id === tab)?.title" @scroll.passive="($event.currentTarget as HTMLElement).closest('.state-main')?.classList.toggle('scrolled',($event.currentTarget as HTMLElement).scrollTop>80)">
         <button v-if="tab==='desk' && active && risks.length" type="button" class="state-text state-negative" @click="navigate('programme')">
           {{ tx('Critical material supplies','Ohrožené dodávky surovin') }} · {{ risks.length }} →
         </button>

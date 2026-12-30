@@ -126,6 +126,10 @@ test('a settled month links the national overview, budget and tax accounts', asy
   await panel.getByText('Open public finances →').click()
   const budget = panel.locator('.budget-accounts')
   await expect(budget).toBeInViewport()
+  await expect.poll(() => budget.evaluate(section => {
+    const bar = section.closest('.territory-body').querySelector('.folio-nav')
+    return section.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom
+  })).toBe(true)
   for (const [label, value] of [['Total revenue', totals.income], ['Total spending', totals.spending], ['Budget balance', totals.balance]]) {
     await expect(budget.getByText(label, { exact: true }).locator('..').locator('dd')).toHaveText(amount(value))
   }

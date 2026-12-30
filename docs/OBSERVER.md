@@ -5,7 +5,8 @@ Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nas
 ## Mapa a vyhledávání
 
 - **Ctrl+K** nebo **⌘K** otevře vyhledávání. Zkuste třeba `Cesko`, `CZE`, město, politika nebo název ukazatele.
-- **Režimy mapy** nastaví vrstvy jedním kliknutím. Pro diplomatické vztahy vyberte také zemi, jejíž pohled chcete zobrazit.
+- Ve **Vrstvách mapy** zvolte předvolbu nebo pojmenujte vlastní sestavu a stiskněte **Uložit vrstvy**. Ukládají se vrstvy a barevný ukazatel pro daný scénář. Výřez a datum zůstávají při přepnutí zachované.
+- Klávesou **V** přepnete mezi aktuální a předchozí sestavou. Podržením **H** dočasně skryjete značky. Pravé tlačítko nad územím nabídne rychlé přechody do jeho přehledu. Pro diplomatické vztahy vyberte také zemi, jejíž pohled chcete zobrazit.
 - Najeďte na zemi pro stručný přehled. Kliknutím otevřete podrobnosti. Hvězdička přidá zemi mezi sledované.
 - Na počítači lze změnit šířku panelu. Na telefonu mění svislý tah v záhlaví jeho výšku, vodorovný tah přepíná karty.
 - **Režim soustředění** skryje ovládací prvky. Vrátíte je tlačítkem v rohu nebo klávesou **Esc**.
@@ -17,6 +18,12 @@ V profilu státu otevřete **Diplomacie → Mezinárodní organizace** a rozbalt
 Rozhodnutí přijímají vlády v simulaci. Rozbalením řádku nic neodsouhlasíte. Při změně uloženého data se obnoví i tehdejší práva a poslední výsledky. U pozastavených práv zůstává členství v přehledu. OECD, APEC a SAARC jsou pouze v historickém katalogu. Přehled pravidel a použitých odhadů je v [popisu modelu](calibration/organizations.md).
 
 Váha společného členství se používá pouze při odhadu výchozích vztahů mezi dvěma státy. Váhy společných organizací se sčítají nejvýše do uvedeného limitu. U dvojic s přímo zadaným vztahem má přednost zadaná hodnota.
+
+## Porovnání zemí a vývoje
+
+V přehledu země otevřete **Porovnat státy a regiony**. Můžete zvolit druhý stát nebo průměr zemí světa či kontinentu. Každý stát s dostupnou hodnotou má v průměru stejnou váhu. Uvnitř země uvidíte také regiony s nejnižší a nejvyšší hodnotou. Hvězdičkou u ukazatele ho připnete k přehledu i pro další země.
+
+Klepnutím na řádek se světovým pořadím otevřete graf v deníku. Pro jeden stát lze do grafu přidat druhý ukazatel. Základem 100 je první dostupná hodnota každé řady v daném období. Je-li nulová nebo záporná, přepočet pro tuto řadu chybí. Ve zvětšeném grafu se klávesou **Esc** nejdřív vrátíte k ovládání porovnání.
 
 ## Co znamenají čísla
 
@@ -33,6 +40,8 @@ Vztahy dvou zemí zobrazují při posuzování krize politický tlak a poslední
 U nové války rozlišujte den schválení akce a první ozbrojený střet. Přehled aktivních konfliktů ve světě zahrnuje i války, které již probíhaly při zahájení hry. Další konflikty přibudou po prvním střetu a zůstanou v součtu do ukončení, včetně příměří a zamrzlých front. V podrobnostech najdete také krize, které skončily bez bojů.
 
 U prvního střetu může být více druhů boje, například při odpálení rakety z lodi. Nová fronta ani účast spojence nevytváří další válku. Po uzavření míru může ve stejném sporu dojít k obnovení bojů.
+
+V **Armádě** otevřete **Konflikty** a vyberte dvojici stran. Situační přehled odlišuje nahlášený stav na frontě od počtu padlých za celé tažení. Čárkované spoje v malé mapě ukazují pořadí zásobovacích uzlů. Po zapnutí **Sledovat konflikt** můžete v deníku vybrat příslušnou válku. Kromě přímo navázaných zpráv se hledají vojenská hlášení ze stejného období podle účastníků a zasažených regionů. Při souběhu bojů se jedna zpráva může týkat více válek.
 
 ## Jednotky na mapě
 
@@ -91,7 +100,9 @@ Hromadné vstupy do jedné války mají společnou zprávu. Rozbalením zobrazí
 
 **Zpravodajství** třídí poslední dostupné zprávy do pěti stupňů podle typu a územního dosahu. Ve starších zprávách lze listovat v deníku. U událostí s doloženou příčinou se dá projít řetězec předchozích událostí.
 
-**Časová osa** přepíná mezi uloženými stavy. U změn území tlačítka před a po události vyhledají nejbližší dostupné uložené datum na příslušné straně. Prohlížení archivu nemění společný čas.
+V **Deníku** vyfiltrujete celé vydání podle státu, sledovaných zemí, významu nebo sledovaného konfliktu. Hvězdičkou si uložíte zprávu pro danou větev hry v tomto prohlížeči. V archivu se zobrazují pouze uložené zprávy do zvoleného data.
+
+**Časová osa** přepíná mezi uloženými stavy. U změn území tlačítka před a po události vyhledají nejbližší dostupné uložené datum na příslušné straně. Tlačítko ▷ přehraje postupně uložené stavy a po načtení posledního se zastaví. Na telefonu nejdřív zvolte datum v archivu. Prohlížení archivu nemění společný čas.
 
 **Pozastavit čas může pouze administrátor.** V živém pohledu může použít tlačítko nebo mezerník mimo formuláře. V **Nastavení → Pozastavit při zprávách** může zvolit minimální důležitost pro automatickou pauzu. Výchozí volba je vypnuto. Volba platí pro tuto otevřenou kartu a při obnovení stránky nebo přechodu do archivu se vypne. Reaguje na nové zprávy v přijaté aktualizaci. Při rychlém běhu nebo uspání karty může zpráva mezitím z posledních zpráv zmizet. Pokud se pauza spustí, platí pro celý sdílený svět.
 

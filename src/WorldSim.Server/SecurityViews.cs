@@ -1190,16 +1190,16 @@ internal static class SecurityViews
         IEnumerable<WarPartner> Partners(ImmutableArray<WarPartner>? partners, ImmutableArray<DefenseCouncil>? councils) =>
             WarCoalition.Members(partners, councils).Where(p => p.On <= run.World.Date)
                 .OrderBy(p => p.On).ThenBy(p => p.CountryId, StringComparer.Ordinal);
+    }
 
-        static IEnumerable<string> Participants(ConflictHistory? history, OverseasCampaign? campaign, IEnumerable<BattleState> battles,
-            IEnumerable<WarPartner> partners)
-        {
-            IEnumerable<string> countries = history?.Participants ?? [];
-            if (campaign is not null)
-                countries = countries.Append(campaign.Defender).Concat(campaign.Initiators).Concat(campaign.Allies).Concat(campaign.Engaged);
-            return countries.Concat(battles.SelectMany(b => (b.Coalition ?? []).Select(x => x.CountryId)))
-                .Concat(partners.Select(p => p.CountryId)).Distinct();
-        }
+    internal static IEnumerable<string> Participants(ConflictHistory? history, OverseasCampaign? campaign, IEnumerable<BattleState> battles,
+        IEnumerable<WarPartner> partners)
+    {
+        IEnumerable<string> countries = history?.Participants ?? [];
+        if (campaign is not null)
+            countries = countries.Append(campaign.Defender).Concat(campaign.Initiators).Concat(campaign.Allies).Concat(campaign.Engaged);
+        return countries.Concat(battles.SelectMany(b => (b.Coalition ?? []).Select(x => x.CountryId)))
+            .Concat(partners.Select(p => p.CountryId)).Distinct();
     }
 
     private static IEnumerable<object> Expeditions(ImmutableArray<ArmyFormation> formations,

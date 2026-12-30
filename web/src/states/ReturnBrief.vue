@@ -49,17 +49,22 @@ function line(values:number[]){
   return values.map((y,i)=>[100*i/Math.max(1,values.length-1),span?29-26*(y-min)/span:16].join(',')).join(' ')
 }
 const pct=(v?:number)=>v==null?'—':decimal(100*v)+' %'
-const compact=ref(true)
+const automatic=computed(()=>p.value?.log.filter(e=>e.on>(props.last?.on??c.value.office.checkpoint.on)&&!e.motion&&e.result==='implemented')??[])
+const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemmas?.some(i=>!i.choice&&!i.result)||top.value.some(e=>Math.abs(e.amount)>=5)))
 </script>
 <template>
   <section v-if="cabinet.briefing" class="return">
     <button class="state-text quick" type="button" @click="compact=!compact">{{ compact?tx('Quick review','Rychlé vyřízení'):tx('Close','Zavřít') }}</button>
     <details :open="!compact">
-      <summary>{{ tx('Since last visit','Od poslední návštěvy') }} · {{ dated(last?.on??cabinet.office.leader.since) }} · {{ recent.length }} {{ tx('entries','záznamů') }}</summary>
+      <summary>{{ tx('Since last visit','Od poslední návštěvy') }} · {{ dated(last?.on??cabinet.office.leader.since) }} · {{ tx('Entries','Záznamy') }} {{ recent.length+automatic.length }}</summary>
+      <strong v-if="top.length">{{ tx('Key changes','Důležité změny') }}</strong>
       <div class="changes">
         <button v-for="r in top" :key="r.name" type="button" class="state-text" @click="emit('decide',r.key)">{{ r.name }} <strong>{{ r.amount>0?'+':'' }}{{ decimal(r.amount) }} {{ r.key==='peace'?'':r.key==='emergency'||r.key==='prioritize'?'p. b.':'%' }}</strong></button>
       </div>
       <button v-for="d in p?.dilemmas?.filter(i=>!i.choice&&!i.result).sort((a,b)=>(b.urgency??0)-(a.urgency??0))" :key="d.id" type="button" class="state-text" @click="emit('jump','session',d.id)">{{ label(d.issue) }} · {{ timeLeft(cabinet,d.due) }} →</button>
+      <strong v-if="automatic.length">{{ tx('Standing orders executed','Provedené stálé pokyny') }} · {{ automatic.length }}</strong>
+      <p v-for="(e,i) in automatic.slice(-5).reverse()" :key="'done'+i">{{ dated(e.on) }} · {{ label(e.key) }} · {{ label(e.reason) }}</p>
+      <strong v-if="recent.length">{{ tx('Cabinet record','Zápisy vlády') }}</strong>
       <p v-for="(e,i) in recent.slice(0,5)" :key="i">{{ dated(e.on) }} · {{ label(e.key) }} · {{ label(e.reason) }} · {{ label(e.result) }}</p>
       <button v-if="recent.length" type="button" class="state-text" @click="emit('jump','report','')">{{ tx('All cabinet actions','Všechny kroky kabinetu') }} →</button>
     </details>

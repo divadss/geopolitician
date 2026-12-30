@@ -56,11 +56,12 @@ const progress = computed(() => {
   if (state.paused || state.historical) return state.dayProgress
   return Math.min(1, state.dayProgress + Math.max(0, now.value - props.loadedAt) * rate.value / 60000)
 })
+const seconds = computed(() => Math.max(1, Math.ceil((1-progress.value)*60/rate.value)))
 </script>
 <template>
   <div ref="container" class="clock-secondary">
     <span v-if="!world.paused && !world.historical && world.speed <= 60">
-      {{ Math.max(1, Math.ceil((1 - progress) * 60 / rate)) }} s to next day
+      {{ seconds >= 60 ? Math.floor(seconds / 60) + ' min ' + seconds % 60 : seconds }} s to next day
     </span>
     <span v-else-if="!world.paused && !world.historical">{{ numbers.format(world.achievedSpeed / 60) }} days / s achieved</span>
     <span v-else-if="lastPeriod">Settled · {{ periodLabel(lastPeriod) }}</span>
