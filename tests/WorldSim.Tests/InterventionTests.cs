@@ -111,7 +111,7 @@ public sealed class InterventionTests
     }
 
     [Fact]
-    public void PerCapitaSharesTheCostAndSmallOrdersAccumulate()
+    public void PerCapitaChangesProductionWithoutChangingResidentsAndSmallPopulationOrdersAccumulate()
     {
         var engine = new WorldEngine(Source.Value);
         var world = engine.Create();
@@ -122,8 +122,21 @@ public sealed class InterventionTests
             return c.After / c.Before;
         }
         Assert.Equal(1.1, Ratio("perCapita"), 8);
-        Assert.Equal(Math.Sqrt(1.1), Ratio("gdp"), 5);
-        Assert.Equal(1 / Math.Sqrt(1.1), Ratio("population"), 5);
+        Assert.Equal(1.1, Ratio("gdp"), 8);
+        Assert.Equal(1.1, Ratio("realGdp"), 8);
+        Assert.DoesNotContain(changes, c => c.Metric is "population" or "density");
+        foreach (var country in new[] { "CHN", "CZE" })
+        {
+            foreach (var direction in new[] { -1, 1 })
+            {
+                var result = engine.Intervene(world, Order("perCapita") with { Country = country, Direction = direction }, Rules);
+                Assert.All(result.World.Security!.PlayerEffects!.Values, e =>
+                {
+                    Assert.Equal(0, e.Population);
+                    Assert.Equal(0, e.Remainder);
+                });
+            }
+        }
         var repeated = world;
         for (var i = 0; i < 11; i++) repeated = engine.Intervene(repeated, Order("population"), Rules).World;
         var once = engine.Intervene(world, Order("population", 1100), Rules).World;
@@ -293,6 +306,7 @@ public sealed class InterventionTests
         rules.Prices["satisfaction"] = 75;
         rules.Prices["employment"] = 12_345;
         var prices = InterventionMarket.RegionalPrices(scenario, world, "CZE", region, rules);
+        Assert.Equal(prices["gdp"], prices["perCapita"]);
         Assert.Equal(75, prices["satisfaction"]);
         Assert.Empty(InterventionMarket.RegionalPrices(scenario, world, "SVK", region, rules));
         foreach (var metric in new[] { "satisfaction", "employment", "perCapita", "gdp" })

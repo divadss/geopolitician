@@ -394,7 +394,7 @@ function typeValue(event: Event) {
         <span v-else-if="preview && metric === 'population'">This change is below one person. The fraction carries over.</span>
         <span v-else-if="!error">{{ busy ? 'Saving…' : 'Recalculating…' }}</span>
         <p v-if="amount > balance" class="warn">Short by {{ credits(amount - balance) }}</p>
-        <p v-if="amount && metric === 'perCapita'">This changes both GDP and population.</p>
+        <p v-if="amount && metric === 'perCapita'">GDP changes. Population stays the same.</p>
       </div>
       <label v-if="preview?.declaresWar" class="warn">
         <input v-model="confirmed" type="checkbox">
@@ -508,7 +508,7 @@ function typeValue(event: Event) {
               <small v-if="metric === 'education'">Coverage changes immediately. Schools admit pupils at intake and carry fractional places over to the next intake.</small>
               <small v-if="metric === 'interest' && !rateLocked">The rate also applies to economies using this currency. The issuing central bank may revise it later.</small>
               <small v-if="metric === 'vacancies'">The change affects hiring within the available workforce. Its effect halves each month.</small>
-              <small v-if="metric === 'perCapita'">Half of the amount changes GDP. The other half adjusts population in the opposite direction.</small>
+              <small v-if="metric === 'perCapita'">GDP and GDP per capita change by the same percentage. Population stays the same.</small>
               <small v-if="local">Regional cost is based on the opening share of GDP or population. At default prices, 100 credits change a value by up to 1% or one point.</small>
               <small v-if="cost">{{ unit }} for {{ credits(cost) }}</small>
               <div class="line">

@@ -14,29 +14,21 @@ public sealed partial class InterventionMarket
         var real = _targets.Sum(i => _regions[i].RealOutput / _reference[i]) * 12;
         var originalReal = _all.Sum(i => _regions[i].RealOutput / _reference[i]);
         var originalNominal = _all.Sum(i => _regions[i].NominalOutput / _rates[i]);
-        var peopleFactor = metric switch
-        {
-            "density" or "population" => _factor,
-            "perCapita" => 1 / Math.Sqrt(_factor),
-            _ => 1
-        };
-        var outputFactor = metric switch
-        {
-            "gdp" or "realGdp" => _factor,
-            "perCapita" => Math.Sqrt(_factor),
-            _ => 1
-        };
+        // Per-capita output uses the same production change and price basis as GDP.
+        // Only an explicit population or density order changes the resident register.
+        var peopleFactor = metric is "density" or "population" ? _factor : 1;
+        var outputFactor = metric is "gdp" or "realGdp" or "perCapita" ? _factor : 1;
         // Round cumulative quotas, so a change of one resident is allocated once.
         double cumulative = 0, carry = 0;
         long allocated = 0;
-        foreach (var i in _targets)
+        if (peopleFactor != 1)
         {
-            var r = _regions[i];
-            var effect = Effect(i);
-            var prior = People(i);
-            var exact = (prior + effect.Remainder) * peopleFactor;
-            if (peopleFactor != 1)
+            foreach (var i in _targets)
             {
+                var r = _regions[i];
+                var effect = Effect(i);
+                var prior = People(i);
+                var exact = (prior + effect.Remainder) * peopleFactor;
                 carry += effect.Remainder;
                 cumulative += exact - prior;
                 if (!double.IsFinite(cumulative) || Math.Abs(cumulative) >= long.MaxValue / 2d) throw Invalid();
@@ -57,12 +49,11 @@ public sealed partial class InterventionMarket
                         Math.Max(1, homes.Homes * (r.District?.HouseholdSize ?? 2.55) * (1 - (r.District?.Damage ?? 0))))
                         }
                     };
+                SetEffect(i, effect);
+                _regions[i] = r;
             }
-            SetEffect(i, effect);
-            _regions[i] = r;
         }
         var residents = target + allocated;
-        if (metric == "perCapita") outputFactor = _factor * residents / target;
         if (outputFactor != 1)
         {
             foreach (var i in _targets)
@@ -111,8 +102,13 @@ public sealed partial class InterventionMarket
             {
                 Development = d with
                 {
-                    Observation = d.Observation with { Population = total, RealOutputUsd = newReal, NominalOutputUsd = newNominal },
-                    Ages = ages with
+                    Observation = d.Observation with
+                    {
+                        Population = allocated == 0 ? d.Observation.Population : total,
+                        RealOutputUsd = newReal,
+                        NominalOutputUsd = newNominal
+                    },
+                    Ages = allocated == 0 ? ages : ages with
                     {
                         Children = children,
                         Seniors = seniors,

@@ -125,7 +125,7 @@ public sealed partial class InterventionMarket
     // Both the editor and settlement use fixed opening weights, including after a change of authority.
     private static double Price(InterventionMetric metric, InterventionPolicy policy, double populationShare, double outputShare)
     {
-        var share = metric.Id is "gdp" or "realGdp" or "productivity" ? outputShare : populationShare;
+        var share = metric.Id is "gdp" or "realGdp" or "perCapita" or "productivity" ? outputShare : populationShare;
         var price = policy.Prices.GetValueOrDefault(metric.Id, metric.Price);
         if (price <= 0 || !double.IsFinite(share) || share <= 0) throw Invalid();
         return Math.Max(price * share, Math.Min(price, 100));

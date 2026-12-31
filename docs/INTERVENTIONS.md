@@ -22,13 +22,13 @@ Základní úrokovou sazbu lze změnit tam, kde o ní země rozhoduje samostatn�
 |---|---|
 | Mínění státu A o B | 100 kreditů za jeden bod oběma směry. Mínění B o A zůstává stejné. |
 | HDP nebo populace | 100 kreditů přidá přibližně 0,00953 %. Za 100 000 kreditů hodnota vzroste o 10 %. |
-| HDP na obyvatele | Za 100 000 kreditů HDP vzroste asi o 4,88 % a populace klesne asi o 4,65 %. Výsledný podíl vzroste o 10 %. |
+| HDP na obyvatele | Za 100 000 kreditů vzroste výkon ekonomiky i HDP na obyvatele o 10 %. Počet obyvatel a věková struktura se nemění. |
 | Podpora vlády | 100 kreditů přidá nebo odebere 0,1 bodu. |
 | Podpora strany | 100 kreditů změní podporu o 0,05 bodu. Podíly ostatních stran se přepočítají poměrně. |
 
-Pro procentní změny je násobek `1,1 ^ (směr × kredity / (10 × základní cena × podíl))`. Opačný směr hodnotu dělí stejným násobkem. Bez mezilehlého vývoje světa má jedenáct jednotlivých nákupů za 100 stejný účinek jako jeden za 1 100. U poměru HDP a populace se cena rozdělí napůl, celistvost populace se dorovná úpravou HDP. Zlomky osob zůstávají v samostatné evidenci a vstupují do další změny. Přírůstek z plateb je oddělený od porodů, úmrtí a migrace.
+Pro procentní změny je násobek `1,1 ^ (směr × kredity / (10 × základní cena × podíl))`. Opačný směr hodnotu dělí stejným násobkem. Bez mezilehlého vývoje světa má jedenáct jednotlivých nákupů za 100 stejný účinek jako jeden za 1 100. Při přímé změně počtu obyvatel nebo hustoty se počet lidí zaokrouhluje. Zlomky osob zůstávají v samostatné evidenci a vstupují do další změny. Přírůstek z plateb je oddělený od porodů, úmrtí a migrace.
 
-U bodů a procentních bodů je změna `směr × kredity / (základní cena × podíl)`. Celá země má podíl 1. Region používá výchozí podíl obyvatelstva v aktuálním účetním území, u HDP a produktivity podíl výchozího výkonu. Aby malé regiony nešlo jediným přídělem několikanásobně zvětšit, cena za jeden bod nebo desetinu kroku +10 % neklesne pod 100 kreditů, případně pod nižší cenu zvolenou administrátorem pro celou zemi. Úprava údaje sama sobě nezmění cenu. U mínění s desetinným zbytkem lze poslední zlomek kroku zaplatit za nejbližší vyšší celý kredit. Vyšší přeplatek se odmítne.
+U bodů a procentních bodů je změna `směr × kredity / (základní cena × podíl)`. Celá země má podíl 1. Region používá výchozí podíl obyvatelstva v aktuálním účetním území, u HDP, HDP na obyvatele a produktivity podíl výchozího výkonu. Aby malé regiony nešlo jediným přídělem několikanásobně zvětšit, cena za jeden bod nebo desetinu kroku +10 % neklesne pod 100 kreditů, případně pod nižší cenu zvolenou administrátorem pro celou zemi. Úprava údaje sama sobě nezmění cenu. U mínění s desetinným zbytkem lze poslední zlomek kroku zaplatit za nejbližší vyšší celý kredit. Vyšší přeplatek se odmítne.
 
 Při dosažení −100 začne diplomatická krize mezi státy A a B, pokud už spolu neválčí. U placené změny je nutné potvrdit riziko války. Pokud mínění A vůči B zůstane na −100, A vyhlásí válku za 2 až 5 herních dnů. Zlepšení mínění před rozhodnutím krizi ukončí. Opačný směr se posuzuje zvlášť. Načtení uloženého světa lhůtu neobnovuje. Platí i pro státy bez společné hranice. Simulace jim nevytvoří smyšlenou pozemní hranici. Pohyb vojsk zůstává autonomní.
 
