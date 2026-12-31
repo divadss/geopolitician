@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {t} from './observer/locale'
 import Spark from './observer/AtlasSpark.vue'
+import LedgerTable from './LedgerTable.vue'
 import CountryField from './CountryField.vue'
 import { displayCountry } from './observer/preferences'
 import { durationLabel, numberFormat } from './format'
@@ -50,18 +51,16 @@ function display(value?: number | null, format = number) {
           <div class="line">{{ t('Mobilized reserves') }}<Spark style="width:55%;height:44px" :values="months.map(r=>r.service!.mobilized).reverse()" label="Mobilized reserves" /></div>
           <div class="line">{{ t('Regulars') }}<Spark style="width:55%;height:44px" :values="months.map(r=>r.service!.regulars).reverse()" label="Regulars" /></div>
         </div>
-        <div class="scroll">
-          <table aria-label="Monthly defense ledger">
-            <thead><tr><th>Month</th><th>Regulars</th><th>Called up</th><th>Spending (m {{ profile.currencyId }})</th><th>GDP share¹</th></tr></thead>
-            <tbody>
-              <tr v-for="row in months" :key="row.month">
-                <td>{{ row.month.slice(0, 7) }}</td><td>{{ display(row.service?.regulars) }}</td>
-                <td>{{ display(row.service?.mobilized) }}</td><td>{{ display(row.spending) }}</td>
-                <td>{{ display(row.service?.spendingShare, percent) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <LedgerTable :label="t('Monthly defense ledger')">
+          <thead><tr><th>Month</th><th>Regulars</th><th>Called up</th><th>Spending (m {{ profile.currencyId }})</th><th>GDP share¹</th></tr></thead>
+          <tbody>
+            <tr v-for="row in months" :key="row.month">
+              <td>{{ row.month.slice(0, 7) }}</td><td>{{ display(row.service?.regulars) }}</td>
+              <td>{{ display(row.service?.mobilized) }}</td><td>{{ display(row.spending) }}</td>
+              <td>{{ display(row.service?.spendingShare, percent) }}</td>
+            </tr>
+          </tbody>
+        </LedgerTable>
         <small>¹ Based on the latest GDP available at budget settlement.</small>
       </details>
     </template>
@@ -97,7 +96,6 @@ function display(value?: number | null, format = number) {
 .track i { display: block; height: 100%; background: var(--mint); }
 .track .burden { background: var(--gold); }
 .ministry details { margin-top: 12px; }
-.scroll { overflow-x: auto; }
 .ministry .country-field { margin-top: 10px; }
 .ministry table { font-size: 12px; font-variant-numeric: tabular-nums; }
 </style>

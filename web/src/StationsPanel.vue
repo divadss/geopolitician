@@ -174,7 +174,7 @@ const groups = computed(() => groupCampaigns(episodes.value))
                 <div class="bars" aria-hidden="true">
                   <i v-for="m in e.chronicle.timeline" :key="m.date" :title="m.date" :style="{height:(2+56*m.intensity/monthlyMaximum(m.date))+'px'}" />
                 </div>
-                <div class="scroll">
+                <div class="scroll" tabindex="0" role="region" aria-label="Monthly intensity">
                   <p v-for="m in e.chronicle.timeline" :key="m.date">{{ periodLabel(m.date) }} · {{ m.phase }} <b>{{ m.intensity }} / {{ monthlyMaximum(m.date) }}</b></p>
                 </div>
               </details>

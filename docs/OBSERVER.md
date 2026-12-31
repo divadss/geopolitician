@@ -85,6 +85,10 @@ V profilu státu nebo regionu otevřete **Armáda → Regionální základny**. 
 
 V **Historii formací** je nejnovější záznam nahoře. Rozbalte záznam a zvolte **Pouze tato formace**, pokud chcete sledovat jednu jednotku. Stav vojáků platí k uvedenému dni. Stejná formace se může objevit vícekrát.
 
+V **Armádě** najdete také tabulku rozmístění námořního personálu. Řádky odlišují domovskou základnu od aktuální polohy. V delším **Registru flotil** můžete hledat podle čísla flotily nebo základny. Rozbalením řádku otevřete měsíční historii.
+
+Na úzkých displejích zůstává měsíc na začátku řádku. Další sloupce se zobrazí po vodorovném posunu nebo po stisknutí tlačítek se šipkami nad tabulkou. Klávesou **Tab** můžete přejít přímo do tabulky a sloupce posouvat šipkami **←** a **→**. Stejné ovládání má měsíční přehled obrany.
+
 ## Jednotky na mapě
 
 Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velkém přiblížení**. Z nabídky **Přiblížit na frontu** vyberte region. Stejný pohled otevře tlačítko **Zobrazit jednotky na mapě** v denním hlášení bitvy. Nabídka se objeví po prvním hlášení s rozpisem sil.
