@@ -148,7 +148,7 @@ internal sealed partial class FieldOperations
                 return (replace && row.Destroyed > row.Replaced ? build : 0) +
                     (row.InRepair > row.MajorRepairs ? repair : 0) + (row.MajorRepairs > 0 ? 2 * repair : 0);
             }
-            var yardDemand = old.Sum(r => YardDemand(r, true)) +
+            var yardDemand = old.Sum(r => YardDemand(r, force.Armaments == null)) +
                 (force.EquipmentPurchases ?? []).Sum(p => p.FieldLoss is { } loss ? YardDemand(loss, false) : 0);
             var yardShare = industry * Unit((force.Navy?.YardOrdersUsd ?? 0) / Math.Max(1, yardDemand));
             foreach (var category in new[] { EquipmentCategory.Tanks, EquipmentCategory.ArmoredVehicles, EquipmentCategory.Artillery,
@@ -179,7 +179,7 @@ internal sealed partial class FieldOperations
                     };
                     var stock = equipment.Where(e => e.Category == category).Sum(e => e.Count ?? 0);
                     ledger.Add(SettleLand(prior, date, loss, taken, supply, workshop,
-                        output ?? (stock + prior.Destroyed + prior.Abandoned - prior.Replaced) * .00045 * industry));
+                        force.Armaments != null ? 0 : output ?? (stock + prior.Destroyed + prior.Abandoned - prior.Replaced) * .00045 * industry));
                     continue;
                 }
                 var special = category is EquipmentCategory.Submarines or EquipmentCategory.AircraftCarriers;
@@ -216,7 +216,7 @@ internal sealed partial class FieldOperations
                 var item = old.FirstOrDefault(x => x.Category == category);
                 if (item == null && exposure <= 0) continue;
                 item ??= new(category, date, 0, 0, 0, 0, 0, 0, 0, 0);
-                ledger.Add(SettleFleet(item, date, ready, exposure, supply, yardShare, replace: true));
+                ledger.Add(SettleFleet(item, date, ready, exposure, supply, yardShare, replace: force.Armaments == null));
             }
             if (purchases != null) revised = revised with { EquipmentPurchases = purchases.ToImmutable() };
             updated[index] = ledger.Count == 0 ? revised : revised with { FieldInventory = ledger.ToImmutable() };

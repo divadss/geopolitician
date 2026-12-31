@@ -680,6 +680,7 @@ internal static class SecurityViews
                             Inventory = policy.Inventory is { } warheads ? new
                             {
                                 warheads.Opening,
+                                warheads.Produced,
                                 warheads.Used,
                                 warheads.Migrated,
                                 warheads.LegacyLost,

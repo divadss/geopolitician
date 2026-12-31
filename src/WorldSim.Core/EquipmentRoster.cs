@@ -307,7 +307,8 @@ public static class EquipmentRoster
         DefenseState? forceState = null)
     {
         var opening = Registers.GetValue(rules, static definition => new(definition)).Read(rules, countryId, date);
-        var inventory = (EquipmentInventoryEntry[])opening.Clone();
+        var inventory = forceState?.Armaments is { Changes.IsEmpty: false } factory && factory.On <= date
+            ? factory.Apply(opening) : (EquipmentInventoryEntry[])opening.Clone();
         if (forceState?.AircraftLosses is { IsEmpty: false })
             for (int i = 0; i < inventory.Length; i++)
                 inventory[i] = DeductLosses(inventory[i], forceState, date);

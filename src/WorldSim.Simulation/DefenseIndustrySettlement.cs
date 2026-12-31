@@ -59,7 +59,7 @@ internal sealed partial class DefenseIndustryMarket
                 Equity = equity,
                 LossMonths = losses,
                 Cancelled = dismissed,
-                Change = dismissed > 0 ? "Order cuts" : null
+                Change = dismissed > 0 ? "Order cuts" : firm.Change
             });
         }
 
@@ -70,6 +70,7 @@ internal sealed partial class DefenseIndustryMarket
         {
             var title = f.Change switch
             {
+                "Opened" => "New defence plant opened",
                 "Nationalised" => "Government takes over a contractor",
                 "Merged" => "Industrial firms merge",
                 "Bankrupt" => "Public contractor becomes insolvent",

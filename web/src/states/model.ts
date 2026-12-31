@@ -224,9 +224,9 @@ export type Defence = {
   currency: string; budget: number; ceiling?: number; lastMonthlySpending?: number; readiness?: number
   branches?: { id: string; personnel?: number; spent?: number }[]
   service?: { recruits: number; training: number; graduates: number; departures: number }
-  offers: { type: string; branch: string; crewPerUnit: number; price: number; instalments: number; qualityLimit: number }[]
+  offers: { type: string; branch: string; crewPerUnit: number; price: number; instalments: number; qualityLimit: number; lines?: { supplier:string; plant:string; grade:number; foreign:boolean; capacity:number }[] | null }[]
   sites?: { region: string; branches: string[]; infantry: number; unallocated: number }[]
-  purchases: { type: string; quantity: number; regionId: string; status: string; instalments: number; paid: number; monthlyPayment: number }[]
+  purchases: { type: string; quantity: number; regionId: string; status: string; plant?: string; supplier?: string; held?: number; instalments: number; paid: number; monthlyPayment: number }[]
 }
 export type Legal = {
   choices?: DecisionChoice[]

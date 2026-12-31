@@ -147,7 +147,7 @@ internal sealed partial class NuclearDiplomacy
         {
             var inventory = next.Inventory!;
             var accessible = inventory.Stores.Sum(s => s.Blocked ? 0 : s.Available + (s.Custody == null ? s.Sealed : 0));
-            var reduction = Math.Min(accessible, (int)Math.Ceiling(inventory.Opening * .05));
+            var reduction = Math.Min(accessible, (int)Math.Ceiling(Math.Max(inventory.Opening, next.Reserve) * .05));
             next = Withdraw(next, reduction, date, dismantle: true);
             if (next.Reserve == 0) next = next with { Posture = "Disarmed", Since = date };
             months = 0;

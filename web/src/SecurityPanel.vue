@@ -32,6 +32,7 @@ import EquipmentIcon from './EquipmentIcon.vue'
 import MembershipTable from './MembershipTable.vue'
 import WarCoalitions from './WarCoalitions.vue'
 import TradePanel from './TradePanel.vue'
+import IndustryLedger from './IndustryLedger.vue'
 import DefenseIndustry from './DefenseIndustry.vue'
 import FleetAccounts from './FleetAccounts.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
@@ -710,6 +711,11 @@ async function loadDay(date: string, continuous = false) {
           </div>
         </dl>
         <DefenseOverview v-if="profile.defense" :key="profile.countryId" :profile="profile" />
+        <IndustryLedger
+          v-if="profile.defense?.armaments || profile.nuclearAffairs?.position.programme" :plan="profile.defense?.armaments"
+          :programme="profile.nuclearAffairs?.position.programme" :location="location"
+          :money="(x:number) => amount(x, profile!)"
+        />
         <DefenseIndustry
           v-if="profile.defense?.industry" :key="profile.countryId" :book="profile.defense.industry"
           :country="profile.countryId" :location="location" :currency="profile.currencyId" :rate="profile.unitsPerDollar"

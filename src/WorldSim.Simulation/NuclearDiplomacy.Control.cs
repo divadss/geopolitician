@@ -31,7 +31,7 @@ internal sealed partial class NuclearDiplomacy
         DateOnly date, ImmutableArray<WorldEvent>.Builder events, MovementDay? day = null, bool changeOnly = false)
     {
         if (state.NuclearAffairs is not { } affairs || !scenario.GlobalCalibration) return state;
-        foreach (var owner in _participants)
+        foreach (var owner in Holders(affairs))
         {
             if (affairs.Countries.GetValueOrDefault(owner) is not
                 { Doctrine: { Inventory: { } inventory } policy } position || policy.Reserve == 0) continue;

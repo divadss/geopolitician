@@ -53,6 +53,8 @@ const names: Record<string, [string, string]> = {
   'trade-panel': ['Request a panel', 'Požádat o rozhodčí panel'], 'trade-appeal': ['Appeal', 'Odvolat se'],
   'trade-review': ['Request review', 'Požádat o přezkum'], 'trade-implement': ['Implement decision', 'Provést rozhodnutí'],
   priority: ['Prioritize', 'Posílit úsek'], pledge: ['Pledge no first use', 'Zavázat se nepoužít jaderné zbraně jako první'],
+  strategic: ['Fund strategic programme', 'Financovat strategický program'],
+  freeze: ['Suspend programme', 'Pozastavit program'], reduce: ['Reduce reserve', 'Snižovat zásoby'],
   withdraw: ['Withdraw the pledge', 'Odvolat závazek nepoužít jaderné zbraně jako první'],
   readiness: ['Readiness level', 'Stupeň pohotovosti'], restraint: ['Decline retaliation', 'Odmítnout odvetu'],
   authorize: ['Authorize nuclear strike', 'Nařídit jaderný úder'], respond: ['Authorize nuclear response', 'Nařídit jadernou odvetu'],
@@ -95,6 +97,21 @@ export function nationalDetail(m: Pick<Note, 'action' | 'region' | 'target' | 'v
 
 export function instructionHelp(action: string, option?: string) {
   switch (action) {
+    case 'procurement':
+      return tx('The order reserves a crew and monthly investment. Production needs a suitable plant. Imports also depend on export access.',
+        'Zakázka rezervuje posádku a měsíční splátku z investic. Výroba vyžaduje vhodný závod. U dovozu záleží také na povolení vývozu.')
+    case 'nuclearPolicy':
+      switch (option) {
+        case 'freeze': return tx('Pause the programme. Existing reserves still require upkeep.',
+          'Program se pozastaví. Péči o stávající zásoby stát financuje dál.')
+        case 'strategic': return tx('Commit part of the operating budget to a long-term programme. Treaties and international pressure can limit it.',
+          'Část provozního rozpočtu půjde na dlouhodobý program. Omezit ho mohou smlouvy a mezinárodní tlak.')
+        case 'reduce': return tx('Prioritise phased retirement of available reserves under existing commitments.',
+          'Přednost dostane postupné snižování dostupných zásob v mezích platných závazků.')
+        case 'automatic': return tx('The government reviews the programme each month against security risks, treaties and public support.',
+          'Vláda každý měsíc posoudí bezpečnostní rizika, smlouvy i podporu veřejnosti.')
+      }
+      break
     case 'strategy':
       switch (option) {
         case 'Industry': return tx('Industry takes priority in investment and trade. Firms still need capital, skilled labour and orders.',

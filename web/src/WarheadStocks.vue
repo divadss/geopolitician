@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { copy } from './folio'
 import { computed } from 'vue'
 import type { NuclearDoctrine, StrategicSituation } from './api'
 import { warheadReport, type StrategicLocation } from './strategic-map'
@@ -46,7 +47,7 @@ const balance = computed(() => {
   <section v-if="inventory && balance" class="warheads" :aria-label="t('Nuclear warheads')">
     <header>
       <strong>{{ t('Nuclear warheads') }} <b>{{ count(balance.available + balance.sealed + inTransit) }}</b></strong>
-      <span v-if="!regionId">{{ t('Opening estimate') }} {{ count(inventory.opening) }}</span>
+      <span v-if="!regionId">{{ copy('Opening stock','Počáteční zásoba') }} {{ count(inventory.opening) }}</span>
     </header>
     <div class="stock">
       <span>{{ t('Available reserve') }}<b>{{ count(balance.available) }}</b></span>
@@ -70,8 +71,9 @@ const balance = computed(() => {
       </div>
     </details>
     <small v-else-if="inTransit">{{ t('In transit') }} · {{ count(inTransit) }}</small>
-    <div v-if="!regionId && (inventory.used || doctrine.retired)" class="changes">
+    <div v-if="!regionId && (inventory.used || doctrine.retired || inventory.produced)" class="changes">
       <span>{{ t('Used') }} <b>{{ count(inventory.used) }}</b></span>
+      <span v-if="inventory.produced">{{ copy('Produced','Vyrobeno') }} <b>{{ count(inventory.produced) }}</b></span>
       <span>{{ t('Dismantled') }} <b>{{ count(doctrine.retired) }}</b></span>
     </div>
     <small v-if="!regionId && inventory.migrated">

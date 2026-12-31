@@ -138,7 +138,7 @@ public static partial class PlayerAuthority
             "objective" => option is "Defend territory" or "National survival" or "Restore borders"
                 ? 50 + .5 * p.Defence : (p.Defence + 100 - p.Openness) / 2,
             "alert" => Match(security, 3),
-            "nuclearPolicy" => option == "pledge" ? p.Openness : 100 - p.Openness,
+            "nuclearPolicy" => option is "pledge" or "freeze" or "reduce" ? p.Openness : 100 - p.Openness,
             "nuclear" => option == "restraint" ? p.Openness : security - 25,
             _ => 55
         };

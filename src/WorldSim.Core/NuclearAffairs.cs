@@ -38,10 +38,12 @@ public sealed record WarheadInventory(int Opening, ImmutableArray<WarheadStore> 
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<WarheadTransfer>? Transfers { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Produced { get; init; }
     [JsonIgnore] public int InTransit => Transfers?.Sum(t => t.Count) ?? 0;
 
     public bool Balances(NuclearDoctrine policy) =>
-        Opening > 0 && LegacyLost >= 0 && LegacyUsed >= 0 && Used >= LegacyUsed && policy.Retired >= 0 &&
+        Opening >= 0 && Produced >= 0 && (long)Opening + Produced > 0 && LegacyLost >= 0 && LegacyUsed >= 0 && Used >= LegacyUsed && policy.Retired >= 0 &&
         !Stores.IsDefault && Stores.All(s => s.Available >= 0 && s.Sealed >= 0 && s.Destroyed >= 0 &&
             (!s.Blocked || s.Available == 0)) &&
         Stores.Sum(s => (long)s.Available) == policy.Available &&
@@ -51,7 +53,7 @@ public sealed record WarheadInventory(int Opening, ImmutableArray<WarheadStore> 
             t.RemainingDays <= t.DurationDays && t.Departed <= t.Updated && t.Updated <= AsOf &&
             Stores.Any(s => s.RegionId == t.Origin) && Stores.Any(s => s.RegionId == t.Destination))) &&
         policy.Reserve == policy.Available + policy.Sealed + InTransit &&
-        Opening == (long)policy.Reserve + policy.Lost + policy.Retired + Used;
+        (long)Opening + Produced == (long)policy.Reserve + policy.Lost + policy.Retired + Used;
 }
 
 public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve, double Credibility,
@@ -69,6 +71,10 @@ public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve
     [JsonIgnore] public bool Pledged => PledgeOn.HasValue;
 }
 
+// A political commitment and an appropriation, with no technical production model.
+public sealed record StrategicProgramme(string Policy, string Status, int FundedMonths, double Spending,
+    int Renewed, int Added, int Withdrawn, double Pressure, DateOnly Reviewed);
+
 public sealed record NuclearPosition(string CountryId, string Posture, double Concern, double DisarmamentSupport,
     double AssuranceConfidence, double ApprovalChange, bool Demonstrations, ImmutableArray<TreatyParticipation> Treaties,
     int GovernmentTerm, double PolicySpending = 0, DateOnly? LastDecision = null, double ReliefContribution = 0)
@@ -77,6 +83,8 @@ public sealed record NuclearPosition(string CountryId, string Posture, double Co
     public double CustodyPressure { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NuclearDoctrine? Doctrine { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StrategicProgramme? Programme { get; init; }
 }
 
 public sealed record DiplomaticCrisis(string DisputeId, string EventId, DateOnly OpenedOn, string Response,

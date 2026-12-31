@@ -16,7 +16,7 @@ internal sealed partial class NuclearDiplomacy
         var contested = state.ContestedControl ?? [];
         if (transfers.IsDefault) transfers = scenario.Successions;
         var checkControl = !occupations.IsEmpty || !administration.IsEmpty || !contested.IsEmpty || !transfers.IsEmpty;
-        foreach (var id in _participants)
+        foreach (var id in Holders(affairs))
         {
             if (affairs.Countries.GetValueOrDefault(id) is not { Doctrine: { Inventory: { } inventory } policy } position ||
                 policy.Reserve == 0 || !checkControl && policy.Sealed == 0) continue;

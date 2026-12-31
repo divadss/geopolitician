@@ -114,8 +114,9 @@ internal sealed partial class AirCampaignCalendar
         var (key, channel, night, standard) = order;
         double Roll(string label) => RandomEventCalendar.Roll(scenario.EventSeed, date, channel, RandomEventCalendar.Hash(label));
         var level = (int)Math.Clamp(force.Readiness, 1, 100);
-        var drone = !naval && standard < .25 * wing.Tech.Armed;
-        var expendable = !naval && !drone && standard < .25 * wing.Tech.Armed + .22 * wing.Tech.Loitering;
+        var unmanned = wing.Force.Armaments?.Drones ?? int.MaxValue;
+        var drone = unmanned > 0 && !naval && standard < .25 * wing.Tech.Armed;
+        var expendable = unmanned > 0 && !naval && !drone && standard < .25 * wing.Tech.Armed + .22 * wing.Tech.Loitering;
         var funding = Math.Ceiling((force.ApprovedMonthlyBudget ?? 0) * .03);
         if (weather <= 0 || funding < 1) return null;
         var targetRange = targets.At(task);
@@ -151,7 +152,7 @@ internal sealed partial class AirCampaignCalendar
                 : wing.Runway.Keys.Where(r => wing.Runway[r] > 0 && Distance(r) <= radius).MinBy(Distance);
             if (origin == null) return null;
             var allowance = Math.Ceiling(8 * (drone ? wing.Tech.Armed : wing.Tech.Loitering) * readiness);
-            maximum = (int)Math.Min(budget, Math.Min(wing.Runway[origin], allowance - wing.Uncrewed));
+            maximum = (int)Math.Min(Math.Min(unmanned, budget), Math.Min(wing.Runway[origin], allowance - wing.Uncrewed));
         }
         else
         {
@@ -302,7 +303,12 @@ internal sealed partial class AirCampaignCalendar
             wing.Used += count + escort;
             wing.Spend(date, count + escort);
         }
-        else if (!missile) wing.Uncrewed += count;
+        else if (!missile)
+        {
+            wing.Uncrewed += count;
+            if (wing.Force.Armaments is { } works)
+                wing.Force = wing.Force with { Armaments = works with { Drones = Math.Max(0, works.Drones - (drone ? lost : count)) } };
+        }
         wing.Account = missile ? tempo with { AntiShip = tempo.AntiShip - count } :
             tempo with
             {

@@ -4,7 +4,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 // Aggregate financial contracts. Existing investment appropriations cap purchases.
-// All firms and production values are estimates, independent of the unit inventory.
+// ArmamentFactory converts the equipment share of these contracts into deliveries.
 internal sealed partial class DefenseIndustryMarket
 {
     private readonly Scenario _scenario;
@@ -77,7 +77,7 @@ internal sealed partial class DefenseIndustryMarket
             var electricity = world.Power?.Countries.GetValueOrDefault(id)?.Price ?? world.Commodities?.EnergyCost ?? 1;
             var cost = Math.Clamp(.54 + .28 * materials + .18 * electricity, .7, 2.4);
             var active = government.Institutions is not { HasState: false } and not { UsesMoney: false } && areas.Length > 0;
-            var firms = (force.Industry?.Firms ?? []).Where(f => f.Capacity > 0 && areas.Any(r => r.Id == f.RegionId)).ToList();
+            var firms = (force.Industry?.Firms ?? []).Where(f => f.Capacity > 0 && areas.Any(r => r.Id == f.RegionId)).Select(f => f with { Change = null }).ToList();
             double Output(RegionDefinition r) => regions[r.Id].NominalOutput * r.IndustrialShare / rates[_currency[r.Id]];
             // Failed firms stay closed until the next annual entry window.
             if (active && budget > 0 && firms.Count == 0 && (force.Industry == null || month.Month == 1))
@@ -93,6 +93,27 @@ internal sealed partial class DefenseIndustryMarket
                     var value = baseCapacity * Output(site) / total;
                     var owned = RandomEventCalendar.Sample(_scenario.EventSeed, _scenario.Start, "contract-owner", site.Id) < publicShare;
                     firms.Add(new($"{id}-{site.Id}", site.Id, owned, value, 0, 0, 0, value * .48, 0, 0, null));
+                }
+            }
+            if (active && firms.Count is > 0 and < 6 && month.Month == 1 && force.Industry is { } history &&
+                budget > 0 && history.Domestic + history.Exports >= .88 * firms.Sum(f => f.Capacity))
+            {
+                var site = areas.Where(r => firms.All(f => f.RegionId != r.Id)).OrderByDescending(Output)
+                    .ThenBy(r => r.Id, StringComparer.Ordinal).FirstOrDefault();
+                if (site != null)
+                {
+                    // Reinvest retained equity. New floor space starts at a fraction of the parent.
+                    var i = firms.FindIndex(f => f.Equity > .8 * f.Capacity && f.LossMonths == 0);
+                    if (i >= 0)
+                    {
+                        var parent = firms[i];
+                        var value = Math.Min(.012 * Output(site), .15 * parent.Capacity);
+                        if (value > .05)
+                        {
+                            firms[i] = parent with { Equity = parent.Equity - value };
+                            firms.Add(new($"{id}-{site.Id}", site.Id, parent.Public, value, 0, 0, 0, .35 * value, 0, 0, "Opened"));
+                        }
+                    }
                 }
             }
             if (!active) firms.Clear();
@@ -124,7 +145,9 @@ internal sealed partial class DefenseIndustryMarket
                 var dispute = disputes.GetValueOrDefault(partner.Key);
                 var relation = BilateralDiplomacy.Score(buyer.Id, id, partner.Opening,
                     dispute, security.DiplomaticRelations, partner.Key);
-                var reason = embargoes.Contains((id, buyer.Id)) ? "Export embargo" : access.DefenceRestriction(partner.Key) ??
+                var diplomaticBan = security.NuclearAffairs?.Countries.GetValueOrDefault(buyer.Id)?.Programme?.Pressure >= .6 &&
+                    security.NuclearAffairs.Countries.GetValueOrDefault(id)?.Posture == "Seek agreements";
+                var reason = diplomaticBan || embargoes.Contains((id, buyer.Id)) ? "Export embargo" : access.DefenceRestriction(partner.Key) ??
                     Restriction(wars.Contains(partner.Key), relation, seller.Open, buyer.Open);
                 if (reason != null)
                 {

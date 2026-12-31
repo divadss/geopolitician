@@ -1967,7 +1967,7 @@ export interface WarheadStore {
 }
 
 export interface WarheadInventory {
-  opening: number; used: number; migrated: boolean; legacyLost?: number; legacyUsed?: number
+  opening: number; produced?: number; used: number; migrated: boolean; legacyLost?: number; legacyUsed?: number
   stores: (WarheadStore & { region: string | null })[]
   transfers?: { eventId: string; departed: string; origin: string; destination: string; count: number
     updated: string; paused: boolean; supervised: boolean; withdrawal?: boolean; diverted: boolean; returning: boolean }[]
@@ -2036,6 +2036,7 @@ export interface NuclearAffairs {
   settledMonth: string | null
   marketShock: number
   position: {
+    programme?: { policy:string; status:string; fundedMonths:number; spending:number; renewed:number; added:number; withdrawn:number; pressure:number; reviewed:string }
     countryId: string; posture: string; concern: number; disarmamentSupport: number; assuranceConfidence: number
     approvalChange: number; demonstrations: boolean; policySpending: number; reliefContribution: number; lastDecision: string | null
     treaties: { id: string; name: string; status: string; changedOn: string | null }[]
@@ -2044,6 +2045,14 @@ export interface NuclearAffairs {
   emergencies: { region: string; regionId: string; on: string; burden: number; displaced: number; awaitingCare: number
     lastMonthReliefTreatments: number; causeId: string
     aftermath?: { contamination: number; damage: number; initialBurden: number; lastReview: string; recovery: number } | null }[]
+}
+
+export interface ArmamentPlan {
+  on:string; drones:number; newSites:number
+  lines:{region:string;family:string;capacity:number;used:number;inputs:number}[]
+  orders:{type:EquipmentType;quantity:number;grade:number;supplier:string;mode:string;plant:string;price:number;paid:number;stages:number;held:number;inTransit:boolean}[]
+  receipts:{on:string;type:EquipmentType;quantity:number;supplier:string;mode:string;plant:string;restored:number;grade:number}[]
+  history:{on:string;built:number;delivered:number;exported:number;imported:number;retired:number;missiles:number;drones:number;value:number;stalled:number;writtenOff?:number}[]
 }
 
 export interface DefenseIndustryMonth {
@@ -2274,7 +2283,7 @@ export interface SecurityProfile {
   countryId: string
   currencyId: string
   unitsPerDollar: number
-  defense: { industry?:DefenseIndustryMonth; navy?: NavyLedger | null; activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
+  defense: { armaments?:ArmamentPlan; industry?:DefenseIndustryMonth; navy?: NavyLedger | null; activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
     service?: ServiceMonth
     budgetHistory?: { month: string; spending: number | null; service?: ServiceMonth }[] | null
     stores?: { closing: number; availability: number; conversion: number; administrationSpending: number } | null

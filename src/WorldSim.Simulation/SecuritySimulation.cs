@@ -337,6 +337,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             v => v.BirthCohorts?.FirstOrDefault(c => c.Year == month.Year - 18)?.Children);
         var children = (state.VitalBalances ?? []).ToDictionary(v => v.RegionId, v => v.ChildrenBelow(15));
         var controllers = ArmyFormations.Controllers(state);
+        var factory = _industry == null ? null : new ArmamentFactory(scenario, world, state, governments, controllers);
         if (_industry != null && state.Occupations is { Length: > 0 } occupations)
         {
             var forces = state.Defense.ToDictionary(f => f.CountryId);
@@ -523,13 +524,17 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     recovering.GetValueOrDefault(region.Id), veteranBenefits * conversionWeight));
             }
             next = DeploymentLogistics.Close(next);
+            if (factory != null) next = factory.Route(next);
             next = EquipmentPurchasing.Settle(next, month.AddMonths(1), hasAuthority,
-                region => controllers.GetValueOrDefault(region, _administrators[region]) == item.CountryId, events);
+                region => controllers.GetValueOrDefault(region, _administrators[region]) == item.CountryId, events,
+                factory == null ? null : order => factory.Reserve(item.CountryId, order));
             var government = governments[item.CountryId];
             var price = scenario.GlobalCalibration ? government.Development?.Observation.PriceIndex ?? 1 : 1;
             var policyCost = 0d;
             if (policies is not null && policies.TryGetValue(item.CountryId, out var position))
             {
+                if (factory != null)
+                    position = _nuclear!.Programme(position, government, next, state, date, navalRates![country.CurrencyId], events);
                 policyCost = _nuclear!.Expense(next, position);
                 policies[item.CountryId] = position with { PolicySpending = policyCost };
             }
@@ -586,6 +591,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         }).ToImmutableArray();
         if (_industry is not null)
             defense = _industry.Close(world, state, month, defense, allocations, accountingRegions, reviews, events);
+        if (factory != null) defense = factory.Close(defense, date);
         if (_industry != null)
             foreach (var force in defense)
             {

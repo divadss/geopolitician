@@ -21,6 +21,12 @@ public sealed record EquipmentPurchase(Guid Id, EquipmentType Type, int Quantity
     // Older, already authorised purchases remain single-payment contracts.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Instalments { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Supplier { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Plant { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Held { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Paid { get; init; }
     [JsonIgnore]
@@ -30,6 +36,15 @@ public sealed record EquipmentPurchase(Guid Id, EquipmentType Type, int Quantity
 public sealed record EquipmentOffer(EquipmentType Type, MilitaryBranch Branch, double BasePriceUsdMillions, int CrewPerUnit)
 {
     public double UnitPrice(int techPower) => BasePriceUsdMillions * (0.5 + techPower / 100d);
+
+    public int ProductionMonths => EquipmentRoster.CategoryOf(Type) switch
+    {
+        EquipmentCategory.Tanks => 5,
+        EquipmentCategory.Artillery => 3,
+        EquipmentCategory.ArmoredVehicles => 2,
+        EquipmentCategory.AircraftCarriers => 72,
+        _ => Instalments
+    };
 
     // Standard lots can come from stock. New aircraft and ships require
     // commissioning, with investment paid as the work progresses.
@@ -103,24 +118,26 @@ public static class EquipmentMarket
 
     // An order may draw on domestic upgrades or a currently accessible
     // industrial partner. Budget alone does not grant frontier technology.
-    public static int QualityLimit(Scenario scenario, WorldState world, DefenseState force, EquipmentOffer offer)
+    public static int Grade(Scenario scenario, WorldState world, DefenseState producer, EquipmentOffer offer)
     {
         if (EquipmentRoster.CategoryOf(offer.Type) is not { } category) return 0;
-        int Level(DefenseState producer)
+        var estimate = scenario.Security?.EquipmentEstimates?.GetValueOrDefault(producer.CountryId);
+        var baseline = estimate != null && estimate.EffectiveOn <= world.Date
+            ? estimate.TechBaseline : Math.Max(50, (int)producer.Readiness);
+        var refits = offer.Branch switch
         {
-            var estimate = scenario.Security?.EquipmentEstimates?.GetValueOrDefault(producer.CountryId);
-            var baseline = estimate != null && estimate.EffectiveOn <= world.Date
-                ? estimate.TechBaseline : Math.Max(50, (int)producer.Readiness);
-            var refits = offer.Branch switch
-            {
-                MilitaryBranch.Air => producer.Refits?.Air,
-                MilitaryBranch.Navy => producer.Refits?.Navy,
-                _ => producer.Refits?.Land
-            };
-            var milestones = world.Countries.FirstOrDefault(c => c.Id == producer.CountryId)?.Development?.Milestones.Length ?? 0;
-            return EquipmentTechnology.Opening(producer.CountryId, baseline).Grade(category) +
-                (int)Math.Floor(refits ?? 0) + 2 * milestones;
-        }
+            MilitaryBranch.Air => producer.Refits?.Air,
+            MilitaryBranch.Navy => producer.Refits?.Navy,
+            _ => producer.Refits?.Land
+        };
+        var milestones = world.Countries.FirstOrDefault(c => c.Id == producer.CountryId)?.Development?.Milestones.Length ?? 0;
+        return EquipmentTechnology.Opening(producer.CountryId, baseline).Grade(category) +
+            (int)Math.Floor(refits ?? 0) + 2 * milestones;
+    }
+
+    public static int QualityLimit(Scenario scenario, WorldState world, DefenseState force, EquipmentOffer offer)
+    {
+        int Level(DefenseState producer) => Grade(scenario, world, producer, offer);
         bool Restricted(string from, string to) =>
             world.PlayerStates?.Restrictions(from, to, world.Date) is { Sanctions: true } or { Embargo: true };
 

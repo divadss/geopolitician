@@ -51,6 +51,14 @@ internal sealed partial class NuclearDiplomacy
         var key = $"government/{order.Id:N}";
         var events = world.Events.ToBuilder();
         var position = affairs.Countries[actor];
+        if (order.Action == "nuclearPolicy" && order.Option is "strategic" or "freeze" or "reduce" or "automatic")
+        {
+            var current = position.Programme ?? new("automatic", "Review", 0, 0, 0, 0, 0, 0, date);
+            position = position with { Programme = current with { Policy = order.Option } };
+            affairs = affairs with { Countries = affairs.Countries.SetItem(actor, position) };
+            events.Add(new(key, "nuclear_programme_policy", date, actor, null, "Strategic programme reviewed", "Government decision", null));
+            return (world with { Events = events.ToImmutable(), Security = state with { NuclearAffairs = affairs } }, order.Option);
+        }
         var policy = position.Doctrine!;
         if (order.Action == "nuclearPolicy")
         {

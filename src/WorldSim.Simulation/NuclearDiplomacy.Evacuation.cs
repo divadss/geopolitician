@@ -9,7 +9,7 @@ internal sealed partial class NuclearDiplomacy
         ImmutableArray<DepotReport>.Builder reports, MovementDay? day = null)
     {
         if (state.NuclearAffairs is not { } affairs || !scenario.GlobalCalibration) return state;
-        foreach (var owner in _participants)
+        foreach (var owner in Holders(affairs))
         {
             if (affairs.Countries.GetValueOrDefault(owner) is not
                 { Doctrine: { Inventory: { Transfers.Length: > 0 } cargo } policy } position) continue;

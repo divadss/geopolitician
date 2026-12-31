@@ -105,7 +105,7 @@ internal static class StrikeOperations
         var funding = force.ApprovedMonthlyBudget > 0 ? Math.Clamp((force.LastMonthlySpending ??
             force.ApprovedMonthlyBudget.Value) / force.ApprovedMonthlyBudget.Value, 0, 1) : 0;
         var inputs = funding * (stores?.Availability ?? 1);
-        return new(date, Math.Min(missiles, (old?.Missiles ?? missiles) + days * inputs * missiles *
+        return new(date, Math.Min(missiles, (old?.Missiles ?? missiles) + (force.Armaments == null ? days : 0) * inputs * missiles *
             (.001 + .004 * (stores?.Conversion ?? 0))),
             Math.Min(rotations, (old?.Sorties ?? rotations) + days * inputs * rotations * .12),
             days <= 1 ? old?.ConsecutiveDays ?? 0 : 0);

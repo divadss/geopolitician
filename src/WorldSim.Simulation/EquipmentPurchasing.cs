@@ -32,7 +32,9 @@ internal static class EquipmentPurchasing
             throw new InvalidOperationException("Choose a region under this government's control with facilities for this service.");
         var currency = world.Currencies.Single(item => item.Id == country.CurrencyId);
         var cost = Cost(offer, order.TechPower, order.Quantity, currency.UnitsPerDollar);
-        if (cost / offer.Instalments > EquipmentMarket.AvailableBudget(force, government.PublicAccounts?.Law) + 1e-9)
+        var quote = ArmamentFactory.Quote(scenario, world, force, offer, order.TechPower, cost / currency.UnitsPerDollar);
+        if (quote.Months <= 0) throw new InvalidOperationException("No eligible production line has capacity for this order.");
+        if (cost / quote.Months > EquipmentMarket.AvailableBudget(force, government.PublicAccounts?.Law) + 1e-9)
             throw new InvalidOperationException("The order exceeds the available defense investment budget.");
         if (order.Quantity * offer.CrewPerUnit > EquipmentMarket.AvailableCrew(force, order.CrewSource, order.RegionId))
             throw new InvalidOperationException("The selected personnel pool cannot staff this order.");
@@ -44,7 +46,7 @@ internal static class EquipmentPurchasing
 
         var purchase = new EquipmentPurchase(command.Id, order.Type, order.Quantity, order.TechPower, order.RegionId,
             order.CrewSource, offer.CrewPerUnit, cost, world.Date)
-        { Instalments = offer.Instalments };
+        { Instalments = quote.Months, Supplier = quote.Supplier, Plant = quote.Plant };
         var next = force with { EquipmentPurchases = (force.EquipmentPurchases ?? []).Add(purchase) };
         return world with
         {
@@ -56,7 +58,7 @@ internal static class EquipmentPurchasing
     }
 
     public static DefenseState Settle(DefenseState force, DateOnly date, bool hasAuthority,
-        Func<string, bool> controlsRegion, ImmutableArray<WorldEvent>.Builder events)
+        Func<string, bool> controlsRegion, ImmutableArray<WorldEvent>.Builder events, Func<EquipmentPurchase, bool>? reserve = null)
     {
         if (force.EquipmentPurchases is not { } purchases || !purchases.Any(item => item.Status == ProcurementStatus.Pending))
             return force.EquipmentSpending == 0 ? force : force with { EquipmentSpending = 0 };
@@ -81,6 +83,15 @@ internal static class EquipmentPurchasing
                 : payment > budget - spent + 1e-9 ? "The settled investment budget is too low."
                 : EquipmentMarket.CrewAvailable(composition, purchase.CrewSource, purchase.RegionId) < crew
                     ? "The personnel pool no longer has enough members." : null;
+            if (reason is null && purchase.Supplier != null && reserve != null && !reserve(purchase))
+            {
+                if (purchase.Held < 12)
+                {
+                    settled[index] = purchase with { Held = purchase.Held + 1 };
+                    continue;
+                }
+                reason = "Production or export access interrupted.";
+            }
             if (reason is null)
             {
                 // The paid stages are sunk investment. The crew stays with
@@ -89,7 +100,7 @@ internal static class EquipmentPurchasing
                 paid++;
                 if (paid < stages)
                 {
-                    settled[index] = purchase with { Paid = paid };
+                    settled[index] = purchase with { Paid = paid, Held = 0 };
                     continue;
                 }
                 composition = AssignCrew(composition!, purchase, offer.Branch, crew, date);

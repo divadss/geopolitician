@@ -50,7 +50,9 @@ internal static class GovernmentView
                 Branch = e.Branch.ToString(),
                 e.CrewPerUnit,
                 Price = e.BasePriceUsdMillions * currency.UnitsPerDollar,
-                e.Instalments,
+                Instalments = scenario.GlobalCalibration ? e.ProductionMonths : e.Instalments,
+                Lines = force.Armaments == null ? null : ArmamentFactory.AvailableLines(scenario, world, force, e)
+                    .Select(l => new { l.Supplier, l.Plant, l.Grade, l.Foreign, Capacity = l.Capacity * currency.UnitsPerDollar }),
                 QualityLimit = EquipmentMarket.QualityLimit(scenario, world, force, e)
             }),
             Sites = force.Composition == null ? null : country.Regions.Where(r => control.GetValueOrDefault(r.Id, id) == id)
@@ -71,7 +73,10 @@ internal static class GovernmentView
                     p.Status,
                     p.MonthlyPayment,
                     Instalments = Math.Max(1, p.Instalments),
-                    p.Paid
+                    p.Paid,
+                    p.Plant,
+                    p.Supplier,
+                    p.Held
                 })
         };
     }

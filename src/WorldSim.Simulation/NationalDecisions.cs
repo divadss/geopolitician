@@ -187,8 +187,17 @@ internal static class NationalDecisions
         if (fronts.Count != 0 || force.Orders?.Front != null)
             yield return new("front", Power.Decide, "defence", [.. fronts.DistinctBy(o => (o.Target, o.Region)), Automatic(force.Orders?.Front == null)], authority);
         if (aims.Count != 0) yield return new("objective", powers.War, "defence", aims.ToImmutable(), authority);
-        if (security.NuclearAffairs?.Countries.GetValueOrDefault(id)?.Doctrine is not { Reserve: > 0 } doctrine) yield break;
-        yield return new("nuclearPolicy", powers.War, "defence", Options(doctrine.Pledged ? "withdraw" : "pledge"), authority);
+        if (security.NuclearAffairs?.Countries.GetValueOrDefault(id) is not { } position) yield break;
+        if (position.Doctrine is not { Reserve: > 0 } doctrine)
+        {
+            if (scenario?.Id == "world-2000" && position.Doctrine == null &&
+                !position.Treaties.Any(t => t.Id == "npt" && (t.Status.StartsWith("Party", StringComparison.Ordinal) ||
+                    t.Status is "Acceded" or "In force" or "Ratified")))
+                yield return new("nuclearPolicy", powers.War, "defence", Options("strategic", "freeze", "automatic"), authority);
+            yield break;
+        }
+        yield return new("nuclearPolicy", powers.War, "defence",
+            Options(doctrine.Pledged ? "withdraw" : "pledge", "strategic", "freeze", "reduce", "automatic"), authority);
         yield return new("alert", powers.War, "defence",
             [new("readiness", Current: force.Sustainment?.Alert ?? 0,
                 Max: doctrine.Available > 0 ? 3 : 0) { Instruction = force.Orders?.Alert }, Automatic(force.Orders?.Alert == null)], authority);

@@ -994,23 +994,38 @@ public sealed class SecurityTests
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();
-        WorldCommand Order(string country)
+        WorldCommand Order(string country, int quantity = 1)
         {
             var force = opening.Security!.Defense.Single(d => d.CountryId == country);
             var location = Assert.IsType<MilitaryCompositionState>(force.Composition)
                 .Presence.First(item => item.Branch == MilitaryBranch.Land && item.Personnel > 0).RegionId;
             return new WorldCommand(Guid.NewGuid(), "equipment-buy", null,
-                Equipment: new(country, location, EquipmentType.ArmoredPersonnelCarriers, 1, 35, CrewSource.Infantry, opening.Revision));
+                Equipment: new(country, location, EquipmentType.ArmoredPersonnelCarriers, quantity, 35, CrewSource.Infantry, opening.Revision));
         }
-        // The 2000 Slovak capital appropriation leaves less room than the former uniform 10% share.
-        var overBudget = Assert.Throws<InvalidOperationException>(() => engine.OrderEquipment(opening, Order("SVK")));
+        // Two carriers in two instalments require the previous single-unit monthly appropriation.
+        var overBudget = Assert.Throws<InvalidOperationException>(() => engine.OrderEquipment(opening, Order("SVK", 2)));
         Assert.Contains("investment budget", overBudget.Message, StringComparison.Ordinal);
         var command = Order("CZE");
         var region = command.Equipment!.RegionId;
         var queued = engine.OrderEquipment(opening, command);
         var state = queued;
         while (state.Date.Month == opening.Date.Month) state = engine.Advance(state, false);
-        Assert.Equal(ProcurementStatus.Delivered, Assert.Single(Force(state).EquipmentPurchases!.Value).Status);
+        var firstClose = Assert.Single(Force(state).EquipmentPurchases!.Value);
+        Assert.Equal(ProcurementStatus.Pending, firstClose.Status);
+        Assert.Empty(EquipmentRoster.PurchasesAt(Force(state), state.Date, region));
+        var spent = Force(state).EquipmentSpending;
+        for (int i = 0; i < 6 && Force(state).EquipmentPurchases!.Value[0].Status == ProcurementStatus.Pending; ++i)
+        {
+            var next = state.Date.AddMonths(1);
+            while (state.Date < next) state = engine.Advance(state, false);
+            spent += Force(state).EquipmentSpending;
+        }
+        var delivery = Assert.Single(Force(state).EquipmentPurchases!.Value);
+        Assert.Equal(ProcurementStatus.Delivered, delivery.Status);
+        Assert.Equal(delivery.CostMillions, spent, 7);
+        Assert.Equal(delivery.Instalments, delivery.Paid);
+        Assert.Contains(Force(state).Armaments!.Receipts, r => r.Mode == "Cabinet" && r.On == state.Date &&
+            r.Supplier == delivery.Supplier && r.Plant == delivery.Plant && r.Type == delivery.Type && r.Quantity == delivery.Quantity);
         var purchased = Assert.Single(EquipmentRoster.PurchasesAt(Force(state), state.Date, region));
         Assert.Equal(EquipmentCategory.ArmoredVehicles, purchased.Category);
         Assert.Equal(new EquipmentTechGroup(EquipmentType.ArmoredPersonnelCarriers, 1, 35, 1), Assert.Single(purchased.Groups!));

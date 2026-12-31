@@ -54,7 +54,7 @@ In **Diplomacy → Trade dispute settlement**, WTO membership determines access 
 
 In the **Fictional conflict laboratory**, advance a month and open Vesper or West Bay to inspect permanent arrivals, departures and confirmed route totals. The **Net migration per 1,000 residents** map indicator shows the settled monthly balance.
 
-At world scale, flags with personnel totals open national military profiles. Zoom in or select a country for regional markers. Click a regional marker to inspect the formations and equipment in that region. Click a fleet badge with an anchor and a flag to see that country's naval personnel, vessels and formations in the selected area. Open the country's **Military** view for its total force and inventory.
+At world scale, flags with personnel totals open national military profiles. Zoom in or select a country for regional markers. Click a regional marker to inspect the formations and equipment in that region. Click a fleet badge with an anchor and a flag to see that country's naval personnel, vessels and formations in the selected area. Open the country's **Military** view for its total force and inventory. In World 2000, [Production and deliveries](docs/ARMAMENTS.md) tracks factory workloads, imports, licensed production and equipment entering service.
 
 In **World 2000**, turn on **Sea regions** under **Map layers** to see the maritime grid. Governments decide all formation and fleet journeys automatically. Click a colored arrow to follow a journey. Solid lines show the route covered and dashes show the remaining itinerary. The army panel reports progress and delays.
 

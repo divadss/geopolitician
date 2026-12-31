@@ -71,6 +71,7 @@ internal static class CampaignCapacityModel
         double Line(EquipmentCategory category, double rate, int days)
         {
             var arrived = old.Orders.Where(x => x.Category == category && x.Due <= book.On).Sum(x => x.Units);
+            if (force.Armaments != null) return arrived;
             var row = force.FieldInventory?.FirstOrDefault(x => x.Category == category);
             if (row == null || rate <= 0) return arrived;
             var need = row.Destroyed + row.Abandoned - row.Replaced - row.ReplacementCredit - arrived -

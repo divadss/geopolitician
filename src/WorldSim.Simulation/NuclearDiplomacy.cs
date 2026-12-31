@@ -20,7 +20,8 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
         var share = MaintainsReserve(position) ? .08 : 0;
         if (position.Posture == "Seek agreements") share += .002;
         share += Math.Min(.002, position.Treaties.Count(Binding) * .0003);
-        return Math.Min(remaining, operating * share);
+        var standard = Math.Min(remaining, operating * share);
+        return standard + Math.Min(remaining - standard, ProgrammeCost(force, position));
     }
 
     private bool MaintainsReserve(NuclearPosition position) =>
@@ -340,7 +341,10 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
             if (breach) burden += 2;
             var foreignAlert = state.Defense.Where(f => f.Sustainment?.Alert > 0 &&
                 state.Disputes.Any(w => w.Opposes(id, f.CountryId))).Select(f => f.Sustainment!.Alert).DefaultIfEmpty().Max();
-            var concern = Blend(previous.Concern, 10 + 7 * foreignAlert + pressures.GetValueOrDefault(id) + 60 * burden + shock * 200, .38);
+            var reaction = state.Disputes.Where(w => w.Involves(id) && w.PeaceOn == null)
+                .Select(w => old.Countries.GetValueOrDefault(w.SideA == id ? w.SideB : w.SideA)?.Programme?.Pressure ?? 0)
+                .DefaultIfEmpty().Max();
+            var concern = Blend(previous.Concern, 10 + 12 * reaction + 7 * foreignAlert + pressures.GetValueOrDefault(id) + 60 * burden + shock * 200, .38);
             var support = Blend(previous.DisarmamentSupport, 23 + openness * .22 + liberty * .18 + concern * .5 + platform * .17, .2);
             var elected = old.SettledMonth is not null && previous.GovernmentTerm != government.GovernmentTerm;
             var mandate = Math.Min(5, previous.Treaties.Count(Binding)) + support * .5 + platform * .2 + openness * .2 + government.GovernmentSupport * .1;

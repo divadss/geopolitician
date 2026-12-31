@@ -51,13 +51,20 @@ const site = computed(() => sites.value.find(s => s.region === region.value))
 const crew = computed(() => (source.value === 'Infantry' ? site.value?.infantry : site.value?.unallocated) ?? 0)
 const unitCost = computed(() => (weapons.value?.price ?? 0) * (0.5 + quality.value / 100))
 const cost = computed(() => unitCost.value * value.value)
-const months = computed(() => weapons.value?.instalments ?? 1)
-const qualityLimit = computed(() => weapons.value?.qualityLimit ?? 100)
+const production = computed(() => weapons.value?.lines?.find(l => l.grade >= quality.value))
+const months = computed(() => Math.max(weapons.value?.instalments ?? 1,
+  production.value ? Math.ceil(cost.value / production.value.capacity) : 1) + (production.value?.foreign ? 1 : 0))
+const qualityLimit = computed(() => Math.min(weapons.value?.qualityLimit ?? 100,
+  weapons.value?.lines?.at(-1)?.grade ?? 100))
 const payment = computed(() => cost.value / months.value)
 const capacity = computed(() => {
   if (!weapons.value || !props.defence || !site.value || unitCost.value <= 0) return 0
-  return Math.min(choice.value?.max ?? 0, Math.floor(crew.value / weapons.value.crewPerUnit),
-    Math.floor((props.defence.budget + 1e-9) * months.value / unitCost.value))
+  if (weapons.value.lines && !production.value) return 0
+  const limit = production.value ? Math.floor(180 * production.value.capacity / unitCost.value) : Infinity
+  const minTerm = weapons.value.instalments + (production.value?.foreign ? 1 : 0)
+  const funds = production.value && props.defence.budget >= production.value.capacity
+    ? limit : Math.floor((props.defence.budget + 1e-9) * minTerm / unitCost.value)
+  return Math.min(choice.value?.max ?? 0, Math.floor(crew.value / weapons.value.crewPerUnit), funds, limit)
 })
 const guidance = computed(() => instructionHelp(action.value, choice.value?.option))
 const numberLabel = computed(() => {
@@ -195,7 +202,12 @@ function submit() {
         action === 'mobilization' ? tx('Reserve target', 'Cílový podíl záloh') : nationalOption(choice.option)"
     />
     <template v-if="weapons && defence && value > 0 && quality >= 0 && quality <= qualityLimit">
+      <p v-if="weapons.lines && !production" role="status">{{ tx('No suitable production line available.', 'Žádný dostupný výrobce nemá vhodný provoz.') }}</p>
       <dl class="office-ledger">
+        <div v-if="production">
+          <dt>{{ production.foreign ? tx('Import', 'Dovoz') : tx('Domestic production','Domácí výroba') }}</dt>
+          <dd>{{ place(production.supplier) }} · {{ place(production.plant) }}</dd>
+        </div>
         <div v-if="site">
           <dt>{{ tx('Crew needed / available', 'Posádka / dostupní vojáci') }}</dt>
           <dd :class="{ 'state-negative': weapons.crewPerUnit * value > crew }">{{ amount(weapons.crewPerUnit * value) }} / {{ amount(crew) }}</dd>
@@ -236,7 +248,8 @@ function submit() {
       {{ strike ? tx('Submit nuclear order', 'Vydat jaderný rozkaz') : tx('Submit decision', 'Předložit rozhodnutí') }}
     </button>
     <template v-if="action === 'procurement'">
-      <small v-for="(p,i) in defence?.purchases" :key="i">{{ place(p.regionId) }} · {{ p.quantity }} × {{ nationalOption(p.type) }} · {{ nationalOption(p.status) }}</small>
+      <small v-for="(p,i) in defence?.purchases" :key="i">{{ place(p.regionId) }} · {{ p.quantity }} × {{ nationalOption(p.type) }} · {{ nationalOption(p.status) }}
+        · {{ p.paid }}/{{ p.instalments }} <template v-if="p.held"> · {{ tx('On hold','Pozastaveno') }}</template></small>
     </template>
   </fieldset>
 </template>
