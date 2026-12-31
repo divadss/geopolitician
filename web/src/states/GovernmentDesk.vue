@@ -254,7 +254,8 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
           :data-section="item.id" :disabled="busy" @click="navigate(item.id)"
         >
           <OfficeIcon :name="item.id" />
-          <span v-text="item.title" />
+          <span class="desk-wide" v-text="item.title" />
+          <span class="desk-short" v-text="item.short" />
           <b v-if="item.id === 'desk' && inbox.count">{{ inbox.count }}</b>
         </button>
       </nav>

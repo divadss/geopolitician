@@ -167,7 +167,7 @@
   .office-stat { gap: 2px 6px }
   .government-window .state-heading .career-exit .office-icon { display: none }
 }
-@media (max-width: 880px), (max-height: 570px) {
+@media (max-width: 940px), (max-height: 570px) {
   :root[data-theme] dialog.state-panel.government-window {
     --state-pad: clamp(14px, 2.6vw, 22px); --office-gap: 18px;
     width: 100vw; height: 100dvh; border-radius: 0;
@@ -199,8 +199,8 @@
   .government-window .state-heading h2, .government-window .state-heading:has(.career-exit) h2 { grid-column: 1/3; grid-row: 1; font-size: 1.26em }
   .government-window .state-heading time { grid-row: 2; grid-column: 1; font-size: .88em }
   .government-window .state-heading > span { grid-row: 2; grid-column: 2; font-size: .88em; justify-self: start }
-  .government-window .state-heading .career-exit { grid-row: 1/3; grid-column: -4 }
-  .government-window .state-heading:has(.state-queue) .career-exit { grid-column: -5 }
+  .government-window .state-heading .career-tools { grid-row: 1/3; grid-column: -4 }
+  .government-window .state-heading:has(.state-queue) .career-tools { grid-column: -5 }
   .government-window .state-heading:has(.career-exit) { grid-template-columns: auto 1fr auto auto auto }
   .government-window .state-heading:has(.career-exit):has(.state-queue) { grid-template-columns: auto 1fr auto auto auto auto }
   .government-window .state-heading .state-queue { grid-column: -4; grid-row: 1/3 }
@@ -238,7 +238,7 @@
   }
   .government-window .state-heading time { grid-area: 2/1 }
   .government-window .state-heading > span { grid-area: 3/1; justify-self: start; padding-inline: 0 }
-  .government-window .state-heading .career-exit, .government-window .state-heading:has(.state-queue) .career-exit { grid-area: 2/2/4/3 }
+  .government-window .state-heading .career-tools, .government-window .state-heading:has(.state-queue) .career-tools { grid-area: 2/2/4/3 }
   .government-window .state-heading :is(.state-close, .state-queue, .state-reload) { grid-row: 1/4 }
   .government-window .state-heading :is(time,span) { font-size: .83em }
   .government-window .state-heading :is(time,span) .office-icon { display: none }
@@ -449,18 +449,40 @@
   .government-window .state-contacts tr td button { justify-content: space-between; width: 100%; min-height: 34px }
   .government-window .state-contacts td:nth-child(2) b { font-size: .88em }
 }
-.state-heading .career-tools{position:relative;flex:none;margin:0;padding:0;border:0}
-.state-heading .career-tools summary{list-style:none;padding:9px;min-width:36px;color:inherit;cursor:pointer}
-:root .state-panel .state-heading .career-tools button.career-exit{position:absolute;right:0;top:100%;z-index:6;background:var(--ink);color:var(--brass);min-width:155px;padding:12px;box-shadow:var(--shadow);border:1px solid var(--brass);white-space:nowrap}
+.government-window .state-heading .career-tools {
+  position:relative;z-index:5;flex:none;margin:0;padding:0;border:0;color:inherit
+}
+.government-window .career-tools summary {
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 9px;min-width:36px;min-height:36px;
+  cursor:pointer;color:inherit;border:1px solid #ffffff42;list-style:none
+}
+.government-window .career-tools summary::-webkit-details-marker {display:none}
+.government-window .career-tools summary .office-icon {transform:rotate(90deg);height:1em;width:1em}
+.government-window .career-tools[open] summary .office-icon {transform:rotate(-90deg)}
+.government-window .career-tools[open] summary,.government-window .career-tools summary:is(:hover,:focus-visible) {
+  background:#2d4953;color:var(--brass)
+}
+:root .state-panel.government-window .career-tools button.career-exit {
+  position:absolute;right:0;top:calc(100% + 5px);z-index:6;background:var(--panel);color:var(--bad);white-space:nowrap;
+  min-height:44px;width:max-content;max-width:none;padding:10px 14px;box-shadow:var(--shadow);border:1px solid var(--line);margin:0;font-size:14px
+}
+:root .state-panel.government-window .career-tools button.career-exit:is(:hover,:focus-visible) {background:var(--raised);color:var(--bad)}
+@media(max-width:940px),(max-height:570px) {
+  .government-window .career-tools summary {padding:4px 7px}
+  .government-window .state-desk-tabs button {min-width:0}
+  .government-window .state-desk-tabs .desk-short {overflow-wrap:normal;font-size:clamp(12px,1em,15px)}
+}
+@media(max-width:510px) {
+  .government-window .career-tools summary {min-height:38px;min-width:38px}
+  .government-window .career-tools summary::before {content:'•••';letter-spacing:1px}
+  .government-window .career-tools summary :is(span,.office-icon) {display:none}
+}
 .office-shortcuts{padding-bottom:8px;border-block-end:1px solid var(--line)}
 .office-shortcuts button{display:inline-block;margin:2px 6px 2px 0;text-align:start}
 .decision-review:not(:empty){display:flex;flex-wrap:wrap;gap:12px;padding:12px;border-left:3px solid var(--mint);background:var(--raised)}
 :root .office-page .return>details:first-of-type[open]{background:var(--raised);border-inline-start:3px solid var(--mint);padding:10px}
 :root .office-page .return>details:first-of-type summary{font-family:var(--serif);font-size:var(--heading);color:var(--text)}
 @media(max-width:940px){
-  :root .government-window .state-desk-tabs{display:flex;flex-direction:row;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;padding:0;gap:0;flex:none;width:100%}
-  :root .state-panel.government-window .state-desk-tabs button[data-section]{display:flex;flex:none;flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:8px 12px;width:auto;white-space:nowrap;margin:0;scroll-snap-align:start}
-  :root .government-window .state-desk-tabs b{position:static}
   .government-window .scrolled .office-holder,.government-window .scrolled .office-stat{display:none}
   .government-window .scrolled .state-office-banner{display:flex;padding-block:4px}
   .government-window .scrolled .office-country{display:flex;align-items:center}

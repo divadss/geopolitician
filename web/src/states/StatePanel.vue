@@ -28,6 +28,17 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ pending:[count:number]; close: []; updated: []; locate: [id: string]; map: [map: RecognitionMap]; login: []; credit: [amount: number] }>()
 const dialog = ref<HTMLDialogElement>()
+const careerMenu = ref<HTMLDetailsElement>()
+function outsideCareer(event: Event) {
+  const menu = careerMenu.value
+  if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+}
+function cancel() {
+  const menu = careerMenu.value
+  if (!menu?.open) return close()
+  menu.open = false
+  menu.querySelector('summary')?.focus()
+}
 const review = ref<'reports' | 'submit' | 'appeal'>()
 function report() {
   if (!props.signedIn) { emit('login'); return }
@@ -213,15 +224,18 @@ function reservation(claim: Claim) {
 
 <template>
   <dialog
-    ref="dialog" class="state-panel" :class="{ 'government-window': inOffice }" aria-labelledby="state-panel-title" @keydown.stop @cancel.prevent="close"
+    ref="dialog" class="state-panel" :class="{ 'government-window': inOffice }" aria-labelledby="state-panel-title" @keydown.stop @cancel.prevent="cancel"
+    @focusin="outsideCareer" @pointerdown="outsideCareer"
     @close="!parked && emit('close')"
   >
     <header class="state-heading">
       <h2 id="state-panel-title"><OfficeIcon v-if="inOffice" name="office" />{{ title }}</h2>
       <time v-if="record || mine"><OfficeIcon v-if="inOffice" name="calendar" />{{ dated(record?.date ?? (limited || inOffice ? mine?.date : today)) }}</time>
       <span v-if="mine"><OfficeIcon v-if="inOffice" name="coins" />{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>
-      <details v-if="(player || appointment) && career && !polity && !retiring" class="career-tools">
-        <summary :aria-label="tx('Manage career','Správa kariéry')" :title="tx('Manage career','Správa kariéry')">•••</summary>
+      <details v-if="(player || appointment) && career && !polity && !retiring" ref="careerMenu" class="career-tools">
+        <summary :aria-label="tx('Manage career','Správa kariéry')" :title="tx('Manage career','Správa kariéry')">
+          <span>{{ tx('Career','Kariéra') }}</span><OfficeIcon name="chevron" />
+        </summary>
         <button type="button" class="state-text career-exit" :disabled="inFlight" @click="retiring=true">
           <OfficeIcon name="exit" />{{ tx('End career','Ukončit kariéru') }}
         </button>
