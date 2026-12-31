@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CountryField from './CountryField.vue'
+import { copy } from './folio'
 import { localCountry } from './observer/place-names'
 import { displayCountry } from './observer/preferences'
 import { t } from './observer/locale'
@@ -151,14 +152,14 @@ async function submit(kind: TradeAction, caseId: string, respondentId?: string) 
         v-if="!item.progress?.settledOn && !item.progress?.panel?.closedOn"
         type="button" class="text-button" @click="emit('country', item.counterpartId, item.counterpart)"
       >
-        View {{ item.counterpart }} trade cases
+        {{ copy('View ' + item.counterpart + ' trade cases', 'Obchodní spory · ' + displayCountry({id:item.counterpartId, name:item.counterpart})) }}
       </button>
     </section>
     <template v-if="docket.archive.length">
       <h4>Historical WTO cases</h4>
       <details v-for="item in docket.archive" :key="item.id">
         <summary>{{ item.title }}</summary>
-        <p>{{ item.complainant }} (complainant) · {{ item.respondent }} (respondent)</p>
+        <p>{{ localCountry(item.complainant) }} (complainant) · {{ localCountry(item.respondent) }} (respondent)</p>
         <dl>
           <div v-for="milestone in item.milestones" :key="milestone.on + '/' + milestone.title">
             <dt>{{ milestone.title }}</dt>

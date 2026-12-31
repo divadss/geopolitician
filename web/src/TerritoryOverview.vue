@@ -71,7 +71,8 @@ const openingRates = computed(() => {
     const { areaId, area, regional } = row.evidence
     // A national rate can apply to multiple regions. Keep its actual geographic scope.
     const region = regions.get(areaId)
-    const name = region ? localRegion(region) : regional ? localPlace(area) : displayCountry({ id: areaId, name: area })
+    const name = region ? localRegion(region) : areaId === props.country.id ? displayCountry(props.country)
+      : regional ? localPlace(area) : displayCountry({ id: areaId, name: area })
     return { ...row, name }
   }).sort((a, b) => order.compare(a.name, b.name))
 })

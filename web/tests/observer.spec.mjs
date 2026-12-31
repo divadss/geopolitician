@@ -101,6 +101,39 @@ test('finds both directions of opening diplomacy for every country', async ({ pa
   await expect(page.getByLabel('Explore region')).toHaveValue('CZ-10')
 })
 
+test('uses the same Czech country names in the atlas, demography, sanctions and trade disputes', async ({page}) => {
+  test.setTimeout(90_000)
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({language:'cs',reduced:true,tourDone:true})))
+  await page.route('**/world-2000/security?*',async route=>{
+    const params = new URL(route.request().url()).searchParams
+    if (params.get('territory') !== 'USA' || params.get('view') !== 'diplomacy') return route.continue()
+    const response = await route.fetch()
+    const profile = await response.json()
+    const peer = 'Democratic Republic of the Congo'
+    profile.trade.cases = [{ id:'example', title:'Commercial food export restriction', complainantName:peer,
+      respondentName:'United States of America', counterpartId:'COD', counterpart:peer, standing:true, actions:[] }]
+    profile.sanctions = [{ issuer:'United States of America', target:peer, instrument:'Staples', restrictedShare:0.1,
+      record:{ id:'example', approvedOn:'2000-01-01', implementedOn:'2000-01-01' } }]
+    await route.fulfill({response,json:profile})
+  })
+  await page.goto('/')
+  const countries = page.locator('.country-picker')
+  await countries.selectOption('USA')
+  const home = await countries.locator('option[value=USA]').innerText()
+  const peer = await countries.locator('option[value=COD]').innerText()
+  expect(home).toContain('Spojené státy')
+  expect(peer).toContain('Kongo')
+  const rates=page.locator('.vital-rates')
+  await rates.locator('summary').click()
+  await expect(rates.getByRole('rowheader',{name:home,exact:true})).toBeVisible()
+  await page.locator('.territory-navigation').getByRole('button',{name:'Diplomacie'}).click()
+  const body=page.locator('.territory-body')
+  await expect(body.getByRole('button',{name:'Obchodní spory · '+peer})).toBeVisible()
+  await expect(body.getByText(home+' → '+peer+' · V platnosti',{exact:true})).toBeVisible()
+  await expect(body.locator('svg[aria-label="United States–Japan Security Treaty"]')).toHaveCount(0)
+})
+
 test('shows local conflict areas and armed organizations in Czech diplomacy', async ({ page }) => {
   test.setTimeout(90_000)
   await useBasemapOnly(page)

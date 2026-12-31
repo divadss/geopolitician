@@ -1094,7 +1094,7 @@ async function loadDay(date: string, continuous = false) {
             pact.review?.suspensions.some(s => s.country === profile?.countryId)"
         >
           <summary>
-            <span>{{ pact.name }}</span> · <span v-if="pact.dissolvedOn">Dissolved</span>
+            <span>{{ t(pact.name) }}</span> · <span v-if="pact.dissolvedOn">Dissolved</span>
             <span v-else-if="pact.review?.suspensions.some(s => s.country === profile?.countryId)">Cooperation suspended</span>
             <span v-else-if="pact.review?.notices.some(s => s.country === profile?.countryId)">Withdrawal announced</span>
             <span
@@ -1269,8 +1269,8 @@ async function loadDay(date: string, continuous = false) {
           <InsetAtlas wide :ids="relationships.map(i=>i.countryId)" :label="t('Bilateral relations')" :colors="Object.fromEntries(relationships.map(i=>[i.countryId,i.towardPartner>25?'#14584d':i.towardPartner< -25?'#a3341c':'#d7c697']))" />
           <small>{{ copy('From our perspective · green above 25, red below −25, sand in between','Z našeho pohledu · zelená nad 25, červená pod −25, písková mezi nimi') }}</small>
           <details v-for="pact in profile.defensePacts?.filter(p=>p.member&&!p.dissolvedOn)" :key="pact.id">
-            <summary>{{ pact.name }} · {{ pact.members.length }}</summary>
-            <InsetAtlas wide :label="pact.name" :ids="pact.members" :routes="pact.members.filter(id=>id!==profile!.countryId).map(id=>[profile!.countryId,id])" />
+            <summary>{{ t(pact.name) }} · {{ pact.members.length }}</summary>
+            <InsetAtlas wide :label="t(pact.name)" :ids="pact.members" :routes="pact.members.filter(id=>id!==profile!.countryId).map(id=>[profile!.countryId,id])" />
           </details>
         </details>
         <label class="relationship-search">
@@ -1496,7 +1496,7 @@ async function loadDay(date: string, continuous = false) {
       <template v-if="national && profile.sanctions.length">
         <h3>Economic sanctions</h3>
         <details v-for="item in profile.sanctions" :key="item.record.id" class="security-relation">
-          <summary>{{ item.issuer }} → {{ item.target }} · {{ item.record.endedOn ? 'Ended' : item.record.implementedOn ? 'In effect' : 'Approved' }}</summary>
+          <summary>{{ localCountry(item.issuer) }} → {{ localCountry(item.target) }} · {{ item.record.endedOn ? 'Ended' : item.record.implementedOn ? 'In effect' : 'Approved' }}</summary>
           <p>{{ item.purpose }}</p>
           <dl>
             <div><dt>{{ item.instrument === 'Staples' ? 'Commercial food restrictions' : 'Energy export restrictions' }}</dt><dd>{{ percent.format(item.restrictedShare) }}</dd></div>
