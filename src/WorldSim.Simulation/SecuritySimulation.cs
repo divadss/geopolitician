@@ -360,7 +360,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     !forces.TryGetValue(zone.Controller, out var occupier)) continue;
                 var area = ScenarioIndex.For(scenario).Regions[zone.RegionId];
                 var share = OccupationSecurity.Coverage(occupier, zone, area);
-                var resistance = CampaignEconomy.Resistance(Math.Min(1, zone.Resistance + .18 * zone.ControlLoss), region.Satisfaction,
+                var barriers = region.Communities is { } d && d.Authority == zone.Controller ? .2 * d.Exclusion : 0;
+                var resistance = CampaignEconomy.Resistance(Math.Min(1, zone.Resistance + .18 * zone.ControlLoss), Math.Max(0, region.Satisfaction - barriers),
                     .5 * (region.HealthCoverage + region.EducationCoverage), share);
                 var cooperation = Math.Clamp(.83 * zone.Cooperation + .17 * share * (1 - resistance), 0, 1);
                 var parallel = Math.Clamp(zone.ParallelAuthority + .12 * resistance * (1 - share) - .08 * cooperation, 0, 1);

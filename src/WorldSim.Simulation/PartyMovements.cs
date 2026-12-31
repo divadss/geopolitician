@@ -76,6 +76,16 @@ internal sealed partial class PoliticalMonth
         if (!split && power.Competition >= 50 && axes.CivilLiberties >= 45 &&
             Draw("limited government") < .035 + .08 * state.IncomeTaxRate + .0007 * Math.Max(0, power.Corruption - 40))
             kind = Draw("voluntary government") < .17 ? "Anarcho-capitalist" : "Libertarian";
+        var cause = state.Communities;
+        if (!split && cause is { Petition: { } home, Constituency: not null } &&
+            prior?.Regions.FirstOrDefault(x => x.Id == home) is { } district &&
+            !list.Any(p => p.Organization is { Origin: "Minority" } org && org.Home == home) &&
+            Draw("minority-platform") < .42)
+        {
+            kind = "Minority";
+            local = true;
+            excluded = district;
+        }
         var part = split ? Math.Clamp(.06 + (60 - parent!.Cohesion) * .004 + Draw("secession") * .17, .08, .45) : 0;
         var share = split ? parent!.Support * part : Math.Min(6, 1 + .07 * discontent + 2.2 * Draw("entry-size"));
         var id = $"movement-{date.Year}";
@@ -87,10 +97,13 @@ internal sealed partial class PoliticalMonth
             "Liberal" or "Anti-corruption" or "Libertarian" or "Anarcho-capitalist" => 40,
             "Conservative" => 60,
             "Separatist" => 70,
+            "Minority" => 90,
             "Protest" => 20,
             _ => null
         };
-        var created = CreateParty(id, new(MovementName(kind, local && !split ? excluded?.Name : null), family), share);
+        var title = kind == "Minority" ? $"Hnutí za rovná práva · {cause!.Constituency} ({excluded!.Name})"
+            : MovementName(kind, local && !split ? excluded?.Name : null);
+        var created = CreateParty(id, new(title, family), share);
         if (split)
         {
             var sourceParty = parent!;
@@ -119,6 +132,7 @@ internal sealed partial class PoliticalMonth
         {
             if (kind is "Libertarian" or "Anarcho-capitalist")
                 created = created with { Program = ContractReforms.Platform(created.Program, kind == "Anarcho-capitalist") };
+            if (kind == "Minority") created = created with { Program = created.Program with { Liberties = 88 } };
             if (local) created = created with { Program = created.Program with { Devolution = kind == "Separatist" ? 99 : 87 } };
             // Anti-system entrants can emerge on either economic wing in a polarized electorate.
             if (kind is "Protest" or "Personalist" && Draw("anti-system") <

@@ -653,14 +653,14 @@ function inspectOnMap(id: string, name: string, click?: { x: number }) {
   if (!observer.value) return select(id, name, false, click)
   subject.value = atlasIndex.value.get(id)?.country.id ?? ''
 }
-const { affiliation, worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
+const { communityChoices, affiliation, worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
   useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens,
     computed(() => metric.value === 'thematic'), t, displayCountry, computed(() => prefs.contrast), localRegion)
 provide(rankingKey, rankings)
 provide(supplyLayer, shallowRef(null))
 const indicatorLabel = computed(() => metric.value === 'thematic' ? theme.value.label : t(metrics[metric.value].label))
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
-const relative = computed(() => metric.value === 'thematic' && !['relations', 'borders', 'blocs','faith'].includes(lens.value))
+const relative = computed(() => metric.value === 'thematic' && !['relations', 'borders', 'blocs','faith','language','nationality'].includes(lens.value))
 const coverage = computed(() => {
   const key = metric.value
   if (key === 'none') return 0
@@ -674,7 +674,7 @@ function setLens(key:Lens) {
   showFreight.value = false
   powerCarrier.value = null
   lens.value=key
-  level.value=key === 'borders' || key === 'faith' ? 'auto' : 'country'
+  level.value=['borders','faith','language','nationality'].includes(key) ? 'auto' : 'country'
   if (basemap.value === 'physical') chooseBasemap('combined')
   metric.value='thematic'
 }
@@ -2069,6 +2069,13 @@ onUnmounted(() => {
                     <select :value="''" @change="preset(($event.target as HTMLSelectElement).value as Mode); ($event.target as HTMLSelectElement).value = ''">
                       <option value="" disabled>Choose preset</option>
                       <option v-for="(label, mode) in modes" :key="mode" :value="mode" :disabled="!modeAvailable(mode)">{{ label }}</option>
+                    </select>
+                  </label>
+                  <label v-if="metric==='thematic' && (lens==='language' || lens==='nationality')" class="layer-picker">
+                    {{ t(lens==='language'?'Mother tongue':'Nationality') }}
+                    <select v-model="affiliation">
+                      <option value="">{{ t(lens==='language'?'Leading mother tongue':'Largest nationality') }}</option>
+                      <option v-for="item in communityChoices" :key="item.id" :value="item.id">{{ item.label }}</option>
                     </select>
                   </label>
                   <label v-if="metric==='thematic' && lens==='faith'" class="layer-picker">

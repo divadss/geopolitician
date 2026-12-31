@@ -139,7 +139,15 @@ internal sealed class GeopoliticalCalendar
                 var proximity = _borders.Contains((id, other)) ? 20 :
                     hosting > 0 ? 0 : -Remoteness(id, other) * (ally ? .25 : 1);
                 var credit = c.Exposure?.Creditor == other ? 16 * c.Exposure.CreditLeverage : 0;
-                var score = credit + Math.Min(25, 70 * Math.Sqrt(weight)) + .33 * affinity +
+                // Migrant networks facilitate cooperation. Exclusion in a specific host
+                // can instead make that partnership politically costly at home.
+                var community = c.Progress?.Diaspora.FirstOrDefault(x => x.Host == other);
+                var settled = community == null ? 0 : Math.Max(0, community.Residents - community.Integrating);
+                var contact = Math.Min(1, 25d * settled / Math.Max(1L, c.Development?.Observation.Population ?? 1));
+                var access = Math.Clamp(((countries[other].Communities?.Exclusion ?? 0) - 5) / 25, 0, 1);
+                var influenceAbroad = c.Communities is { } groups
+                    ? contact * (3 - access * (3 + .08 * groups.DiasporaVoice)) : 0;
+                var score = credit + influenceAbroad + Math.Min(25, 70 * Math.Sqrt(weight)) + .33 * affinity +
                     (ally ? 22 : 0) + proximity +
                     .14 * hosting + (last?.Partner == other ? 4 : 0) -
                     .14 * Math.Abs(orientation - doctrine[other].Orientation);
@@ -204,7 +212,17 @@ internal sealed class GeopoliticalCalendar
             foreach (var h in interests[pair])
             {
                 var dissatisfaction = Math.Max(0, 55 - (local?.GetValueOrDefault(h.Region)?.Satisfaction ?? 55));
-                var stress = Math.Min(100, (.6 * h.Community + .4 * h.Language) * exclusion * 3 * dissatisfaction);
+                var link = .6 * h.Community + .4 * h.Language;
+                if (local?.GetValueOrDefault(h.Region)?.Communities is { } area &&
+                    countries[a].Communities is { } partner && countries[b].Communities is { } domestic)
+                {
+                    var nation = partner.Nationalities.Leading().Name;
+                    var language = partner.Native.Leading().Name;
+                    var minority = nation == domestic.Nationalities.Leading().Name ? 0 : area.Nationalities.Share(nation);
+                    var speakers = language == domestic.Native.Leading().Name ? 0 : area.Native.Share(language);
+                    link = .6 * minority + .4 * speakers;
+                }
+                var stress = Math.Min(100, link * exclusion * 3 * dissatisfaction);
                 var revival = countries[a].Politics?.Direction;
                 var salience = Math.Min(100, 100 * h.Claim *
                     (1 + .65 * (revival?.ForeignIntent.Revisionism ?? 0) * (revival?.ForeignPower ?? 0)));

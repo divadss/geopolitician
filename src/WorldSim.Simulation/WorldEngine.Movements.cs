@@ -5,23 +5,15 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    // Proportions of the local community and local-language speakers overlap. No inference
-    // about a person's preferences is made from membership of either population.
-    internal static (double Community, double Language, double Memory) Identity(string region, double local)
-        => region switch
-        {
-            "SOL" => (.86, .94, .94),
-            "GE-AB" => (.47, .54, .88),
-            "CYN" => (.82, .88, .92),
-            "GRL" => (.88, .86, .72),
-            "PG-NSB" => (.90, .77, .87),
-            "CA-QC" => (.77, .81, .55),
-            "CN-XZ" => (.91, .86, .87),
-            "ES-B" or "ES-GI" or "ES-L" or "ES-T" => (.55, .52, .69),
-            _ when region.StartsWith("ME-", StringComparison.Ordinal) => (.44, .36, .89),
-            _ when region.StartsWith("SS-", StringComparison.Ordinal) => (.84, .72, .85),
-            _ => (.16 + .57 * local, .08 + .51 * local, .06 + .66 * local)
-        };
+    // Concentration is measured against the current national population.
+    // It may sustain a local identity, but is not a grievance in itself.
+    private static double Concentration(ImmutableArray<GroupShare> district, ImmutableArray<GroupShare> national)
+    {
+        double local = 0;
+        foreach (var x in district)
+            if (x.Name != PopulationGroups.Other) local += Math.Max(0, x.Share - national.Share(x.Name));
+        return Math.Min(1, local);
+    }
 
     private WorldState ReviewMovements(WorldState world, HashSet<string> busy, HashSet<string> blocked)
     {
@@ -94,17 +86,25 @@ public sealed partial class WorldEngine
                 var faction = world.International?.Factions.FirstOrDefault(f => f.Region == r.Id && f.Host == id);
                 var rebel = Math.Max(opposition?.Opposition ?? 0, 100 * (faction?.Control ?? 0));
                 var pressure = pressures[r.Id].Where(x => x.Target == id).MaxBy(x => x.MinorityGrievance);
-                var localPetition = pressure is { MinorityGrievance: >= 20 } && dissent >= 12 &&
+                var rights = row.Communities?.Grievance ?? 0;
+                var localPetition = rights > 28 && dissent > 5 && Draw(r.Id, "access-petition") < .005 * rights ||
+                    pressure is { MinorityGrievance: >= 20 } && dissent >= 12 &&
                     Draw(r.Id, "minority-petition") < .002 * pressure.MinorityGrievance;
                 if (former == null && !localPetition && !enclaved && rebel < 25 && party < 2 &&
                     (!crisis || dissent < 19 || Draw(r.Id, "local-petition") > .04)) continue;
-                var (ethnic, language, memory) = Identity(r.Id, Math.Min(1, .01 * (existing?.Base ?? 15) + .006 * party));
-                if (interests.TryGetValue(r.Id, out var tie))
-                    (ethnic, language, memory) = (tie.Community, tie.Language, tie.Memory);
+                var tie = interests.GetValueOrDefault(r.Id);
+                var memory = tie?.Memory ?? former?.Memory ?? Math.Clamp(.06 + .006 * (existing?.Base ?? 15), 0, 1);
+                var ethnic = tie?.Community ?? 0;
+                var language = tie?.Language ?? 0;
+                if (row.Communities is { } district && c.Communities is { } countryGroups)
+                {
+                    ethnic = Concentration(district.Nationalities, countryGroups.Nationalities);
+                    language = Concentration(district.Native, countryGroups.Native);
+                }
                 var identity = .4 * ethnic + .25 * language + .35 * memory;
                 string code = existing?.Regions.Length == 1 ? existing.Id : "REG-" + r.Id;
                 var m = former ?? new RegionalMovement(code, id, r.Id, existing?.Name ?? r.Name, identity, language,
-                    ethnic, memory, enclaved ? .88 : autonomy, enclaved ? 72 : 30 + 24 * identity, 0,
+                    ethnic, memory, enclaved ? .88 : autonomy, enclaved ? 72 : 30 + 24 * memory, 0,
                     enclaved ? 89 : rebel, 0, enclaved ? "Frozen" : "Petition", null, 0, 0, 0);
                 if (m.Phase == "Reintegrated" && previousVote?.Active != true && !crisis && rebel < 10)
                 {
@@ -118,10 +118,10 @@ public sealed partial class WorldEngine
                 var local = Math.Clamp(m.Autonomy + Math.Clamp(autonomy - m.Autonomy, -.09, .05) +
                     (m.Support > 50 && !crisis && politics.Power.Competition > 45 ? .06 : 0), 0, 1);
                 var outside = Math.Min(5, m.FundingUsd / Math.Max(.01, m.LocalRevenueUsd));
-                var target = 16 + 35 * identity + .1 * (pressure?.MinorityGrievance ?? 0) + outside + .72 * dissent + Math.Min(14, party) + 19 * centralization
+                var target = 16 + 35 * memory + .32 * rights * (1 - .5 * local) + .1 * (pressure?.MinorityGrievance ?? 0) + outside + .72 * dissent + Math.Min(14, party) + 19 * centralization
                     - 16 * dependence - 11 * local + .33 * Math.Max(rebel, m.Control) + (crisis ? 11 : 0);
                 var support = Math.Clamp(.67 * m.Support + .33 * target + 5 * (Draw(r.Id, "local-vote") - .5), 0, 100);
-                bool uprising = rebel >= 35 || crisis && support > 59 && m.Years >= 2 && centralization > .08;
+                bool uprising = rebel >= 35 || crisis && support > 59 && m.Years >= 2 && (centralization > .08 || rights > 55 && local < .3);
                 var sponsor = pressures[r.Id].FirstOrDefault(x => x.Target == id && x.Sponsoring)?.Actor;
                 bool freeze = m.Phase == "Frozen" && !uprising && m.Control > 45;
                 double control = Math.Clamp(Math.Max(rebel, m.Control + (uprising ?
@@ -156,6 +156,9 @@ public sealed partial class WorldEngine
                 bool transit = partner != null || _scenario.Security?.FormationNetwork?.Ports?.Contains(r.Id) == true;
                 var next = m with
                 {
+                    Identity = identity,
+                    LocalLanguage = language,
+                    LocalCommunity = ethnic,
                     Phase = phase,
                     Sponsor = sponsor,
                     Support = support,

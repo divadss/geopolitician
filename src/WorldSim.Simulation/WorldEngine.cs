@@ -263,7 +263,7 @@ public sealed partial class WorldEngine
                 Security = MaritimeAccounts.Register(_scenario, world, world.Security,
                 MaritimeAccounts.Yards(_scenario, world), world.Date, opening: true)
             };
-        world = RestoreFaith(OpenAccounts(WithEuropeanOpening(world), initial: true));
+        world = RestoreCommunities(RestoreFaith(OpenAccounts(WithEuropeanOpening(world), initial: true)));
         return _scenario.GlobalCalibration || _scenario.OpeningCalibrationCatalog is not null
             ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
@@ -352,7 +352,7 @@ public sealed partial class WorldEngine
                 countries[index] = restored;
             }
         }
-        return RestoreFaith(WithEuropeanOpening(countries is null ? state : state with { Countries = countries.ToImmutable() }));
+        return RestoreCommunities(RestoreFaith(WithEuropeanOpening(countries is null ? state : state with { Countries = countries.ToImmutable() })));
     }
 
     public WorldState RestoreOpeningBanking(WorldState state)
@@ -432,6 +432,7 @@ public sealed partial class WorldEngine
         if (effective != this && effective.TradeTrial != TradeTrial) effective.TradeTrial = TradeTrial;
         using var mode = new NumericBatch.Scope(effective._useSimd);
         if (state.Regions[0].Faith == null && effective._scenario.Id == "world-2000") state = effective.RestoreFaith(state);
+        if (state.Regions[0].Communities == null && effective._scenario.Id == "world-2000") state = effective.RestoreCommunities(state);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
@@ -445,13 +446,17 @@ public sealed partial class WorldEngine
         {
             if (result.Date.Day == 1)
             {
-                result = effective.For(result).CloseFaith(result, true);
+                var current = effective.For(result);
+                result = current.CloseCommunities(current.CloseFaith(result, true), true);
                 WorldHealth.Validate(result);
             }
             else if (result.Countries.Length != state.Countries.Length ||
                 result.Security?.Administration != state.Security?.Administration &&
                 !(result.Security?.Administration ?? []).SequenceEqual(state.Security?.Administration ?? []))
-                result = effective.For(result).CloseFaith(result, false);
+            {
+                var current = effective.For(result);
+                result = current.CloseCommunities(current.CloseFaith(result, false), false);
+            }
         }
         return result;
     }

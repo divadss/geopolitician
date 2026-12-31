@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CommunityProfile from './CommunityProfile.vue'
 import FaithProfile from './FaithProfile.vue'
 import { credibilityScore } from './strategic'
 import { t } from './observer/locale'
@@ -112,6 +113,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
         </details>
       </template>
 
+      <CommunityProfile v-if="profile.communities" :report="profile.communities" />
       <FaithProfile v-if="profile.religion" :shares="profile.religion" :report="profile.faith" />
     </template>
 

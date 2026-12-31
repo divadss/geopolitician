@@ -89,6 +89,8 @@ public sealed partial class WorldEngine
         };
         return country with
         {
+            Communities = country.Communities is not { } groups ? null : groups with
+            { Law = LocalLaw(groups.Law, groups.Native, charter.Languages) },
             Faith = country.Faith is not { } beliefs ? null : beliefs with
             { Law = SettlementLaw(beliefs, charter, on) },
             Institutions = previous with { Laws = laws, Practice = practice, Government = government, Statutes = statutes },

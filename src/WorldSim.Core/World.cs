@@ -8,7 +8,13 @@ public sealed record RegionDefinition(
     double MonthlyOutputMillions, double EnergyProduction, double EssentialEnergy,
     double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude, OpeningStatistics? Opening = null,
     PoliticalPreferences? Preferences = null, RegionalLaborBaseline? Labor = null,
-    double OpeningTechnology = 1, double? OpeningInflation = null, IReadOnlyList<double>? HouseholdEnergySeason = null, double? OpeningUrban = null);
+    double OpeningTechnology = 1, double? OpeningInflation = null, IReadOnlyList<double>? HouseholdEnergySeason = null, double? OpeningUrban = null)
+{
+    // Keep the source population geography when several territories start
+    // under one government. It has no bearing on later sovereignty.
+    [JsonIgnore]
+    public string? PopulationArea { get; init; }
+}
 
 public sealed record RegionalLaborBaseline(double IndustrialJobShare, double MonthlyHoursPerJob, double WageMultiplier,
     double? ReferenceMonthlyHoursPerJob = null);
@@ -144,6 +150,8 @@ public sealed record RegionState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FaithDistrict? Faith { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CommunityDistrict? Communities { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RuralDistrict? RuralLand { get; init; }
 }
 
@@ -226,6 +234,8 @@ public sealed record CountryState(
     public RuralReport? Primary { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FaithReport? Faith { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CommunityReport? Communities { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RuralPolicy? LandPolicy { get; init; }
 

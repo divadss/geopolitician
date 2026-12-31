@@ -129,16 +129,25 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
         {
             var jurisdiction = (state.Administration ?? []).ToDictionary(x => x.RegionId, x => x.AccountingAuthority);
             var hotspots = new Dictionary<(string Host, string Partner), (string Region, double Level)>();
+            var language = new Dictionary<(string Host, string Partner), (string Region, double Level)>();
             foreach (var edge in _communities)
             {
                 var a = jurisdiction.GetValueOrDefault(edge.From, edge.Left);
                 var b = jurisdiction.GetValueOrDefault(edge.To, edge.Right);
-                if (a == b || !Live(a, b) || !local.TryGetValue(edge.From, out var r) || r.Faith == null ||
+                if (a == b || !Live(a, b) || !local.TryGetValue(edge.From, out var r)) continue;
+                var tension = MinorityPressure(countries[a], countries[b], r.Communities);
+                if (tension > language.GetValueOrDefault((a, b)).Level)
+                    language[(a, b)] = (edge.From, tension);
+                if (r.Faith == null ||
                     countries[a].Faith is not { Freedom: < 55 }) continue;
                 var pressure = CommunityPressure(countries[a], countries[b], r.Faith, Exclusion(countries[a], r));
                 if (pressure > hotspots.GetValueOrDefault((a, b)).Level)
                     hotspots[(a, b)] = (edge.From, pressure);
             }
+            foreach (var ((a, b), (region, level)) in language)
+                if (!allied(a, b) && opposition.Since(a, b) == null &&
+                    Draw("minority-rights", a + "/" + b) < .35 * level * riskScale)
+                    Record(b, a, region, "Práva národnostních menšin", Math.Min(28, 6 + 60 * level));
             foreach (var ((a, b), (region, level)) in hotspots)
             {
                 if (allied(a, b) || opposition.Since(a, b) != null ||
@@ -263,6 +272,20 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
             return Math.Clamp((DrylandProfile.For(id)?.FarmWater ?? .5) *
                 (2 * shortage + lost / Math.Max(1, region?.Accounts?.Food?.Demand ?? 1)), 0, 1);
         }
+    }
+
+    internal static double MinorityPressure(CountryState host, CountryState partner, CommunityDistrict? d)
+    {
+        if (d is not { Exclusion: > 10, Grievance: > 14 } || host.Communities is not { } home ||
+            partner.Communities is not { } abroad) return 0;
+        var majority = home.Nationalities.Leading().Name;
+        double tie = 0;
+        foreach (var x in d.Nationalities)
+            if (x.Name != PopulationGroups.Other && x.Name != majority)
+                tie += x.Share * Math.Min(1, 4 * abroad.Nationalities.Share(x.Name));
+        var diaspora = partner.Progress?.Diaspora.Any(x => x.Host == host.Id && x.Residents > 0) == true
+            ? abroad.DiasporaVoice : 0;
+        return Math.Clamp(tie * (d.Grievance - 14) / 100 * (1 + .01 * diaspora), 0, .6);
     }
 
     // Shared faith alone is neutral. Only exclusion under restricted civil rights

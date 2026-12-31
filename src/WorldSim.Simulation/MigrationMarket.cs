@@ -325,6 +325,39 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         }).ToList();
         plans.AddRange(political);
 
+        // A large homeward wave need not be staffed by unrelated origins
+        // in the residual pool. Reserve real bilateral offers first. They still
+        // compete for departure, admission and housing slots below.
+        if (scenario.GlobalCalibration)
+        {
+            var wars = WarCoalition.HostilePairs(security);
+            foreach (var target in scenario.Countries.OrderBy(x => x.Id, StringComparer.Ordinal))
+            {
+                var home = target.Id;
+                var potential = pressure[home].Net;
+                if (potential <= .01 || controls.GetValueOrDefault(home)?.Entry >= .9 ||
+                    networks[home].Count == 0) continue;
+                var population = Math.Max(1L, openingPopulation[home]);
+                var abroad = networks[home].Values.MaxBy(x => x.Residents)!;
+                var host = abroad.Host;
+                if (abroad.Residents < .05 * population || host == home || !states.ContainsKey(host) ||
+                    controls.GetValueOrDefault(host)?.Exit >= .9 ||
+                    wars.Contains(BilateralDiplomacy.Key(home, host))) continue;
+                var origin = RegionsOf(host).MaxBy(id => available[id]);
+                var destination = RegionsOf(home).MaxBy(id => housing[id]);
+                if (origin == null || destination == null || exposure.GetValueOrDefault(destination) >= .1) continue;
+                var affinity = AccessModel.Affinity(scenario, world, host, home);
+                var permits = AccessModel.Permission(controls.GetValueOrDefault(host), controls.GetValueOrDefault(home),
+                    false, affinity, OrganizationPolicy.LabourAccess(world, host, home));
+                var demand = HomewardDemand(population, abroad.Residents, potential, permits);
+                if (demand <= 0) continue;
+                var route = new MigrationRoute($"homeward-{origin}-to-{destination}", origin, destination, demand);
+                plans.Add(new(route, host, home, demand, demand));
+            }
+            IEnumerable<string> RegionsOf(string id) => scenario.Countries.First(c => c.Id == id).Regions
+                .Select(r => r.Id).Where(key => available.ContainsKey(key) && Owner(key) == id);
+        }
+
         // Share the same scarce slots with ordinary travellers before the
         // residual pool can consume the whole month's capacity.
         var camps = new Dictionary<(string Origin, string Shelter), RefugeeGroup>();
@@ -459,6 +492,14 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         return new(month, totals, recorded.DrainToImmutable(), refugees, admission.Count > 0 ? admission.ToImmutableDictionary() : null, returnLimits);
 
         string Owner(string region) => ownership.GetValueOrDefault(region, _owners[region]);
+    }
+
+    internal static int HomewardDemand(long population, long abroad, double net, double permits)
+    {
+        if (population <= 0 || abroad <= 0 || net <= .01) return 0;
+        var concentration = Math.Clamp((abroad / (double)population - .05) / .12, 0, 1);
+        var demand = Math.Min(.022 * abroad, (net - .01) * population / 12 * concentration);
+        return (int)Math.Min(int.MaxValue, Math.Floor(demand * Math.Clamp(permits, 0, 1)));
     }
 
     private IEnumerable<MigrationFlow> SettlePooledMigration(DateOnly month, DateOnly date, ImmutableArray<WorldEvent>.Builder events,

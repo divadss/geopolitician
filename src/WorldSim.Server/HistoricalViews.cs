@@ -48,6 +48,7 @@ internal static class HistoricalViews
             return new
             {
                 Identity = new { Status = "Federation", Administration = (string?)null, FlagStatus = "National flag" },
+                Communities = CommunityViews.Federal(world, union),
                 Religion = Beliefs.Distribution(FaithViews.Federal(world, union))
             };
         var country = scenario.Countries.FirstOrDefault(candidate => candidate.Id == territoryId ||
@@ -165,6 +166,7 @@ internal static class HistoricalViews
             },
             Religion = religion.HasValue ? Beliefs.Distribution(religion.Value) :
                 territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId)?.Shares : null,
+            Communities = CommunityViews.Profile(world, territoryId),
             Faith = FaithViews.Summary(nationalFaith, districtFaith, territoryId),
             NuclearPolicy = policy == null ? null : new
             {

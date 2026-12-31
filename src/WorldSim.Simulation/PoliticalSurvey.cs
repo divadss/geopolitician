@@ -233,7 +233,9 @@ internal sealed partial class PoliticalMonth
                 }
                 // Ground is scratch until the first cohort is evaluated.
                 if (reach > 0) ground[i] = p.Admitted ? scale * Math.Sqrt(baseShare[i]) : 0;
-                pressure[i] = (.23 * (branches[i] - 25) - .19 * a.Opposition,
+                var equality = a.Origin == "Minority" && home == region.Id
+                    ? .32 * ((region.Communities?.Exclusion ?? 0) - 12) : 0;
+                pressure[i] = (equality + .23 * (branches[i] - 25) - .19 * a.Opposition,
                     home == region.Id ? 25 + identity * .25 + local.Disagreement * .26 : home != null ? -24 : 0,
                     scale * baseShare[i]);
             }

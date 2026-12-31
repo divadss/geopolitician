@@ -1,3 +1,4 @@
+import { communityTheme, groupName } from '../communities'
 import { faithTheme, type FaithLayer } from '../faith'
 import { pressureLabel } from './pressure'
 import { computed, type InjectionKey, shallowRef, watch, type Ref } from 'vue'
@@ -6,15 +7,15 @@ import { formatValue, type Indicator, type RankedCountry, indicators } from '../
 import type { Metric } from '../map-metrics'
 export type AtlasSummary = { severe?:number|null; wars:number|null; unemployment:number|null; recessions:number|null; directory:{ id:string; names:string[] }[] }
 type Alignment = { countryId: string; economy: string[]; defense: string[]; talks: string[]; frozen?: string[] }
-export type Lens = Indicator | 'faith' | 'relations' | 'borders' | 'blocs'
+export type Lens = Indicator | 'nationality' | 'language' | 'faith' | 'relations' | 'borders' | 'blocs'
 export type Mode = keyof typeof modes
 export const modes = {
-  atlas: 'Political atlas', political: 'Country borders', economy: 'Economy', people: 'Demography', faith: 'Religion', relations: 'Diplomacy', blocs: 'Trade and defense partners',
+  atlas: 'Political atlas', political: 'Country borders', economy: 'Economy', people: 'Demography', nationality:'Nationalities', language:'Mother tongues', faith: 'Religion', relations: 'Diplomacy', blocs: 'Trade and defense partners',
   conflicts: 'Conflicts', crises: 'Crisis pressure', energy: 'Energy', government: 'Political regimes', science: 'Technology',
   trade: 'Transport hubs', climate: 'Environment', borders: 'Territorial changes',
 }
 export const presets: Partial<Record<Mode, Metric>> = { economy: 'gdp', people: 'density', government: 'regime', science: 'industryTechnology' }
-export const themes: Partial<Record<Mode, Lens>> = { faith: 'faith', crises: 'crisisPressure', relations: 'relations', blocs: 'blocs', energy: 'energy', climate: 'pollution', borders: 'borders' }
+export const themes: Partial<Record<Mode, Lens>> = { nationality:'nationality', language:'language', faith: 'faith', crises: 'crisisPressure', relations: 'relations', blocs: 'blocs', energy: 'energy', climate: 'pollution', borders: 'borders' }
 export type Theme = {
   label: string; legend: string[]; bounds: number[]; values: Map<string, number>; display: Map<string, string>
   observer?: string; actual?: boolean; colors?: string[]
@@ -144,17 +145,25 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
   }
   const affiliation = shallowRef('')
   const layer = shallowRef<FaithLayer>()
+  const populationNames = shallowRef<string[]>([])
+  watch(lens, () => { affiliation.value = ''; populationNames.value = [] }, {flush:'sync'})
   watch([scenario, date, period, retry, thematic, lens, affiliation], async (_, __, clean) => {
     layer.value = undefined
-    if (!thematic.value || scenario.value !== 'world-2000' || lens.value !== 'faith' || !world.value) return
+    if (!thematic.value || scenario.value !== 'world-2000' || !['language','nationality','faith'].includes(lens.value) || !world.value) return
     const controller = new AbortController()
     clean(() => controller.abort())
     const query = new URLSearchParams()
     if (affiliation.value) query.set('group', affiliation.value)
     if (date.value) query.set('date', date.value)
     try {
-      const result = await request<FaithLayer>('/world-2000/faith-map?' + query, {signal:controller.signal})
-      if (!controller.signal.aborted) layer.value = result
+      const population = lens.value !== 'faith'
+      if (population) query.set('kind',lens.value)
+      const route = population ? 'community-map' : 'faith-map'
+      const result = await request<FaithLayer>('/world-2000/' + route + '?' + query, {signal:controller.signal})
+      if (!controller.signal.aborted) {
+        layer.value = result
+        if (population) populationNames.value = result.names
+      }
     } catch { if (!controller.signal.aborted) failed.value = true }
   }, { immediate:true })
   const locked = shallowRef<{key:Lens; bounds:number[]; floor:number} | undefined>()
@@ -167,6 +176,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     const key = lens.value
     const values = new Map<string, number>()
     const display = new Map<string, string>()
+    if (key==='language' || key==='nationality') return communityTheme(layer.value, affiliation.value, key==='language', translate)
     if (key === 'faith') return faithTheme(layer.value, affiliation.value, translate)
     if (key === 'blocs') {
       const legend = ['No shared treaty', 'Treaty negotiations', 'Economic bloc', 'Defense pact', 'Both treaties', 'Selected country', 'Cooperation suspended']
@@ -275,5 +285,7 @@ export function useAtlas(world: Ref<World | undefined>, scenario: Ref<string | u
     return { label:indicators[key][0], legend, bounds, values, display }
   })
   const worldCounts=computed(()=>rows.value.length?snapshot.value?.summary:current(overview.value)?overview.value:undefined)
-  return { affiliation, worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
+  const communityChoices = computed(()=>populationNames.value.map(id=>({id,label:groupName(id)}))
+    .sort((a,b)=>a.label.localeCompare(b.label)))
+  return { communityChoices, affiliation, worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period, failed, retry, summary:computed(()=>rows.value.length ? snapshot.value?.summary : undefined) }
 }

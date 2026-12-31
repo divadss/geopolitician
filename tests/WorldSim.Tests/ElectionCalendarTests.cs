@@ -364,7 +364,8 @@ public sealed class ElectionCalendarTests
             Assert.Equivalent(active.PublicAccounts, checkpoint.PublicAccounts, strict: true);
             // Affiliation indices and yearly snapshots are both order-sensitive.
             Assert.Equal(JsonSerializer.Serialize(active.Faith), JsonSerializer.Serialize(checkpoint.Faith));
-            Assert.Equal(active, checkpoint with { PublicAccounts = active.PublicAccounts, Faith = active.Faith });
+            Assert.Equal(JsonSerializer.Serialize(active.Communities), JsonSerializer.Serialize(checkpoint.Communities));
+            Assert.Equal(active, checkpoint with { PublicAccounts = active.PublicAccounts, Faith = active.Faith, Communities = active.Communities });
             Assert.Equal("Miloš Zeman", Country(restored.Checkpoint(opening.Date)!.World, "CZE").ParliamentaryOffices!.HeadOfGovernment.Name);
         }
         finally

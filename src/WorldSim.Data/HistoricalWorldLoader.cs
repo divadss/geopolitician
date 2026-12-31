@@ -125,6 +125,7 @@ internal static class HistoricalWorldLoader
                     var factor = exchange / originalCurrencies[member.CurrencyId].UnitsPerDollar;
                     return member.Regions.Select(region => region with
                     {
+                        PopulationArea = member.Id,
                         MonthlyOutputMillions = region.MonthlyOutputMillions * factor,
                         Opening = region.Opening ?? member.Opening,
                         Name = history.Territories.GetValueOrDefault(region.Id)?.Name ?? region.Name

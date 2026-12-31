@@ -64,9 +64,10 @@ public sealed partial class WorldEngine
                 var to = _countryIndex[b];
                 var total = group.Sum(f => (long)f.Moved);
                 var existing = links[to].GetValueOrDefault(a);
-                var repatriated = group.Where(f => f.Id.Contains("/refugee_return/", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
+                var repatriated = group.Where(f => f.Id.Contains("/refugee_return/", StringComparison.Ordinal) ||
+                    f.Id.StartsWith("homeward-", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
                 var ordinary = group.Where(f => !f.Id.Contains("/refugee_", StringComparison.Ordinal) &&
-                    !f.Id.StartsWith("political-", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
+                    !f.Id.StartsWith("political-", StringComparison.Ordinal) && !f.Id.StartsWith("homeward-", StringComparison.Ordinal)).Sum(f => (long)f.Moved);
                 var homeCountry = countries[to];
                 var opportunity = Math.Clamp((homeCountry.Development?.Observation.Employment ?? .85) -
                     (homeCountry.Society?.Civic?.Risk ?? 0), 0, 1);

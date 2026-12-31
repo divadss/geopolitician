@@ -209,6 +209,8 @@ Po rozkliknutí „Proč se to stalo?“ ukaž konkrétní cestu přes dotčené
 
 Základem každého regionu je počet obyvatel, narození, úmrtí a objem přistěhování a vystěhování za období. Věkové složení stačí vést v pásmech 0–14, 15–64 a 65+. Přechody přes hranice pásem odhaduj souhrnnými ročními toky z demografických dat. Odvoď z nich poptávku po vzdělání, práci a péči. Porodnost a úmrtnost reagují postupně na zdraví, věkovou strukturu a podmínky v regionu. Migrace reaguje na dostupnost práce, bydlení, bezpečí, dopravní dostupnost a pravidla státu.
 
+Národnost, mateřský jazyk a znalost dalších jazyků eviduj odděleně podle regionů. Při změnách hranic zachovej místní obyvatelstvo. Přístup k práci a službám, práva a skutečné zacházení ovlivňují politickou reakci. Samotná identita nepředurčuje loajalitu. Podrobnosti uvádí [model národností a jazyků](COMMUNITIES.md).
+
 Vyznání a obyvatelstvo bez vyznání eviduj jako podíly s případnou kategorií nezjištěno. Ukaž jejich vývoj vlivem migrace a pozvolné změny postojů. Politický vliv náboženství vychází z institucí, zákonů a měřených preferencí. Z vyznání automaticky neodvozuj volební volbu, riziko konfliktu ani ekonomické výsledky.
 
 Režim slož z více vlastností. Eviduj formu státu, parlamentní či prezidentské uspořádání, způsob nástupnictví, politickou soutěž, nezávislost soudů a médií, decentralizaci, kvalitu správy a pravomoci jednotlivých funkcí. Parlamentní monarchie může mít svobodné volby. Prezident a premiér mohou být různé osoby i političtí soupeři.

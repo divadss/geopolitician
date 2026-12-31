@@ -88,7 +88,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     {
         var shortage = 1 - energy.IndustrialCoverage(IndustrialDemand(old));
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
-        hiringAdjustment += LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0);
+        hiringAdjustment += LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0) - (old.Communities?.HiringPenalty ?? 0);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock,
             hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
@@ -203,7 +203,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var localRisk = old.Community?.Resilience?.Risk ?? 0;
         var hiringAdjustment = (authority?.EconomyReport?.Labour.HiringDemand ?? 0)
             - .06 * (restrictions?.Households ?? 0) - .075 * localRisk - .03 * (authority?.Society?.Civic?.ReputationLoss ?? 0)
-            + LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0);
+            + LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0) - (old.Communities?.HiringPenalty ?? 0);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock + .19 * (restrictions?.Industry ?? 0),
             hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
@@ -892,6 +892,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         {
             // Diplomatic review runs before the public month-end demographic update.
             Faith = old.Faith,
+            Communities = old.Communities,
             RuralLand = old.RuralLand is { } district && staple is { } meal ? district with
             {
                 Farm = district.Farm with

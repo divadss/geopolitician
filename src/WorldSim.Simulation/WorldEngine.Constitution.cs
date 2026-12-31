@@ -162,7 +162,8 @@ public sealed partial class WorldEngine
                         support += Math.Min(8, .18 * local / Math.Max(1, votes.Sum(r => r.Eligible)));
                     }
                     var identity = ids.Sum(i => People(i) * ((world.Regions[i].District?.Identity ?? 60) - 60)) / Math.Max(1, pop);
-                    support += .12 * identity + .16 * (65 - satisfaction) + .13 * (60 - c.GovernmentSupport)
+                    var barriers = ids.Sum(i => People(i) * Math.Max(0, (world.Regions[i].Communities?.Grievance ?? 0) - 16)) / Math.Max(1, pop);
+                    support += .13 * barriers + .12 * identity + .16 * (65 - satisfaction) + .13 * (60 - c.GovernmentSupport)
                         + .10 * (50 - axes.Decentralization) + .12 * (opinion - 50)
                         + Math.Min(8, Math.Abs(relative - 1) * 12) + .10 * (55 - power.Stability);
                     if (plan.Requirement == Condition.Transfer) electorate = "NIR";

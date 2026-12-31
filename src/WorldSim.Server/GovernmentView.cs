@@ -209,6 +209,7 @@ internal static class GovernmentView
                     Support = t.GovernmentSupport
                 }),
             Affairs = c.PublicAffairs,
+            Communities = c.Communities,
             Faith = c.Faith is not { } faith ? null : new
             {
                 faith.Law,

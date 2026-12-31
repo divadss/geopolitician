@@ -275,7 +275,8 @@ public sealed partial class WorldEngine
             Status = "Founded",
             Partition = ledger,
             DebtHandover = SuccessionFinance.Open(parent, child, _scenario.Countries[pi].Fiscal?.Treasury?.Issues, ledger.Share),
-            LanguageDemand = ServiceDemand(state.Region, movement),
+            LanguageDemand = child.Communities is { } groups ? 1 - groups.Native.Share(groups.Law.Official[0])
+                : ServiceDemand(state.Region, movement),
             Milestone = 2,
             PreviousEvent = id,
             Monetary = new(ledger.Currency, state.Charter.Money switch

@@ -3,6 +3,9 @@ import { term } from './actions'
 import { days, tx } from './catalog'
 
 const dictionary: Record<string, [string, string]> = {
+  language:['Language policy','Jazyková politika'], languageRights:['Minority rights','Práva národnostních menšin'],
+  languageOffices:['Multilingual public services','Vícejazyčné úřady'], languageSchools:['Bilingual education','Dvojjazyčné školství'],
+  single:['One official language','Jeden úřední jazyk'], multiple:['Recognize regional languages','Uznat regionální jazyky'],
   faith:['Religion','Náboženství'], freedom:['Freedom of religion','Svoboda vyznání'], minorityRights:['Minority protection','Ochrana náboženských menšin'],
   schools:['Religious education','Náboženská výuka'], faithFunding:['Community grants','Financování náboženských obcí'],
   establish:['Establish a religion','Zavést nebo změnit státní náboženství'], disestablish:['Separate religion and state','Odluka náboženství od státu'],

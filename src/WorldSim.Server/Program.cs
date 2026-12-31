@@ -252,6 +252,15 @@ world.MapGet("/battles", SecurityViews.List);
 world.MapGet("/battles/{battleId}", SecurityViews.Detail);
 world.MapGet("/battles/{battleId}/history", SecurityViews.History);
 world.MapGet("/pulse", RankingViews.Pulse);
+world.MapGet("/community-map", (string id, DateOnly? date, string kind, string? group, Worlds worlds) =>
+{
+    if (kind is not ("language" or "nationality") || group?.Length > 100) return Results.BadRequest();
+    if (worlds.Find(id) is not { } runner) return Results.NotFound();
+    var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Observe().State;
+    if (run == null || run.World.Countries[0].Communities == null) return Results.NotFound();
+    var layer = CommunityViews.Layer(run.World, kind == "language", group);
+    return layer == null ? Results.BadRequest() : Results.Ok(layer);
+});
 world.MapGet("/faith-map", (string id, DateOnly? date, string? group, Worlds worlds) =>
 {
     if (worlds.Find(id) is not { } runner) return Results.NotFound();

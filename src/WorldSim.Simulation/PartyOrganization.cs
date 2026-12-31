@@ -50,7 +50,7 @@ internal sealed partial class PoliticalMonth
         var character = origin switch
         {
             "Libertarian" or "Anarcho-capitalist" => "Ideological",
-            "Regional" or "Separatist" => "Regional",
+            "Regional" or "Separatist" or "Minority" => "Regional",
             "Protest" or "Anti-corruption" => "Protest",
             "Personalist" => "Personalist",
             _ when f == "Regional" => "Regional",

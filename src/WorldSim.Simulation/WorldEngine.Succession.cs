@@ -321,6 +321,31 @@ public sealed partial class WorldEngine
         if (power?.Countries.ContainsKey(parent.Id) == true)
             power = PowerMarket.Partition(power, _scenario, state, ids, share);
         // The successor inherits its residents, not the former national average.
+        if (parent.Communities is { } communities)
+        {
+            CommunityReport Constituents(IEnumerable<RegionState> members)
+            {
+                var pool = new CommunityPopulation.Pool();
+                foreach (var r in members)
+                    if (r.Communities is { } local)
+                        pool.Add(local, _regions[_regionIndex[r.Id]].Population + presence.GetValueOrDefault(r.Id));
+                return communities with
+                {
+                    Native = pool.Native,
+                    Nationalities = pool.Nations,
+                    Learned = pool.Learned,
+                    Petition = null,
+                    Constituency = null,
+                    DiasporaVoice = 0
+                };
+            }
+            child = child with { Communities = Constituents(regions) };
+            remaining = remaining with
+            {
+                Communities = Constituents(_countryRegions[index].RegionIndexes
+                .Select(j => world.Regions[j]).Where(r => !ids.Contains(r.Id)))
+            };
+        }
         if (parent.Faith is { } faith && regions.All(r => r.Faith != null))
         {
             FaithReport PortionOfPopulation(IEnumerable<RegionState> members, bool successor)

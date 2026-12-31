@@ -113,6 +113,7 @@ export interface TerritoryProfile {
     members: string[]
   }
   religion?: Record<string, number> | null
+  communities?: import('./communities').PopulationProfile | null
   faith?: import('./faith').FaithBrief | null
   nuclearPolicy?: {
     openingPledge?: { on: string; name: string; url: string } | null
