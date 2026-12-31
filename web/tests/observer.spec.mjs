@@ -6075,6 +6075,10 @@ test('world trade shows the selected market, rankings and a compact mobile layou
   const settled = await view.json()
   expect(settled.book.products).toHaveLength(20)
   expect(settled.rows.length).toBeGreaterThan(180)
+  const spent = settled.book.invoices.reduce((sum, bill) => sum + bill.amount + bill.duty + bill.freight, 0)
+  expect(spent).toBeCloseTo(settled.orders.matchedUsd, 6)
+  expect(spent).toBeLessThanOrEqual(settled.orders.approvedUsd + .00001)
+  expect(settled.rows.some(row => row.sale?.freight > 0)).toBe(true)
   expect((await request.get(world + '/commerce?country=CZE&product=unknown')).status()).toBe(400)
   expect((await request.get(world + '/commerce?country=CZE&date=2000-01-01')).status()).toBe(404)
   await page.goto('/')
@@ -6091,6 +6095,7 @@ test('world trade shows the selected market, rankings and a compact mobile layou
   await expect(modal.getByRole('listitem')).toHaveCount(1)
   await modal.getByRole('listitem').getByRole('button').click()
   await expect(modal.getByRole('heading', { name: /Germany.*Machinery/ })).toBeVisible()
+  await expect(modal.getByText('Total cost to buyer', { exact: true })).toBeVisible()
   await page.setViewportSize({ width: 375, height: 812 })
   for (const name of ['Trade routes', 'Supply and prices', 'Regions', 'Rankings', 'Orders and payments']) {
     await modal.getByRole('button', { name, exact: true }).click()
@@ -6098,6 +6103,35 @@ test('world trade shows the selected market, rankings and a compact mobile layou
     expect(await modal.locator('main').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await expectNoDataSources(modal)
   }
+  await expect(modal.getByText('Approved budget', { exact: true })).toBeVisible()
+  await expect(modal.getByText('Total import cost', { exact: true })).toBeVisible()
+  await expect(modal.getByText('Unused budget', { exact: true })).toBeVisible()
+  const ratios = await modal.evaluate(dialog => {
+    const luminance = color => {
+      const [r, g, b] = color.match(/\d+/g).slice(0, 3).map(v => {
+        const c = Number(v) / 255
+        return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4
+      })
+      return .2126 * r + .7152 * g + .0722 * b
+    }
+    const root = document.documentElement
+    const saved = root.getAttribute('data-theme')
+    try {
+      return ['light', 'dark'].map(theme => {
+        root.dataset.theme = theme
+        const paper = luminance(getComputedStyle(dialog).backgroundColor)
+        const labels = dialog.querySelectorAll('small, .strip div, .strip strong, dt, dd')
+        return Math.min(...Array.from(labels, el => {
+          const ink = luminance(getComputedStyle(el).color)
+          return (Math.max(ink, paper) + .05) / (Math.min(ink, paper) + .05)
+        }))
+      })
+    } finally {
+      if (saved) root.dataset.theme = saved
+      else root.removeAttribute('data-theme')
+    }
+  })
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(4.5)
   await page.keyboard.press('Escape')
   await expect(modal).not.toBeVisible()
 })

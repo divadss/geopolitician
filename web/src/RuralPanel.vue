@@ -285,7 +285,7 @@ dd{text-align:right;font-weight:600}
 .headline>div{display:grid;align-content:space-between;font-size:.92em}
 .headline dd{text-align:left;font-size:1.16em;color:var(--mint)}
 small{display:block;color:var(--muted);margin:.5rem 0}
-.alerts{color:#f6c26d;padding-left:1rem}
+.alerts{color:var(--gold);padding-left:1rem}
 label{display:block;margin:.6rem 0}
 select{display:block;box-sizing:border-box;width:100%;font:inherit;margin-top:.3rem;color:inherit;border:1px solid var(--line);background:var(--panel,#182633);padding:.45rem}
 .book{padding-top:.8rem}

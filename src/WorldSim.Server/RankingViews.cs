@@ -109,11 +109,19 @@ internal static class RankingViews
                     sale.Arrears,
                     sale.Mode,
                     sale.Via,
+                    sale.Freight,
                     sale.Duty
                 }
             };
         });
-        return Results.Ok(new { run.BranchId, state.EconomyReport.Month, Book = book, Rows = rows });
+        return Results.Ok(new
+        {
+            run.BranchId,
+            state.EconomyReport.Month,
+            Book = book,
+            Orders = state.EconomyReport.External.Other?.Orders,
+            Rows = rows
+        });
     }
 
     internal static IResult Rural(string id, Worlds worlds, string country, DateOnly? date)

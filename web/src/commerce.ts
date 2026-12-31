@@ -36,8 +36,10 @@ export type Invoice = { seller:string; origin:string; amount:number; mode:string
   insured:number; arrears:number; defaulted:number; netted:number; goods:number[] }
 export type TradeRow = {id:string; imports:number; exports:number; bought:number; sold:number; supplier?:string
   price:number; days:number; supplierShare:number; concentration:number; latitude?:number; longitude?:number
-  sale?:Pick<Invoice,'amount'|'days'|'currency'|'fx'|'insured'|'netted'|'mode'|'via'|'duty'|'deferred'|'arrears'>}
-export type CommerceView = { month:string; branchId:string; rows:TradeRow[]; book: {
+  sale?:Pick<Invoice,'amount'|'days'|'currency'|'fx'|'insured'|'netted'|'mode'|'via'|'freight'|'duty'|'deferred'|'arrears'>}
+export type CommerceView = { month:string; branchId:string; rows:TradeRow[]
+  orders?:{requestedUsd:number;fundedUsd:number;approvedUsd:number;matchedUsd:number}|null
+  book: {
   products:Product[];invoices:Invoice[];duties:number;reexports:number;arrears:number;creditLoss:number;netted:number
   congestion:number;support:number;transitIncome:number;unfunded:number;blocked:number;transportLoss:number;supplyGap:number
   history:{month:string;imports:number[];exports:number[];prices:number[]}[]

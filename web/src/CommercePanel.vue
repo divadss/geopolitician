@@ -5,7 +5,7 @@ import {mapAsset} from './map-assets'
 import {shapes} from './atlas-silhouette'
 import {commerceName as label,type CommerceView,type TradeRow} from './commerce'
 import {dated,decimal,place,ratio,tx} from './states/catalog'
-import {numberFormat} from './format'
+import {numberFormat,periodLabel} from './format'
 
 const props=defineProps<{worldId:string;country:string;period:string;archive:string}>()
 const dialog=ref<HTMLDialogElement>()
@@ -28,6 +28,19 @@ const rows=computed(()=>data.value?.rows??[])
 const selected=computed(()=>rows.value.find(r=>r.id===partner.value))
 const invoice=computed(()=>book.value?.invoices.find(x=>x.seller===partner.value))
 const bill=computed(()=>mode.value==='bought'?invoice.value:selected.value?.sale)
+const imports=computed(()=>{
+  // Use the invoices even for an archived month settled under older budget rules.
+  let net=0,freight=0,duty=0
+  for (const purchase of book.value?.invoices??[]) {
+    net+=purchase.amount
+    freight+=purchase.freight
+    duty+=purchase.duty
+  }
+  const cost=net+freight+duty
+  const approved=data.value?.orders?.approvedUsd
+  const balance=approved===undefined?null:approved-cost
+  return {net,freight,duty,cost,approved,balance:balance!==null&&Math.abs(balance)<1e-8?0:balance}
+})
 const pointName=(id:string)=>rows.value.some(r=>r.id===id)?place(id):label(id)
 const home=computed(()=>rows.value.find(r=>r.id===props.country))
 const periods=computed(()=>book.value?.history.map(h=>{
@@ -108,7 +121,7 @@ const tabs=computed(()=>[
   <Teleport to="body">
     <dialog ref="dialog" aria-labelledby="commerce-heading" @close="opened=false" @keydown.stop>
       <div class="top">
-        <div><small>{{ place(country) }} · {{ dated(data?.month??period) }}</small>
+        <div><small>{{ place(country) }} · {{ periodLabel(data?.month??period) }}</small>
           <h2 id="commerce-heading">{{ tx('World trade','Světový obchod') }}</h2></div>
         <select v-if="book" v-model="sector" :aria-label="tx('Market','Trh')">
           <option v-for="p in book.products" :key="p.id" :value="p.id">{{ label(p.id) }}</option>
@@ -129,7 +142,7 @@ const tabs=computed(()=>[
             <div>{{ tx('Balance','Saldo') }}<strong :class="{warning:product.exports<product.imports}">{{ money(product.exports-product.imports) }}</strong></div>
             <div>{{ tx('Main supplier','Hlavní dodavatel') }}<strong>{{ place(product.supplier) }} · {{ ratio(product.supplierShare) }}</strong></div>
           </div>
-          <p v-if="previous&&difference!==null">{{ tx('Balance change since last visit','Změna salda od poslední návštěvy') }} · {{ dated(previous.month) }} · {{ money(difference) }}</p>
+          <p v-if="previous&&difference!==null">{{ tx('Balance change since last visit','Změna salda od poslední návštěvy') }} · {{ periodLabel(previous.month) }} · {{ money(difference) }}</p>
           <template v-if="tab==='flows'">
             <div class="switch">
               <button v-for="key in (['bought','sold','supplierShare'] as const)" :key="key" :aria-pressed="mode===key" @click="mode=key">
@@ -171,14 +184,17 @@ const tabs=computed(()=>[
               <p v-if="mode==='supplierShare'">{{ tx('Largest supplier','Hlavní dodavatel') }} · {{ place(selected.supplier) }} · {{ ratio(selected.supplierShare) }}</p>
               <template v-else>
                 <p>{{ tx('Imports','Dovoz') }} {{ money(selected.bought) }} · {{ tx('Exports','Vývoz') }} {{ money(selected.sold) }}</p>
-                <h4>{{ tx('Monthly invoice for all markets','Měsíční faktura za všechny trhy') }}</h4>
+                <h4 v-if="bill">{{ tx('Monthly invoice for all markets','Měsíční faktura za všechny trhy') }} · {{ mode==='bought'?tx('Imports','Dovoz'):tx('Exports','Vývoz') }}</h4>
+                <small v-else>{{ tx('No invoice in this direction this month.','Tento měsíc v tomto směru nevznikla žádná faktura.') }}</small>
                 <dl v-if="bill">
-                  <div><dt>{{ tx('Value','Hodnota') }}</dt><dd>{{ money(bill.amount) }}</dd></div>
+                  <div><dt>{{ tx('Invoice value','Hodnota faktury') }}</dt><dd>{{ money(bill.amount) }}</dd></div>
                   <div><dt>{{ tx('Invoice currency','Měna faktury') }}</dt><dd>{{ digits(bill.amount*bill.fx) }} mil. {{ bill.currency }}</dd></div>
                   <div v-if="physical"><dt>{{ tx('Route','Trasa') }}</dt><dd>{{ label(bill.mode) }} {{ bill.via?pointName(bill.via):'' }} · {{ bill.days }} {{ tx('days','dní') }}</dd></div>
                   <div><dt>{{ tx('Insured','Pojištěno') }}</dt><dd>{{ money(bill.insured) }}</dd></div>
                   <div><dt>{{ tx('Offset','Započteno') }}</dt><dd>{{ money(bill.netted) }}</dd></div>
+                  <div><dt>{{ tx('Freight charge','Dopravné') }}</dt><dd>{{ money(bill.freight) }}</dd></div>
                   <div><dt>{{ tx('Duty','Clo') }}</dt><dd>{{ money(bill.duty) }}</dd></div>
+                  <div><dt>{{ tx('Total cost to buyer','Celkový náklad kupujícího') }}</dt><dd>{{ money(bill.amount+bill.freight+bill.duty) }}</dd></div>
                   <div><dt>{{ tx('Deferred','Odložená platba') }}</dt><dd>{{ money(bill.deferred) }}</dd></div>
                   <div><dt>{{ tx('Overdue','Po splatnosti') }}</dt><dd>{{ money(bill.arrears) }}</dd></div>
                   <div v-if="mode==='bought'&&invoice?.forward"><dt>{{ tx('Contract through','Smlouva do') }} {{ dated(invoice.until) }}</dt><dd>{{ money(invoice.forward) }}</dd></div>
@@ -197,13 +213,13 @@ const tabs=computed(()=>[
             </dl>
             <h3>{{ tx('Monthly balance','Měsíční saldo') }} · mil. USD</h3>
             <div class="bars">
-              <div v-for="p in periods" :key="p.month" :title="dated(p.month)+' · '+money(p.balance)">
+              <div v-for="p in periods" :key="p.month" :title="periodLabel(p.month)+' · '+money(p.balance)">
                 <i :style="{height:Math.abs(p.balance)*47/amplitude+'%',bottom:p.balance>=0?'50%':'auto',top:p.balance<0?'50%':'auto'}" :class="{deficit:p.balance<0}" />
               </div>
             </div>
-            <small>{{ dated(periods[0]?.month) }} — {{ dated(periods.at(-1)?.month) }}</small>
+            <small v-if="periods.length">{{ periodLabel(periods[0]!.month) }}<template v-if="periods.length>1"> — {{ periodLabel(periods.at(-1)!.month) }}</template></small>
             <details><summary>{{ tx('Monthly values and price index','Měsíční hodnoty a cenový index') }}</summary>
-              <dl><div v-for="p in periods" :key="p.month"><dt>{{ dated(p.month) }}</dt><dd>{{ money(p.balance) }} · {{ decimal(p.price) }}</dd></div></dl>
+              <dl><div v-for="p in periods" :key="p.month"><dt>{{ periodLabel(p.month) }}</dt><dd>{{ money(p.balance) }} · {{ decimal(p.price) }}</dd></div></dl>
             </details>
             <h3>{{ tx('Low inventories, shortages or supplier dependence','Nízké zásoby, nedostatek nebo závislost na dodavateli') }}</h3>
             <div class="switch">
@@ -241,12 +257,32 @@ const tabs=computed(()=>[
             </details>
           </template>
           <template v-if="tab==='losses'">
-            <h3>{{ tx('Unfilled orders across all markets','Nevyřízené objednávky na všech trzích') }}</h3>
+            <h3>{{ tx('Import budget across all markets','Rozpočet dovozu na všech trzích') }}</h3>
             <dl>
-              <div><dt>{{ tx('Insufficient funds','Nedostupné financování') }}</dt><dd>{{ money(book.unfunded) }}</dd></div>
-              <div><dt>{{ tx('Lost trading partners','Ztráta partnerů') }}</dt><dd>{{ money(book.blocked) }}</dd></div>
+              <template v-if="data?.orders">
+                <div><dt>{{ tx('Requested budget','Požadovaný rozpočet') }}</dt><dd>{{ money(data.orders.requestedUsd) }}</dd></div>
+                <div v-if="data.orders.fundedUsd!==data.orders.approvedUsd"><dt>{{ tx('Funding before currency limits','Krytí před devizovým omezením') }}</dt><dd>{{ money(data.orders.fundedUsd) }}</dd></div>
+              </template>
+              <div v-if="imports.approved!==undefined"><dt>{{ tx('Approved budget','Schválený rozpočet') }}</dt><dd>{{ money(imports.approved) }}</dd></div>
+              <div><dt>{{ tx('Invoice value','Hodnota faktur') }}</dt><dd>{{ money(imports.net) }}</dd></div>
+              <div><dt>{{ tx('Freight charges','Dopravné') }}</dt><dd>{{ money(imports.freight) }}</dd></div>
+              <div><dt>{{ tx('Import duties','Dovozní clo') }}</dt><dd>{{ money(imports.duty) }}</dd></div>
+              <div><dt>{{ tx('Total import cost','Celkový náklad dovozu') }}</dt><dd><strong>{{ money(imports.cost) }}</strong></dd></div>
+              <div v-if="imports.balance!==null">
+                <dt>{{ imports.balance<0?tx('Over budget','Překročení rozpočtu'):tx('Unused budget','Nevyčerpaný rozpočet') }}</dt>
+                <dd>{{ money(Math.abs(imports.balance)) }}</dd>
+              </div>
+            </dl>
+            <h3>{{ tx('Difference from the requested budget','Rozdíl proti požadovanému rozpočtu') }}</h3>
+            <dl>
+              <template v-if="data?.orders">
+                <div><dt>{{ tx('Insufficient funds','Nedostupné financování') }}</dt><dd>{{ money(data.orders.requestedUsd-data.orders.fundedUsd) }}</dd></div>
+                <div v-if="data.orders.fundedUsd!==data.orders.approvedUsd"><dt>{{ tx('Currency limits','Devizová omezení') }}</dt><dd>{{ money(data.orders.fundedUsd-data.orders.approvedUsd) }}</dd></div>
+              </template>
+              <div v-else><dt>{{ tx('Unapproved amount','Neschválená částka') }}</dt><dd>{{ money(book.unfunded) }}</dd></div>
+              <div><dt>{{ tx('Currency restrictions and lost partners','Devizová omezení a ztráta partnerů') }}</dt><dd>{{ money(book.blocked) }}</dd></div>
               <div><dt>{{ tx('Transport limits','Dopravní omezení') }}</dt><dd>{{ money(book.transportLoss) }}</dd></div>
-              <div><dt>{{ tx('Supply, prices and other limits','Nabídka, ceny a ostatní omezení') }}</dt><dd>{{ money(book.supplyGap) }}</dd></div>
+              <div><dt>{{ tx('Supply, prices and unused allowance','Nabídka, ceny a nevyužitá rezerva') }}</dt><dd>{{ money(book.supplyGap) }}</dd></div>
             </dl>
             <h3>{{ tx('Payments across all markets','Platby na všech trzích') }}</h3>
             <dl>
@@ -264,37 +300,37 @@ const tabs=computed(()=>[
 </template>
 <style scoped>
 .commerce-open{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid var(--line);background:transparent;color:var(--mint);padding:10px 12px;cursor:pointer;font:inherit}
-dialog{background:#12232e;color:#eef6fa;border:1px solid #48616c;width:min(940px,94vw);max-width:96vw;padding:0;border-radius:8px;max-height:92dvh;box-shadow:0 12px 48px #0007;font-size:14px;font-variant-numeric:tabular-nums;overscroll-behavior:contain}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);width:min(940px,94vw);max-width:96vw;padding:0;border-radius:8px;max-height:92dvh;box-shadow:0 12px 48px #0007;font-size:14px;font-variant-numeric:tabular-nums;overscroll-behavior:contain}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#06141db8}
 .top,nav,.switch,.strip,li,.partners button{display:flex;gap:12px;align-items:center}
 .top{justify-content:space-between;padding:18px 22px 10px}
-h2,h3,h4,p{margin:6px 0 10px}h2{font-size:22px;line-height:1.15}h3{font-size:16px;margin-top:18px}h4{font-weight:500;color:#bed0da}
-button,input,select{background:#1b3341;color:inherit;font:inherit;border:1px solid #425f6d;border-radius:4px;padding:8px;min-height:38px;cursor:pointer;max-width:100%}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f2d89b}
-button:hover,button[aria-pressed=true]{color:#98f2d7;background:#214756}
-button:disabled{color:#ffd584;cursor:default}
+h2,h3,h4,p{margin:6px 0 10px}h2{font-size:22px;line-height:1.15}h3{font-size:16px;margin-top:18px}h4{font-weight:500;color:var(--muted)}
+button,input,select{background:var(--raised);color:inherit;font:inherit;border:1px solid var(--line);border-radius:4px;padding:8px;min-height:38px;cursor:pointer;max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--mint)}
+button:hover,button[aria-pressed=true]{color:var(--mint);background:var(--hover)}
+button:disabled{color:var(--muted);cursor:default}
 .close{font-size:22px;line-height:1;width:40px}
-nav{flex-wrap:wrap;gap:0;border-bottom:1px solid #345160;padding:0 14px}
+nav{flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);padding:0 14px}
 nav button,li button{background:none;border:0;text-align:left}
-nav button[aria-pressed=true]{box-shadow:inset 0 -2px #7ce0be;border-radius:0}
+nav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--mint);border-radius:0}
 main{padding:10px 22px 22px;overflow:auto;min-height:160px}
 .strip{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0 16px}
-.strip div,small,dt,summary{color:#bfd1da}
-.strip strong{display:block;color:#f5fbff;margin-top:5px;font-weight:600;overflow-wrap:anywhere}
-.strip .warning{color:#ffbf93}
+.strip div,small,dt,summary{color:var(--muted)}
+.strip strong{display:block;color:var(--text);margin-top:5px;font-weight:600;overflow-wrap:anywhere}
+.strip .warning{color:var(--bad)}
 .switch{flex-wrap:wrap;gap:6px;margin:12px 0}
 .split{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(180px,1fr);gap:18px}
 svg{display:block;width:100%;background:#0b1c29}circle{cursor:pointer}circle:hover{stroke:#fff;stroke-width:3}
 .partners{overflow:auto;max-height:300px}
-.partners button,li{justify-content:space-between;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #314550}
+.partners button,li{justify-content:space-between;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--line)}
 .partners button{background:transparent;text-align:left}ol{list-style:none;padding:0}
 .partners b,li b{font-weight:500;white-space:nowrap}li b{margin-right:6px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));column-gap:24px}
-dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #314550;padding:9px 0}
+dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}summary{cursor:pointer;padding:9px 0}
-.bars{height:112px;background:linear-gradient(transparent 49%,#58717c 50%,transparent 51%);display:flex;gap:3px}
-.bars div{position:relative;flex:1}.bars i{position:absolute;background:#74dcc2;min-height:1px;width:100%}.bars .deficit{background:#edac84}
+.bars{height:112px;background:linear-gradient(transparent 49%,var(--line) 50%,transparent 51%);display:flex;gap:3px}
+.bars div{position:relative;flex:1}.bars i{position:absolute;background:var(--ok);min-height:1px;width:100%}.bars .deficit{background:var(--bad)}
 @media(max-width:640px){
   .strip{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.partners{max-height:162px}
   .top{padding:10px 12px;flex-wrap:wrap;gap:4px}.top select{order:3;width:100%}

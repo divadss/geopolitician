@@ -108,7 +108,7 @@ dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(126px, 10
 dl div { padding: 10px; background: var(--raised); border-radius: 6px; }
 dt, caption, .caption { color: var(--muted); font-size: 12px; }
 dd { font-size: 19px; margin: 5px 0 0; }
-.warning { color: #ffd2bb; }
+.warning { color: var(--bad); }
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; padding: 14px 0 6px; }
 td, th { text-align: right; padding: 7px 3px; border-bottom: 1px solid var(--line); }

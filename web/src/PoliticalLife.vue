@@ -318,5 +318,5 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
 .row i { height: 9px; width: 9px; border-radius: 50%; }
 .row meter { width: 32%; }
 article { padding: 8px 0; border-top: 1px solid #87979d55; }
-.warning { color: #efb56f; }
+.warning { color: var(--gold); }
 </style>

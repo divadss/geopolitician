@@ -97,12 +97,12 @@ watch([year, local, section, page, retry, () => props.selected, () => props.revi
 
 <style scoped>
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
-button[aria-pressed=true] { color: var(--mint); background: #28443e; border-color: #609c8c; }
+button[aria-pressed=true] { color: var(--mint); background: var(--hover); border-color: var(--mint); }
 article { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
 h4 { margin: 0; }
 h4 button { background: transparent; padding: 0; border: 0; font-size: 17px; font-weight: 600; text-align: left; }
 time { color: var(--gold); }
 small { color: var(--mint); }
-p { color: #b6c6d0; margin-bottom: 8px; }
+p { color: var(--muted); margin-bottom: 8px; }
 @media (max-width: 520px) { article { grid-template-columns: 1fr; gap: 3px; } }
 </style>

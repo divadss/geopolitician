@@ -146,7 +146,7 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 }).for
 article { border-top: 1px solid var(--line); padding: 12px 0; margin-top: 10px; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 4px; margin: 8px 0; }
 dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--mint); text-align: right; }
-small, dt, p { color: #b6c6d0; }
+small, dt, p { color: var(--muted); }
 p { margin: 5px 0 10px; }
 summary { cursor: pointer; }
 </style>
