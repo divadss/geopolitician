@@ -25,7 +25,9 @@
   .territory-header { padding-inline-end: calc(var(--inspector-padding) + 56px); }
   .territory-header .panel-sizing { padding-inline-end: 0; }
   .territory-header .inspector-heading { flex-basis: max-content; padding-inline-end: 0; }
-  .territory-header .territory-tools { flex-basis: 290px; }
+  /* Reserve the four actions and a legible country option at larger text sizes. */
+  .territory-header .territory-tools { flex-basis: calc(220px + 97px * var(--reading-scale, 1)); }
+  .territory-header .territory-tools:lang(cs) { flex-basis: max(290px, calc(220px + 60px * var(--reading-scale, 1))); }
 }
 .territory-header .flag { width: 42px; height: 32px; }
 .territory-header .territory-title { gap: 10px; min-height: 45px; }
@@ -37,7 +39,7 @@
 .territory-header .inspector-meta > :not(:first-child)::before { content: '·'; margin-right: 8px; }
 .territory-picker { display: grid; min-width: 0; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .territory-picker select { width: 100%; min-width: 0; min-height: 40px; font-size: 16px; }
-.territory-tools .territory-picker { position: relative; flex: 1; }
+.territory-tools .territory-picker { position: relative; flex: 1; container-type: inline-size; }
 .territory-picker .territory-icon {
   position: absolute;
   inset: 50% auto auto 11px;
@@ -53,6 +55,10 @@
   font-weight: 550;
   background: var(--panel);
   text-overflow: ellipsis;
+}
+@container (max-width: 180px) {
+  .territory-picker .territory-icon { display: none; }
+  .territory-tools .territory-picker select { padding-inline-start: 7px; }
 }
 .territory-action {
   flex: none;
@@ -292,6 +298,15 @@
   .territory-overview .overview-indicators { column-gap: 12px; }
   .territory-menu-panel { scrollbar-gutter: auto; gap: 12px; padding-block-start:12px }
   .territory-menu-panel button { font-size: calc(13px * var(--reading-scale)); padding: 6px; gap: 6px; }
+}
+/* A narrow desktop panel also has a fourth (resizing) action. Keep that
+   group intact so the selected region still has a full line. */
+@container (max-width: 365px) {
+  .territory-tools:has(.zoom-panel):has(.territory-picker) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .territory-tools:has(.zoom-panel) .territory-picker { grid-column: 1 / -1; }
 }
 @container (max-width: 355px) {
   .territory-menu-panel section { grid-template-columns: minmax(0, 1fr); }

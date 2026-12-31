@@ -24,6 +24,33 @@ test('shares only public atlas locations and rejects malformed dates and unknown
   expect(readAtlasLink('#old')).toBeUndefined()
 })
 
+test('the country option and territory actions fit at minimum panel width and large type', async ({page}) => {
+  await useBasemapOnly(page)
+  await page.setViewportSize({width:820,height:768})
+  await openAtlas(page,{language:'en',panel:34,scale:125})
+  await page.locator('.country-picker').selectOption('CHN')
+  const tools=page.locator('.territory-tools')
+  const picker=tools.locator('select')
+  await expect(tools.locator('.section-link')).toBeVisible()
+  for (const [width,height] of [[820,768],[320,568],[1440,840]]) {
+    await page.setViewportSize({width,height})
+    await expect(tools.getByRole('button')).toHaveCount(width===320 ? 3 : 4)
+    await expect.poll(()=>picker.evaluate(el=>{
+      const s=getComputedStyle(el)
+      const context=document.createElement('canvas').getContext('2d')
+      context.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily
+      return el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-19-
+        context.measureText(el.selectedOptions[0].textContent).width
+    })).toBeGreaterThanOrEqual(0)
+    await expect.poll(()=>tools.evaluate(el=>[...el.querySelectorAll('button,select')].every(b=>{
+      const r=b.getBoundingClientRect()
+      return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+    }))).toBe(true)
+  }
+  await picker.selectOption('CN-GD')
+  await expect(page.locator('.territory-title h2')).toHaveText('Guangdong')
+})
+
 test('links to a region and section with a clipboard fallback and preserves the archive date', async ({page}) => {
   test.setTimeout(100_000)
   await useBasemapOnly(page)
