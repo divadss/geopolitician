@@ -71,7 +71,10 @@ public sealed partial class FoundingTests
             Assert.NotNull(market.Offer.Routes.Single(r => r.Id == route).Obstacle);
             Assert.Throws<InvalidOperationException>(() => market.Quote(Prague with
             {
-                Parent = parent, Region = region, Form = "junta", Route = route
+                Parent = parent,
+                Region = region,
+                Form = "junta",
+                Route = route
             }, 1));
         }
     }
