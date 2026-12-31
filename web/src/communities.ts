@@ -1,8 +1,7 @@
-import { numberFormat } from './format'
+import { language as displayLanguage, numberFormat } from './format'
 import type { Theme } from './observer/atlas'
 import type { FaithLayer } from './faith'
-import { prefs } from './observer/preferences'
-import english from './observer/community-en.json'
+import english from './observer/community-en.json' with { type: 'json' }
 
 export type GroupShare = { name:string; share:number }
 export type LanguageLaw = { official:string[]; rights:number; schools:number; offices:number; reformed?:string }
@@ -12,7 +11,7 @@ export type PopulationProfile = {
   hiringPenalty?:number
 }
 export function groupName(name:string) {
-  return prefs.language === 'cs' ? name : (english as Record<string,string>)[name] ?? name
+  return displayLanguage.value === 'cs' ? name : (english as Record<string,string>)[name] ?? name
 }
 
 export function communityTheme(layer:FaithLayer|undefined, group:string, language:boolean, t:(s:string)=>string): Theme {
