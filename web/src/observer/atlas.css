@@ -121,7 +121,6 @@ dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .watch-row>button:first-child {color:var(--gold)}
 .desk input[type=checkbox] {width:18px;height:18px}
 .desk select {max-width:60%}
-.desk input.finder {padding:13px 15px;border:1px solid var(--line);background:var(--raised);color:var(--text);width:100%;font-size:16px;position:sticky;top:93px}
 .desk p,.tour h3,.desk-options details {margin:12px 0}
 .tour button,.story button {margin:4px 6px 0 0}
 .time-strip {display:grid;gap:14px;padding-block:12px}

@@ -1335,6 +1335,7 @@ function reopen(){
   if(lastTab.value!=='battle')tab.value=lastTab.value
 }
 const lastDetail=ref('')
+const finderRecent = computed(() => [lastDetail.value, ...recentPlaces.value].filter(Boolean))
 watch(selected,id=>{if(id)lastDetail.value=id})
 const scrollPositions=new Map<string,number>()
 observeClose(world,selected)
@@ -1347,7 +1348,9 @@ const folded=new Map<string,boolean>()
 const thin=ref(false)
 function keyOf(d:HTMLDetailsElement){
   const title=d.querySelector(':scope > summary')?.textContent?.trim().slice(0,100)
-  return title && !d.closest('dialog,form,.folio-nav')?tab.value+'/'+title:undefined
+  // A disclosure belongs to the selected territory just like its scroll position.
+  return selected.value && title && !d.closest('dialog,form,.folio-nav')
+    ? selected.value+'/'+tab.value+'/'+title : undefined
 }
 function rememberSection(e:Event){
   const d=e.target
@@ -1947,7 +1950,7 @@ onUnmounted(() => {
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <AtlasDesk
             v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario" :quiet="!!observer"
-            :rows="rows" :subscribed="followedIds" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector"
+            :rows="rows" :subscribed="followedIds" :recent="finderRecent" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector"
             @inspect="inspect" @story="openNews" @events="openEvents" @layers="openLayers" @metric="chooseIndicator" @pause="command('pause')" @archive="date=$event" @retry="retry++"
             @ranks="journal?.ranks($event)" @journal="journal?.show($event)" @trace="journal?.chainOf($event)" @expand="toggleFocus"
             @place="locateCity"

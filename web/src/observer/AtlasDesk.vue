@@ -11,7 +11,7 @@ const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
 import Spark from './AtlasSpark.vue'
 
-const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; quiet?:boolean }>()
+const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; recent:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; quiet?:boolean }>()
 const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[org:string]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
 const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map layers', watch:'Watchlist', news:'Events', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
 type Page = keyof typeof pages
@@ -153,7 +153,7 @@ defineExpose({ open, pauseLevel })
     </Teleport>
   </div>
   <Teleport to="body">
-    <dialog ref="dialog" class="desk" :class="{ narrow: ['settings','search','help'].includes(page) }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
+    <dialog ref="dialog" class="desk" :class="{ narrow: ['settings','help'].includes(page), 'finder-desk': page==='search' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
       <header>
         <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ t(pages[page]) }}</h2></div>
         <button aria-label="Close tools" @click="close">×</button>
@@ -162,7 +162,7 @@ defineExpose({ open, pauseLevel })
         <button v-if="trying" @click="continueTour">← Continue tour</button>
         <Finder
           v-if="page==='search'"
-          :key="scenario.id" :scenario="scenario" :world="world" :atlas="atlas" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
+          :key="scenario.id" :scenario="scenario" :world="world" :atlas="atlas" :recent="recent" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
           @inspect="inspect" @story="story" @metric="close();emit('metric',$event)" @organization="close();emit('ranks',$event)"
           @place="(x,y)=>{close();emit('place',x,y)}" @site="(s,all)=>{close();emit('site',s,all)}"
         />
