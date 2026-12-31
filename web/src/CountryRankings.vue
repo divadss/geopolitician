@@ -4,15 +4,14 @@ import { t } from './observer/locale'
 import { chartMetric } from './observer/trend-metrics'
 import { continents, organizations } from './observer/geography'
 import { copy } from './folio'
-import { regionCodes } from './observer/region-codes'
-import { czechName, displayCountry, fold, prefs } from './observer/preferences'
+import { countrySearchKey, displayCountry, fold, prefs } from './observer/preferences'
 import { computed, nextTick, onDeactivated, onUnmounted, ref, toRef, watch } from 'vue'
 import type { RankingSnapshot } from './observer/atlas'
 import type { WorldRecord } from './api'
 import { flagAsset } from './map-assets'
-import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator } from './rankings'
+import { formatValue, indicators, rankCountries, type RankedCountry, type Indicator, type RankingTarget } from './rankings'
 
-const props = defineProps<{ data?: RankingSnapshot; failed: boolean; selected?: string; organization?:string; records?:WorldRecord[] | null; toolsOpen: boolean }>()
+const props = defineProps<{ data?: RankingSnapshot; failed: boolean; selected?: string; target?: RankingTarget; records?:WorldRecord[] | null; toolsOpen: boolean }>()
 const emit = defineEmits<{ compare: [first: string, second: string, indicator: Indicator]; inspect: [id: string]; refresh: []; map: [key:Indicator] }>()
 const data = toRef(props, 'data')
 const busy = computed(() => !props.failed && !data.value)
@@ -40,7 +39,7 @@ function recordValue(row: WorldRecord) {
   const count = ['Growth streak', 'Population'].includes(row.metric)
   return (count ? recordNumber : recordPercent).format(row.value)
 }
-const extraFilters = ref(!!props.organization)
+const extraFilters = ref(false)
 const amount = numberFormat({ maximumFractionDigits: 2 })
 function columnUnit(key: Indicator) {
   switch (indicators[key][2]) {
@@ -55,14 +54,7 @@ function cell(row: RankedCountry, key: Indicator) {
 }
 const all = computed(()=>data.value?.rows ?? [])
 const continent = ref('')
-const org = ref(props.organization || '')
-watch(() => props.organization, value => {
-  org.value = value || ''
-  if (value) {
-    extraFilters.value = true
-    compareOpen.value = false
-  }
-})
+const org = ref('')
 function clearFilters() {
   search.value = ''
   regime.value = ''
@@ -132,7 +124,7 @@ function inContinent(row: RankedCountry) {
 const regimes = computed(() => [...new Set(countries.value.map(r => r.regime))].sort())
 const ordered = computed(() => rankCountries(countries.value, metric.value, ascending.value))
 const indexedNames = computed(() => new Map(all.value.map(row => [
-  row.id, fold([row.name, row.id, regionCodes[row.id], czechName(row.id), displayCountry(row)].join(' ')),
+  row.id, countrySearchKey(row),
 ])))
 const searchWords = computed(() => fold(search.value).split(/\s+/).filter(Boolean))
 const visible = computed(() => ordered.value.filter(({ row }) =>
@@ -218,6 +210,20 @@ function toggle(id: string) {
   pins.value = pins.value.includes(id) ? pins.value.filter(v => v !== id) : [...pins.value, id].slice(0, 5)
   if (pins.value.length < 2) compareOpen.value = false
 }
+// A new link into the journal takes precedence over a previously cached table.
+watch(() => props.target, target => {
+  if (!target) return
+  reset()
+  clearFilters()
+  clearComparisonFilter()
+  org.value = target.organization || ''
+  extraFilters.value = !!org.value
+  metric.value = target.metric ?? 'gdp'
+  ascending.value = false
+  if (target.compare) pins.value = [...new Set(target.compare)].slice(0, 5)
+  compareOpen.value = !!target.compare && pins.value.length >= 2
+  table.value?.scrollTo(0,0)
+}, { immediate:true })
 function download() {
   const escape = (v: string) => '"' + v.replaceAll('"', '""') + '"'
   const exported = comparing.value ? comparisonKeys.value : replay.value ? historicalKeys : keys

@@ -116,3 +116,63 @@ test('administrator can opt into pausing only on a new report at the selected pr
   // The pause command triggers a final snapshot fetch before the page closes.
   await page.unrouteAll({ behavior: 'wait' })
 })
+
+test('world overview opens population and conflict rankings with the requested measure', async ({page}) => {
+  await page.goto('/')
+  const overview = page.getByRole('button', {name:'World overview', exact:true})
+  const digest = page.locator('dialog[open] .world-digest')
+  const journal = page.locator('dialog.journal')
+  for (const [label, key] of [['World population','population'], ['Active conflicts','warCount']]) {
+    await overview.click()
+    await digest.getByRole('button',{name:new RegExp(label)}).click()
+    await expect(digest).toBeHidden()
+    await expect(journal.getByLabel('Rank by')).toHaveValue(key)
+    await expect(journal.locator('.ranking-table tbody tr').first()).toBeVisible()
+    await journal.getByRole('button',{name:'Close journal'}).click()
+  }
+})
+
+test('watchlist adds by code or local spelling, undoes removal and compares a subset on mobile', async ({page}) => {
+  await page.setViewportSize({width:320,height:640})
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('geo.atlas.v1')) localStorage.setItem('geo.atlas.v1',
+      JSON.stringify({language:'cs',scale:125,reduced:true,tourDone:true}))
+  })
+  await page.goto('/')
+  const watch = page.locator('dialog[open] .watchlist')
+  const search = watch.getByRole('combobox', {name:'Přidat sledovanou zemi'})
+  const rows = watch.locator('.watch-country')
+  const open = async () => {
+    await page.locator('.rail-trigger').click()
+    await page.getByRole('button', {name:'Sledované země',exact:true}).click()
+    await expect(search).toBeVisible()
+  }
+  await open()
+  await search.fill('zzz')
+  await search.press('Escape')
+  await expect(search).toHaveValue('')
+  for (const key of ['cesko','svk','pol','USA','JPN','BRA']) {
+    await search.fill(key)
+    await search.press('Enter')
+    await expect(search).toHaveValue('')
+  }
+  await expect(rows).toHaveCount(6)
+  await search.fill('cesko')
+  await expect(watch.getByRole('option').first()).toBeDisabled()
+  await search.press('Escape')
+  await watch.getByRole('button', {name:'Přestat sledovat Česko'}).click()
+  await expect(rows).toHaveCount(5)
+  await watch.getByRole('button',{name:'Vrátit'}).click()
+  await expect(rows).toHaveCount(6)
+  await page.reload()
+  await open()
+  await expect(rows).toHaveCount(6)
+  await watch.getByRole('checkbox', {name:'Porovnat Česko'}).check()
+  await watch.getByRole('checkbox', {name:'Porovnat Slovensko'}).check()
+  expect(await watch.evaluate(node=>node.scrollWidth-node.clientWidth)).toBeLessThanOrEqual(1)
+  await watch.getByRole('button',{name:'Porovnat · 2'}).click()
+  const heading = page.locator('.comparison-table thead th')
+  await expect(heading).toHaveCount(3)
+  await expect(heading.nth(1)).toHaveText('Česko')
+  await expect(heading.nth(2)).toHaveText('Slovensko')
+})

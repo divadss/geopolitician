@@ -1,24 +1,23 @@
 <script setup lang="ts">
 import { defineAsyncComponent, computed, inject, ref, watch, nextTick, onUnmounted } from 'vue'
 import type { World, WorldEvent, AtlasCountry, Scenario, HistoricalTransportSite } from '../api'
-import { type RankedCountry, formatValue } from '../rankings'
+import type { RankedCountry, RankingTarget } from '../rankings'
 import type { Metric } from '../map-metrics'
-import { prefs, concerns, importance, priority, star, displayCountry } from './preferences'
+import { prefs, concerns, importance, priority, displayCountry } from './preferences'
 import { rankingKey, type AtlasSummary } from './atlas'
 import { t } from './locale'
 const Finder = defineAsyncComponent(() => import('./AtlasFinder.vue'))
 const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
-import Spark from './AtlasSpark.vue'
+const Watchlist = defineAsyncComponent(() => import('./AtlasWatchlist.vue'))
 
 const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; recent:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; quiet?:boolean }>()
-const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[org:string]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
+const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[target:RankingTarget]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
 const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map layers', watch:'Watchlist', news:'Events', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
 type Page = keyof typeof pages
 const page = ref<Page>('search')
 const dialog = ref<HTMLDialogElement>()
 const shown = ref(false)
-const watched = computed(() => props.rows.filter(c=>prefs.stars.includes(c.id) || c.members?.some(m=>prefs.stars.includes(m))))
 const { deskOpen } = inject(rankingKey)!
 watch(() => shown.value && ['dashboard', 'watch', 'search'].includes(page.value), open => { deskOpen.value = open })
 onUnmounted(() => { deskOpen.value = false })
@@ -111,6 +110,7 @@ function open(key:Page) {
 }
 function close() { dialog.value?.close(); shown.value=false }
 function inspect(id:string,politics=false) { close(); emit('inspect',id,politics) }
+function ranks(target:RankingTarget){ close(); emit('ranks',target) }
 function story(e:WorldEvent){ close(); emit('story',e) }
 function jump(to:string){ close(); emit('archive',to) }
 const pauseLevel = computed(() => pauseAt.value === 5 ? '' : importance[pauseAt.value])
@@ -153,7 +153,7 @@ defineExpose({ open, pauseLevel })
     </Teleport>
   </div>
   <Teleport to="body">
-    <dialog ref="dialog" class="desk" :class="{ narrow: ['settings','help'].includes(page), 'finder-desk': page==='search' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
+    <dialog ref="dialog" class="desk" :class="{ narrow: ['settings','help'].includes(page), 'finder-desk': page==='search', 'watch-desk':page==='watch' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
       <header>
         <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ t(pages[page]) }}</h2></div>
         <button aria-label="Close tools" @click="close">×</button>
@@ -163,21 +163,14 @@ defineExpose({ open, pauseLevel })
         <Finder
           v-if="page==='search'"
           :key="scenario.id" :scenario="scenario" :world="world" :atlas="atlas" :recent="recent" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
-          @inspect="inspect" @story="story" @metric="close();emit('metric',$event)" @organization="close();emit('ranks',$event)"
+          @inspect="inspect" @story="story" @metric="close();emit('metric',$event)" @organization="ranks({organization:$event})"
           @place="(x,y)=>{close();emit('place',x,y)}" @site="(s,all)=>{close();emit('site',s,all)}"
         />
         <template v-else-if="page==='dashboard' || page==='watch'">
           <button v-if="failed" @click="emit('retry')">Retry</button>
           <p v-else-if="!rows.length">Loading data…</p>
-          <Dashboard v-else-if="page==='dashboard'" :summary="summary" :rows="rows" :world="world" @inspect="inspect" />
-          <template v-else>
-            <p v-if="!watched.length">Star a country in its overview to follow it here.</p>
-            <div v-for="r of watched" :key="r.id" class="watch-row">
-              <button :aria-label="t('Unfollow')+' '+displayCountry(r)" @click="star(prefs.stars.includes(r.id)?r.id:r.members!.find(m=>prefs.stars.includes(m))!)">★</button>
-              <button class="desk-row" @click="inspect(r.chair ?? r.id)">{{ displayCountry(r) }} <Spark :label="displayCountry(r)" :values="r.history.map(h=>h.realOutputUsd)" /><small>GDP {{ formatValue(r,'growth') }}</small></button>
-            </div>
-            <button @click="close();emit('events',true)">Watchlist reports</button>
-          </template>
+          <Dashboard v-else-if="page==='dashboard'" :summary="summary" :rows="rows" :world="world" @inspect="inspect" @ranks="ranks" />
+          <Watchlist v-else :rows="rows" @inspect="inspect" @events="close();emit('events',true)" @ranks="ranks" />
         </template>
         <template v-else-if="page==='timeline'">
           <p>Archived dates show the world as it was. The shared clock keeps its current setting.</p>

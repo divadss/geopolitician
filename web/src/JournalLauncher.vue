@@ -33,7 +33,7 @@ async function run(action: (target: Actions) => void) {
   }
 }
 function show(tab: Parameters<Actions['show']>[0]) { void run(j => j.show(tab)) }
-function ranks(org: string) { void run(j => j.ranks(org)) }
+function ranks(target: Parameters<Actions['ranks']>[0]) { void run(j => j.ranks(target)) }
 function trend(key: Indicator) { void run(j => j.trend(key)) }
 function chainOf(id: string) { void run(j => j.chainOf(id)) }
 defineExpose({ show, ranks, trend, chainOf })

@@ -62,6 +62,7 @@ export const indicators = {
 } as const
 
 export type Indicator = keyof typeof indicators
+export type RankingTarget = { metric?: Indicator; organization?: string; compare?: string[] }
 export type RankedCountry = Record<Indicator, number | null> & {
   pressureKind?: string | null
   chair?: string

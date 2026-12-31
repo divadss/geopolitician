@@ -17,7 +17,7 @@ import { rankingKey } from './observer/atlas'
 import { computed, inject, defineAsyncComponent, nextTick, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { request, type Country, type WorldRecord, type WorldEvent } from './api'
 
-import type { Indicator } from './rankings'
+import type { Indicator, RankingTarget } from './rankings'
 import type { Society } from './SocietyPanel.vue'
 const loadRankings = () => import('./CountryRankings.vue')
 const CountryRankings = defineAsyncComponent(loadRankings)
@@ -123,9 +123,9 @@ function name(id: string) {
   const country = props.countries.find(c => c.id === id) ?? federations.value.find(f => f.id === id)
   return country ? displayCountry(country) : (id || 'World')
 }
-const organization = ref('')
+const rankingTarget = shallowRef<RankingTarget>()
 const rankingToolsOpen = ref(false)
-function ranks(org:string) { show('ranks'); organization.value=org }
+function ranks(target:RankingTarget) { show('ranks'); rankingTarget.value=target }
 function trend(key: Indicator) { show('compare'); comparePair(props.selected || primary.value,'',key) }
 async function chainOf(id:string) { show('news'); await nextTick(); trace(id) }
 defineExpose({ show, ranks, trend, chainOf })
@@ -133,7 +133,7 @@ const mounted = ref(false)
 function show(start: Tab) {
   wideChart.value = false
   mounted.value = true
-  organization.value=''
+  rankingTarget.value = undefined
   tab.value = start
   if (!primary.value || start !== 'ranks' && !partner.value) primary.value = props.selected || props.countries.find(c => c.id === 'CZE')?.id || sorted.value[0]?.id || ''
   if (primary.value === partner.value) partner.value = ''
@@ -446,7 +446,7 @@ function format(n?: number) {
         <KeepAlive>
           <CountryRankings
             v-if="active && tab === 'ranks'" :selected="selected" :data="rankings" :failed="rankingError" :tools-open="rankingToolsOpen"
-            :records="records" :organization="organization" @map="dialog?.close();emit('map',$event)" @refresh="refresh()" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
+            :records="records" :target="rankingTarget" @map="dialog?.close();emit('map',$event)" @refresh="refresh()" @inspect="dialog?.close(); emit('inspect', $event)" @compare="comparePair"
           />
         </KeepAlive>
         <template v-if="active && tab !== 'ranks'">

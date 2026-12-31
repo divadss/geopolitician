@@ -106,6 +106,7 @@ dialog[open],.data-tile strong {animation:open-card .18s ease-out}
 :root[data-density=compact] .territory-header {padding-block:10px}
 .desk {padding:0;width:min(820px,94vw);max-height:88dvh;overscroll-behavior:contain}
 .desk.narrow {width:min(540px,94vw)}
+.desk.watch-desk {margin-block:clamp(6dvh,12dvh,110px) auto;max-height:82dvh;width:min(700px,94vw);scroll-padding-top:94px}
 dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .desk header {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
 .desk header button {font-size:23px;padding:0;width:38px;height:38px}
@@ -113,12 +114,11 @@ dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .desk header small {color:var(--mint);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
 .desk h3 {margin:16px 0 8px;font-size:17px}
 .desk-content {padding:20px 22px}
-.desk-options label,.desk-row,.watch-row,.row-tools,.party-line {display:flex;align-items:center;gap:10px;justify-content:space-between}
+.desk-options label,.desk-row,.row-tools,.party-line {display:flex;align-items:center;gap:10px;justify-content:space-between}
 .desk-options label,.desk-row,.party-line {padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .desk-row {width:100%;text-align:left;background:none;padding-inline:5px;overflow-wrap:anywhere}
 .desk-row small,.note,.data-tile small,.story p {color:var(--muted)}
 .desk-row small {text-align:right}
-.watch-row>button:first-child {color:var(--gold)}
 .desk input[type=checkbox] {width:18px;height:18px}
 .desk select {max-width:60%}
 .desk p,.tour h3,.desk-options details {margin:12px 0}
@@ -131,8 +131,8 @@ dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .data-tile strong,.modes strong {display:block;font-size:clamp(16px,1.8vw,22px);margin:5px 0 0;letter-spacing:-.02em}
 .modes button {min-height:92px;background:linear-gradient(145deg,var(--raised),var(--panel));color:var(--text)}
 .modes button:hover strong,.modes small {color:var(--mint)}
-.data-tile .spark,.watch-row .spark,.party-line .spark {width:100%;height:34px;color:var(--mint);display:block}
-.watch-row .spark,.party-line .spark {width:28%;height:25px}
+.data-tile .spark,.party-line .spark {width:100%;height:34px;color:var(--mint);display:block}
+.party-line .spark {width:28%;height:25px}
 .pulse .data-tile {padding:10px}
 .pulse .data-tile strong {font-size:16px}
 .row-tools {flex-wrap:wrap;margin:10px 0;justify-content:flex-start}

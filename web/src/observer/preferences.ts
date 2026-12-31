@@ -1,5 +1,5 @@
 import { language, numberFormat } from '../format'
-import { czechName } from './region-codes'
+import { czechName, regionCodes } from './region-codes'
 export { czechName } from './region-codes'
 import { reactive, watch, watchEffect } from 'vue'
 import type { WorldEvent } from '../api'
@@ -58,6 +58,9 @@ export function displayCountry(c:{id:string;name:string;flag?:string|null}) {
   if (c.id === 'SRB' && c.name === 'Serbia') return 'Srbsko'
   if (c.id === 'SRB' && c.name === 'Serbia and Montenegro') return 'Srbsko a Černá Hora'
   return czechName(c.id) ?? c.name
+}
+export function countrySearchKey(country: {id:string; name:string; flag?:string|null}) {
+  return fold([country.name, country.id, regionCodes[country.id], czechName(country.id), displayCountry(country)].join(' '))
 }
 export const compact = numberFormat({ notation: 'compact', maximumFractionDigits: 2 }).format
 export function currency(usd: number, rates: { currency: string; unitsPerDollar: number }[]) {
