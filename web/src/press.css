@@ -96,9 +96,6 @@
 :root .report-tools button[aria-pressed=true]{color:var(--mint)}
 :root .journal .edition-stories .report:first-child h3 button{font:600 clamp(20px,2.1vw,30px)/1.15 var(--serif);letter-spacing:-.02em;text-align:left}
 :root .journal .edition-stories .report:first-child{border-top:3px double var(--line);margin-block:12px}
-:root .journal .series-key{flex-wrap:wrap}
-:root .journal .chart > svg{touch-action:pan-y}
-:root .journal .chart button+button{margin-inline-start:12px}
 @media(min-width:741px) and (max-width:1180px){
   .shell .clock-secondary .month-progress{display:none}
   .shell .timeline > button:not(.my-state) svg{display:none}
@@ -120,11 +117,6 @@
   :root .territory-body table:not([aria-rowcount]){font-size:12px;line-height:1.32}
   :root .territory-body :is(.table-scroll,.table-wrap,.table-container){overflow-x:auto;overscroll-behavior-x:contain}
   :root .territory-body :is(.table-scroll,.table-wrap) tbody th:first-child{position:sticky;left:0;background:var(--panel)}
-}
-@media(orientation:landscape) and (max-height:550px){
-  :root dialog.journal .chart-wide{overflow:auto;padding:8px 18px}
-  :root dialog.journal .chart-wide svg{height:42dvh}
-  :root dialog.journal .chart-wide h3{margin:0;font-size:16px}
 }
 
 

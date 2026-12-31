@@ -1,4 +1,10 @@
-type Plot={dates:string[];lines:{name:string;path:string}[];high:number;low:number}
+export type Plot={dates:string[];lines:{name:string;path:string}[];high:number;low:number}
+export function chartX(index:number, count:number) {
+  return count < 2 ? 320 : 8 + 624 * index / (count - 1)
+}
+export function chartY(value:number, low:number, high:number) {
+  return high === low ? 90 : 170 - 160 * (value - low) / (high - low)
+}
 export const inks=['#126358','#b34a25','#294daf','#803f88','#7c600c']
 export const dashes=['','9 5','2 5','12 4 2 4','18 6']
 function pattern(index:number){

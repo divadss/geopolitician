@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {dashes,inks,night,lineSample,savePlot} from './chart-print'
+import { chartX, chartY } from './chart-print'
+import JournalPlot from './JournalPlot.vue'
 import {followedWars} from './conflict-watch'
 import InsetAtlas from './InsetAtlas.vue'
 import {atlasContext} from './atlas-context'
@@ -73,14 +74,13 @@ function comparePair(first: string, otherCountry: string, indicator: Indicator) 
   const selectedMetric = chartMetric(indicator)
   if (!selectedMetric) return
   metric.value = selectedMetric
-  indexed.value = false
+  indexPreference.value = false
   primary.value = first
   second.value = ''
   partner.value = otherCountry
   tab.value = 'compare'
 }
 function trace(id: string) {
-  wideChart.value = false
   traceId.value = id
   dialog.value?.scrollTo(0, 0)
 }
@@ -110,12 +110,12 @@ const failed = ref(false)
 const busy = ref(false)
 const metric = ref<Metric>('population')
 const second=ref<Metric|''>('')
-const wideChart=ref(false)
-const indexed = ref(false)
+const chartOptions = ref(false)
+const indexPreference = ref(false)
+const indexed = computed(() => !!second.value || indexPreference.value)
 watch(metric,()=>{if(metric.value===second.value)second.value=''})
 watch([primary,partner],()=>{extra.value=partner.value?extra.value.filter(id=>id!==primary.value&&id!==partner.value):[]})
 watch(partner,()=>{second.value=''})
-watch(second,key=>{if(key)indexed.value=true})
 const months = ref(60)
 const sorted = computed(() => [...props.countries].sort((a, b) => displayCountry(a).localeCompare(displayCountry(b), prefs.language)))
 const federations = computed(() => [edition.value?.primary, edition.value?.comparison]
@@ -132,7 +132,6 @@ async function chainOf(id:string) { show('news'); await nextTick(); trace(id) }
 defineExpose({ show, ranks, trend, chainOf })
 const mounted = ref(false)
 function show(start: Tab) {
-  wideChart.value = false
   mounted.value = true
   rankingTarget.value = undefined
   tab.value = start
@@ -143,7 +142,7 @@ function show(start: Tab) {
   dialog.value?.showModal()
   dialog.value?.scrollTo(0, 0)
 }
-watch(tab, () => { wideChart.value = false; dialog.value?.scrollTo(0, 0) })
+watch(tab, () => { dialog.value?.scrollTo(0, 0) })
 watch(primary, () => { if (partner.value === primary.value) partner.value = '' })
 const geo=inject(atlasContext)
 const tracked=computed(()=>followedWars.value.filter(w=>w.branch===geo?.world.value?.branchId&&(!w.start||w.start<=(edition.value?.date??''))))
@@ -181,7 +180,7 @@ function storyGraph(e:WorldEvent){
   primary.value=e.countryId
   partner.value=second.value=''
   metric.value=key
-  indexed.value=false
+  indexPreference.value=false
   tab.value='compare'
 }
 const scope = ref<NewsScope>('all')
@@ -274,15 +273,12 @@ function openEntry(entry: WorldEvent) {
   emit('open', entry)
 }
 const number = numberFormat({ maximumFractionDigits: 2 })
-const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
+const percent = numberFormat({ style: 'percent', maximumFractionDigits: 2 })
 const profiles = computed(() => [edition.value?.primary, edition.value?.comparison,...edition.value?.peers??[]].filter((x): x is Profile => !!x))
 const partyLines = computed(()=>{
   const rows=edition.value?.primary.history.slice(-months.value) ?? []
   return (rows.at(-1)?.parties ?? []).map(p=>({...p, values:rows.flatMap(h=>h.parties?.filter(a=>a.id===p.id).map(a=>a.support) ?? [])}))
 })
-function chartX(index: number, count: number) {
-  return count < 2 ? 320 : 8 + 624 * index / (count - 1)
-}
 const chart = computed(() => {
   const dates = [...new Set(profiles.value.flatMap(p => p.history.map(row => row.published)))].sort().slice(-months.value)
   const withSecond=second.value && !partner.value && profiles.value[0]
@@ -325,7 +321,7 @@ const chart = computed(() => {
     const path = s.values.map((n, i) => {
       if (n === undefined) { next = 'M'; return '' }
       const x = chartX(i, dates.length)
-      const y = high === low ? 90 : 170 - 160 * (n - low) / (high - low)
+      const y = chartY(n, low, high)
       const point = next + x + ',' + y + 'l0.01,0'
       next = 'L'
       return point
@@ -334,13 +330,6 @@ const chart = computed(() => {
   }) }
 })
 watch(chart, () => { cursor.value = undefined })
-const point = computed(() => cursor.value ?? chart.value.dates.length - 1)
-const cursorX = computed(() => chartX(point.value, chart.value.dates.length))
-function choosePoint(event: MouseEvent) {
-  const { left, width } = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
-  const fraction = ((event.clientX - left) * 640 / width - 8) / 624
-  cursor.value = Math.round(Math.max(0, Math.min(1, fraction)) * (chart.value.dates.length - 1))
-}
 const playerEvents = shallowRef<WorldEvent[]>([])
 watch([active, tab, primary, () => props.snapshot, revision], async (_, __, cleanup) => {
   playerEvents.value = []
@@ -363,7 +352,6 @@ function plot(events: WorldEvent[]) {
     return x === undefined ? [] : [{ ...e, x }]
   })
 }
-const colors=computed(()=>prefs.theme==='dark'?night:inks)
 const turning=computed(()=>plot(edition.value?.milestones??[]).map(e=>({...e,military:/war_|peace_|armistice/.test(e.type)})))
 const declines=computed(()=>{
   const h=edition.value?.primary.history??[]
@@ -391,18 +379,20 @@ function toggleTable(event: Event) {
   tableOpen.value = (event.target as HTMLDetailsElement).open
   scrollTop.value = 0
 }
+const percentage = computed(() => !indexed.value &&
+  ['support', 'shortfall', 'energyCoverage', 'employment', 'growth', 'populationGrowth', 'inflation'].includes(metric.value))
 function format(n?: number) {
   if (n == null) return '—'
   if (indexed.value) return number.format(n)
   if (metric.value === 'support') return percent.format(n/100)
-  if (['shortfall', 'energyCoverage', 'employment', 'growth', 'populationGrowth', 'inflation'].includes(metric.value)) return percent.format(n)
+  if (percentage.value) return percent.format(n)
   return number.format(n)
 }
 </script>
 
 <template>
   <Teleport to="body">
-    <dialog ref="dialog" class="journal" :data-section="tab" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @cancel="wideChart && ($event.preventDefault(), wideChart=false)" @close="active = !!dialog?.open">
+    <dialog ref="dialog" class="journal" :data-section="tab" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @close="active = !!dialog?.open">
       <template v-if="mounted">
         <header role="none">
           <div class="mast"><h2 id="journal-title">World journal</h2><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small></div>
@@ -526,87 +516,53 @@ function format(n?: number) {
             </div>
           </section>
           <section v-else :aria-busy="busy">
-            <div class="controls chart-controls">
-              <CountryField>
+            <div class="chart-controls" :class="{ 'options-open':chartOptions }">
+              <select v-model="metric" aria-label="Chart metric" class="chart-metric" :title="t(metrics[metric])">
+                <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
+              </select>
+              <select v-model="months" aria-label="Chart period" class="chart-period">
+                <option :value="12">1 year</option><option :value="60">5 years</option><option :value="120">10 years</option><option :value="600">50 years</option><option :value="Infinity">All history</option>
+              </select>
+              <CountryField class="chart-country">
                 <select v-model="partner" :aria-label="prefs.language === 'cs' ? t('Comparison country') : 'Compare with'">
                   <option value="">Compare with…</option>
                   <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id" :disabled="c.id === primary">{{ displayCountry(c) }}</option>
                 </select>
               </CountryField>
-              <select v-if="partner&&extra.length<3" value="" :aria-label="copy('Add country','Přidat stát')" @change="extra.push(($event.target as HTMLSelectElement).value);($event.target as HTMLSelectElement).value=''">
-                <option value="" disabled>{{ copy('Add country','Přidat stát') }} · {{ 2+extra.length }}/5</option>
-                <option v-for="c in sorted.filter(c=>![primary,partner,...extra].includes(c.id))" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
-              </select>
-              <button v-for="id of extra" :key="id" @click="extra=extra.filter(i=>i!==id)">{{ name(id) }} ×</button>
-              <select v-model="metric" aria-label="Chart metric">
-                <option v-for="(label, key) in metrics" :key="key" :value="key" :disabled="!!federations.length && !federalMetric(key)">{{ label }}</option>
-              </select>
-              <select v-model="months" aria-label="Chart period">
-                <option :value="12">1 year</option><option :value="60">5 years</option><option :value="120">10 years</option><option :value="600">50 years</option><option :value="Infinity">All history</option>
-              </select>
-              <select v-if="!partner" v-model="second" :aria-label="copy('Overlay indicator','Překrýt ukazatel')">
-                <option value="">{{ copy('Overlay indicator…','Překrýt ukazatel…') }}</option>
-                <option v-for="(label,key) in metrics" :key="key" :value="key" :disabled="metric===key||!!federations.length&&!federalMetric(key)">{{ label }}</option>
-              </select>
-              <label><input v-model="annotations" type="checkbox">{{ copy('Wars, government and output declines','Války, vlády a poklesy výroby') }}</label>
-              <label><input v-model="indexed" :disabled="!!second" type="checkbox"> First value = 100</label>
-            </div>
-            <details v-if="edition.items.some(e=>e.countryId===primary || e.partnerCountryId===primary)">
-              <summary>Events in this edition</summary>
-              <button v-for="e in edition.items.filter(e=>e.countryId===primary || e.partnerCountryId===primary)" :key="e.id" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
-            </details>
-            <details v-if="edition.primary.report">
-              <summary>Age structure and party support</summary>
-              <div class="pyramid">
-                <div v-for="k of (['seniors','workingAge','children'] as const)" :key="k">
-                  <i :style="{width:100*edition.primary.report[k]/Math.max(1,edition.primary.report.seniors+edition.primary.report.workingAge+edition.primary.report.children)+'%'}" />
-                  <span>{{ k==='seniors'?'65+':k==='workingAge'?'15–64':'0–14' }} · {{ number.format(edition.primary.report[k]) }}</span>
-                </div>
+              <button
+                type="button" class="plot-toggle" aria-controls="plot-options" :aria-expanded="chartOptions"
+                @click="chartOptions=!chartOptions"
+              >
+                {{ copy('Options','Volby grafu') }}<b v-if="indexed || annotations" aria-hidden="true"> •</b>
+              </button>
+              <CountryField v-if="partner && extra.length<3" class="chart-extra">
+                <select value="" :aria-label="copy('Add country','Přidat stát')" @change="extra.push(($event.target as HTMLSelectElement).value);($event.target as HTMLSelectElement).value=''">
+                  <option value="" disabled>{{ copy('Add country','Přidat stát') }} · {{ 2+extra.length }}/5</option>
+                  <option v-for="c in sorted.filter(c=>![primary,partner,...extra].includes(c.id))" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
+                </select>
+              </CountryField>
+              <div v-if="extra.length" class="peer-list">
+                <button v-for="id of extra" :key="id" :aria-label="copy('Remove','Odebrat') + ' · ' + name(id)" @click="extra=extra.filter(i=>i!==id)">{{ name(id) }} ×</button>
               </div>
-              <div v-for="p in partyLines" :key="p.id" class="party-line">{{ p.name }}<Spark :values="p.values" :label="p.name" /><b>{{ percent.format(p.support/100) }}</b></div>
-            </details>
+              <div id="plot-options">
+                <select v-if="!partner" v-model="second" :aria-label="copy('Overlay indicator','Překrýt ukazatel')">
+                  <option value="">{{ copy('Overlay indicator…','Překrýt ukazatel…') }}</option>
+                  <option v-for="(label,key) in metrics" :key="key" :value="key" :disabled="metric===key||!!federations.length&&!federalMetric(key)">{{ label }}</option>
+                </select>
+                <label><input v-model="annotations" type="checkbox">{{ copy('Wars, government and output declines','Války, vlády a poklesy výroby') }}</label>
+                <label><input :checked="indexed" :disabled="!!second" type="checkbox" @change="indexPreference=($event.target as HTMLInputElement).checked"> First value = 100</label>
+              </div>
+            </div>
             <p v-if="!chart.dates.length">Monthly figures appear after the first month closes.</p>
             <p v-else-if="!chart.available">No comparable values yet. Annual comparisons require a full year of history and indexing requires a positive starting value.</p>
             <template v-else>
-              <div class="chart" :class="{'chart-wide':wideChart}">
-                <button type="button" class="text-button" @click="wideChart=!wideChart">{{ wideChart?copy('Restore','Zmenšit'):copy('Full screen','Celá obrazovka') }}</button>
-                <button v-if="chart.dates.length>1" type="button" class="text-button" @click="savePlot(chart,(second?name(primary):t(metrics[metric]))+(indexed?' · '+t('First value = 100'):''),format)">↓ PNG</button>
-                <h3 v-if="wideChart">{{ second ? name(primary) : t(metrics[metric]) }}<small v-if="indexed"> · {{ t('First value = 100') }}</small></h3>
-                <div class="series-key">
-                  <strong v-for="(line, i) in chart.lines" :key="i" :style="{color:colors[i],'--sample':lineSample(i)}">{{ line.name }} · {{ format(line.values[point]) }}</strong>
-                  <time :datetime="chart.dates[point]">{{ chart.dates[point] }}</time>
-                </div>
-                <template v-if="chart.dates.length > 1">
-                  <small>{{ format(chart.high) }}</small>
-                  <svg viewBox="0 0 640 180" preserveAspectRatio="none" role="img" :aria-label="t(metrics[metric]) + ' · ' + t('By publication date')" @pointermove="choosePoint" @click="choosePoint">
-                    <path d="M8 10H632M8 90H632M8 170H632" stroke="var(--line)" />
-                    <g v-if="annotations">
-                      <rect v-for="x of declines" :key="x" :x="Math.max(8,x-624/(chart.dates.length-1))" y="10" :width="624/(chart.dates.length-1)" height="160" fill="var(--bad)" opacity=".15" />
-                      <line v-for="e of turning" :key="e.id" :x1="e.x" :x2="e.x" y1="8" y2="170" :stroke="e.military?'var(--bad)':'var(--blue-ink)'" stroke-dasharray="3 4"><title>{{ e.date }} · {{ e.title }}</title></line>
-                    </g>
-                    <circle v-for="e in stories" :key="e.id" :cx="e.x" r="4" fill="var(--gold)" cy="170" @click.stop="trace(e.id)">
-                      <title>{{ e.title }}</title>
-                    </circle>
-                    <circle v-for="e in markers" :key="e.id" :cx="e.x" cy="158" r="5" fill="var(--ok)" @click.stop="trace(e.id)">
-                      <title>{{ e.date }} · {{ e.title }}</title>
-                    </circle>
-                    <path
-                      v-for="(line, i) in chart.lines" :key="line.name" :style="{color:colors[i]}" :stroke-dasharray="dashes[i]||undefined" :d="line.path" fill="none" stroke="currentColor"
-                      stroke-linecap="round" stroke-width="3" vector-effect="non-scaling-stroke"
-                    />
-                    <line
-                      :x1="cursorX" :x2="cursorX"
-                      y1="8" y2="172" stroke="var(--muted)" stroke-dasharray="4 4"
-                    />
-                  </svg>
-                  <small>{{ format(chart.low) }}</small>
-                  <input
-                    type="range" min="0" :max="chart.dates.length - 1" :value="point"
-                    aria-label="Chart date" :aria-valuetext="chart.dates[point]" @input="cursor = Number(($event.target as HTMLInputElement).value)"
-                  >
-                  <div class="date-range">{{ chart.dates[0] }} <span>{{ chart.dates.at(-1) }}</span></div>
-                </template>
-              </div>
+              <JournalPlot
+                v-model:cursor="cursor"
+                :chart="chart" :title="second ? name(primary) : t(metrics[metric])" :format="format"
+                :indexed="indexed" :percentage="percentage" :percentage-scale="metric === 'support' ? 1 : 100"
+                :annotations="annotations" :declines="declines" :turning="turning" :stories="stories" :markers="markers"
+                @trace="trace"
+              />
               <div v-if="annotations" class="chart-block">
                 <small>{{ name(primary) }} · {{ copy('Shaded periods show a monthly decline in real GDP.','Podbarvené měsíce označují meziměsíční pokles reálného HDP.') }}</small>
                 <button v-for="e in turning" :key="e.id" class="text-button" :style="{color:e.military?'var(--bad)':'var(--blue-ink)'}" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
@@ -644,6 +600,20 @@ function format(n?: number) {
                 </div>
               </details>
             </template>
+            <details v-if="edition.items.some(e=>e.countryId===primary || e.partnerCountryId===primary)">
+              <summary>Events in this edition</summary>
+              <button v-for="e in edition.items.filter(e=>e.countryId===primary || e.partnerCountryId===primary)" :key="e.id" @click="trace(e.id)">{{ e.date }} · {{ e.title }}</button>
+            </details>
+            <details v-if="edition.primary.report">
+              <summary>Age structure and party support</summary>
+              <div class="pyramid">
+                <div v-for="k of (['seniors','workingAge','children'] as const)" :key="k">
+                  <i :style="{width:100*edition.primary.report[k]/Math.max(1,edition.primary.report.seniors+edition.primary.report.workingAge+edition.primary.report.children)+'%'}" />
+                  <span>{{ k==='seniors'?'65+':k==='workingAge'?'15–64':'0–14' }} · {{ number.format(edition.primary.report[k]) }}</span>
+                </div>
+              </div>
+              <div v-for="p in partyLines" :key="p.id" class="party-line">{{ p.name }}<Spark :values="p.values" :label="p.name" /><b>{{ percent.format(p.support/100) }}</b></div>
+            </details>
             <div class="profiles">
               <article v-for="p in profiles" :key="p.id">
                 <h3>{{ name(p.id) }}</h3>
@@ -683,7 +653,7 @@ dialog.wide, dialog[data-section=news] { width: min(1240px, 96vw); }
 .headlines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px,100%),1fr)); margin: 10px 0; }
 .headlines button { text-align: left; padding: 10px; white-space: normal; }
 .headlines small { color: var(--mint); display: block; margin-bottom: 4px; }
-header, .journal-bar, .date-range { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header, .journal-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 header { position: sticky; top: 0; z-index: 3; }
 header, .journal-bar { flex:none }
 .journal-actions { display:flex; flex:none; gap:5px; align-items:center; white-space:nowrap }
@@ -702,7 +672,7 @@ dialog.wide .journal-sections { min-width:0 }
 .journal-bar { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 nav { display: flex; overflow-x: auto; scrollbar-width: thin; }
 nav button { flex: none; min-height: 42px; }
-.journal-tools, .controls, .series-key { display: flex; align-items: center; gap: 8px; }
+.journal-tools, .controls { display: flex; align-items: center; gap: 8px; }
 .journal-tools { min-width: 0; }
 .journal-sections button { display:flex; align-items:center; gap:6px; justify-content:center }
 .journal-sections svg { width:17px; height:17px }
@@ -724,11 +694,39 @@ nav button { flex: none; min-height: 42px; }
 }
 .ranking-tools-toggle { display: none; }
 .journal-tools .country-field { width: 220px; }
-.controls, .series-key { flex-wrap: wrap; }
-.controls { margin: 8px 0; }
-.controls label { display: flex; align-items: center; gap: 5px; }
-.chart-controls > :is(select,.country-field) { flex: 1 1 150px; }
-.chart-controls select:nth-child(2) { flex: 2 1 240px; }
+.controls { flex-wrap:wrap; margin:8px 0 }
+.chart-controls {
+  display:grid; grid-template-columns:minmax(0,1.35fr) minmax(100px,.55fr) minmax(0,1fr);
+  gap:6px; align-items:center; margin:8px 0
+}
+.chart-controls:has(.chart-extra) { grid-template-columns:minmax(0,1.35fr) minmax(100px,.55fr) repeat(2,minmax(0,1fr)) }
+.chart-controls select { width:100%; min-height:36px; text-overflow:ellipsis }
+.chart-controls :deep(.country-field > select) { width:0 }
+.chart-controls .plot-toggle { display:none }
+.peer-list,#plot-options { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; grid-column:1/-1 }
+.peer-list button { white-space:normal; padding:4px 8px }
+#plot-options > select { max-width:min(100%,330px); flex:1 1 190px }
+#plot-options label { display:flex; align-items:center; gap:6px; min-height:36px; cursor:pointer }
+#plot-options label:has(:disabled) { color:var(--muted); cursor:default }
+#plot-options input { width:16px; height:16px }
+@media (max-width:860px), (max-height:480px) {
+  .chart-controls,.chart-controls:has(.chart-extra) { grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr) 96px; gap:5px; margin-block:5px }
+  .chart-controls .plot-toggle { display:block; white-space:normal; padding:4px; font-size:14px; min-height:40px }
+  .plot-toggle[aria-expanded=true] { color:var(--mint); background:var(--hover) }
+  .chart-controls:not(.options-open) #plot-options { display:none }
+  .chart-controls select { padding:4px; font-size:14px; min-height:40px }
+  #plot-options { gap:3px 8px }
+  #plot-options label { min-height:40px; font-size:14px }
+  .chart-extra { grid-column:1/3 }
+  .chart-extra+.peer-list { grid-column:3/5; gap:4px }
+  .peer-list button { min-height:36px; font-size:13px }
+}
+@media (max-width:640px) {
+  .chart-controls,.chart-controls:has(.chart-extra) { grid-template-columns:minmax(0,1fr) clamp(92px,30vw,118px) }
+  .chart-extra,.chart-extra+.peer-list { grid-column:1/-1 }
+  #plot-options > select { max-width:100% }
+  .chart-controls .plot-toggle { font-size:13px }
+}
 select, input { max-width: 100%; }
 select { min-width: 0; }
 input[type=date] { background: var(--raised); padding: 5px; border: 1px solid var(--line); }
@@ -739,17 +737,7 @@ h3 { font-size: 18px; }
 article:first-of-type h3 { font-size: 22px; }
 h3 button { color: var(--text); text-align: left; padding: 0; font-weight: 650; border: none; background: none; }
 h3 button:hover { color: var(--mint); text-decoration: underline; }
-.chart { background: var(--raised); padding: 10px 12px; border-block: 1px solid var(--line); }
-.chart input { width: 100%; margin: 0; cursor: pointer; }
-.series-key { gap: 4px 20px; margin-bottom: 4px; }
-.series-key time { margin-left: auto; color: var(--muted); }
-.series-key strong::before { content: ''; display: inline-block; vertical-align: middle; width: 38px; height: 3px; background: var(--sample); margin-right: 6px; }
-.date-range { color: var(--muted); font-size: 12px; }
-.chart svg { display: block; width: 100%; cursor: crosshair; }
-.chart svg :is(path,line) { pointer-events: none; }
-.chart circle { cursor: pointer; }
-strong, .chart svg { color: var(--mint); }
-
+strong { color:var(--mint) }
 .pressure { color: var(--gold); }
 .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 20px; }
 .profiles article h3 { font-size: 18px; }
@@ -765,24 +753,11 @@ th, td { padding: 5px; }
   .journal-bar { flex-wrap: wrap; gap: 0; }
   .journal-tools { flex: 1 1 220px; justify-content: flex-end; padding-block: 4px; }
   .journal-tools .country-field { flex: 1; }
-  .chart-controls > :is(select,.country-field) { flex: 1 1 40%; }
 }
 @media (max-width: 680px) {
   .ranking-tools-toggle { display:inline-flex }
   .journal-actions { gap:3px }
-  .chart { padding: 8px; }
-  .chart-controls > :is(select,.country-field), .controls label { flex: 1 1 auto; }
-  .chart-controls > select { width: 100%; min-width: 0; }
-  .journal-tools button, select, header button, .controls label, input[type=date] { min-height: 42px; }
-}
-.chart.chart-wide{position:fixed;inset:0;display:block;z-index:20;background:var(--panel);overflow:auto;padding:16px}
-.chart.chart-wide svg{width:100%;height:clamp(150px,calc(100dvh - 260px),70dvh);touch-action:pan-y}
-.chart.chart-wide h3{margin:8px 0 16px}
-.chart.chart-wide input[type=range]{min-height:44px}
-@media (max-width:680px){
-  .chart-controls label{min-height:40px}
-  .chart:not(.chart-wide) svg{min-height:140px}
-  .chart input[type=range]{min-height:40px}
+  .journal-tools button, select, header button, input[type=date] { min-height: 42px; }
 }
 @media (min-width:681px) {
   .headlines{grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr))}
