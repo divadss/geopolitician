@@ -306,6 +306,8 @@ public sealed partial class WorldEngine
                 break;
             case "rural":
                 return RuralInstruction(world, player, country, plan, order);
+            case "commerce":
+                return CommerceInstruction(world, player, country, plan, order);
             case "mineral":
                 return MineralInstruction(world, player, country, plan, order);
             case "initiative":

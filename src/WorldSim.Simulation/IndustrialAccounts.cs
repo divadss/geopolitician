@@ -95,7 +95,7 @@ internal static class IndustrialAccounts
 
     private static readonly Catalog Data = Load();
 
-    internal static NationalIndustry? Survey(string country) => Data.Industries.GetValueOrDefault(country);
+    internal static NationalIndustry? Survey(string country) => Data.Industries.GetValueOrDefault(country) ?? MerchandiseData.Profile(country).Industry;
 
     internal static IndustrialBasket? Route(string from, string to) => Data.Routes.GetValueOrDefault(from + "-" + to);
 

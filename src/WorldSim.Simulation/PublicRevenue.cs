@@ -283,7 +283,8 @@ internal static class PublicRevenue
         var imports = c.EconomyReport?.External.Other is { } orders
             ? (orders.Equipment + orders.Inputs + orders.ConsumerGoods) * exchangeRate
             : weight * country.Fiscal!.Treasury!.Imports * .64;
-        var levy = weight <= 0 ? 0 : s.ImportLevy * Math.Max(0, imports) / weight;
+        var levy = weight <= 0 ? 0 : c.EconomyReport?.Merchandise is { } market
+            ? market.Duties * exchangeRate / weight : s.ImportLevy * Math.Max(0, imports) / weight;
         var mines = ResourceFinance.Mining(c);
         var sales = (c.EconomyReport?.External.Other?.Sales ?? 0) - mines.ExportSales;
         var rent = LicenceIncome.ResortRent(c, sales);

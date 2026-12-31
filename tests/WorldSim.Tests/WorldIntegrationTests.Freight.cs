@@ -570,7 +570,10 @@ public sealed partial class WorldIntegrationTests
         var opening = first.CivilTransport!.Maritime!;
         var closing = next.CivilTransport!.Maritime!;
         Assert.Contains(opening.Afloat!.Value, x => x.Order.Traffic == "industry");
-        Assert.Contains(first.Countries, c => c.Development?.Stocks?.AdaptingUsd > 0);
+        // January invoices include parts that have not yet reached the buyer. Allow the
+        // first inbound pipeline to clear before expecting spare parts at the workshop.
+        Assert.Contains(first.Countries, c => c.EconomyReport?.Merchandise?.Products.Any(p => p.Transit > 0) == true);
+        Assert.Contains(next.Countries, c => c.Development?.Stocks?.AdaptingUsd > 0);
         var shipments = closing.Afloat!.Value.ToLookup(b => (b.Order.Traffic, b.Order.Buyer));
         foreach (var (id, book) in next.Power!.Countries)
         {
@@ -595,6 +598,12 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(priorStock?.ClosingUsd ?? 0, stock.OpeningUsd, 7);
             Assert.Equal(stock.OpeningUsd + stock.ArrivedUsd + stock.AdaptedUsd, stock.UsedUsd + stock.ClosingUsd, 7);
         }
+        var following = next;
+        while (following.Date.Month == next.Date.Month) following = engine.Advance(following, true);
+        var workshops = following.Countries.ToDictionary(c => c.Id, c => c.Development?.Stocks?.AdaptedUsd ?? 0);
+        foreach (var country in next.Countries)
+            Assert.Equal(country.Development?.Stocks?.AdaptingUsd ?? 0, workshops[country.Id], 7);
+
         foreach (var group in closing.Shipments.GroupBy(x => x.Traffic))
         {
             double Carry(MaritimeMonth m) => m.Afloat!.Value.Where(b => b.Order.Traffic == group.Key).Sum(b => b.ValueUsd);

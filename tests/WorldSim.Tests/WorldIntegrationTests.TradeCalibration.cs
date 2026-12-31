@@ -104,7 +104,8 @@ public sealed partial class WorldIntegrationTests
         var report = country.EconomyReport!;
         var progress = country.Progress!;
         var review = progress.Review!;
-        ExternalAccounts Settle(int months, bool common = false, double integration = 1) => EconomicFinance.External(country with
+        ExternalAccounts Settle(int months, bool common = false, double integration = 1,
+            TradeFinance? credit = null, ExportCycle? cycle = null) => EconomicFinance.External(country with
         {
             Budget = null,
             Banking = null,
@@ -115,7 +116,9 @@ public sealed partial class WorldIntegrationTests
             },
             EconomyReport = report with
             {
-                External = report.External with { ImportsUsd = 100, ReservesUsd = 1400, Credibility = 1 }
+                // Isolate reclassification from repayment and capital flight on commodity markets.
+                ExportCycle = cycle,
+                External = report.External with { ImportsUsd = 100, ReservesUsd = 1400, Credibility = 1, TradeCredit = credit }
             }
         }, 1000, 100, 100, 0, 0, 0, 0, .02, .02, true, 1, commonCurrency: common, integration: integration);
 
@@ -128,5 +131,16 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(1400, invested.ReservesUsd + invested.InterventionUsd, 9);
         Assert.Equal(0, invested.CurrentUsd + invested.PortfolioUsd + invested.InterventionUsd, 9);
         Assert.Equal(ordinary.ExchangePressure, invested.ExchangePressure, 10);
+
+        var exporter = Assert.IsType<ExportCycle>(report.ExportCycle);
+        var exposed = Settle(12, integration: 0, cycle: exporter);
+        Assert.Equal(1400 - 1000 * exporter.FlightShare * .95, exposed.ReservesUsd, 9);
+        Assert.Equal(1400, exposed.ReservesUsd + exposed.InterventionUsd, 9);
+
+        var repayment = Settle(12, integration: 0, credit: new TradeFinance(1, 1, 0));
+        Assert.Equal(1, repayment.TradeCredit!.RepaidUsd);
+        Assert.Equal(0, repayment.TradeCredit.OutstandingUsd);
+        Assert.Equal(1400 - .95, repayment.ReservesUsd, 9);
+        Assert.Equal(0, repayment.CurrentUsd + repayment.PortfolioUsd + repayment.InterventionUsd, 9);
     }
 }

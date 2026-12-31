@@ -62,6 +62,39 @@ internal static class RankingViews
     internal static IResult Read(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, false);
     internal static IResult Map(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, true);
 
+    // The trade ledger is requested only while the dialogue is open. Do not copy
+    // thousands of bilateral price series into map updates for every observer.
+    internal static IResult Commerce(string id, Worlds worlds, string country, string? product, DateOnly? date)
+    {
+        if (worlds.Find(id) is not { } runner) return Results.NotFound();
+        var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
+        if (run == null || country.Length > 60 || product?.Length > 40) return Results.NotFound();
+        var world = run.World;
+        var state = world.Countries.FirstOrDefault(c => c.Id == country);
+        if (state?.EconomyReport?.Merchandise is not { } book) return Results.NotFound();
+        var index = product == null ? 0 : Array.FindIndex(book.Products.ToArray(), p => p.Id == product);
+        if (index < 0) return Results.BadRequest();
+        var hubs = runner.Scenario.At(world).Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population));
+        var purchases = book.Invoices.ToDictionary(x => x.Seller);
+        var rows = world.Countries.Where(c => c.EconomyReport?.Merchandise != null).Select(c =>
+        {
+            var market = c.EconomyReport!.Merchandise!;
+            var p = market.Products[index];
+            var hub = hubs.GetValueOrDefault(c.Id);
+            var sale = market.Invoices.FirstOrDefault(v => v.Seller == country);
+            return new
+            {
+                c.Id, hub?.Longitude, hub?.Latitude, p.Imports, p.Exports, p.Concentration, p.Price, p.Supplier,
+                p.SupplierShare, p.Days, p.Unmet, Bought = purchases.GetValueOrDefault(c.Id)?.Goods[index] ?? 0,
+                Sold = sale?.Goods[index] ?? 0, Sale = sale == null ? null : new
+                {
+                    sale.Amount, sale.Currency, sale.Fx, sale.Insured, sale.Netted, sale.Days, sale.Deferred, sale.Arrears, sale.Mode, sale.Via, sale.Duty
+                }
+            };
+        });
+        return Results.Ok(new { run.BranchId, state.EconomyReport.Month, Book = book, Rows = rows });
+    }
+
     internal static IResult Rural(string id, Worlds worlds, string country, DateOnly? date)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();

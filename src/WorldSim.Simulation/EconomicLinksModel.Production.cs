@@ -82,6 +82,13 @@ internal static partial class EconomicLinksModel
                 + .23 * scale - .1 * fatigue - .16 * scar - .003 * (age - 8), .65, 1.55);
             var drafted = war.Mobilized * Ratio(b.Workers * DraftWeight(b.Name), workforce);
             var priority = war.Conversion * (1 - DraftWeight(b.Name)) * .45;
+            var critical = b.Name switch { "Vehicles" => 7, "Electronics" => 10, "Machinery" => 5, "Chemicals" => 0, "Textiles" => 4, _ => -1 };
+            var factor = 1d;
+            if (r.Merchandise is { } account && critical >= 0)
+            {
+                var material = account.Products[critical];
+                factor = 1 - .6 * Unit(Ratio(material.Unmet, material.Demand)) - .08 * material.Substitution;
+            }
             var import = Unit((group is 1 or 4 ? .42 : .16) * (.4 + r.External.Openness));
             var cost = group is 0 or 2 ? .22 : group == 4 ? .65 : .44;
             var substitute = Unit((prior?.Substitution ?? 0) * .9 + .1 * absorption *
@@ -99,7 +106,7 @@ internal static partial class EconomicLinksModel
             {
                 var order = request * Ratio(SectorNetwork.Input(group, j) * value, required);
                 var domestic = production[j] > 0 ? order * (1 - import) * (1 - Unit(Ratio(disruptions[j], production[j]))) : 0;
-                var imported = order * import * Unit((r.External.Other?.InputCoverage ?? 1) *
+                var imported = order * import * factor * Unit((r.External.Other?.InputCoverage ?? 1) *
                     (1 - cost * fx.Shortage - .25 * war.ShippingPremium - cost * strain));
                 orders += order;
                 delivered += domestic + imported;

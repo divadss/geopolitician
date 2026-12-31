@@ -121,7 +121,16 @@ public sealed class CustomsTests
             if (prior.EconomyReport?.External.Other is { } orders && prior.PublicAccounts is { } accounts)
             {
                 var baseUsd = orders.Equipment + orders.Inputs + orders.ConsumerGoods;
-                Assert.Equal(baseUsd * accounts.Law.Taxes.ImportLevy, customs.OtherDutyUsd, 6);
+                if (prior.EconomyReport.Merchandise is { } market)
+                {
+                    // Individual origin and sector assessments replace the uniform levy.
+                    // Services are outside the customs base, and the next month clears it once.
+                    Assert.Equal(baseUsd, market.Products.Take(MerchandiseData.Goods).Sum(p => p.Imports), 6);
+                    Assert.All(market.Products.Skip(MerchandiseData.Goods), p => Assert.Equal(0, p.Duty));
+                    Assert.Equal(market.Products.Sum(p => p.Duty), customs.OtherDutyUsd, 6);
+                    Assert.Equal(market.Invoices.Sum(v => v.Duty), customs.OtherDutyUsd, 6);
+                }
+                else Assert.Equal(baseUsd * accounts.Law.Taxes.ImportLevy, customs.OtherDutyUsd, 6);
             }
             Assert.Equal(r.Suppliers.Sum(s => s.DeliveredUsd * s.Tariff), customs.IndustrialDutyUsd, 7);
             Assert.Equal(.15 * customs.IndustrialDutyUsd, r.Suppliers.Sum(s => s.ExportDiscountUsd), 7);

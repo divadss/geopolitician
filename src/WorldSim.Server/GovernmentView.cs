@@ -236,6 +236,12 @@ internal static class GovernmentView
                     Takeover = policy?.Takeover == true
                 };
             }),
+            Commerce = c.EconomyReport?.Merchandise is { } market ? new
+            {
+                Directive = WorldEngine.ActiveCommerce(c, world),
+                Products = market.Products.Select(x => new { x.Id, x.Supplier, x.SupplierShare, x.Days, x.Unmet, x.Target }),
+                market.Support, market.Approval
+            } : null,
             TradingPartners = world.Countries.Where(t => t.Id != c.Id).Select(t => t.Id),
             Growth = report?.AnnualGrowth,
             Inflation = report?.Inflation,

@@ -8,6 +8,8 @@ const dictionary: Record<string, [string, string]> = {
   subsidy:['Farm support','Podpora farem'], diesel:['Farm diesel','Zemědělská nafta'], irrigation:['Irrigation','Závlahy'],
   machinery:['Farm machinery','Zemědělská technika'], seeds:['Improved seed','Lepší osivo'], storage:['Food storage','Sklady potravin'],
   plant:['Afforestation','Zalesňování'], mills:['Wood processing','Zpracování dřeva'],
+  commerce:['Trade policy','Obchodní politika'], balanced:['Balanced trade','Vyvážený obchod'], openMarkets:['Open markets','Otevřený trh'],
+  protect:['Protect local firms','Ochrana domácích firem'], secure:['Diversification','Diverzifikace'],
   mineral:['Strategic minerals','Strategické suroviny'], stock:['Reserve target','Cíl rezerv'], quota:['Export quota','Vývozní kvóta'],
   embargo:['Embargo','Embargo'], emergency:['Emergency mandate','Nouzový mandát'], nationalise:['Nationalisation','Znárodnění'],
   explore:['Geological survey','Geologický průzkum'], expand:['Mine investment','Investice do těžby'],

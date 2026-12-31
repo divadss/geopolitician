@@ -58,7 +58,8 @@ internal sealed class CommercialNetwork
                 var distance = Math.Acos(Math.Clamp(Math.Sin(a.Latitude * rad) * Math.Sin(z.Latitude * rad) +
                     Math.Cos(a.Latitude * rad) * Math.Cos(z.Latitude * rad) * Math.Cos((a.Longitude - z.Longitude) * rad), -1, 1));
                 var capacity = values.GetValueOrDefault((s, b));
-                var basket = capacity > 0 && scenario.Id == "world-2000" ? IndustrialAccounts.Route(seller, buyer) : null;
+                var basket = scenario.Id == "world-2000"
+                    ? IndustrialAccounts.Route(seller, buyer) ?? MerchandiseData.Basket(seller, buyer) : null;
                 candidates.Add(new(from, to, capacity, distance,
                     BilateralDiplomacy.Opening(scenario.Security, buyer, seller), BilateralDiplomacy.Key(buyer, seller), basket));
             }
@@ -110,11 +111,15 @@ internal sealed class CommercialNetwork
         var capacity = manufacturing.Select((v, i) => v * .12 * (world.Countries[i].EconomyReport?.Links?.OfferShare ?? .60)).ToArray();
         var room = (double[])capacity.Clone();
         var committed = new double[volume.Length];
+        var wars = WarCoalition.HostilePairs(world.Security);
+        var commercial = new TransitRoutes.CommercialAccess(world);
+        var legacy = _customs == null ? 1 : Math.Exp(-Math.Max(0, world.Date.Year - 2000) / 14d);
         double Indexed(Pair p)
         {
+            if (wars.Contains(p.Key) || commercial.Fraction(p.Key) == 0) return 0;
             var from = _owners[p.From];
             var to = _owners[p.To];
-            return p.Base * (p.Basket?.Factor(world.Date.Month) ?? 1)
+            return p.Base * legacy * (p.Basket?.Factor(world.Date.Month) ?? 1)
                 * Math.Sqrt(volume[from] / _opening[from] * (volume[to] / _opening[to]));
         }
         foreach (var pair in _historical)
@@ -124,8 +129,6 @@ internal sealed class CommercialNetwork
             committed[_owners[pair.To]] += amount;
         }
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
-        var wars = WarCoalition.HostilePairs(world.Security);
-        var commercial = new TransitRoutes.CommercialAccess(world);
         var restrictions = (world.Security?.Disputes ?? []).Where(d => d.PeaceOn == null && d.WarSince != null)
             .SelectMany(d => d.Politics?.Responses ?? []).Where(r => r.Decision == "Economic sanctions")
             .Select(r => (r.CountryId, r.Partner)).ToHashSet();

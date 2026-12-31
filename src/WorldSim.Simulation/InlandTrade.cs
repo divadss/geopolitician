@@ -70,6 +70,9 @@ internal sealed class InlandTrade
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<CivilTransportState,
         Dictionary<string, TerminalActivity>> Activities = new();
 
+    internal string? GatewayOwner(string id, string name) =>
+        ports.TryGetValue(id, out var options) ? options.FirstOrDefault(p => p.Name == name).Country : null;
+
     internal (string Port, double Availability)? Gateway(WorldState world, string country)
     {
         if (!ports.TryGetValue(country, out var options) && !_successors.Successor(country)) return null;

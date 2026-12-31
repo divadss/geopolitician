@@ -2616,6 +2616,7 @@ onUnmounted(() => {
                     <template #markets>
                       <MarketPanel
                         v-if="country.economyReport" :key="region?.id ?? country.id" :report="country.economyReport"
+                        :world-id="scenario?.id" :country="country.id" :archive="date"
                         :currency="country.currency" :housing="region?.housing" :regional="!!region" :exchange="country.commodities"
                         :units-per-dollar="country.unitsPerDollar" :reference-units-per-dollar="country.referenceUnitsPerDollar"
                         :is-state="country.isState" :countries="world?.countries ?? []"

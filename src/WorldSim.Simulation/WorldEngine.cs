@@ -427,6 +427,9 @@ public sealed partial class WorldEngine
         bool terminalDisruptionEnabled = true)
     {
         var effective = For(state);
+        // Keep the experiment in force across new disputes, trade measures and borders,
+        // including the first day after the intervention is lifted on the parent engine.
+        if (effective != this && effective.TradeTrial != TradeTrial) effective.TradeTrial = TradeTrial;
         using var mode = new NumericBatch.Scope(effective._useSimd);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
@@ -550,7 +553,7 @@ public sealed partial class WorldEngine
             exposure = [.. terminalLosses.Values];
         }
         var terminals = _civilTransport?.Value.Open(month, terminalDisruptionEnabled, exposure, investment, state.Security?.PlayerEffects);
-        if (yards != null && terminals != null) terminals.StartShipping(_scenario, state, month, yards);
+        if (yards != null && terminals != null) terminals.StartShipping(_scenario, state, month, yards, TradeTrial?.Passages);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
         using var importBuffer = new Scratch(_regions.Length);
         using var exportBuffer = new Scratch(_regions.Length);
@@ -1057,6 +1060,7 @@ public sealed partial class WorldEngine
             var approvalTarget = definition.Opening is { } opening
                 ? Math.Clamp(opening.GovernmentSupport + satisfaction - openingSatisfaction, 0, 100)
                 : satisfaction - 8;
+            approvalTarget += previous.EconomyReport?.Merchandise?.Approval ?? 0;
             if (previous.Institutions?.Government is { Authority: RegimeState.Interim, FoundingApproval: { } consent } provisional)
                 approvalTarget = FoundingMandate.ApprovalTarget(approvalTarget, consent, provisional.Since, date);
             if (serviceReports?.GetValueOrDefault(previous.Id) is { } service)

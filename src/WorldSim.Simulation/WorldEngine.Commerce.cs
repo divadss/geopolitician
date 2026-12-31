@@ -5,23 +5,35 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private static readonly ConditionalWeakTable<Scenario, TradeGeography> TradePairs = new();
+    // Diplomacy can replace the Scenario while keeping exactly the same national
+    // geography. Reuse its dense, read-only distance and opening-share tables.
+    private static readonly ConditionalWeakTable<CountryDefinition[], TradeGeography> TradePairs = new();
+    private TradeGeography Geography()
+    {
+        var key = System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsArray(_scenario.Countries)!;
+        var geography = TradePairs.GetValue(key, _ => new(_scenario));
+        return geography.Start == _scenario.Start ? geography : new TradeGeography(_scenario);
+    }
     private static readonly ConditionalWeakTable<EconomicLinks, IndustryProfile> IndustryProfiles = new();
 
     // Only the opening-access factor is time invariant. Actual trade restrictions,
     // contracts and market clearing continue to run on each settlement.
     private sealed class TradeGeography
     {
-        public readonly double[] Elasticity, Demand;
+        public readonly DateOnly Start;
+        public readonly double[] Elasticity;
+        public readonly Lane[,] Lanes;
         public readonly string[,] Keys;
         public readonly double[,] Access;
 
         public TradeGeography(Scenario scenario)
         {
+            Start = scenario.Start;
             var countries = scenario.Countries;
             int n = countries.Length;
             Elasticity = [.. countries.Select(c => ExportMarkets.Elasticity(c.Id))];
-            Demand = [.. countries.Select(c => ExportMarkets.DemandWeight(c.Id))];
+            Lanes = new Lane[n, n];
+            var hubs = countries.Select(c => c.Regions.MaxBy(r => r.MonthlyOutputMillions)!).ToArray();
             Keys = new string[n, n];
             Access = new double[n, n];
             for (int i = 0; i < n; i++)
@@ -29,8 +41,14 @@ public sealed partial class WorldEngine
                 {
                     if (i == j) continue;
                     Keys[i, j] = j < i ? Keys[j, i] : BilateralDiplomacy.Key(countries[i].Id, countries[j].Id);
+                    Lanes[i, j] = new(countries[j].Id, countries[i].Id, hubs[j], hubs[i]);
                     Access[i, j] = TradeAccess.Fraction(countries[j].Id, countries[i].Id, scenario.Start, TradeSector.Industry);
                 }
+            var owner = countries.Index().SelectMany(p => p.Item.Regions.Select(r => (r.Id, p.Index))).ToDictionary();
+            var index = countries.Index().ToDictionary(p => p.Item.Id, p => p.Index);
+            foreach (var link in HistoricalInterest.World2000)
+                if (owner.TryGetValue(link.Region, out int a) && index.TryGetValue(link.Actor, out int b) && a != b)
+                    Lanes[a, b].Language = Lanes[b, a].Language = Math.Max(Lanes[a, b].Language, link.Language);
         }
     }
 
@@ -85,7 +103,7 @@ public sealed partial class WorldEngine
             * (1 - .6 * (c.EconomyReport?.Funding?.Stress ?? 0))).ToArray();
         var returns = world.Countries.Select(IndustrialCapital.Return).ToArray();
         var labour = world.Countries.Select(IndustrialCapital.LabourCost).ToArray();
-        var keys = TradePairs.GetValue(_scenario, static scenario => new(scenario)).Keys;
+        var keys = Geography().Keys;
         var projects = new double[budget.Length];
         var offers = new List<(int Buyer, int Seller, double Priority)>(budget.Length * budget.Count(b => b > 0));
         static long Residents(CountryState source, string host)
@@ -231,7 +249,7 @@ public sealed partial class WorldEngine
         1 - Math.Clamp(exports + farmEmployment - 1, 0, .6) * Math.Clamp(smallholders, 0, 1) *
         Math.Clamp(expansion, 0, 1) * .55;
 
-    private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record)
+    private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record, int[][]? moved, CustomsMonth? customs)
     {
         var month = world.Date.AddMonths(-1);
         var wars = WarCoalition.HostilePairs(world.Security);
@@ -450,9 +468,11 @@ public sealed partial class WorldEngine
         // of country order. An excess of offers leaves unsold capacity.
         var profiles = world.Countries.Select(c => c.EconomyReport?.Links is { } links
             ? IndustryProfiles.GetValue(links, static value => new(value)) : IndustryProfile.Empty).ToArray();
-        var geography = TradePairs.GetValue(_scenario, static scenario => new(scenario));
+        var geography = Geography();
+        var books = BuildMarkets(world, demand, supply, output, machinery, components, substitutes, feeShares, moved);
         var total = supply.Sum();
-        if (total <= 0) return;
+        var global = Math.Max(.001, demand.Sum());
+        var legacy = Math.Exp(-Math.Max(0, month.DayNumber - _scenario.Start.DayNumber) / 4383d);
         var weights = new double[checked(count * count)];
         var channels = world.International?.Channels.ToDictionary(c => BilateralDiplomacy.Key(c.A, c.B),
             c => c.Stage switch { "severed" => .5, "talks" => .75, "restored" => 1.08, _ => .88 });
@@ -477,10 +497,13 @@ public sealed partial class WorldEngine
                 if (i == j || supply[j] <= 0) continue;
                 var seller = world.Countries[j];
                 var fraction = access.Fraction(geography.Keys[i, j]);
-                if (fraction == 0) continue;
+                if (fraction == 0 || wars.Contains(geography.Keys[i, j])) continue;
+                if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id))) fraction *= .45;
+                fraction *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments);
+                if (fraction <= 0) continue;
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
-                    ? 1 + geography.Elasticity[j] * exports.Exposure * geography.Demand[i] * exports.CommodityCycle : 1;
+                    ? 1 + geography.Elasticity[j] * exports.Exposure * Math.Min(1, 5 * demand[i] / global) * exports.CommodityCycle : 1;
                 if (channels is { Count: > 0 }) preference *= channels.GetValueOrDefault(geography.Keys[i, j], 1);
                 var match = 0d;
                 for (int group = 0; group < 6; group++)
@@ -493,94 +516,33 @@ public sealed partial class WorldEngine
                 if (corridors?.Contains(geography.Keys[i, j]) == true) preference *= 1.3;
                 if (settlement?.Contains(geography.Keys[i, j]) == true &&
                     fraction == 1) preference *= 1.12;
-                weights[i * count + j] = supply[j] * (1 + 4 * repeatable * repeat) * preference * (1 + 3 * ties) *
-                    geography.Access[i, j];
-            }
-            if (SouthernAfrica.Sacu(buyer.Id) && buyer.Id != "ZAF" && _countryIndex.TryGetValue("ZAF", out var hub) && weights[i * count + hub] > 0)
-            {
-                double rest = 0;
-                for (var j = 0; j < count; j++) if (j != hub) rest += weights[i * count + j];
-                weights[i * count + hub] = Math.Max(weights[i * count + hub], rest * 1.6);
-            }
-            if (EconomicHistory.Development(buyer.Id) is { } plan && _countryIndex.TryGetValue(plan.Partner, out var partner)
-                && weights[i * count + partner] > 0)
-            {
-                double rest = 0;
-                for (var j = 0; j < count; j++) if (j != partner) rest += weights[i * count + j];
-                weights[i * count + partner] = Math.Max(weights[i * count + partner], rest * plan.ImportShare / (1 - plan.ImportShare));
+                var lane = geography.Lanes[i, j];
+                var history = books[i].Last.GetValueOrDefault(seller.Id);
+                var share = (history?.Amount ?? 0) / Math.Max(.001, books[i].Past);
+                var friction = 1 + (history?.Retaliation ?? 0) + (history?.CurrencyRisk ?? 0) + TrialDuty(seller.Id, buyer.Id);
+                var loyalty = .66 * legacy * lane.Share + (.68 - .5 * legacy) * share;
+                var gravity = supply[j] / total * (1 + 4 * repeatable * repeat) * (1 + 3 * ties);
+                var strategic = books[i].Policy;
+                if (strategic?.Partner == seller.Id && ties > 0) preference *= 1.6;
+                if (strategic?.Mode == "secure") preference *= (1 - .7 * share) * (1 + ties);
+                if (TradeTrial?.Isolated == seller.Id || TradeTrial?.Isolated == buyer.Id) continue;
+                weights[i * count + j] = (.45 * gravity / (1 + lane.Km / 3300) + loyalty) * preference *
+                    geography.Access[i, j] * fraction / (friction * friction);
             }
         });
-        MatchOrders(weights, demand, supply, requested, fill);
-        foreach (var (i, buyer) in world.Countries.Index())
-        {
-            if (demand[i] <= 0) continue;
-            var development = EconomicHistory.Development(buyer.Id);
-            var rates = buyer.EconomyReport?.External.Rates ?? TradeAccess.Rates(_scenario.Mandate(world.Currencies[_countryCurrencies[i]].Id), null, world.Currencies[_countryCurrencies[i]].UnitsPerDollar);
-            var commercial = rates == null ? 1 : Math.Pow(rates.Statistical / rates.Commercial, .35);
-            var priority = rates == null ? 1 : Math.Min(1.25, Math.Pow(rates.Statistical / rates.Official, .2));
-            var orderTotal = machinery[i] + (components[i] - substitutes[i]) / .32 + substitutes[i];
-            var extra = machinery[i] / orderTotal;
-            var substitute = substitutes[i] / orderTotal;
-            var ordinary = Math.Max(0, 1 - extra - substitute);
-            // The unavailable share of regular components cannot be invoiced as
-            // delivered. A substitute order can still find a different supplier.
-            var unavailable = Math.Max(0, (buyer.Exposure?.TechnologyGap ?? 0) - .05);
-            double machines = 0, inputs = 0, goods = 0, services = 0, matched = 0;
-            foreach (var (j, seller) in world.Countries.Index())
-            {
-                var value = weights[i * count + j];
-                matched += value;
-                if (value <= 0 || wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(buyer.Id, seller.Id))) continue;
-                if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id)))
-                    value *= .45;
-                double Access(TradeSector sector) => TradeAccess.Fraction(seller.Id, buyer.Id, month, sector);
-                value *= Access(TradeSector.Payments);
-                value *= access.Fraction(geography.Keys[i, j]);
-                if (development != null)
-                {
-                    if (seller.Id == development.Partner) value *= CivilRelations.Access(buyer, seller.Id);
-                    else if (_inland?.Overseas(seller.Id, buyer.Id) == true)
-                        value *= buyer.Development?.Rural?.TransitAvailability ?? 1;
-                }
-                // Freight needs an open land corridor. Services do not use port capacity.
-                var industrial = value * Access(TradeSector.Industry);
-                if (_scenario.Successions.Length > 0 && _inland?.CrossesNewBorder(buyer.Id, seller.Id) == true)
-                    industrial *= InlandTrade.Factor(buyer, seller);
-                var equipment = (.26 + .74 * extra - .26 * substitute) * industrial * commercial;
-                var intermediate = (.32 * ordinary * (1 - unavailable) + substitute) * industrial * priority;
-                var consumer = .24 * ordinary * industrial * commercial;
-                var service = .18 * ordinary * value * Access(TradeSector.Services) * commercial;
-                var fees = Math.Min(.28, feeShares[j] * output[j] / Math.Max(.001, capacity[j]));
-                equipment *= 1 - fees;
-                intermediate *= 1 - fees;
-                consumer *= 1 - fees;
-                service = service * (1 - fees) + fees * value * Access(TradeSector.Services) * commercial;
-                var invoice = equipment + intermediate + consumer + service;
-                var scale = Math.Min(1, value / Math.Max(1e-12, invoice));
-                machines += equipment * scale;
-                inputs += intermediate * scale;
-                goods += consumer * scale;
-                services += service * scale;
-                record(j, i, invoice * scale);
-                sellers[j] += invoice * scale;
-                buyers[i] += invoice * scale;
-            }
-            accounts[i].Other = new OtherTrade(machines, inputs, goods, services, 0)
-            {
-                Orders = accounts[i].Other!.Orders! with { MatchedUsd = matched }
-            };
-        }
+        ClearMarkets(world, moved, customs, accounts, record, books, weights, demand, supply, geography, wars,
+            requested, fill, sellers, buyers);
         for (var i = 0; i < count; i++)
         {
             if (capacity[i] <= 0 && components[i] <= 0 && buyers[i] <= 0) continue;
             var other = accounts[i].Other ?? new OtherTrade(0, 0, 0, 0, 0);
             accounts[i].AdaptingInputsUsd = InputSecurity.Adapt(world.Countries[i].Development?.Stocks,
-                other.Inputs, requiredParts[i], components[i]);
+                books[i].LandedInputs, requiredParts[i], components[i]);
             accounts[i].Other = other with
             {
                 Sales = sellers[i],
                 RealExchangeIndex = priceIndex[i],
-                InputCoverage = requiredParts[i] > 0 ? Math.Min(1, other.Inputs / requiredParts[i]) : 1,
+                InputCoverage = requiredParts[i] > 0 ? Math.Min(1, books[i].LandedInputs / requiredParts[i]) : 1,
                 ExportDemand = supply[i] > 0 ? Math.Min(1, sellers[i] / supply[i]) : 1
             };
         }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { displayCountry } from './observer/preferences'
+import CommercePanel from './CommercePanel.vue'
 import EconomicHistory from './EconomicHistory.vue'
 import CreditButton from './CreditButton.vue'
 import { numberFormat } from './format'
@@ -8,6 +9,9 @@ import { formatMoney, currencyUnits } from './money'
 import type { CommodityExchange, Country, EconomicReport, HousingMarket } from './api'
 
 const props = defineProps<{
+  worldId?: string
+  country: string
+  archive: string
   report: EconomicReport
   regional: boolean
   housing?: HousingMarket
@@ -215,6 +219,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
         </template>
       </dl>
     </details>
+    <CommercePanel v-if="worldId==='world-2000'" :world-id="worldId" :country="country" :period="report.month" :archive="archive" />
     <details>
       <summary>Trade and suppliers · {{ report.suppliers.length }}</summary>
       <dl>

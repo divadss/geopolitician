@@ -1141,7 +1141,7 @@ internal static class WorldViews
                     ? PublicAccountsView.Describe(state, definition, panel == "tax") : null,
                 Banking: selected && usesMoney ? state.Banking : null,
                 EconomyReport: selected && usesMoney && state.EconomyReport is { } settledReport
-                    ? panel is null or "economy" ? settledReport : settledReport with { Links = null } : null,
+                    ? settledReport with { Merchandise = null, Links = panel is null or "economy" ? settledReport.Links : null } : null,
                 Commodities: selected && usesMoney && panel is null or "economy" ? world.Commodities : null,
                 DamageShare: damage > 0 ? damage / (capital + damage) : 0,
                 SeparatePopulation: separate, Rural: selected ? state.Development?.Rural : null,

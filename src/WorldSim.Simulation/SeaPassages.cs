@@ -63,7 +63,7 @@ internal sealed class SeaPassages
             draw = unchecked((draw ^ (draw >> 16)) * 0x7feb352du);
             draw = unchecked((draw ^ (draw >> 15)) * 0x846ca68bu);
             var lost = (draw % 10000) switch { < 4 => 1d, < 65 => .6, < 180 => .2, _ => 0 };
-            if (restrictions != null) lost = Math.Clamp(restrictions.GetValueOrDefault(link.Name), 0, 1);
+            if (restrictions?.TryGetValue(link.Name, out var restriction) == true) lost = Math.Clamp(restriction, 0, 1);
             if (international?.Shipping.FirstOrDefault(s => s.Passage == link.Name) is { } crisis)
             {
                 var risk = crisis.Threat * (1 - .65 * crisis.Protection);

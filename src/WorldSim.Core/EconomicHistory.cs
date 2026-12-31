@@ -35,6 +35,7 @@ public static class EconomicHistory
     private static readonly Dictionary<string, TradeBaseline> Trade = Read<TradeBaseline>("commerce");
     private static readonly Dictionary<string, ProvincialAccounts> Provinces = Read<ProvincialAccounts>("china-provinces");
 
+    public static IEnumerable<string> TradeCountries => Trade.Keys;
     public static TradeBaseline? Commerce(string country) => Trade.GetValueOrDefault(country);
     public static ProvincialAccounts? Province(string region) => Provinces.GetValueOrDefault(region);
     public static bool Northern(string id) => id is "DNK" or "SWE" or "NOR" or "FIN" or "ISL";

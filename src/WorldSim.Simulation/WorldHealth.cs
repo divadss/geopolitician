@@ -119,6 +119,22 @@ public static class WorldHealth
                 Range(period.WorkingAge + period.Seniors, period.Population, c.Id, "population by age");
             }
             if (c.EconomyReport is not { } r) continue;
+            if (r.Merchandise is { } trade)
+            {
+                double imports = 0, exports = 0;
+                foreach (var p in trade.Products)
+                {
+                    Balance(p.Opening + p.Output + p.Received, p.Stock + p.Sold + p.Used + p.Waste, c.Id, p.Id);
+                    Range(p.ForeignStock, p.Stock, c.Id, nameof(p.ForeignStock));
+                    Range(p.Concentration, 1, c.Id, nameof(p.Concentration));
+                    Nonnegative(p.Price, c.Id, nameof(p.Price));
+                    imports += p.Imports;
+                    exports += p.Exports;
+                }
+                Balance(imports, r.External.Other?.Purchases ?? 0, c.Id, "merchandise invoices");
+                Balance(exports, r.External.Other?.Sales ?? 0, c.Id, "merchandise sales");
+                Range(imports, r.External.Other?.Orders?.ApprovedUsd ?? 0, c.Id, "merchandise budget");
+            }
             if (r.External.FrozenUsd is { } frozen) Range(frozen, r.External.ReservesUsd, c.Id, nameof(r.External.FrozenUsd));
             Nonnegative(r.Treasury.DebtRatio, c.Id, nameof(r.Treasury.DebtRatio));
             foreach (var group in r.Households.Groups)

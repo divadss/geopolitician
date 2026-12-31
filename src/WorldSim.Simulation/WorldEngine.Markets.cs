@@ -21,12 +21,13 @@ public sealed partial class WorldEngine
         public double ForeignValueAdded, ProfitPaid, ProfitReceived, HouseholdReceipts, TransitCargo, TransitRevenue;
         public double Digital, Royalties, ReserveDeposit, FieldIncome, AdaptingInputsUsd;
         public OtherTrade? Other;
+        public MerchandiseAccount? Merchandise;
         public double PartnerCycle;
         public double Exports, Imports, Income, Transfers, Inward, Outward, Claims, Funding, AtRisk, Exposure;
     }
 
     private CrossBorder[] SettleExternal(WorldState opening, WorldState world, int[][]? moved,
-        List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities, Dictionary<string, double> grants)
+        List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities, Dictionary<string, double> grants, CustomsMonth? customs)
     {
         var accounts = world.Countries.Select(_ => new CrossBorder()).ToArray();
         var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
@@ -246,7 +247,7 @@ public sealed partial class WorldEngine
                 accounts[seller].TransitRevenue += revenue;
                 Record(seller, buyer, revenue);
             });
-        if (_scenario.Id == "world-2000") OtherCommerce(world, accounts, Record);
+        if (_scenario.Id == "world-2000") OtherCommerce(world, accounts, Record, moved, customs);
         return accounts;
     }
 
@@ -330,7 +331,7 @@ public sealed partial class WorldEngine
                 10 * Math.Max(0, -(c.EconomyReport.QuarterGrowth ?? 0)) +
                 (c.EconomyReport.Funding?.Stress ?? 0), 0, 1)).DefaultIfEmpty().Average();
         var grants = new Dictionary<string, double>();
-        var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities, grants);
+        var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities, grants, customs);
         if (grants.Count > 0 && world.Security is { } security)
             world = world with
             {
@@ -771,9 +772,12 @@ public sealed partial class WorldEngine
                 var damage = ids.Sum(i => (opening.Regions[i].District?.Damage ?? 0) *
                     opening.Regions[i].NominalOutput) / Math.Max(1, report.History[^1].Nominal);
                 var quote = opening.Currencies[_countryCurrencies[index]].UnitsPerDollar;
+                report = report with { Merchandise = flows[index].Merchandise };
                 var settled = EconomicLinksModel.Close(world.Countries[index], report, quote, weights,
                     flows[index].Flows, opening, world.Security, Math.Clamp(damage, 0, 1),
                     links?[index].NetBorrowingUsd ?? 0);
+                if (report.Merchandise is { Support: > 0 } commerce && country.Budget != null)
+                    country = BookInvestment(country, commerce.Support * quote);
                 countries[index] = country with
                 {
                     EconomyReport = settled,

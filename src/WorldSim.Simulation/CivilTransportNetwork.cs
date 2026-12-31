@@ -180,7 +180,7 @@ internal sealed class CivilTransportNetwork
         internal double FoodReceipts(string region, double orders, bool record) =>
             (record ? Shipping : _comparisonFood ?? Shipping)?.Transit("food", region).Landed(orders) ?? orders;
 
-        public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards)
+        public void StartShipping(Scenario scenario, WorldState world, DateOnly month, IReadOnlyDictionary<string, Shipyard> yards, IReadOnlyDictionary<string, double>? restrictions = null)
         {
             var owners = ArmyFormations.RegionOwners(scenario);
             _portWorks = world.Regions.Where(r => r.Transport?.PortImprovement > 0)
@@ -194,7 +194,7 @@ internal sealed class CivilTransportNetwork
                 .ToDictionary(p => p.Id, p => p.Share);
             var food = _network._definition.Terminals.Select((t, i) => (t.Id, Space: Available(i, TerminalTraffic.Food, true)))
                 .ToDictionary(p => p.Id, p => p.Space);
-            Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id), foodCapacity: food);
+            Shipping = new(scenario, world, month, yards, id => capacity.GetValueOrDefault(id), restrictions, foodCapacity: food);
         }
 
         private double[] FoodHandling(double[] delivered)

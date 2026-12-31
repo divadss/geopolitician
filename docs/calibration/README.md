@@ -1,5 +1,7 @@
 # Kalibrace World 2000
 
+[Obchod se zbožím a službami ve třech světech a deseti krizích](trade-experiments.md)
+
 Začni [kontrolou tří světů v letech 2000–2025](world-autonomy/README.md). Obsahuje příkazy k opakování, pokrytí zemí, odchylky a upozornění. Při porovnávání výsledků rozlišuj běžný režim `free` a pokusy s historickými řadami v režimu `historical`.
 
 | Oblast | Metodika a vstupy |

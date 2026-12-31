@@ -235,6 +235,7 @@ world.MapGet("/journal", JournalViews.Read);
 world.MapGet("/rankings", RankingViews.Read);
 world.MapGet("/rural", RankingViews.Rural);
 world.MapGet("/minerals", RankingViews.Minerals);
+world.MapGet("/commerce", RankingViews.Commerce);
 world.MapGet("/institutions", ConstitutionalReport.Compare);
 world.MapGet("/atlas", RankingViews.Map);
 world.MapGet("/chronicle", JournalViews.Chronicle);

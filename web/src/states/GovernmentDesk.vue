@@ -24,6 +24,7 @@ import GovernmentBudget from './GovernmentBudget.vue'
 import GovernmentPolitics from './GovernmentPolitics.vue'
 import PublicAffairsPanel from './PublicAffairsPanel.vue'
 import RuralPolicy from './RuralPolicy.vue'
+import CommercePolicy from './CommercePolicy.vue'
 import MaterialPolicy from './MaterialPolicy.vue'
 import CivicPanel from './CivicPanel.vue'
 import ConferencePanel from './ConferencePanel.vue'
@@ -284,6 +285,10 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         <small v-if="tab === 'standing' && (notifications || alertError)" role="status">{{ alertError ||
           (background ? tx('Also when the game is closed', 'I při zavřené hře') : tx('Only while this office is open', 'Pouze při otevřené kanceláři')) }}</small>
         <RuralPolicy v-if="tab==='programme' && active && cabinet.briefing?.rural" :cabinet="cabinet" :busy="busy" @submit="emit('submit',$event)" />
+        <CommercePolicy
+          v-if="tab==='programme' && active && cabinet.briefing?.commerce" :market="cabinet.briefing.commerce"
+          :partners="cabinet.briefing.tradingPartners??[]" :busy="busy" @submit="emit('submit',$event)"
+        />
         <MaterialPolicy v-if="tab==='programme' && active && cabinet.briefing?.materials?.length" :cabinet="cabinet" :busy="busy" @submit="emit('submit',$event)" />
         <PublicAffairsPanel v-if="(tab==='politics'||tab==='programme') && active && cabinet.briefing" :projects="tab==='programme'" :cabinet="cabinet" :busy="busy" @locate="emit('locate',$event)" @submit="emit('submit',$event)" />
         <CivicPanel v-if="tab==='politics' && active && cabinet.briefing" :cabinet="cabinet" :busy="busy" @decide="decide" @submit="emit('submit',$event)" />

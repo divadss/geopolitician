@@ -96,6 +96,14 @@ internal static partial class EconomicLinksModel
         ImmutableArray<TradePartner> partners)
     {
         var x = r.External;
+        if (r.Merchandise is { } account)
+        {
+            var paid = account.Invoices.Sum(v => v.Amount - v.Deferred);
+            var products = account.Products;
+            return new(account.Reexports, products[15].Imports, products[16].Imports, products[17].Imports,
+                products[18].Imports, products[19].Imports, paid, account.Invoices.Sum(v => v.Deferred),
+                account.Invoices.Sum(v => v.Insured), x.TradeCredit?.OutstandingUsd ?? 0);
+        }
         var services = x.Other?.Services ?? 0;
         var digital = Unit(r.Labour.SkilledShare);
         var insurance = services * (.06 + defence.ShippingPremium);

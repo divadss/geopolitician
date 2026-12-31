@@ -21,6 +21,7 @@ if (args is ["campaign-trials", ..]) return CampaignTrials.Run(args);
 if (args is ["intervention-audit", ..]) return InterventionAudit.Run(args);
 if (args is ["mandate-audit", ..]) return MandateAudit.Run(args);
 if (args is ["regime-audit" or "regime-free", ..]) return RegimeAudit.Run(args);
+if (args is ["trade-audit", ..]) return TradeAudit.Run(args);
 if (args is ["missile-audit", ..]) return MissileAudit.Run(args);
 if (args is ["front-audit", ..]) return FrontAudit.Run(args);
 if (args is ["conflict-audit", ..]) return ConflictAudit.Run(args);

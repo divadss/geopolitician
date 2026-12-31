@@ -816,6 +816,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Payroll follows the labour force. Living standards use all residents present
         // during the period, including children, retirees and displaced households.
         var present = residents ?? region.Population + populationChange;
+        if (authority?.EconomyReport?.Merchandise is { } trade)
+        {
+            var localPrice = trade.Regions.FirstOrDefault(x => x.Region == region.Id)?.Price ?? 1;
+            consumerPrices *= 1 + .035 * Math.Clamp(localPrice - 1.07, -.25, .6);
+        }
         var purchasingPowerRatio = RealIncomeRatio(disposableIncome + imputed, referenceIncome / potential, consumerPrices,
             region.Population, present);
         var purchases = _opening.PurchasingPower * purchasingPowerRatio;
