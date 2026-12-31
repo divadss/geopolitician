@@ -222,13 +222,35 @@
 }
 :root[data-density=compact] .inspector .overview-indicators :is(dt,dd) { padding-block: 0; }
 :root[data-density=compact] .inspector .overview-indicators { row-gap: 0; }
+.territory-body label:has(> input[type=checkbox]) {
+  display: flex;
+  gap: 8px;
+  min-height: 34px;
+  align-items: center;
+  cursor: pointer;
+}
+.territory-body label > input[type=checkbox] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--mint);
+}
+.territory-body .text-button { min-height: 26px; }
 .territory-body details:where(:not(td details, th details)) > summary {
   position: relative;
+  min-height: 32px;
+  align-content: center;
   list-style: none;
   padding-right: 24px;
   font-weight: 550;
 }
-.territory-body summary::-webkit-details-marker { display: none; }
+.territory-body details:where(:not(td details, th details)) > summary::-webkit-details-marker { display: none; }
+@media (pointer: coarse), (max-width: 720px), (max-height: 500px) {
+  .territory-body details:where(:not(td details, th details)) > summary,
+  .territory-body label:has(> input[type=checkbox]) { min-height: 42px; }
+  .territory-body .text-button { min-height: 34px; }
+}
 .territory-body details:where(:not(td details, th details)) > summary::after {
   content: '';
   position: absolute;
