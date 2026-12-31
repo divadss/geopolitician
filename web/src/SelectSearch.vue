@@ -166,7 +166,7 @@ onUnmounted(() => {
       @keydown.stop @cancel.prevent="close" @click.self="close"
     >
       <div class="select-content">
-        <header>
+        <header role="none">
           <h3 id="select-title">{{ title }}</h3>
           <button type="button" :aria-label="t('Close')" @click="close">×</button>
         </header>
@@ -207,7 +207,7 @@ onUnmounted(() => {
           <p>{{ copy('No matches. Try a shorter search.', 'Žádná shoda. Zkuste kratší výraz.') }}</p>
           <button type="button" @click="clear">{{ copy('Clear filters', 'Vymazat filtry') }}</button>
         </div>
-        <footer v-else>
+        <footer v-else role="none">
           <span><kbd>↑</kbd><kbd>↓</kbd> {{ copy('Move', 'Pohyb') }}</span>
           <span><kbd>Enter</kbd> {{ copy('Select', 'Vybrat') }}</span>
           <span><kbd>Esc</kbd> {{ copy('Close', 'Zavřít') }}</span>

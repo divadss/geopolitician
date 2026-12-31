@@ -72,7 +72,7 @@ function goToSaved() {
       <div class="layer-column">
         <template v-if="!filtering">
           <div class="layer-views-heading">
-            <h3 class="layer-title">{{ copy('Map views','Pohledy na mapu') }}</h3>
+            <h2 class="layer-title">{{ copy('Map views','Pohledy na mapu') }}</h2>
             <button type="button" class="text-button jump-views" @click="goToSaved">
               {{ copy('Saved views','Uložené pohledy') }} ↓
             </button>
@@ -80,18 +80,18 @@ function goToSaved() {
           <slot name="views" />
         </template>
         <section class="geographic-layers">
-          <h3 class="layer-title">Geography</h3>
+          <h2 class="layer-title">Geography</h2>
           <slot name="geography" />
         </section>
         <section class="civil-layers">
-          <h3 class="layer-title">Civil infrastructure</h3>
+          <h2 class="layer-title">Civil infrastructure</h2>
           <slot name="civil" />
         </section>
       </div>
       <div class="layer-column">
         <slot v-if="!filtering" name="overlays" />
         <section class="security-layers">
-          <h3 class="layer-title">Security and society</h3>
+          <h2 class="layer-title">Security and society</h2>
           <slot v-if="!filtering" name="perspective" />
           <slot name="security" />
         </section>

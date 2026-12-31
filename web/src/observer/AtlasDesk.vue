@@ -166,7 +166,7 @@ defineExpose({ open, pauseLevel })
   </div>
   <Teleport to="body">
     <dialog ref="dialog" class="desk" :class="{ narrow: page==='help', 'time-desk': page==='timeline', 'finder-desk': page==='search', 'watch-desk':page==='watch' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
-      <header>
+      <header role="none">
         <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ t(pages[page]) }}</h2></div>
         <button aria-label="Close tools" @click="close">×</button>
       </header>

@@ -9,6 +9,7 @@ import { organizations } from './geography'
 import { czechName, displayCountry, fold, prefs } from './preferences'
 import { t } from './locale'
 import { copy } from '../folio'
+import { regionCodes } from './region-codes'
 import { flagAsset } from '../map-assets'
 import { useVisibleFlags } from './visible-flags'
 import Glyph from './AtlasGlyph.vue'
@@ -56,7 +57,8 @@ const symbols = {
 } as const
 function entry(kind: Kind, name: string, hint: string, go: () => void, aliases = '', id = '', flag?: string | null) {
   const key = fold(name)
-  return { kind, name, hint, go, key, id, flag, code:fold(id), text:key + ' ' + fold(aliases) }
+  const shortCode = kind === 'countries' ? fold(regionCodes[id] ?? '') : ''
+  return { kind, name, hint, go, key, id, flag, code:fold(id), shortCode, text:key + ' ' + fold(aliases) }
 }
 type Entry = ReturnType<typeof entry>
 const countries = computed(() => props.atlas.map(c => {
@@ -157,7 +159,7 @@ const results = computed(() => {
     const items = source.value
     if (category.value !== 'all' && items[0]?.kind !== category.value) continue
     for (const item of items) {
-      if (!q || item.key === q || item.code === q) exact.push(item)
+      if (!q || item.key === q || item.code === q || item.shortCode === q) exact.push(item)
       else if (item.key.startsWith(q)) prefixes.push(item)
       else if (item.key.includes(q)) names.push(item)
       else if (words.every(word => item.text.includes(word))) matches.push(item)
@@ -189,17 +191,24 @@ function navigate(event: KeyboardEvent) {
   if (event.key === 'Escape' && query.value) {
     event.preventDefault()
     query.value = ''
+    input.value?.focus({ preventScroll:true })
     return
   }
-  if (event.key === 'Enter') {
+  const inList = event.currentTarget !== input.value
+  if (event.key === 'Enter' || (inList && event.key === ' ')) {
     event.preventDefault()
     active.value?.go()
     return
   }
-  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+  const page = event.key === 'PageDown' || event.key === 'PageUp'
+  const edge = inList && (event.key === 'Home' || event.key === 'End')
+  if (!page && !edge && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   event.preventDefault()
-  const next = cursor.value + (event.key === 'ArrowDown' ? 1 : -1)
-  if (next < 0 || next >= results.value.length) return
+  if (!results.value.length) return
+  const by = event.key === 'ArrowDown' || event.key === 'PageDown' ? 1 : -1
+  const step = page ? Math.max(1, Math.floor((list.value?.clientHeight ?? 0) / 50) - 1) : 1
+  const next = edge ? (event.key === 'Home' ? 0 : shown.value.length - 1)
+    : Math.max(0, Math.min(results.value.length - 1, cursor.value + step * by))
   if (next >= limit.value) limit.value += batch
   navigated = true
   cursor.value = next
@@ -235,7 +244,11 @@ function reset() {
   </div>
   <small v-if="error" class="finder-error">Some geographic records are unavailable.</small>
   <div ref="list" class="finder-scroll">
-    <div id="finder-options" role="listbox" :aria-label="copy('Search results','Výsledky hledání')">
+    <div
+      id="finder-options" role="listbox" :aria-label="copy('Search results','Výsledky hledání')"
+      :tabindex="shown.length ? 0 : -1" :aria-activedescendant="active ? 'finder-'+cursor : undefined"
+      @focus="reveal" @keydown="navigate"
+    >
       <button
         v-for="(row,i) in shown" :id="'finder-'+i" :key="i" type="button" role="option"
         class="desk-row" tabindex="-1" :aria-selected="cursor===i" @click="row.go"
@@ -301,6 +314,7 @@ dialog.desk.finder-desk[open] {
 .finder-filters span[aria-live] { font-variant-numeric:tabular-nums }
 .finder-keys { border-top:1px solid var(--line); padding:12px 0; gap:20px; flex-wrap:wrap }
 .finder-keys kbd { color:var(--text); font:600 13px var(--body); margin-right:4px }
+.finder-scroll:has(#finder-options:focus-visible) { outline:2px solid var(--gold); outline-offset:-2px }
 .finder-scroll { overflow:auto; min-height:0; overscroll-behavior:contain; scrollbar-gutter:stable }
 :root .finder-scroll .desk-row {
   display:grid; grid-template-columns:24px minmax(0,1fr) 18px; gap:12px; padding:10px;

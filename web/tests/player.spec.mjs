@@ -184,7 +184,7 @@ test('panel width track stays under the pointer throughout a drag', async ({ pag
     await page.mouse.move(track.x + fraction * track.width, y, { steps: 6 })
     await expect(slider).toHaveValue(String(width))
     expect(await slider.boundingBox()).toEqual(track)
-    expect((await page.locator('aside.inspector').boundingBox()).width).toBeCloseTo(page.viewportSize().width * width / 100, 1)
+    expect((await page.getByRole('complementary', { name: 'Territory details' }).boundingBox()).width).toBeCloseTo(page.viewportSize().width * width / 100, 1)
   }
   await page.mouse.up()
   await page.getByRole('button', { name: 'Expand', exact: true }).click()

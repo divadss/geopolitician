@@ -122,7 +122,7 @@ onUnmounted(() => {
     ref="dialog" class="account-dialog" :class="{ 'directory-open': panel }" aria-labelledby="account-title"
     @close="panel = null; accountTool = undefined" @cancel="cancel" @keydown.stop
   >
-    <header>
+    <header role="none">
       <h2 id="account-title" tabindex="-1">{{ panel === 'performance' ? 'Server performance' : panel === 'directory' ? 'Manage accounts' : session?.account ? 'Account' : 'Sign in' }}</h2>
       <form method="dialog"><button type="submit" aria-label="Close account panel"><Glyph name="close" /></button></form>
     </header>
@@ -161,7 +161,7 @@ onUnmounted(() => {
         <button type="button" data-account-page="performance" @click="panel = 'performance'"><Glyph name="dashboard" />{{ t('Server performance') }}</button>
         <button v-if="world==='world-2000' && !archive && country" type="button" @click="accountTool='admin'"><Glyph name="settings" />{{ t('Intervention rules') }}</button>
       </section>
-      <footer class="account-tools">
+      <footer role="none" class="account-tools">
         <details class="account-technical">
           <summary>Technical details</summary>
           <dl>

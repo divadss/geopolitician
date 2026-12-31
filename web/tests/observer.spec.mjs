@@ -2670,7 +2670,7 @@ test('keeps the region explorer beside the map on desktop and fills the screen o
   await page.setViewportSize({ width: 320, height: 780 })
   await expect.poll(() => navigation.evaluate(element => ({
     navigationFits: element.scrollWidth <= element.clientWidth,
-    panelFits: element.closest('aside').scrollWidth <= element.closest('aside').clientWidth,
+    panelFits: element.closest('.inspector').scrollWidth <= element.closest('.inspector').clientWidth,
   }))).toEqual({ navigationFits: true, panelFits: true })
   const more = navigation.getByLabel('More sections')
   await more.focus()

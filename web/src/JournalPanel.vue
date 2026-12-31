@@ -389,7 +389,7 @@ function format(n?: number) {
   <Teleport to="body">
     <dialog ref="dialog" class="journal" :data-section="tab" :class="{ wide: tab === 'ranks' }" aria-labelledby="journal-title" @cancel="wideChart && ($event.preventDefault(), wideChart=false)" @close="active = !!dialog?.open">
       <template v-if="mounted">
-        <header>
+        <header role="none">
           <div class="mast"><h2 id="journal-title">World journal</h2><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small></div>
           <div class="journal-actions">
             <template v-if="tab === 'ranks'">

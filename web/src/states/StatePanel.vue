@@ -228,7 +228,7 @@ function reservation(claim: Claim) {
     @focusin="outsideCareer" @pointerdown="outsideCareer"
     @close="!parked && emit('close')"
   >
-    <header class="state-heading">
+    <header role="none" class="state-heading">
       <h2 id="state-panel-title"><OfficeIcon v-if="inOffice" name="office" />{{ title }}</h2>
       <time v-if="record || mine"><OfficeIcon v-if="inOffice" name="calendar" />{{ dated(record?.date ?? (limited || inOffice ? mine?.date : today)) }}</time>
       <span v-if="mine"><OfficeIcon v-if="inOffice" name="coins" />{{ amount(mine.credits) }} {{ creditUnit(mine.credits) }}</span>

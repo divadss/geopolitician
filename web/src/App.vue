@@ -211,7 +211,7 @@ function followJourney(item: Journey) {
 }
 function centerJourney(item: Journey) {
   const route = journeysOnMap.value.find(j => j.id === item.id) ?? item
-  void nextTick(() => map.value?.focusJourney(route, modalInspector.value ? 0 : panelClose.value?.closest('aside')?.clientWidth ?? 0))
+  void nextTick(() => map.value?.focusJourney(route, modalInspector.value ? 0 : panelClose.value?.closest('.inspector')?.clientWidth ?? 0))
 }
 watch(world, (current, previous) => {
   currencyUnits.value = current?.currencyUnits ?? {}
@@ -845,7 +845,7 @@ function inspect(id:string,politics=false) {
   select(id,item.region?.name ?? item.country.name)
   if (politics) tab.value='politics'
   void nextTick(() => map.value?.focus(id, compactInspector.value ? 0 : inspectorBody.value?.clientWidth,
-    compactInspector.value && sheet.value === 1 ? panelClose.value?.closest('aside')?.clientHeight : 0))
+    compactInspector.value && sheet.value === 1 ? panelClose.value?.closest('.inspector')?.clientHeight : 0))
 }
 function toggleFocus(){
   if (!immersive.value) closeLayers()
@@ -1355,7 +1355,7 @@ function select(id: string, name: string, focus = false, click?: { x: number }) 
     void nextTick(() => {
       if (selected.value !== id || !panelOpen.value || maximized.value) return
       if (modalInspector.value && sheet.value === 1) {
-        const panel = panelClose.value?.closest('aside')
+        const panel = panelClose.value?.closest('.inspector')
         map.value?.focus(id, 0, panel?.clientHeight ?? 0)
       } else if (!compactInspector.value) map.value?.frame(id, inspectorBody.value?.clientWidth ?? 0, click)
     })
@@ -1611,7 +1611,7 @@ function closeDetails() {
 }
 
 function locateTerritory() {
-  const width = modalInspector.value ? 0 : panelClose.value?.closest('aside')?.clientWidth ?? 0
+  const width = modalInspector.value ? 0 : panelClose.value?.closest('.inspector')?.clientWidth ?? 0
   if (freightActive.value) focusFreightCountry(selected.value)
   else map.value?.focus(selected.value, width)
   if (layers.value) layers.value.open = false
@@ -1757,7 +1757,7 @@ function focusFreightCountry(id: string) {
     // Returning from a narrow layout docks the inspector on the right.
     // Use the area beside the cargo panel or, on a small laptop, above it.
     if (!panelOpen.value || maximized.value || panel?.querySelector('.detail')) return
-    const width = panelClose.value?.closest('aside')?.clientWidth ?? 0
+    const width = panelClose.value?.closest('.inspector')?.clientWidth ?? 0
     const card = panel?.getBoundingClientRect()
     const left = card ? card.right + 12 : 64
     const beside = window.innerWidth - left - width >= 300
@@ -2302,7 +2302,7 @@ onUnmounted(() => {
                   </MapLayerSwitch>
                 </template>
                 <template #saved>
-                  <h3 class="layer-title saved-views-title" tabindex="-1">{{ copy('Saved views','Uložené pohledy') }}</h3>
+                  <h2 class="layer-title saved-views-title" tabindex="-1">{{ copy('Saved views','Uložené pohledy') }}</h2>
                   <form class="saved-maps saved-views" @submit.prevent="saveView">
                     <input v-model="mapName" maxlength="32" :aria-label="copy('View name','Název pohledu')" :placeholder="copy('View name','Název pohledu')">
                     <button :disabled="!mapName.trim()">{{ replacesView ? copy('Replace view','Přepsat pohled') : copy('Save layers','Uložit vrstvy') }}</button>
@@ -2404,9 +2404,9 @@ onUnmounted(() => {
           </div>
         </section>
 
-        <aside
+        <div
           v-if="armyTarget && scenario && world" key="army-panel" class="inspector" aria-labelledby="army-title"
-          :role="modalInspector ? 'dialog' : undefined" :aria-modal="modalInspector || undefined"
+          :role="modalInspector ? 'dialog' : 'complementary'" :aria-modal="modalInspector || undefined"
           @keydown.esc.stop="closeArmy"
         >
           <button ref="panelClose" type="button" class="panel-close" :aria-label="t(armyTarget.fleet ? 'Close fleet panel' : 'Close army panel')" @click="closeArmy">×</button>
@@ -2442,11 +2442,11 @@ onUnmounted(() => {
               </ArmyPanel>
             </div>
           </div>
-        </aside>
+        </div>
 
-        <aside
+        <div
           v-else-if="detailsOpen" v-show="!minimized" key="territory-panel" class="inspector" :data-sheet="sheet" aria-label="Territory details"
-          :role="modalInspector ? 'dialog' : undefined" :aria-modal="modalInspector || undefined"
+          :role="modalInspector ? 'dialog' : 'complementary'" :aria-modal="modalInspector || undefined"
           @keydown.esc.stop="closeDetails"
         >
           <button ref="panelClose" class="panel-close" aria-label="Close details" @click="closeDetails">×</button>
@@ -2810,7 +2810,7 @@ onUnmounted(() => {
               </article>
             </div>
           </div>
-        </aside>
+        </div>
       </div>
 
       <button v-if="minimized && detailsOpen" class="sheet-summon" @click="sheet=2">
