@@ -16,6 +16,14 @@ Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nas
 
 ## Jak sledovat spojení mezi regiony
 
+V **Přehledu** rozbalte **Migrační trasy**. Porovnejte počet přestěhovaných se zájmem o přesun. U trasy s vlastní zprávou najdete odkaz na její vysvětlení. Oddíl **Vysídlení a návraty** rozlišuje počet lidí mimo domov a pohyb za poslední měsíc.
+
+V **Další → Potraviny** vyhledejte region, zemi nebo přístav. U každé trasy uvidíte odeslané množství, kapacitu a při kladné kapacitě i její využití. Zahraniční a vnitrostátní přepravu najdete v samostatných seznamech.
+
+V **Další → Rozvoj → Diaspora a návraty** vyberte ukazatel pro seřazení hostitelských zemí. Rozbalením země zobrazíte i další údaje, například dočasné pracovníky a úspory přivezené domů.
+
+Na malých displejích otevře další volby tlačítko **Filtry**. Součty zahrnují všechny položky, které odpovídají výběru, včetně těch na dalších stránkách. V poli mezi šipkami můžete zadat číslo stránky přímo.
+
 V detailu země otevřete **Další → Turismus**. U delších seznamů můžete hledat i podle místa přestupu. Vyberte směr nebo druh dopravy a seřaďte trasy například podle počtu cest či obsazenosti.
 
 V **Další → Terminály** vyberte letiště nebo přístav. Když v regionu žádný není, panel nabídne terminály téže země podle vzdálenosti od středu regionu. Jde o vzdálenost vzdušnou čarou.
@@ -24,6 +32,8 @@ Pod nadpisem **Navazující trasy** otevřete název druhého terminálu. Po ná
 
 ## Členství v mezinárodních organizacích
 
+Pod sídlem vlády v **Přehledu** rozbalte **Členství**. U organizací se známým datem vstupu uvidíte, odkdy se země účastní.
+
 V profilu státu otevřete **Diplomacie → Mezinárodní organizace** a rozbalte název organizace. Oddíl **Dopad na stát v simulaci** vysvětluje práva a závazky podle stavu k vybranému datu. U OSN například rozlišuje hlasování ve Valném shromáždění a místo v Radě bezpečnosti. U EU ukazuje poslední uzavřený měsíc s platbami, u OPEC dohodnutou kvótu a skutečnou těžbu. V detailu MMF najdete čerpanou částku a zůstatek dluhu v měně státu. U Světové banky jsou úvěry, splátky a účel projektu v přehledu za uzavřený měsíc.
 
 Rozhodnutí přijímají vlády v simulaci. Rozbalením řádku nic neodsouhlasíte. Při změně uloženého data se obnoví i tehdejší práva a poslední výsledky. U pozastavených práv zůstává členství v přehledu. OECD, APEC a SAARC jsou pouze v historickém katalogu. Přehled pravidel a použitých odhadů je v [popisu modelu](calibration/organizations.md).
@@ -31,6 +41,10 @@ Rozhodnutí přijímají vlády v simulaci. Rozbalením řádku nic neodsouhlas�
 Váha společného členství se používá pouze při odhadu výchozích vztahů mezi dvěma státy. Váhy společných organizací se sčítají nejvýše do uvedeného limitu. U dvojic s přímo zadaným vztahem má přednost zadaná hodnota.
 
 ## Porovnání zemí a vývoje
+
+V **Ekonomice** zvolte ukazatel a přepněte mezi měsíčními a ročními hodnotami. Období vyberete v grafu, posuvníkem nebo šipkami. Tlačítka pod posuvníkem vás vrátí na začátek nebo na poslední uzavřené období. Při změně ukazatele zůstane vybrané období zachované.
+
+U ročních součtů za neúplný rok je uveden počet měsíců. Změna vychází ze stejných měsíců předchozího roku, pokud jsou dostupné. Cenový index a devizové rezervy odpovídají poslednímu měsíci období.
 
 Otevřete **Sledované země** a vyberte dva až pět států. V **Žebříčcích** můžete zúžit seznam ukazatelů a vybrané srovnání uložit jako CSV. Filtrování zemí zachová jejich světové pořadí.
 

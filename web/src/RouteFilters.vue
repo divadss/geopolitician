@@ -22,7 +22,7 @@ const expanded = ref(props.applied > 0)
 
 <style scoped>
 .route-find { grid-column:1/-1; display:flex; gap:5px }
-.route-find :slotted(input) { flex:1 1 0 }
+.route-find :slotted(input) { flex:1 1 0; text-overflow:ellipsis }
 .route-toggle { display:none; padding:4px 9px; font-size:14px; min-height:40px; white-space:nowrap }
 .route-toggle[aria-expanded=true] { border-color:currentColor; color:var(--blue-ink) }
 .route-toggle::after { content:''; display:inline-block; width:6px; height:6px; margin:0 3px 3px 9px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) }

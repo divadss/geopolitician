@@ -96,7 +96,7 @@ const summary = computed(() => {
         <template #search>
           <input
             v-model="search" type="search" autocomplete="off" :aria-label="copy('Find a route','Hledat trasu')"
-            :placeholder="kind==='food' ? copy('Region, country or port','Region, země nebo přístav') : copy('Region or country','Region nebo země')"
+            :placeholder="kind==='food' ? copy('Region, country, port','Region, země, přístav') : copy('Region or country','Region nebo země')"
           >
         </template>
         <select v-if="directions.size>1 || direction" v-model="direction" :aria-label="copy('Direction','Směr')">

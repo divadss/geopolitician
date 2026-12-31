@@ -15,6 +15,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 button, select, input { font: inherit; }
+:where(input,textarea)::placeholder { color:var(--muted); opacity:1; }
+@media (forced-colors:active) {
+  :where(input,textarea)::placeholder { color:GrayText; }
+}
 button, select {
   min-height: 34px;
   color: var(--text);

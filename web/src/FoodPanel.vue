@@ -87,7 +87,7 @@ const percent = percentLabel
 function units(value: number) {
   const count = Math.round(value * 100) / 100
   const label = language.value === 'cs' && (!Number.isInteger(count) || count >= 2 && count <= 4)
-    ? 'jednotky jídla' : t(count === 1 ? 'food unit' : 'food units')
+    ? 'jednotky potravin' : t(count === 1 ? 'food unit' : 'food units')
   return numbers.format(count) + ' ' + label
 }
 </script>
