@@ -99,8 +99,11 @@ const fieldInventory = computed(() => {
 })
 const international = computed(() => profile.value?.geopolitics?.international)
 const national = computed(() => profile.value?.countryId === props.territoryId)
-const coalitionWars = computed(() => (profile.value?.episodes ?? []).filter(e => !e.end && (e.partners?.length || e.assistance?.length) &&
-  (e.sideA === props.territoryId || e.sideB === props.territoryId || e.partners?.some(p => p.countryId === props.territoryId && !p.leftOn) || e.assistance?.some(p => p.countryId === props.territoryId))))
+const coalitionWars = computed(() => (profile.value?.episodes ?? []).filter(e => !e.end &&
+  (e.partners?.length || e.assistance?.length || e.refusals?.length) &&
+  (e.sideA === props.territoryId || e.sideB === props.territoryId ||
+    e.partners?.some(p => p.countryId === props.territoryId && !p.leftOn) ||
+    e.assistance?.some(p => p.countryId === props.territoryId) || e.refusals?.some(p => p.countryId === props.territoryId))))
 const memberships = computed(() => (profile.value?.memberships ?? []).map(({ organization, record }) => ({
   id: record.id, bodyId: record.bodyId, name: organization, status: record.status, since: record.effectiveOn,
   memberSince: record.admittedOn, detail: record.reason,

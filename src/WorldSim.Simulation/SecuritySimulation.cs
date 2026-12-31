@@ -1851,7 +1851,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var id = $"{dispute.Id}-{trigger.Id}";
         var prior = new PreviousConflictEpisode(dispute.ActiveWarId ?? dispute.Id, opened, dispute.WarStartKnown,
             peace, dynamicReview ? "Mutual peace agreement" : dispute.Decision, dispute.Battles, dispute.Chronicle,
-            dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms);
+            dispute.Initiator, dispute.Councils, dispute.Campaign, dispute.Partners, dispute.Terms, dispute.Refusals);
         var battles = map.OpenFronts(input, date, id, actor: initiator).Select(battle =>
         {
             var predecessor = dispute.Battles.FirstOrDefault(item => item.RegionId == battle.RegionId);

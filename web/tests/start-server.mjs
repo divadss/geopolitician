@@ -12,13 +12,14 @@ export default async function startServer(config, prepareDatabase) {
   const address = config.projects[0].use.baseURL
   const storageState = config.projects[0].use.storageState
   const database = path.join(process.env.WORLDSIM_TEST_TMP ?? path.join(root, '.local'), 'browser-' + randomUUID() + '.db')
-  if (prepareDatabase) await prepareDatabase(root, database)
+  const creditUtc = '2026-12-26T11:00:00Z'
+  if (prepareDatabase) await prepareDatabase(root, database, creditUtc)
   const identity = await identityFixture(address)
   const child = spawn('dotnet', [
     process.env.WORLDSIM_TEST_SERVER ?? 'src/WorldSim.Server/bin/Release/net11.0/WorldSim.Server.dll',
     '--Database', database, '--urls', address,
     '--Accounts:TestProviderUrl', identity.address,
-    '--Accounts:TestCreditUtc', '2026-12-26T11:00:00Z',
+    '--Accounts:TestCreditUtc', creditUtc,
     '--Accounts:Administrator:Provider', 'LocalTest', '--Accounts:Administrator:Subject', 'test-admin',
     '--Accounts:KeyDirectory', path.join(root, '.local', 'browser-keys'),
     ...['Google', 'Facebook', 'Microsoft', 'GitHub'].flatMap(provider => [
