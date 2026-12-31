@@ -10,6 +10,7 @@ import { czechName, displayCountry, fold, prefs } from './preferences'
 import { t } from './locale'
 import { copy } from '../folio'
 import { flagAsset } from '../map-assets'
+import { useVisibleFlags } from './visible-flags'
 import Glyph from './AtlasGlyph.vue'
 
 const props = defineProps<{ scenario:Scenario; world: World; directory?: {id:string;names:string[]}[]; recent:string[]; atlas: AtlasCountry[]; news: WorldEvent[]; earth: boolean; worldId: string; infrastructure: boolean }>()
@@ -23,23 +24,7 @@ let navigated = false
 const batch = 40
 const limit = ref(batch)
 
-// Only request the individual flag files for rows in or near the viewport.
-const visibleFlags = ref(new Set<number>())
-const badges = new IntersectionObserver(items => {
-  for (const { target, isIntersecting } of items) {
-    const index = Number(target.getAttribute('data-row'))
-    if (isIntersecting) visibleFlags.value.add(index)
-    else visibleFlags.value.delete(index)
-  }
-}, { rootMargin: '76px' })
-const vBadge = {
-  mounted: (el: SVGElement) => badges.observe(el),
-  beforeUnmount(el: SVGElement) {
-    badges.unobserve(el)
-    visibleFlags.value.delete(Number(el.dataset.row))
-  },
-}
-onUnmounted(() => badges.disconnect())
+const { visibleFlags, vBadge } = useVisibleFlags()
 
 // When a touch keyboard opens, keep the results inside the visible part of the window.
 function fitKeyboard() {

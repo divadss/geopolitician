@@ -1192,6 +1192,7 @@ async function refresh(force = false, update?: OverviewUpdate) {
 }
 
 function switchScenario(id: string) {
+  if (scenario.value) cancelPendingSearch()
   if (observer.value) closePerspective(false)
   if(metric.value==='thematic') metric.value='none'
   const previousMap = scenario.value?.map
@@ -1685,7 +1686,20 @@ function openNews(entry: WorldEvent) {
   cause.value = entry
 }
 
+// The country directory can arrive before the first world frame mounts the
+// atlas tools. Honor an early shortcut unless the user has since moved on.
+let pendingSearch = false
+function cancelPendingSearch() {
+  pendingSearch = false
+  document.removeEventListener('pointerdown', cancelPendingSearch, true)
+}
+watch(desk, tools => {
+  if (!tools || !pendingSearch) return
+  cancelPendingSearch()
+  if (!modalInspector.value && !observer.value && !document.querySelector('dialog:modal')) tools.open('search')
+}, { flush: 'post' })
 function keyboard(event: KeyboardEvent) {
+  if (pendingSearch && !event.repeat) cancelPendingSearch()
   // A refresh of a quote can remove the focused input while the modal stays open.
   if (document.querySelector('dialog:modal') || (event.target instanceof Element && event.target.closest('dialog'))) return
   if (event.key==='Escape' && context.value){context.value=undefined;return}
@@ -1699,7 +1713,11 @@ function keyboard(event: KeyboardEvent) {
   if (!modalInspector.value && (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
     event.preventDefault()
     if (observer.value) countryPicker.value?.focus()
-    else desk.value?.open('search')
+    else if (desk.value) desk.value.open('search')
+    else {
+      pendingSearch = true
+      document.addEventListener('pointerdown', cancelPendingSearch, true)
+    }
     return
   }
   if (event.key === 'Escape' && !modalInspector.value) {
@@ -1891,6 +1909,7 @@ onUnmounted(() => {
   activeRequest?.abort()
   compactViewport.removeEventListener('change', updateInspectorLayout)
   narrowHeader.removeEventListener('change', updateClockLayout)
+  cancelPendingSearch()
   document.removeEventListener('keydown', keyboard)
   window.removeEventListener('keyup',releasePins)
   window.removeEventListener('blur',releasePins)
@@ -2848,7 +2867,7 @@ onUnmounted(() => {
         </KeepAlive>
       </div>
     </main>
-    <SelectSearch />
+    <SelectSearch :countries="atlasCountries" />
     <StatePanel
       v-if="stateWindow && scenario && world" ref="officeRef" :key="stateWindow?.polity??'own'"
       v-bind="stateWindow" :world="scenario.id" :branch="world.branchId" :archive="date" :today="world.date" :paused="world.paused"
