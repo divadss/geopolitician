@@ -962,7 +962,7 @@ const powerRoutes = computed(() => {
   if (carrier === -2) return (p.lines ?? []).flatMap(line => {
     const from = endpoints.get(line.a), to = endpoints.get(line.b)
     if (!from || !to) return emptyLayer
-    return [{from,to,delivered:line.used,contracted:line.capacity,infrastructure:true,
+    return [{from,to,delivered:line.used,contracted:line.capacity,infrastructure:true,pendingCapacity:line.pendingCapacity,
       mode:line.carrier===4 ? 'grid' : line.carrier===1 ? 'gas pipeline' : 'oil pipeline'}]
   })
   const sales = target.energy.sales ?? []

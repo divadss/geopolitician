@@ -5587,6 +5587,50 @@ test('shows complete naval staffing, searchable fleets and keyboard access to hi
   await expect.poll(()=>books.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1)
 })
 
+test('shows the design capacity of unfinished energy links on the Czech map and on a phone', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  await advanceUntil(request, '/api/v1/worlds/world-2000', '2000-02-01')
+  await useBasemapOnly(page)
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await fullView(route)
+    const snapshot = await response.json()
+    const power = snapshot.countries?.find(c => c.id === 'POL')?.energy?.physical
+    if (power) {
+      power.lines = [
+        { a: 'POL', b: 'SWE', carrier: 4, used: 0, capacity: 0, pendingCapacity: 1.5, constructionMonths: 6 },
+        { a: 'CZE', b: 'POL', carrier: 1, used: 0, capacity: 0, constructionMonths: 12 },
+        { a: 'DEU', b: 'POL', carrier: 4, used: 1.2, capacity: 2, constructionMonths: 0 },
+      ]
+      power.terminal = { region: 'PL-PM', export: false, capacity: 2, fundedMonths: 17, duration: 30 }
+    }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({ language: 'cs' })))
+  await page.goto('/')
+  await page.getByLabel('Vybrat stát', { exact: true }).selectOption('POL')
+  const navigation = page.getByRole('group', { name: 'Sekce území' })
+  await expect(navigation).toBeVisible()
+  const energy = navigation.getByRole('button', { name: 'Energie', exact: true })
+  if (!await energy.isVisible()) await navigation.getByLabel('Další sekce').click()
+  await energy.click()
+  const panel = page.getByRole('region', { name: 'Elektřina a paliva' })
+  await panel.getByText('Obchod s energiemi a trasy').click()
+  await panel.getByLabel('Energetické toky na mapě').selectOption('-2')
+  await expect(panel.getByText('Dovozní terminál LNG')).toBeVisible()
+  await expect(panel).toContainText('17 / 30')
+  const works = panel.locator('article').filter({ hasText: 'Zbývající práce v měsících' })
+  await expect(works).toHaveCount(2)
+  await expect(works.first()).toContainText('Projektovaná kapacita 1,5 TWh měsíčně')
+  await expect(works.last()).not.toContainText('Projektovaná kapacita')
+  await expect(works.locator('meter')).toHaveCount(0)
+  await expect(panel).not.toContainText('0 / 0 TWh')
+  await expect(page.locator('.trade-marker[title*="Ve výstavbě"]')).toHaveCount(2)
+  await expect(page.locator('.trade-marker[title*="Projektovaná kapacita 1,5 TWh měsíčně"]')).toHaveCount(1)
+  await expect(page.locator('.trade-marker[title*="60%"]')).toHaveCount(1)
+  await page.setViewportSize({ width: 360, height: 760 })
+  await expect.poll(() => panel.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+})
+
 test('shows settled energy balances, fuel routes and electricity trends', async ({ request, page }) => {
   test.setTimeout(100000)
   const url = '/api/v1/worlds/world-2000'

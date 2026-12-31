@@ -1629,7 +1629,8 @@ export interface EnergyOrigin {
 }
 export interface PowerAccount {
   trade?: { purchasesUsd:number; salesUsd:number; transitUsd:number; netUsd:number }
-  lines?: {carrier:number; a:string; b:string; capacity:number; used:number; added:number; constructionMonths:number}[]
+  lines?: {carrier:number; a:string; b:string; capacity:number; used:number; added:number; constructionMonths:number; pendingCapacity?:number}[]
+  terminal?: {region:string; export:boolean; capacity:number; fundedMonths:number; duration:number} | null
   gasBuildMonths?: number
   wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
   restrictions?: { stage:number; industry:number; households:number; essential:number }
@@ -1639,7 +1640,8 @@ export interface PowerAccount {
   purchases:PowerFlow[]
   sectors:number[]
   storage:{capacity:number;opening:number;charge:number;discharge:number;closing:number;efficiency:number}[]
-  regions:{region:string;generation:number;demand:number;netIn:number;lost:number;unserved:number;capacity:number;price:number}[]
+  regions:{region:string;generation:number;demand:number;netIn:number;lost:number;unserved:number;capacity:number;price:number;
+    tie?:{peer:string;capacityMw:number;congestedMonths:number;buildingMw:number;fundedMonths:number}|null}[]
   history:{month:string;price:number;generation:number;demand:number;fuel:number;weather:number;currency:number;grid:number;regulation:number}[]
   generation:number;demand:number;used:number;imports:number;exports:number;lost:number;spill:number;unserved:number
   price:number;efficiency:number;poverty:number;reliefShare:number;investmentUsd:number;jobs:number;independence:number

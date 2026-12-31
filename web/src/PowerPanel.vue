@@ -21,6 +21,11 @@ const colors = ['#9caec2','#67c6c0','#df9978','#b196e6','#71acff','#99d384','#f4
 const carriers = ['Crude oil','Natural gas','Coal','Refined products','Electricity']
 const sectors = ['Industry','Agriculture','Transport','Households','Services']
 const layers:Indicator[] = ['generation','powerPrice','unserved','independence','cleanPower','energyPoverty']
+const intertie = computed(() => {
+  if (!props.region) return null
+  const site = p.value?.regions.find(r => r.tie && (r.region === props.region || r.tie.peer === props.region))
+  return site?.tie ? { ...site.tie, other: site.region === props.region ? site.tie.peer : site.region } : null
+})
 const drivers = ['fuel','weather','currency','grid','regulation'] as const
 const labels = ['Production and fuel','Weather','Currency','Grid and scarcity','Price relief']
 const series = ['price','generation','demand'] as const
@@ -43,6 +48,14 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
       <p>Net transfer · {{ num(grid.netIn) }} TWh</p>
       <p>Grid capacity · {{ num(grid.capacity) }} TWh<CreditButton metric="grid" /> · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
       <p>Electricity price · {{ num(grid.price) }}</p>
+      <template v-if="intertie && (intertie.capacityMw || intertie.buildingMw)">
+        <p>{{ t('Grid connection') }} ↔ {{ location(intertie.other) }}
+          <span v-if="intertie.capacityMw"> · {{ num(intertie.capacityMw) }} MW</span>
+        </p>
+        <p v-if="intertie.buildingMw">{{ t('Under construction') }} · +{{ num(intertie.buildingMw) }} MW
+          · {{ t('Funded months') }} · {{ num(intertie.fundedMonths) }}
+        </p>
+      </template>
       <p v-if="p?.accident === region" class="alert">Industrial energy accident · {{ location(region) }}</p>
     </div>
     <component :is="region ? 'details' : 'div'">
@@ -127,17 +140,29 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           </select>
           <p v-if="carrier !== null" class="note">Map lines show schematic routes between countries.</p>
           <p>Supplier concentration · {{ pct(p.concentration) }}</p>
-          <p>LNG · {{ num(p.atSea) }} TWh {{ t('in transit') }} · {{ num(p.lngSent) }} TWh {{ t('sent') }}</p>
+          <p v-if="p.atSea || p.lngSent">LNG · {{ num(p.atSea) }} TWh {{ t('in transit') }} · {{ num(p.lngSent) }} TWh {{ t('sent') }}</p>
           <p v-if="p.gasBuildMonths">{{ t('Gas expansion · funded months') }} · {{ num(p.gasBuildMonths) }} / 40</p>
-          <p>{{ t('LNG capacity in / out') }} · {{ num(p.lngImportCapacity ?? p.lngCapacity) }} / {{ num(p.lngExportCapacity ?? p.lngCapacity) }} TWh</p>
+          <p v-if="(p.lngImportCapacity ?? p.lngCapacity) || (p.lngExportCapacity ?? p.lngCapacity)">
+            {{ t('LNG capacity in / out') }} · {{ num(p.lngImportCapacity ?? p.lngCapacity) }} / {{ num(p.lngExportCapacity ?? p.lngCapacity) }} {{ t('TWh per month') }}
+          </p>
+          <article v-if="p.terminal">
+            <div class="line"><strong>{{ t(p.terminal.export ? 'LNG export terminal' : 'LNG import terminal') }}</strong>
+              <span>{{ location(p.terminal.region) }}</span></div>
+            <p>{{ t('Design capacity') }} · {{ num(p.terminal.capacity) }} {{ t('TWh per month') }}</p>
+            <p>{{ t('Funded months') }} · {{ num(p.terminal.fundedMonths) }} / {{ p.terminal.duration }}</p>
+          </article>
           <template v-if="carrier===-2">
-            <p class="note">Corridors · red above 90% utilisation</p>
+            <p class="note">{{ t('Purple lines are under construction. Red lines are at least 90% in use.') }}</p>
             <p v-if="!p.lines?.length">No fixed connections</p>
             <article v-for="l in p.lines" :key="[l.carrier,l.a,l.b].join('/')">
               <div class="line"><strong>{{ location(l.a) }} ↔ {{ location(l.b) }}</strong><b>{{ l.capacity ? pct(l.used/l.capacity) : t('Under construction') }}</b></div>
               <meter v-if="l.capacity" min="0" max="1" :value="l.used/l.capacity" :aria-label="t(carriers[l.carrier]!)" />
-              <p>{{ t(carriers[l.carrier]!) }} · {{ num(l.used) }} / {{ num(l.capacity) }} TWh</p>
+              <p>{{ t(carriers[l.carrier]!) }}
+                <span v-if="l.capacity"> · {{ num(l.used) }} / {{ num(l.capacity) }} TWh</span>
+                <span v-else-if="l.pendingCapacity"> · {{ t('Design capacity') }} {{ num(l.pendingCapacity) }} {{ t('TWh per month') }}</span>
+              </p>
               <small v-if="l.capacity && l.constructionMonths">Expansion in progress</small>
+              <small v-if="l.constructionMonths">{{ t('Months of work remaining') }} · {{ num(l.constructionMonths) }}</small>
             </article>
           </template>
           <template v-else>

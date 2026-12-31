@@ -71,7 +71,7 @@ const props = defineProps<{
   metric: Metric
   level: MapLevel
   opacity: number
-  powerRoutes: (EnergyRoute & { mode: string; infrastructure?: boolean })[]
+  powerRoutes: (EnergyRoute & { mode: string; infrastructure?: boolean; pendingCapacity?: number })[]
   graticule: boolean
   rivers: boolean
   lakes: boolean
@@ -940,6 +940,7 @@ const journeyLines = new RouteSource()
 const foodLines = new RouteSource()
 const shipping = new RouteSource()
 const powerLines = new RouteSource()
+const powerAmount = numberFormat({ maximumSignificantDigits: 3 })
 const passengerLines = new RouteSource()
 const trafficPoints = new RouteSource()
 let journeyFrame = 0
@@ -1154,16 +1155,17 @@ function drawPowerRoutes() {
   for (const route of routes) {
     const key = route.from.id + '/' + route.to.id + '/' + route.mode
     powerLines.put(key, route.from, route.to, { delivered: route.delivered, contracted: route.contracted, intensity: intensity(route.delivered, peak),
-      usage: route.infrastructure ? route.delivered / Math.max(1e-10, route.contracted) : -1 })
+      usage: route.infrastructure ? (route.contracted ? route.delivered / route.contracted : -2) : -1 })
     let title: string, symbol: string
     if (route.infrastructure) {
       const usage = route.contracted ? Math.round(100 * route.delivered / route.contracted) + '%' : t('Under construction')
       symbol = route.contracted ? usage : '…'
-      title = route.from.name + ' ↔ ' + route.to.name + ' · ' + t(route.mode) + ' · ' + usage +
-        ' · ' + route.delivered.toPrecision(3) + ' / ' + route.contracted.toPrecision(3) + ' TWh'
+      title = localPlace(route.from.name) + ' ↔ ' + localPlace(route.to.name) + ' · ' + t(route.mode) + ' · ' + usage
+      if (route.contracted) title += ' · ' + powerAmount.format(route.delivered) + ' / ' + powerAmount.format(route.contracted) + ' TWh'
+      else if (route.pendingCapacity) title += ' · ' + t('Design capacity') + ' ' + powerAmount.format(route.pendingCapacity) + ' ' + t('TWh per month')
     } else {
       symbol = route.mode === 'grid' ? '⚡' : route.mode === 'rail' ? '🚆' : route.mode === 'pipeline' ? '⇢' : '⛴'
-      title = localPlace(route.from.name) + ' → ' + localPlace(route.to.name) + ' · ' + route.delivered.toPrecision(3) + ' TWh · ' + t(route.mode)
+      title = localPlace(route.from.name) + ' → ' + localPlace(route.to.name) + ' · ' + powerAmount.format(route.delivered) + ' TWh · ' + t(route.mode)
     }
     const badge: Badge = { kind: 'trade', id: route.to.id, name: route.to.name, title, symbol }
     // Small sets from the energy panel stay directly tabbable.
@@ -2731,7 +2733,7 @@ onMounted(() => {
             layout: { visibility: 'none' }, paint: { 'line-color': ['coalesce', ['get', 'color'],
               ['match', ['get', 'side'], 'A', '#154f7a', '#9a381c']], 'line-width': 2 } },
           { id: 'power-routes', type: 'line', source: 'power-routes', layout: { visibility: 'none' },
-            paint: { 'line-color': ['step',['get','usage'],'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
+            paint: { 'line-color': ['step',['get','usage'],'#be9aff',-1,'#e9c078',0,'#52ceb6',0.7,'#ffc156',0.9,'#fe7777'],
               'line-width': ['interpolate', ['linear'], ['get', 'intensity'], 0, 1.3, 1, 6], 'line-dasharray': [2, 2] } },
           { id: 'passenger-links', type: 'line', source: 'passengers', layout: { visibility: 'none' }, paint: {
             'line-color': ['match', ['get', 'mode'], 'air', '#94d5ff', 'sea', '#70bcdb', 'rail', '#f4c578', '#b9a7f2'],
