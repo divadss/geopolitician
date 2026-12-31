@@ -170,7 +170,8 @@ public sealed record PreviousConflictEpisode(string Id, DateOnly BeganOn, bool S
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<DefenseCouncil>? Councils = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OverseasCampaign? Campaign = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<WarPartner>? Partners = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignTerms? Terms = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CampaignTerms? Terms = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<CoalitionRefusal>? Refusals = null);
 
 public sealed record FrontDefinition(string RegionId, double ParticipationA, double ParticipationB,
     double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,

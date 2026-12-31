@@ -549,15 +549,19 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(next.Events, e => e.Type == "war_entry" && e.CountryId == "CAN");
         var reloaded = JsonSerializer.Deserialize<DisputeState>(JsonSerializer.Serialize(war))!;
         Assert.Equal(war.Partners!.Value.ToArray(), reloaded.Partners!.Value.ToArray());
+        var refusal = new CoalitionRefusal("POL", "CZE", 70, declared.Date, "Deployment authorization denied");
         var renewed = engine.Declare(declared with
         {
             Security = declared.Security with
             {
-                Disputes = declared.Security.Disputes.Replace(war, war with { PeaceOn = declared.Date })
+                Disputes = declared.Security.Disputes.Replace(war, war with { PeaceOn = declared.Date, Refusals = [refusal] })
             }
         }, "SVK", "CZE", null);
         var later = renewed.Security!.Disputes.Single(d => d.Id == war.Id);
         Assert.Contains(partner, later.EarlierWars!.Value[^1].Partners!.Value);
+        var archived = JsonSerializer.Deserialize<PreviousConflictEpisode>(JsonSerializer.Serialize(later.EarlierWars.Value[^1]))!;
+        Assert.Equal(refusal, Assert.Single(archived.Refusals!.Value));
+        Assert.DoesNotContain(refusal, later.Refusals ?? []);
         Assert.DoesNotContain(later.Members(), m => m.CountryId == "CAN");
     }
 

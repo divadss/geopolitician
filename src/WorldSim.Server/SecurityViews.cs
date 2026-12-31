@@ -1026,6 +1026,7 @@ internal static class SecurityViews
                     End = (DateOnly?)p.EndedOn,
                     p.Initiator,
                     Partners = Partners(p.Partners, p.Councils),
+                    Refusals = Refusals(p.Refusals),
                     Assistance = Assistance(p.Councils),
                     Participants = Participants(p.Chronicle, p.Campaign, p.Battles, Partners(p.Partners, p.Councils)),
                     OnNationalTerritory = p.Battles.Any(b => regionIds.Contains(b.RegionId)),
@@ -1045,6 +1046,7 @@ internal static class SecurityViews
                     End = d.PeaceOn,
                     d.Initiator,
                     Partners = Partners(d.Partners, d.Councils),
+                    Refusals = Refusals(d.Refusals),
                     Assistance = Assistance(d.Councils),
                     Participants = Participants(d.Chronicle, d.Campaign, d.Battles, Partners(d.Partners, d.Councils)),
                     OnNationalTerritory = d.Battles.Any(b => regionIds.Contains(b.RegionId)),
@@ -1208,6 +1210,11 @@ internal static class SecurityViews
             Relationships = relationships,
             Relations = relations
         });
+
+        IEnumerable<object> Refusals(ImmutableArray<CoalitionRefusal>? refusals) =>
+            (refusals ?? []).Where(r => r.On <= run.World.Date)
+                .OrderByDescending(r => r.On).ThenBy(r => r.CountryId, StringComparer.Ordinal)
+                .Select(r => new { r.CountryId, r.Ally, r.On, r.Reason });
 
         IEnumerable<ForeignResponse> Assistance(ImmutableArray<DefenseCouncil>? councils) =>
             (councils ?? []).Where(c => c.Activated && c.On <= run.World.Date).SelectMany(c => c.Decisions)

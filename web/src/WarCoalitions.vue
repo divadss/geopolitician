@@ -10,7 +10,7 @@ const sides = computed(() => [props.episode.sideA, props.episode.sideB].map(id =
 </script>
 
 <template>
-  <details v-if="episode.partners?.length || episode.assistance?.length" class="war-coalitions">
+  <details v-if="episode.partners?.length || episode.assistance?.length || episode.refusals?.length" class="war-coalitions">
     <summary>
       <span v-for="side in sides" :key="side.id">
         {{ location(side.id) }} <b v-if="side.members.some(m => !m.leftOn)">+{{ side.members.filter(m => !m.leftOn).length }}</b>
@@ -21,6 +21,13 @@ const sides = computed(() => [props.episode.sideA, props.episode.sideB].map(id =
     <details v-if="episode.assistance?.length">
       <summary><span>Assistance pledged</span> · {{ episode.assistance.length }}</summary>
       <p v-for="aid in episode.assistance" :key="aid.countryId">{{ location(aid.countryId) }} · <span>{{ aid.decision }}</span></p>
+    </details>
+    <details v-if="episode.refusals?.length" class="coalition-refusals">
+      <summary><span>Declined participation</span> · {{ episode.refusals.length }}</summary>
+      <p v-for="refusal in episode.refusals" :key="refusal.countryId">
+        <b>{{ location(refusal.countryId) }}</b> · <span>{{ refusal.reason }}</span>
+        <small><span>Inviting side</span> · {{ location(refusal.ally) }} · <time :datetime="refusal.on">{{ refusal.on }}</time></small>
+      </p>
     </details>
     <template v-for="side in sides" :key="side.id">
       <table v-if="side.members.length">

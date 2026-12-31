@@ -2143,6 +2143,7 @@ export interface ConflictEpisode {
   partners?: { countryId: string; ally: string; sponsor: string; on: string; basis: string; jointDeclaration: boolean
     leftOn?: string | null; exitReason?: string; consent?: number; jointPeace?: boolean }[]
   assistance?: { countryId: string; decision: string }[]
+  refusals?: { countryId: string; ally: string; on: string; reason: string }[]
   participants?: string[]
   onNationalTerritory: boolean
   id:string; name:string; sideA:string; sideB:string; start?:string; end?:string; domestic:boolean; underwayAtOpening?:boolean
