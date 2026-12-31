@@ -96,6 +96,12 @@ public sealed record MonthlyAccounts(
     public double SupplierCredit { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double CapitalRenewal { get; init; }
+    // Projects paid after the production close. The full appropriation is
+    // nominal, while only the installed equipment adds to real capital.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DirectInvestment { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DirectCapital { get; init; }
     // Paid efficiency equipment is part of capital renewal, never an extra charge.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double EnergyEquipment { get; init; }

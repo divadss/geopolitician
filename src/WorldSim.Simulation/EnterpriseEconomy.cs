@@ -180,9 +180,9 @@ internal static class EnterpriseEconomy
             if (jobWeights != null) labor = NationalIndustry.Redistribute(labor, jobWeights, activity);
             if (investmentWeights != null) investmentShares = NationalIndustry.Redistribute(shares, investmentWeights, activity);
         }
-        // Preserve detailed employment surveys where available. Otherwise split
-        // jobs between the three ILO groups, retaining relative demand within each.
-        if (jobWeights == null && rural is { Farm: { } farm, Industry: { } factories, Services: { } serviceJobs })
+        // The industrial survey splits jobs within industry only. Scale all
+        // three ILO groups independently, preserving the surveyed mix inside each.
+        if (rural is { Farm: { } farm, Industry: { } factories, Services: { } serviceJobs })
         {
             double[] targets = [farm, factories, serviceJobs];
             static int Group(int i) => i == 0 ? 0 : i < 9 || i == 14 ? 1 : 2;

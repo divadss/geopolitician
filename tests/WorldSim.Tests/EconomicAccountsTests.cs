@@ -122,7 +122,7 @@ public sealed class EconomicAccountsTests
                     var serviceInvestment = accounts.Expenditure.PrivateInvestmentServices;
                     var goodsInvestment = accounts.Expenditure.PrivateInvestment - serviceInvestment + accounts.CapitalRenewal;
                     var additions = goodsInvestment / past.NextPrices.Industry + serviceInvestment / past.NextPrices.Services;
-                    CloseEnough(past.ProductiveCapital + (past.PendingCapital?.Total ?? 0) + additions
+                    CloseEnough(past.ProductiveCapital + (past.PendingCapital?.Total ?? 0) + additions + accounts.DirectCapital
                         - accounts.Depreciation - accounts.ConflictCapitalLoss,
                         accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0));
                     if (scenario.GlobalCalibration)
@@ -130,7 +130,7 @@ public sealed class EconomicAccountsTests
                         var immediate = Math.Min(additions, accounts.Depreciation + (accounts.CapitalRecovery?.Restored ?? 0));
                         var commissioned = (past.PendingCapital?.EquipmentDue ?? 0) + (past.PendingCapital?.ServicesDue ?? 0);
                         CloseEnough(past.ProductiveCapital - accounts.Depreciation - accounts.ConflictCapitalLoss
-                            + immediate + commissioned, accounts.ProductiveCapital);
+                            + immediate + commissioned + accounts.DirectCapital, accounts.ProductiveCapital);
                     }
                 }
 
@@ -211,7 +211,10 @@ public sealed class EconomicAccountsTests
                 var held = regions.Sum(item => item.Expenditure.LocalGrantBalance);
                 var prior = state.Regions.Skip(offset).Take(definition.Regions.Length)
                     .Sum(r => r.Accounts?.Expenditure.LocalGrantBalance ?? 0);
-                CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment + local);
+                // Direct project instalments settle after the production close. Only the installed
+                // part enters the capital stock, while the budget pays the full invoice.
+                CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment + item.DirectInvestment), budget.PublicInvestment + local);
+                Assert.All(regions, a => Assert.InRange(a.DirectCapital * Math.Max(.001, a.NextPrices.Industry), 0, a.DirectInvestment + 1e-8));
                 CloseEnough(prior + budget.CompactLocal.Capital, local + held);
                 CloseEnough(local, country.PublicAccounts?.Months[^1].LocalInvestment ?? 0);
                 CloseEnough(held, country.PublicAccounts?.Months[^1].LocalGrantBalance ?? 0);

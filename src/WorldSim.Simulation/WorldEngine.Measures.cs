@@ -91,7 +91,7 @@ public sealed partial class WorldEngine
         return revised with { Budget = budget, BudgetBalance = budget.Balance };
     }
 
-    private static WorldState CapitalGrant(WorldState world, int target, double amount)
+    private static WorldState CapitalGrant(WorldState world, int target, double amount, double? appropriation = null)
     {
         var region = world.Regions[target];
         var accounts = region.Accounts!;
@@ -100,7 +100,12 @@ public sealed partial class WorldEngine
         {
             Regions = world.Regions.SetItem(target, region with
             {
-                Accounts = accounts with { ProductiveCapital = accounts.ProductiveCapital + real }
+                Accounts = accounts with
+                {
+                    ProductiveCapital = accounts.ProductiveCapital + real,
+                    DirectCapital = accounts.DirectCapital + real,
+                    DirectInvestment = accounts.DirectInvestment + (appropriation ?? amount)
+                }
             })
         };
     }
@@ -196,7 +201,7 @@ public sealed partial class WorldEngine
                 _ => local
             };
             world = world with { Regions = world.Regions.SetItem(regionIndex, revised) };
-            if (key is "industry" or "rescue") world = CapitalGrant(world, regionIndex, effective);
+            if (key is "industry" or "rescue") world = CapitalGrant(world, regionIndex, effective, cost);
         }
         else if (key is "foodReserve" or "powerReserve" or "exchange" or "evacuate")
         {

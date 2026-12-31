@@ -52,7 +52,12 @@ public sealed partial class WorldIntegrationTests
             Progress = null,
             Budget = null,
             Banking = null,
-            EconomyReport = report with { External = report.External with { ReservesUsd = 5, Credibility = 1 } }
+            // Isolate reserve purchases from capital flight and prior debt service.
+            EconomyReport = report with
+            {
+                ExportCycle = null,
+                External = report.External with { ReservesUsd = 5, Credibility = 1, TradeCredit = null }
+            }
         }, 1000, trade, trade, 0, 0, 0, 0, .02, .02, false, 1, commonCurrency: common, integration: integration);
         Assert.Equal(5, Settle(0).ReservesUsd, 9);
         Assert.Equal(5, Settle(100, true).ReservesUsd, 9);

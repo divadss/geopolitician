@@ -195,11 +195,23 @@ public sealed partial class WorldIntegrationTests
         Assert.Contains(outcomes, g => g.Authority == Interim && g.LastRevolt != null &&
             g.History.Any(h => h.Reason == "Military defections"));
         var model = RegimeCountry("CZE");
-        var stable = WithOrder(model, order with { Level = Liberal, Authority = Civil, ArmyLoyalty = 90, Resilience = 96 });
+        // With union ledgers the strike must actually be in progress across
+        // at least two branches. A past counter alone cannot prolong it.
+        var life = model.PublicAffairs!;
+        var strike = life with { Unions = [.. life.Unions.Select(b => b with { Months = 2, Absent = .12 })] };
+        var stable = WithOrder(model with { PublicAffairs = strike }, order with
+        {
+            Level = Liberal,
+            Authority = Civil,
+            ArmyLoyalty = 90,
+            Resilience = 96,
+            Charter = model.Institutions!.Government!.Charter
+        });
+        Assert.True(IndustrialRelations.General(stable));
         // A strike alone cannot replace a required parliamentary vote.
         Assert.DoesNotContain(Enumerable.Range(1, 40).Select(i => ReviewOrder(stable, new(Army: false), i)),
             x => x.Institutions!.Government!.History.Any(h => h.Reason == "Early elections after protests"));
-        var discretionary = (order.Charter! with { Articles = new(Dissolution: DissolutionRule.Discretionary) });
+        var discretionary = stable.Institutions!.Government!.Charter! with { Articles = new(Dissolution: DissolutionRule.Discretionary) };
         var authorized = WithOrder(stable, stable.Institutions!.Government! with { Charter = discretionary });
         var early = Enumerable.Range(1, 40).Select(i => ReviewOrder(authorized, new(Army: false), i))
             .First(x => x.Institutions!.Government!.History.Any(h => h.Reason == "Early elections after protests"));

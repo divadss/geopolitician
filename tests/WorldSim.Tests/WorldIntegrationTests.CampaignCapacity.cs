@@ -46,6 +46,12 @@ public sealed partial class WorldIntegrationTests
             FieldInventory = [new(EquipmentCategory.Tanks, Scenario.Start, 3, 0, 0, 0, 0, 0, 0, 0)]
         };
         var book = WarProduction.Start(force, Scenario.Security!, Scenario.Start) with { TankOutput = 10, On = Scenario.Start };
+        // The dedicated armaments factory already supplies these replacements.
+        // The legacy pipeline must only place orders for a save without it.
+        Assert.NotNull(force.Armaments);
+        var factory = CampaignCapacityModel.Close(force, book, 1, 200, 1, 1500, 900, .7);
+        Assert.Empty(factory.Capacity!.Orders);
+        force = force with { Armaments = null };
         var ordered = CampaignCapacityModel.Close(force, book, 1, 200, 1, 1500, 900, .7);
         Assert.Equal(0, ordered.TankOutput);
         var saved = JsonSerializer.Deserialize<WarReadiness>(JsonSerializer.Serialize(ordered))!;

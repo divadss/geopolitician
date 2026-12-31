@@ -125,7 +125,7 @@ public sealed partial class WorldEngine
                     .003 * life.Resistance - .3 * (place.Infrastructure?.Transport ?? 0) -
                     .002 * (c.Politics?.Power.Corruption ?? 50), 0, 1);
                 c = BookInvestment(c, item.Instalment);
-                world = CapitalGrant(world, r, item.Instalment * quality * (science ? .80 : .40));
+                world = CapitalGrant(world, r, item.Instalment * quality * (science ? .80 : .40), item.Instalment);
                 item = item with
                 {
                     Paid = item.Paid + item.Instalment,
