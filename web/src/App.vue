@@ -14,6 +14,7 @@ import { readOverview, readView, type Frame, type OverviewUpdate } from './live-
 import { computed, defineAsyncComponent, provide, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
 import { MessagePackHubProtocol } from '@microsoft/signalr-protocol-msgpack'
+import AtlasLoadNotice from './observer/AtlasLoadNotice.vue'
 import AtlasDesk from './observer/AtlasDesk.vue'
 import type { AtlasTarget } from './observer/AtlasShortcuts.vue'
 import AtlasGlyph from './observer/AtlasGlyph.vue'
@@ -137,7 +138,8 @@ const atlas = shallowRef<AtlasDirectory>()
 const date = ref('')
 watch([date,()=>world.value?.branchId],()=>isolatedWar.value=undefined)
 const visible = ref(!document.hidden)
-const isLive = computed(() => !!world.value && !world.value.historical && !date.value)
+const viewFailed = ref(false)
+const isLive = computed(() => !!world.value && !viewFailed.value && !world.value.historical && !date.value)
 const savedDates = ref<string[]>([])
 const selected = ref('')
 const selectedName = ref('')
@@ -983,7 +985,63 @@ function dispatchLocation(id: string) {
   return entry?.region ? localRegion(entry.region) : (entry ? displayCountry(entry.country) : id)
 }
 function path(id: string) { return '/' + encodeURIComponent(id) }
-function report(reason: unknown) { error.value = reason instanceof Error ? reason.message : String(reason) }
+function report(reason: unknown) {
+  error.value = reason instanceof TypeError
+    ? copy('Connection lost. Check the current state before trying again.','Připojení se přerušilo. Před dalším pokusem zkontrolujte aktuální stav.')
+    : reason instanceof Error ? reason.message : String(reason)
+}
+
+// Retry only reads. A timed-out command may already have taken effect.
+const scenarioFailed = ref(false)
+const directoryFailed = ref(false)
+const historyFailed = ref(false)
+const retrying = ref(false)
+const loadIssue = computed(() => scenarioFailed.value ? 'scenarios' : viewFailed.value ? 'world' :
+  directoryFailed.value ? 'directory' : historyFailed.value ? 'history' : '')
+async function openWorlds() {
+  try {
+    const available = await request<Scenario[]>('')
+    if (stopped) return
+    const first = available[0]
+    if (!first) { scenarioFailed.value = true; return }
+    scenarioFailed.value = false
+    scenarios.value = available
+    switchScenario(first.id)
+    void connectLive()
+  } catch {
+    scenarioFailed.value = true
+  }
+}
+
+let historyRequest = 0
+async function loadDates(id:string) {
+  const requestId = ++historyRequest
+  try {
+    const timeline = await request<string[]>(path(id) + '/history')
+    if (stopped || scenario.value?.id !== id || requestId !== historyRequest) return
+    savedDates.value = timeline
+    historyFailed.value = false
+  } catch {
+    if (!stopped && scenario.value?.id === id && requestId === historyRequest) historyFailed.value = true
+  }
+}
+
+async function retryLoading() {
+  if (stopped || retrying.value || !loadIssue.value) return
+  retrying.value = true
+  try {
+    const current = scenario.value
+    if (!current) await openWorlds()
+    else if (viewFailed.value) await refresh(true)
+    else if (directoryFailed.value) await loadAtlas(current.map)
+    else if (historyFailed.value) await loadDates(current.id)
+  } finally {
+    retrying.value = false
+  }
+}
+function online() {
+  if (!document.hidden) void retryLoading()
+}
 
 let activeRequest: AbortController | undefined
 let frame: Frame | undefined
@@ -1058,7 +1116,7 @@ function schedule() {
 async function probe() {
   const id = scenario.value?.id
   if (document.hidden || stopped || !id || date.value || refreshPending) return
-  if (!frame?.token || error.value) return refresh()
+  if (!frame?.token || viewFailed.value) return refresh()
   if (subscribed && hub.state === HubConnectionState.Connected && performance.now()-lastProbe<30000) return
   lastProbe = performance.now()
   try {
@@ -1071,7 +1129,8 @@ async function probe() {
 function resume() {
   if (document.hidden) cancelPreview()
   visible.value = !document.hidden
-  if (!document.hidden && !date.value) void refresh(true)
+  if (!document.hidden && loadIssue.value) void retryLoading()
+  else if (!document.hidden && !date.value) void refresh(true)
 }
 
 const detailPanel = computed(() => tab.value === 'economy' || tab.value === 'tax' ? tab.value :
@@ -1157,11 +1216,12 @@ async function refresh(force = false, update?: OverviewUpdate) {
     // even if the user clicked while it was still downloading.
     const base = preview ? await preview.result : recent.get(url)
     if (controller.signal.aborted) return
-    const result = pushed ?? await readView(url, base ?? frame, controller.signal)
+    const result = pushed ?? await readView(url, viewFailed.value ? undefined : base ?? frame, controller.signal)
     const next = result.world
     if (stopped || controller.signal.aborted || id !== scenario.value?.id || at !== date.value ||
         url !== viewUrl(id, territoryId) || territoryId !== selected.value || transportScope !== terminalScope.value || layers !== viewLayers.value || indicator !== regionMetric.value || compact !== overview.value) return
-    if (result === frame) { error.value = ''; return }
+    viewFailed.value = false
+    if (result === frame) return
     if (frame?.world.revision !== next.revision || frame.world.branchId !== next.branchId ||
         frame.world.date !== next.date || frame.world.historical !== next.historical) recent.clear()
     if (result.token && !(layers & 47) && !indicator && (compact || !layers)) {
@@ -1175,14 +1235,10 @@ async function refresh(force = false, update?: OverviewUpdate) {
     world.value = next
     loadedTerritory.value = territoryId
     loadedIndicator.value = indicator
-    if (refreshHistory) {
-      const timeline = await request<string[]>(path(id) + '/history')
-      if (id !== scenario.value?.id || at !== date.value) return
-      savedDates.value = timeline
-    }
-    error.value = ''
-  } catch (reason) {
-    if (!controller.signal.aborted && id === scenario.value?.id && at === date.value) report(reason)
+    if (refreshHistory) await loadDates(id)
+  } catch {
+    if (!controller.signal.aborted && !stopped && id === scenario.value?.id && at === date.value &&
+        territoryId === selected.value) viewFailed.value = true
   } finally {
     activeRequest = undefined
     refreshPending = false
@@ -1198,10 +1254,14 @@ function switchScenario(id: string) {
   if (observer.value) closePerspective(false)
   if(metric.value==='thematic') metric.value='none'
   const previousMap = scenario.value?.map
+  viewFailed.value = historyFailed.value = false
+  error.value = ''
+  historyRequest++
   infrastructure.value = undefined
   loadingInfrastructure.value = infrastructureFailed.value = false
   scenario.value = scenarios.value.find(item => item.id === id)
-  if (scenario.value && scenario.value.map !== previousMap) {
+  if (scenario.value && (scenario.value.map !== previousMap || directoryFailed.value)) {
+    directoryFailed.value = false
     mapZoom.value = 0
     atlas.value = undefined
     void loadAtlas(scenario.value.map)
@@ -1647,7 +1707,9 @@ function resetAtlas() {
   map.value?.home()
 }
 
+let directoryRequest = 0
 async function loadAtlas(map: Scenario['map']) {
+  const requestId = ++directoryRequest
   try {
     const response = await fetch(mapAsset(map === 'fiction' ? 'fiction/atlas.json' : 'atlas.json'))
     if (!response.ok) throw new Error('The atlas directory could not be loaded.')
@@ -1655,9 +1717,11 @@ async function loadAtlas(map: Scenario['map']) {
     if (map === 'earth') directory.countries = directory.countries.map(country => ({
       ...territoryPoint(country), regions: country.regions.map(territoryPoint),
     }))
-    if (scenario.value?.map === map) atlas.value = directory
-  } catch (reason) {
-    report(reason)
+    if (stopped || requestId !== directoryRequest || scenario.value?.map !== map) return
+    atlas.value = directory
+    directoryFailed.value = false
+  } catch {
+    if (!stopped && requestId === directoryRequest && scenario.value?.map === map) directoryFailed.value = true
   }
 }
 
@@ -1928,15 +1992,8 @@ onMounted(async () => {
     void refresh(false, { previous, token, progress, speed, bytes })
   })
   hub.onreconnected(() => { void subscribe() })
-  try {
-    const available = await request<Scenario[]>('')
-    if (stopped) return
-    scenarios.value = available
-    if (available[0]) switchScenario(available[0].id)
-    await connectLive()
-  } catch (reason) {
-    report(reason)
-  }
+  window.addEventListener('online', online)
+  await openWorlds()
 })
 
 onUnmounted(() => {
@@ -1952,6 +2009,7 @@ onUnmounted(() => {
   narrowHeader.removeEventListener('change', updateClockLayout)
   cancelPendingSearch()
   document.removeEventListener('keydown', keyboard)
+  window.removeEventListener('online', online)
   window.removeEventListener('keyup',releasePins)
   window.removeEventListener('blur',releasePins)
   void hub.stop()
@@ -1996,7 +2054,7 @@ onUnmounted(() => {
       <section class="clock" aria-label="Simulation clock" :inert="modalInspector || undefined">
         <div class="clock-date">
           <span class="eyebrow">{{ date ? 'Archived snapshot' : world?.paused ? 'World paused' : 'Simulation date' }}</span>
-          <strong data-testid="simulation-date" :title="world && compactClock ? displayDate(world.date) : undefined">{{ world ? displayDate(world.date, compactClock ? shortDates : dates) : 'Loading world…' }}</strong>
+          <strong data-testid="simulation-date" :title="world && compactClock ? displayDate(world.date) : undefined">{{ world ? displayDate(world.date, compactClock ? shortDates : dates) : loadIssue ? copy('Unavailable','Nedostupné') : 'Loading world…' }}</strong>
           <button v-if="desk?.pauseLevel" class="pause-level" @click="desk?.open('settings')">Pause on new reports · {{ desk.pauseLevel }} +</button>
         </div>
         <div v-if="canControl && isLive" class="clock-actions">
@@ -2021,9 +2079,13 @@ onUnmounted(() => {
     </div>
 
     <main>
-      <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <AtlasLoadNotice
+        v-if="!world || loadIssue || error" :issue="loadIssue" :action="error" :retrying="retrying"
+        :confirmed="world ? displayDate(world.date) : ''" :archive="!!date"
+        @retry="retryLoading" @live="date=''" @dismiss="error=''"
+      />
 
-      <div class="workspace">
+      <div v-show="scenario" class="workspace">
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <AtlasDesk
             v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario" :quiet="!!observer"
@@ -2862,7 +2924,7 @@ onUnmounted(() => {
       <button v-if="minimized && detailsOpen" class="sheet-summon" @click="sheet=2">
         ↑ {{ atlasEntry?.region ? localRegion(atlasEntry.region) : country ? displayCountry(country) : selectedName }} · {{ territoryTabLabels[tab] }}
       </button>
-      <div ref="lowerControls" class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
+      <div v-show="scenario" ref="lowerControls" class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
         <section ref="timelineBar" class="timeline" aria-label="Archive">
           <button
             v-if="scenario?.id === 'world-2000' && !date && balance != null"

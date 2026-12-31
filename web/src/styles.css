@@ -479,8 +479,6 @@ td:first-child, th:first-child { text-align: left; }
 .timeline label { display: flex; min-width: 0; align-items: center; gap: 8px; }
 .timeline label span { color: var(--muted); }
 .relationship-search input { font: inherit; background: var(--panel); color: var(--text); border: 1px solid #435767; border-radius: 5px; padding: 6px 9px; min-height: 36px; }
-.error { position: fixed; z-index: 4; left: 12px; bottom: 72px; max-width: calc(100vw - 24px); border: 1px solid #955854; color: #ffe1d8; background: #462e2d; padding: 8px; margin-bottom: 10px; border-radius: 4px; }
-.inspector-modal .error { z-index: 6; }
 
 @media (max-height: 480px) and (orientation: landscape) {
   .inspector-modal .inspector-header { gap: 8px; padding-block: 10px 12px; }

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { useBasemapOnly } from './map-fixture.mjs'
 import { indicators } from '../src/rankings.ts'
 
 async function openAtlas(page, preferences = {}) {
@@ -9,6 +10,75 @@ async function openAtlas(page, preferences = {}) {
   await page.goto('/')
   await page.locator('.country-picker option[value="CZE"]').waitFor({ state: 'attached' })
 }
+
+const unavailable = route => route.fulfill({ status:503, contentType:'text/html', body:'Gateway unavailable' })
+
+test('recovers the initial scenario list without reloading or sending commands', async ({page}) => {
+  await page.setViewportSize({width:320,height:568})
+  await useBasemapOnly(page)
+  await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({language:'cs',scale:125,reduced:true,tourDone:true}))
+  })
+  let attempts = 0, writes = 0
+  page.on('request', r => { if (r.url().endsWith('/commands')) writes++ })
+  await page.route(/\/api\/v1\/worlds$/, route => ++attempts<=2 ? unavailable(route) : route.continue())
+  await page.goto('/')
+  const issue = page.locator('.atlas-notice')
+  await expect(issue).toContainText('Atlas se nepodařilo otevřít')
+  await expect(issue).not.toContainText('HTTP')
+  const retry = issue.getByRole('button',{name:'Zkusit znovu'})
+  await expect(retry).toBeInViewport({ratio:1})
+  await expect(page.locator('.map-toolbar').first()).toBeHidden()
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect.poll(() => attempts).toBe(2)
+  await expect(retry).toBeEnabled()
+  await retry.click()
+  await expect(page.locator('.country-picker option[value="CZE"]')).toHaveCount(1)
+  await expect(page.getByTestId('simulation-date')).toHaveText(/\d{4}/)
+  await expect(issue).toHaveCount(0)
+  expect(attempts).toBe(3)
+  expect(writes).toBe(0)
+})
+
+test('recovers directory and archive reads independently and never retries a failed command', async ({page}) => {
+  test.setTimeout(110_000)
+  await useBasemapOnly(page)
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1',JSON.stringify({language:'en',reduced:true,tourDone:true})))
+  let directories = 0, history = 0, writes = 0
+  await page.route(/\/maps\/atlas\.json\?/, route => ++directories===1 ? unavailable(route) : route.continue())
+  await page.route(/\/worlds\/world-2000\/history$/, route => ++history===1 ? unavailable(route) : route.continue())
+  await page.route(/\/worlds\/world-2000\/commands$/, route => { writes++; return route.abort('failed') })
+  await page.goto('/')
+  const issue = page.locator('.atlas-notice')
+  const retry = issue.getByRole('button',{name:'Try again'})
+  await expect(page.getByTestId('simulation-date')).toHaveText(/\d{4}/)
+  await expect(issue).toContainText('The list of places is unavailable')
+  await retry.click()
+  await expect(page.locator('.country-picker option[value="CZE"]')).toHaveCount(1)
+  await expect(issue).toContainText('Saved dates are unavailable')
+  await retry.click()
+  await expect(issue).toHaveCount(0)
+  expect(directories).toBe(2)
+  expect(history).toBe(2)
+  const saved = page.getByLabel('Saved snapshot',{exact:true})
+  const first = saved.locator('option[value="2000-01-01"]')
+  await expect(first).toHaveCount(1)
+  await page.route(/\/worlds\/world-2000\?date=/, unavailable,{times:1})
+  await saved.selectOption('2000-01-01')
+  await expect(issue).toContainText('This snapshot could not be loaded')
+  await expect(issue).toContainText('Last confirmed date')
+  await retry.click()
+  await expect(issue).toHaveCount(0)
+  await expect(page.getByTestId('simulation-date')).toHaveText('1 January 2000')
+  await saved.selectOption('')
+  await page.getByRole('button',{name:'+1 day',exact:true}).click()
+  await expect(issue).toContainText('Action not confirmed')
+  await expect(retry).toHaveCount(0)
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await issue.getByRole('button',{name:'Close',exact:true}).click()
+  await expect(issue).toHaveCount(0)
+  expect(writes).toBe(1)
+})
 
 test('atlas search waits for the first world frame if its directory loads earlier', async ({ page }) => {
   const frame = Promise.withResolvers()
