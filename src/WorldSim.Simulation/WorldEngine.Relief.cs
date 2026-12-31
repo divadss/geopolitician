@@ -5,6 +5,11 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    // Only new discretionary donations pause. Already dispatched aid and
+    // binding pledges are handled separately and keep their original terms.
+    internal static bool CanDonateFood(CountryState donor) =>
+        donor.Institutions?.HasState == true && donor.Development?.Observation.Shortfall is not >= .10;
+
     // Keep the receiving stocks regional, but announce a split shipment only
     // once per donor and recipient. A change of administration can separate
     // the beneficiaries of a grant while it is under way.
@@ -68,7 +73,7 @@ public sealed partial class WorldEngine
                     (aid?[to].Received ?? 0) + (aid?[to].Sent ?? 0);
                 if (gap <= CapacityAllocator.QuantityTolerance) continue;
                 var donor = world.Countries[owners[from]];
-                if (donor.Institutions?.HasState != true ||
+                if (!CanDonateFood(donor) ||
                     world.Security?.Disputes.Any(d => d.Opposes(donor.Id, programme.CountryId)) == true) continue;
 
                 var surplus = world.Regions[from].FoodStock + supply.Harvest - supply.Exports -
@@ -116,7 +121,7 @@ public sealed partial class WorldEngine
             if (owners[from] != _regionCountries[from] || owners[to] != _regionCountries[to]) continue;
             var donor = world.Countries[owners[from]];
             var recipient = world.Countries[owners[to]];
-            if (donor.Institutions?.HasState != true || recipient.Institutions?.HasState != true ||
+            if (!CanDonateFood(donor) || recipient.Institutions?.HasState != true ||
                 recipient.CivicAccess is not { Rationing: > .25 } || settlement.Supplies[from] is not { } supply) continue;
 
             // Three months of domestic need stay protected, as for land relief.
@@ -193,7 +198,7 @@ public sealed partial class WorldEngine
                 world.Regions[from].Accounts?.Food?.Nutrition is { Stage: >= 3 }) continue;
             var donor = world.Countries[owners[from]];
             var recipient = world.Countries[owners[to]];
-            if (donor.Institutions?.HasState != true || world.Security?.Disputes.Any(d => d.Opposes(donor.Id, recipient.Id)) == true) continue;
+            if (!CanDonateFood(donor) || world.Security?.Disputes.Any(d => d.Opposes(donor.Id, recipient.Id)) == true) continue;
             var surplus = world.Regions[from].FoodStock + supply.Harvest - supply.Exports -
                 (aid?[from].Sent ?? 0) - 3 * supply.Demand;
             var gap = need.Demand - world.Regions[to].FoodStock - need.Harvest - need.Imports + need.Exports;
@@ -259,7 +264,7 @@ public sealed partial class WorldEngine
             if (controls is not { Rationing: > .25 } && request?.AidRequested != true) continue;
             var from = _regionIndex[route.FromRegionId];
             var donor = world.Countries[owners[from]];
-            if (donor.Id == recipient.Id || donor.Institutions?.HasState != true ||
+            if (donor.Id == recipient.Id || !CanDonateFood(donor) ||
                 world.Regions[from].Accounts?.Food?.Nutrition is { Stage: >= 3 }) continue;
             var local = world.Regions[to];
             if (local.Accounts?.Food is not { Demand: > 0 } need ||

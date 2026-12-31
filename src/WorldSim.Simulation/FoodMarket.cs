@@ -20,7 +20,7 @@ internal sealed class FoodMarket
     private readonly Dictionary<int, double> _landRoom = [];
     private readonly double[] _baseDemand;
     private readonly int[] _flexible;
-    private readonly int[] _reserveRoutes;
+    private readonly int[] _landRoutes;
     private readonly (int Link, int Gateway)[] _distribution = [];
     private readonly FoodMarketDefinition _definition;
     private readonly (int Index, StapleRegion Profile)[] _profiles;
@@ -62,8 +62,7 @@ internal sealed class FoodMarket
         foreach (var (index, profile) in _profiles) _baseDemand[index] = profile.MonthlyDemand;
         _routes = [.. definition.Links.Select(link =>
             new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyCapacity))];
-        _reserveRoutes = [.. _routes.Index().Where(p => _reserveMonths.ContainsKey(p.Item.From) &&
-            _reserveMonths.ContainsKey(p.Item.To) && definition.Links[p.Index].Shipping == null).Select(p => p.Index)];
+        _landRoutes = [.. definition.Links.Index().Where(p => p.Item.Shipping == null).Select(p => p.Index)];
         if (scenario?.CivilTransport is { } transport)
         {
             var ports = transport.Terminals.Where(t => t.Mode == "port").ToDictionary(t => t.Id, t => regionIndex[t.RegionId]);
@@ -437,24 +436,8 @@ internal sealed class FoodMarket
             var spare = new CapacitatedLink[routes.Length];
             for (var i = 0; i < routes.Length; i++)
                 spare[i] = routes[i] with { Capacity = Math.Max(0, routes[i].Capacity - flows[i]) };
-            // Release opening stocks on domestic roads before placing new orders.
-            // Keep at least three weeks after this month's consumption. Neither
-            // fresh imports nor relief consignments can be resold in this pass.
-            if (owners != null && _reserveMonths.Keys.Any(i => needs[i] > CapacityAllocator.QuantityTolerance))
-            {
-                var release = new double[count];
-                foreach (var i in _reserveMonths.Keys)
-                    release[i] = Math.Max(0, world.Regions[i].FoodStock - exports[i] -
-                        (aid?[i].Sent ?? 0) - 1.75 * demand[i]);
-                var roads = _reserveRoutes.Where(i => owners[spare[i].From] == owners[spare[i].To]).ToArray();
-                var sent = CapacityAllocator.Allocate(roads.Select(i => spare[i]).ToArray(), release, needs, imports, exports);
-                for (int j = 0; j < roads.Length; j++)
-                {
-                    var i = roads[j];
-                    flows[i] += sent[j];
-                    spare[i] = spare[i] with { Capacity = Math.Max(0, spare[i].Capacity - sent[j]) };
-                }
-            }
+            if (owners != null)
+                ReleaseDomesticStocks(world, owners, aid, spare, flows, demand, needs, offers, imports, exports);
             var restock = new double[count];
             foreach (var (index, profile) in _profiles)
             {
@@ -557,6 +540,45 @@ internal sealed class FoodMarket
             var protection = profile.SecondHarvest == 0 ? .72 : 1;
             var reserve = _openingPopulation is null ? 0 : domesticDemand * protection * untilHarvest;
             return Math.Max(0, available - Math.Max(domesticDemand + reserve, humanitarianReceipts));
+        }
+    }
+
+    // Standing reserves meet ordinary gaps. In a serious shortage other districts
+    // can also release grain, keeping three months for their own consumers.
+    // A shipment may use neither private pantries nor this month's imports or aid.
+    private void ReleaseDomesticStocks(WorldState world, int[] owners, FoodAidAllocation[]? aid,
+        CapacitatedLink[] spare, double[] flows, double[] demand, double[] needs, double[] offers,
+        double[] imports, double[] exports)
+    {
+        List<int>? roads = null;
+        double[]? release = null;
+        foreach (var i in _landRoutes)
+        {
+            var (from, to, room) = spare[i];
+            if (needs[to] <= CapacityAllocator.QuantityTolerance || room <= CapacityAllocator.QuantityTolerance ||
+                owners[from] != owners[to] || demand[from] <= 0) continue;
+            var standing = _reserveMonths.ContainsKey(from) && _reserveMonths.ContainsKey(to);
+            if (!standing && needs[to] < .20 * demand[to]) continue;
+            var origin = world.Regions[from];
+            var prior = origin.Accounts?.Food;
+            if (prior?.Nutrition is { Stage: >= 3 }) continue;
+            var buffer = Math.Max(standing ? .75 * demand[from] : 2 * demand[from], prior?.HouseholdStock ?? 0);
+            var available = origin.FoodStock - exports[from] - (aid?[from].Sent ?? 0) - demand[from] - buffer;
+            if (available <= CapacityAllocator.QuantityTolerance) continue;
+            release ??= new double[demand.Length];
+            // A district may supply several towns. Apply a single stock limit.
+            release[from] = release[from] > 0 ? Math.Min(release[from], available) : available;
+            (roads ??= []).Add(i);
+        }
+        if (roads == null) return;
+        var sent = CapacityAllocator.Allocate([.. roads.Select(i => spare[i])], release!, needs, imports, exports);
+        for (int j = 0; j < roads.Count; j++)
+        {
+            var i = roads[j];
+            var route = spare[i];
+            flows[i] += sent[j];
+            offers[route.From] = Math.Max(0, offers[route.From] - sent[j]);
+            spare[i] = route with { Capacity = Math.Max(0, route.Capacity - sent[j]) };
         }
     }
 

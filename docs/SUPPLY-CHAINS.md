@@ -27,6 +27,12 @@ Pro regionální přepravu model uvažuje klesající podíl s délkou trasy do 
 
 Sjednaný průvoz je částí již objednané zásilky. Průmyslové firmy vypravují zboží během prvních tří týdnů. Pozemní cesta využívá nejprve časné termíny, které umožní doručit zásilku do konce měsíce. Orientační denní výkon po silnici a železnici je 350 km s úpravou podle infrastruktury. Manipulace zabere jeden den celkem, odbavení půl dne na každé otevřené hranici a déle při omezení. Detail doručené zásilky uvádí délku celé trasy i čas včetně odbavení. Podíl převyšující obvyklé dodávky mimo námořní dopravu snižuje objem k naložení v přístavu. Při uzavření pozemní cesty se může znovu zvýšit poptávka po námořní přepravě.
 
+## Pomoc při nedostatku jídla
+
+Po běžných dodávkách mohou okresy se společnou správou využít volnou kapacitu pozemních tras. Při nepokryté pětině měsíční potřeby příjemce může odesílat i region bez stálé rezervy. Ponechává si zásobu na tento měsíc a další dva měsíce. Mezi regiony se stálými rezervami stačí běžný výpadek a zásoba na tento měsíc a další tři týdny.
+
+Všechny cesty z jednoho regionu čerpají ze stejné počáteční zásoby. Započtou se již odeslané dodávky, vlastní spotřeba a soukromé zásoby domácností. Z nového dovozu ani přijaté pomoci se v tomto kroku dál nerozděluje. Při posledním zjištěném výpadku alespoň 10 % potřeb celé země se pozastaví nové dobrovolné zahraniční dary. Již odeslané zásilky a přijaté závazky pokračují.
+
 ## Uzávěrka přepravy
 
 Obchodní účet a fyzická dostupnost se mění v různou dobu. Objednávka čekající na odeslání zatím zůstává u dodavatele. Naložením přechází zboží do zásob odběratele na cestě. Vznikne vývoz a odpovídající dovoz v obchodní bilanci. Při vyložení se uvolní pro spotřebu nebo výrobu. Stejné časování platí pro hodnotu potravinových darů, bez kupní ceny pro příjemce. Pomoc určená více regionům využije jednu rezervaci. Každý region si i při zpoždění ponechá svůj podíl podle potřeby při odeslání.

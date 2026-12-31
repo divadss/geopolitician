@@ -83,6 +83,59 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NutritionEmergencyReleasesReachOnlyDomesticTownsAndRespectTheSharedStockAndRoadLimit()
+    {
+        var world = February.Value;
+        var sample = world.Regions[0];
+        RegionState Area(string id, double stock) => sample with
+        {
+            Id = id,
+            FoodStock = stock,
+            Accounts = sample.Accounts! with { Food = Meals(1) }
+        };
+        var index = new Dictionary<string, int> { ["depot"] = 0, ["city"] = 1, ["town"] = 2 };
+        // All four units are protected by the seasonal reserve in normal trade.
+        // The district can release one in an emergency, with no harvest or imports.
+        var market = new FoodMarket(new(1, [new("depot", 1, 0, 12, 4), new("city", 1, 0, 12, 0),
+            new("town", 1, 0, 12, 0)], [new("depot", "city", 2), new("depot", "town", 2)], null),
+            index, Scenario.Start, index.Keys.ToDictionary(id => id, _ => 100L));
+        FoodSettlement Settle(int[] owners, double stock = 4, double capacity = 2)
+        {
+            var state = world with { Regions = [Area("depot", stock), Area("city", 0), Area("town", 0)] };
+            return market.Close(state, Scenario.Start, false, owners: owners, stapleCapacities: [capacity, 2],
+                populationChanges: new Dictionary<string, long>());
+        }
+        foreach (var owner in new[] { 0, 1 })
+        {
+            var shared = Settle([owner, owner, owner]);
+            Assert.All(shared.Market.Flows, f => Assert.Equal(.5, f.Delivered, 8));
+            Assert.Equal(1, shared.Supplies[0]!.Value.Exports, 8);
+            var limited = Settle([owner, owner, 1 - owner], capacity: .3);
+            Assert.Equal(.3, limited.Market.Flows[0].Delivered, 8);
+            Assert.Equal(0, limited.Market.Flows[1].Delivered);
+            Assert.All(Settle([owner, owner, owner], stock: 3).Market.Flows, f => Assert.Equal(0, f.Delivered));
+        }
+    }
+
+    [Fact]
+    public void NutritionDiscretionaryDonationsPauseDuringDomesticShortagesAndResumeAfterRecovery()
+    {
+        var donors = February.Value.Countries.Where(c => c.Institutions?.HasState == true && c.Development != null).Take(2).ToArray();
+        Assert.Equal(2, donors.Length);
+        foreach (var c in donors)
+        {
+            var development = c.Development!;
+            CountryState WithGap(double gap) => c with
+            {
+                Development = development with { Observation = development.Observation with { Shortfall = gap } }
+            };
+            Assert.False(WorldEngine.CanDonateFood(WithGap(.10)));
+            Assert.False(WorldEngine.CanDonateFood(WithGap(.55)));
+            Assert.True(WorldEngine.CanDonateFood(WithGap(.02)));
+        }
+    }
+
+    [Fact]
     public void NutritionExportBanReservesFoodForDomesticTradeAndLiftsOnRecovery()
     {
         var world = February.Value;
