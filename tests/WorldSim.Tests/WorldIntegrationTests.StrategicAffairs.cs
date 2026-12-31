@@ -100,6 +100,42 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(later.CountryId, OrganizationPolicy.Roster(opening, left, body.Id));
     }
 
+    [Theory]
+    [InlineData("CHN")]
+    [InlineData("GEO")]
+    public void TradeOpeningFollowsActualMembershipAndAvailableCapacity(string id)
+    {
+        var month = Scenario.Start.AddYears(12);
+        var world = February.Value with { Date = month };
+        var opening = AutonomousWorld.Open(Scenario);
+        Assert.DoesNotContain(id, WorldEngine.NewTradeMembers(opening, world).Keys);
+        Assert.DoesNotContain("USA", WorldEngine.NewTradeMembers(opening, world).Keys);
+        var historical = WorldEngine.NewTradeMembers(WorldTestData.Reference, world);
+        Assert.True(historical[id] < month);
+        var admission = new OrganizationMembership("new", "WTO", id, month, MembershipStatus.Member,
+            month, "Decision", "Negotiations", false);
+        WorldState Status(MembershipStatus status) => world with
+        {
+            Security = world.Security! with { Memberships = [admission, admission with { Status = status }] }
+        };
+        var joined = WorldEngine.NewTradeMembers(opening, Status(MembershipStatus.Member))[id];
+        Assert.Equal(month, joined);
+        Assert.DoesNotContain(id, WorldEngine.NewTradeMembers(opening, Status(MembershipStatus.Withdrawn)).Keys);
+        Assert.DoesNotContain(id, WorldEngine.NewTradeMembers(opening, Status(MembershipStatus.Suspended)).Keys);
+
+        var share = new TradeBaseline(.2, .3, 0, 0, null);
+        double Gain(int months, double capital = .25, double isolation = 0) =>
+            WorldEngine.AccessionGain(joined, month.AddMonths(months), share, capital, isolation);
+        Assert.Equal(0, Gain(-1));
+        Assert.Equal(0, Gain(0));
+        Assert.Equal(.25, Gain(18), 8);
+        Assert.Equal(.5, Gain(36), 8);
+        Assert.Equal(Gain(36), Gain(90));
+        Assert.Equal(0, Gain(36, 0));
+        Assert.Equal(0, Gain(36, isolation: 1));
+        Assert.Equal(Gain(18), Gain(36, isolation: .5));
+    }
+
     [Fact]
     public void UpstreamFailureTravelsOneLinkAtATimeAndAReplacementNeedsQualification()
     {

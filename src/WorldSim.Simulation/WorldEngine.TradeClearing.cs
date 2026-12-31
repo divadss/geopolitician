@@ -152,7 +152,7 @@ public sealed partial class WorldEngine
                     q.Industrial *= InlandTrade.Factor(buyer, seller);
                 var empty = Math.Clamp(1 - (reverse?.Amount ?? 0) / value, 0, 1);
                 q.Days += (int)(10 * (a.Congestion + b.Congestion)) + (q.Prior == null && b.Old != null ? 4 : 0);
-                q.FreightRate = Math.Clamp((.008 + .0021 * q.Days) * (1 + .35 * empty + b.Congestion + a.Congestion) /
+                q.FreightRate = Math.Clamp(BaseFreight(q.Days) * (1 + .35 * empty + b.Congestion + a.Congestion) /
                     (a.Civil * b.Civil) * (q.Mode == "river" ? .79 : 1), .004, .35);
                 q.Limit *= Math.Clamp(1 - .42 * defaultRisk - .45 * q.PaymentRisk, .3, 1);
                 routes.Add(q);

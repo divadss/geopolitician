@@ -476,6 +476,17 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void NormalImportCostsCoverOnlyPhysicalGoodsInTheRegularBasket()
+    {
+        Close(8.2, WorldEngine.ImportAllowance(100, 100, .07, .03));
+        Close(8.2, WorldEngine.ImportAllowance(100, 150, .07, .03));
+        Close(4.1, WorldEngine.ImportAllowance(100, 50, .07, .03));
+        Close(0, WorldEngine.ImportAllowance(0, 100, .07, .03));
+        Close(0, WorldEngine.ImportAllowance(100, 0, .07, .03));
+        Close(0, WorldEngine.ImportAllowance(100, 100, 0, 0));
+    }
+
+    [Fact]
     public void ShortlistKeepsFundedBidsForSmallExportersWithoutOpeningBlockedLanes()
     {
         const int buyers = 48, n = 78, small = n - 2, blocked = n - 1;

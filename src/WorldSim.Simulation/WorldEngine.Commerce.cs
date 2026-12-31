@@ -18,7 +18,7 @@ public sealed partial class WorldEngine
     // Restrictions depend on the date and sector, so they do not belong in this cache.
     private sealed class TradeGeography
     {
-        public readonly double[] Elasticity;
+        public readonly double[] Elasticity, NormalFreight;
         public readonly Lane[,] Lanes;
         public readonly string[,] Keys;
 
@@ -26,16 +26,27 @@ public sealed partial class WorldEngine
         {
             int n = countries.Length;
             Elasticity = [.. countries.Select(c => ExportMarkets.Elasticity(c.Id))];
+            NormalFreight = new double[n];
             Lanes = new Lane[n, n];
             var hubs = countries.Select(c => c.Regions.MaxBy(r => r.MonthlyOutputMillions)!).ToArray();
             Keys = new string[n, n];
             for (int i = 0; i < n; i++)
+            {
+                double weighted = 0, known = 0, total = 0;
                 for (int j = 0; j < n; j++)
                 {
                     if (i == j) continue;
                     Keys[i, j] = j < i ? Keys[j, i] : BilateralDiplomacy.Key(countries[i].Id, countries[j].Id);
-                    Lanes[i, j] = new(countries[j].Id, countries[i].Id, hubs[j], hubs[i]);
+                    var lane = Lanes[i, j] = new(countries[j].Id, countries[i].Id, hubs[j], hubs[i]);
+                    var cost = BaseFreight(3 + (int)(lane.Km / 680));
+                    weighted += lane.Share * cost;
+                    known += lane.Share;
+                    total += cost;
                 }
+                // Without a reported supplier mix use the mean distance to
+                // trading partners, independent of this month's disruption.
+                NormalFreight[i] = known > 0 ? weighted / known : total / Math.Max(1, n - 1);
+            }
             var owner = countries.Index().SelectMany(p => p.Item.Regions.Select(r => (r.Id, p.Index))).ToDictionary();
             var index = countries.Index().ToDictionary(p => p.Item.Id, p => p.Index);
             foreach (var link in HistoricalInterest.World2000)
@@ -173,6 +184,15 @@ public sealed partial class WorldEngine
             }
     }
 
+    private const double ServiceShare = .18;
+    private static double BaseFreight(int days) => .008 + .0021 * days;
+
+    // The opening trade survey records invoice value, excluding freight and
+    // local duties. Allow for normal costs on that basket only. Extra orders,
+    // new tariffs, shortages and detours still compete for the same cash.
+    internal static double ImportAllowance(double regular, double ordered, double levy, double freight) =>
+        Math.Max(0, Math.Min(regular, ordered)) * (1 - ServiceShare) * (levy + freight);
+
     // Only physical orders can build on industrial supply contracts.
     // The .18 service share of ordinary orders has its own suppliers.
     // Extra machinery and substitute components are all goods.
@@ -180,7 +200,7 @@ public sealed partial class WorldEngine
     {
         if (total <= 0) return 0;
         var dedicated = Math.Clamp((machinery + substitutes) / total, 0, 1);
-        return dedicated + (1 - .18) * (1 - dedicated);
+        return dedicated + (1 - ServiceShare) * (1 - dedicated);
     }
 
     // When the book is almost balanced a fixed small number of rounds
@@ -241,6 +261,33 @@ public sealed partial class WorldEngine
         1 - Math.Clamp(exports + farmEmployment - 1, 0, .6) * Math.Clamp(smallholders, 0, 1) *
         Math.Clamp(expansion, 0, 1) * .55;
 
+    // Founding members already have access in the opening trade survey. Only
+    // seats actually acquired after the start can open additional markets.
+    internal static Dictionary<string, DateOnly> NewTradeMembers(Scenario scenario, WorldState world)
+    {
+        var dates = new Dictionary<string, DateOnly>();
+        var body = scenario.Security?.VotingBodies?.FirstOrDefault(b => b.Id == "WTO");
+        if (body == null) return dates;
+        var seats = OrganizationPolicy.OpeningSeats(scenario, body);
+        foreach (var seat in seats.EligibleSeats(world.Date, world.Security?.Memberships ?? []))
+            if (seat.From is { } joined && joined > scenario.Start && joined <= world.Date &&
+                world.Constitution?.Order?.Status(seat.CountryId)?.Lost != true)
+                dates[seat.CountryId] = joined;
+        return dates;
+    }
+
+    // A three-year investment cycle. Already outward-facing economies have
+    // less untapped capacity. The result changes bids, never settled invoices.
+    internal static double AccessionGain(DateOnly joined, DateOnly month, TradeBaseline share,
+        double investmentShare, double isolation)
+    {
+        if (month <= joined) return 0;
+        var elapsed = (month.Year - joined.Year) * 12 + month.Month - joined.Month;
+        var installed = Math.Clamp(3 * investmentShare, 0, 1);
+        var access = Math.Clamp(1 - isolation, 0, 1);
+        return Math.Min(1, elapsed / 36d) * installed * access / (1 + share.Imports + share.Exports);
+    }
+
     private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record, int[][]? moved, CustomsMonth? customs)
     {
         var month = world.Date.AddMonths(-1);
@@ -261,7 +308,9 @@ public sealed partial class WorldEngine
         var capacity = new double[count];
         var feeShares = new double[count];
         var priceIndex = new double?[count];
-        var wto = OrganizationPolicy.Roster(_scenario, world, "WTO");
+        var admissions = NewTradeMembers(_scenario, world);
+        var geography = Geography();
+        var years = month.Year - _scenario.Start.Year + (month.Month - _scenario.Start.Month) / 12d;
         foreach (var (i, country) in world.Countries.Index())
         {
             var source = country.Id;
@@ -287,15 +336,16 @@ public sealed partial class WorldEngine
             var funding = liquidity * (1 - .45 * stress) * (1 - .5 * (country.Exposure?.PaymentBlock ?? 0));
             // Accession opens markets gradually. Importing components and
             // expanding plant capacity precede delivery of finished goods.
-            var accession = country.Id == "CHN" && wto.Contains(country.Id) ?
-                Math.Clamp((month.Year - 2002 + (month.Month - 1) / 12d) / 3, 0, 1) : 0;
+            var investmentShare = country.Development?.InvestmentShare ?? 0;
+            var accession = admissions.TryGetValue(country.Id, out var joined)
+                ? AccessionGain(joined, month, share, investmentShare, country.Access?.Isolation ?? 0) : 0;
             // Services have their own bilateral settlement. This expands the remaining
             // goods market as investment and supplier networks mature.
             var emerging = EconomicHistory.Emerging(country.Id);
-            var integration = Math.Clamp((month.Year - 2000 + (month.Month - 1) / 12d) / 5, 0, 1) *
-                Math.Clamp(.5 + 2.5 * (country.Development?.InvestmentShare ?? 0), .5, 1.15);
-            // Indian import liberalisation accelerated late in the opening period.
-            var importAccess = country.Id == "IND" ? integration * integration : integration;
+            var integration = Math.Clamp(years / 5, 0, 1) * Math.Clamp(.5 + 2.5 * investmentShare, .5, 1.15);
+            // High opening import levies slow the establishment of new suppliers.
+            var levy = country.PublicAccounts?.Law.Taxes.ImportLevy ?? 0;
+            var importAccess = integration * (1 - Math.Clamp(levy / .2, 0, 1) * Math.Max(0, 1 - integration));
             var plan = country.Progress?.Course;
             var strain = plan?.ImportStress ?? 0;
             // Expand only the residual basket. Established supply contracts steer matching,
@@ -313,7 +363,6 @@ public sealed partial class WorldEngine
             // to enter supply chains. Gross trade can grow faster than value added.
             if (prior is { Suppliers.Length: > 0 } && plan != null)
             {
-                var years = month.Year - _scenario.Start.Year + (month.Month - _scenario.Start.Month) / 12d;
                 var maturity = 1 - Math.Exp(-Math.Max(0, years - 5) / 10);
                 var openness = Math.Clamp(1 - (country.Access?.Isolation ?? 0), 0, 1);
                 var scope = Math.Clamp(1.25 - .55 * (share.Imports + share.Exports), .25, 1);
@@ -347,7 +396,7 @@ public sealed partial class WorldEngine
             }
             funding *= 1 + .025 * NationalReviewModel.Policy(country, "Security") * strain;
             funding *= 1 - .22 * strain - .12 * (plan?.Flight ?? 0);
-            var orders = output[i] * (share.Imports * (1 + network) * farmScale + farmInputs) * (1 + 1.19 * accession + importAccess * (emerging?.Imports ?? 0));
+            var orders = output[i] * (share.Imports * (1 + network) * farmScale + farmInputs) * (1 + accession + importAccess * (emerging?.Imports ?? 0));
             if (country.Id == "ZAF") orders *= 1 + .28 * integration * integration;
             var cycle = prior?.ExportCycle;
             if (cycle != null)
@@ -361,7 +410,7 @@ public sealed partial class WorldEngine
             // Use the aggregate levy only without product customs. Otherwise
             // each invoice reserves the actual duty, including treaty relief.
             if (customs == null)
-                orders = LandedOrders(orders, output[i] * share.Imports, country.PublicAccounts?.Law.Taxes.ImportLevy ?? 0);
+                orders = LandedOrders(orders, output[i] * share.Imports, levy);
             components[i] = .32 * orders;
             // Manufacturers look for alternative components when a sustained
             // shortage exhausts their safety stock. These are additional orders,
@@ -391,6 +440,9 @@ public sealed partial class WorldEngine
             machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
             var requestedValue = Math.Max(0, orders + machinery[i]);
+            if (customs != null)
+                requestedValue += ImportAllowance(output[i] * share.Imports, orders - substitutes[i],
+                    levy, geography.NormalFreight[i]);
             if (prior?.Links is { } ledger)
             {
                 var unpaid = Math.Max(0, ledger.Trade.DueUsd - ledger.Trade.InsuredUsd - ledger.Trade.CreditUsd);
@@ -414,7 +466,7 @@ public sealed partial class WorldEngine
                 InputCoverage = components[i] > 0 ? 0 : 1
             };
             var input = prior?.External.Other?.InputCoverage ?? 1;
-            capacity[i] = output[i] * share.Exports * (1 + 1.19 * accession + integration * (emerging?.Exports ?? 0));
+            capacity[i] = output[i] * share.Exports * (1 + accession + integration * (emerging?.Exports ?? 0));
             capacity[i] *= (1 + network) * (1 - .18 * strain);
             if (RuralProfile.For(source) is { Farm: { } farmers } rural)
                 capacity[i] *= ProcessingCapacity(share.Exports, farmers, rural.Smallholders, integration);
@@ -460,7 +512,6 @@ public sealed partial class WorldEngine
         // of country order. An excess of offers leaves unsold capacity.
         var profiles = world.Countries.Select(c => c.EconomyReport?.Links is { } links
             ? IndustryProfiles.GetValue(links, static value => new(value)) : IndustryProfile.Empty).ToArray();
-        var geography = Geography();
         var books = BuildMarkets(world, demand, supply, output, machinery, components, substitutes, feeShares, moved);
         var total = supply.Sum();
         var global = Math.Max(.001, demand.Sum());

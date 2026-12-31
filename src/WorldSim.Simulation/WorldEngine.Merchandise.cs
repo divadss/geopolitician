@@ -198,8 +198,8 @@ public sealed partial class WorldEngine
                 need[Use(k)] += item.Need;
                 offer[Use(k)] += item.Offer;
             }
-            double[] group = [.26 * ordinary + extra, .32 * ordinary + substitute, .24 * ordinary, .18 * ordinary];
-            double[] supplyMix = [.26, .32, .24, .18];
+            double[] group = [.26 * ordinary + extra, .32 * ordinary + substitute, .24 * ordinary, ServiceShare * ordinary];
+            double[] supplyMix = [.26, .32, .24, ServiceShare];
             for (int k = 0; k < Count; k++)
             {
                 var p = b.Items[k];

@@ -18,13 +18,17 @@ Celkem 21 956 řádků zachycuje dvojice zemí a 364 řádků shrnuje zbytek sv�
 
 Čtyři překrývající se kapitoly HS 84, 85, 72 a 87 slouží jen ke složení celního koše. Přímé průmyslové účty a měsíční koše konkrétních tras mají přednost. Potraviny, energetika, strategické suroviny a zbrojní zakázky používají samostatné mechanismy. Pozorované roční hodnoty určují váhy a specializaci. Peníze vzniklé fakturací se započtou do dosavadních účtů zahraničního obchodu přesně jednou. Národní výchozí objemy nadále určuje `commerce-2000.json` po odečtení samostatně vypořádávaných toků.
 
+Vliv vstupu do WTO na nové zakázky nabíhá 36 měsíců od přijetí ve hře. Členství při spuštění už zahrnují výchozí podíly. Po vystoupení, pozastavení členství nebo zániku vlády se výhoda neuplatní. Model využije nejvýše trojnásobek roční míry investic do stropu 100 %, sníží jej o izolaci a vydělí jedničkou zvýšenou o podíl výchozího obchodu na produkci. Stát s velkým objemem obchodu už má více dodavatelů a menší prostor pro expanzi. Při navazování dalších dovozních vztahů zpomaluje počáteční tempo také výchozí celní zatížení, s největším účinkem od 20 %. Náklady a skutečná dostupnost dodávek se nadále ověřují u každé objednávky.
+
 ## Pořadí vypořádání
 
 Při výběru obchodních partnerů se porovnávají objednávky v penězích. Každý odběratel si ponechá 22 hlavních nabídek a každý dodavatel osm největších dostupných poptávek. Další místa se střídají i po přelomu roku. Před vyrovnáním se nabídka dodavatele rozdělí mezi vybrané zájemce podle jejich původních vah. Výsledný prodej stále omezují rozpočty, zboží na skladě, smlouvy, celní pravidla a kapacita tras.
 
 Zákaz vývozu zboží neuzavírá automaticky povolené služby. Omezení pro jednotlivé kategorie se uplatní při vypořádání nabídky. Náhradní díly pro přestavbu musí mít skutečné krytí ve fakturách, doručených dílech a objednaném množství nad běžnou potřebu.
 
-Schválená částka kupujícího kryje cenu nákupu včetně dopravy a cla. Při dodatečné objednávce se účtuje pouze nová zásilka. Tržba dodavatele a hodnota dovozu se vedou bez těchto poplatků. V přehledu objednávek `MatchedUsd` zahrnuje i dopravné a clo. Jen zbytek schválené částky může zůstat nevyužitý kvůli přepravě, omezením nebo chybějící nabídce.
+Výchozí objemy popisují hodnotu faktur. Při sestavení dovozního rozpočtu kupující počítá i s obvyklými náklady na dopravu a clo u fyzické části běžné objednávky (82 %). Používá výchozí podíly dodavatelů, vzdálenosti a odhad celního zatížení z daňových účtů. Bez známých podílů použije průměr nákladů na jednotlivé trasy. Dodatečné objednávky, objížďky i nové přirážky už musí pokrýt z téhož rozpočtu. Následuje ověření dostupnosti úvěrů a deviz.
+
+Schválená částka kupujícího kryje cenu nákupu včetně skutečné dopravy a cla. Při dodatečné objednávce se účtuje pouze nová zásilka. Tržba dodavatele a hodnota dovozu se vedou bez těchto poplatků. V přehledu objednávek `MatchedUsd` zahrnuje i dopravné a clo. Jen zbytek schválené částky může zůstat nevyužitý kvůli přepravě, omezením nebo chybějící nabídce.
 
 | Oblast návrhu | Co se počítá |
 | --- | --- |
