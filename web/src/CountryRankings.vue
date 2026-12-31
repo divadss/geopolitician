@@ -327,7 +327,7 @@ function spark(row: RankedCountry) {
           <template v-if="pinned.length === 2 && !replay">
             <button v-if="hasSeries" @click="emit('compare', pins[0]!, pins[1]!, metric)">Compare trends</button>
             <details v-else class="alternative-trends">
-              <summary>{{ copy('Other trends','Jiný vývoj') }}</summary>
+              <summary>{{ copy('GDP and population trends','Vývoj HDP a populace') }}</summary>
               <small>This indicator has no comparable time series. Choose a trend instead.</small>
               <button @click="emit('compare', pins[0]!, pins[1]!, 'gdp')">GDP trend</button>
               <button @click="emit('compare', pins[0]!, pins[1]!, 'population')">Population trend</button>

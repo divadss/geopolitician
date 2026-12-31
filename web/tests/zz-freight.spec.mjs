@@ -207,8 +207,22 @@ test('supply chains separate trade directions and keep stock and port controls u
     }
   }
   expect(foodLand.domestic).toBeGreaterThan(0)
-  expect(foodLand.exports).toBeGreaterThan(0)
   expect(foodLand.domestic + foodLand.imports + foodLand.exports).toBeCloseTo(foodLand.units, 8)
+  for (const [direction, end] of [['imports', 'seller'], ['exports', 'buyer']]) {
+    expect(foodLand[direction]).toBeGreaterThanOrEqual(0)
+    expect(foodLand.deliveries.some(row => row[end] !== 'CZE')).toBe(foodLand[direction] > 0)
+  }
+  // Trade partners change with the monthly settlement. Always exercise an
+  // actual export and its receiving stocks, even in a month of domestic-only Czech deliveries.
+  const network = await (await request.get(path + '?layers=32')).json()
+  const crossBorder = network.freight.foodLand.deliveries.find(row => row.seller !== row.buyer)
+  expect(crossBorder.units).toBeGreaterThan(0)
+  const exporter = await (await request.get(path + '?layers=32&territory=' + encodeURIComponent(crossBorder.seller))).json()
+  const shipments = exporter.freight.foodLand
+  expect(shipments.exports).toBeGreaterThanOrEqual(crossBorder.units)
+  const example = shipments.deliveries.find(row => row.seller === crossBorder.seller && row.buyer !== row.seller)
+  expect(example.destinationDays).toBeGreaterThanOrEqual(0)
+  expect(exporter.freight.foodDays[example.to]).toBeUndefined()
   const books = regional.freight.movements
   expect(Object.keys(books).sort()).toEqual(['coal', 'food', 'lng', 'oil', 'products'])
   for (const m of Object.values(books)) {
@@ -249,6 +263,11 @@ test('supply chains separate trade directions and keep stock and port controls u
   await select.selectOption('foodLand')
   await expect(panel.locator('.links b')).toHaveText(String(foodLand.count))
   await expect(panel.locator('.strip')).toContainText('Domestic')
+  for (const [label, value] of [['Imports', foodLand.imports], ['Exports', foodLand.exports]]) {
+    const field = panel.locator('.strip span').filter({ hasText:label }).locator('b')
+    const expected = value > 0 && value < .005 ? '< 0.01' : value.toLocaleString('en', { maximumFractionDigits:2 })
+    await expect(field).toHaveText(expected)
+  }
   await panel.getByRole('button', { name: /^Routes/ }).click()
   await panel.locator('.drawer button.row').first().click()
   await expect(panel.locator('.detail')).toContainText('Food units')

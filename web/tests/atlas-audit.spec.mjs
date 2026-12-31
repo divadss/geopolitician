@@ -73,9 +73,14 @@ test('localized federation names and new states use opening geography and stable
   await rows.nth(1).getByRole('checkbox').check()
   const metric = modal.locator('select').filter({ has:page.locator('option[value="generation"]') })
   await metric.selectOption('generation')
-  await expect(modal.getByRole('button', {name:'Vývoj HDP'})).toBeVisible()
+  const fallback = modal.locator('.alternative-trends summary')
+  await expect(fallback).toHaveText('Vývoj HDP a populace')
+  await fallback.press('Enter')
+  await expect(modal.getByRole('button', {name:'Vývoj HDP', exact:true})).toBeVisible()
+  await expect(modal.getByRole('button', {name:'Vývoj populace', exact:true})).toBeVisible()
   await metric.selectOption('population')
-  await expect(modal.getByRole('button', {name:'Vývoj HDP'})).toHaveCount(0)
+  await expect(fallback).toHaveCount(0)
+  await expect(modal.getByRole('button', {name:'Porovnat vývoj', exact:true})).toBeVisible()
 })
 
 test('trade and defense overlay distinguishes bilateral protection and joint membership', async () => {
