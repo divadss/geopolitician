@@ -142,7 +142,7 @@ function utilization(key: TerminalTraffic) {
           >
         </div>
         <RoutePages
-          v-slot="{start,end}" v-model="page" terminals
+          v-slot="{start,end}" v-model="page" kind="terminals"
           :count="alternatives.length" :total="nearby.length" :active="!!search"
           @reset="search=''; input?.focus()"
         >

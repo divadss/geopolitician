@@ -1198,7 +1198,7 @@ export interface CountryProgress {
   lifeExpectancy: number; householdSize: number; healthBurden: number; damage: number
   upwardMoves: number; downwardMoves: number; growthMonths: number
   diaspora: { host: string; residents: number; qualified: number; returned: number; skilledDepartures: number
-    skilledReturns: number; savingsBroughtHomeUsd: number }[]
+    skilledReturns: number; savingsBroughtHomeUsd: number; temporaryWorkers?: number; pendingReturns?: number; integrating?: number }[]
   care?: { hiv: number; tuberculosis: number; treatment: number }
   farmDisruption?: number
   minerals: { worldPrice?: number; mineral: string; reserves: number; extracted: number; discovery: number; unitCost: number

@@ -8,12 +8,26 @@ import { copy } from './folio'
 import { numberFormat } from './format'
 
 const props = defineProps<{
-  count:number; total:number; active:boolean; summary?:string; terminals?:boolean
+  count:number; total:number; active:boolean; summary?:string; kind?:'terminals'|'countries'
 }>()
 const emit = defineEmits<{ reset:[] }>()
 const page = defineModel<number>({ required:true })
 const number = numberFormat({ maximumFractionDigits:0 })
 const pageSize = routePageSize
+const labels = computed(() => {
+  if (props.kind === 'countries') return {
+    items:copy('Countries','Státy'), back:copy('Previous countries','Předchozí státy'),
+    page:copy('Page of countries','Strana se státy'), next:copy('Next countries','Další státy'),
+  }
+  if (props.kind === 'terminals') return {
+    items:copy('Terminals','Terminály'), back:copy('Previous terminals','Předchozí terminály'),
+    page:copy('Page of terminals','Strana s terminály'), next:copy('Next terminals','Další terminály'),
+  }
+  return {
+    items:copy('Routes','Trasy'), back:copy('Previous routes','Předchozí trasy'),
+    page:copy('Page of routes','Strana s trasami'), next:copy('Next routes','Další trasy'),
+  }
+})
 const list = ref<HTMLElement>()
 const pages = computed(() => Math.ceil(props.count / pageSize))
 const start = computed(() => (page.value - 1) * pageSize)
@@ -34,20 +48,20 @@ function turn(delta:number) {
 <template>
   <div ref="list" class="route-toolbar" tabindex="-1">
     <div role="status">
-      <b>{{ terminals ? copy('Terminals','Terminály') : copy('Routes','Trasy') }} · {{ number.format(count) }}<template v-if="count !== total"> / {{ number.format(total) }}</template></b>
+      <b>{{ labels.items }} · {{ number.format(count) }}<template v-if="count !== total"> / {{ number.format(total) }}</template></b>
       <small v-if="count && summary">{{ summary }}</small>
       <span v-if="pages>1" class="sr-only">{{ copy('Page','Strana') }} {{ page }} / {{ pages }}</span>
     </div>
     <button v-if="active" type="button" class="text-button" @click="emit('reset')">{{ copy('Reset filters','Výchozí filtry') }}</button>
     <div v-if="pages>1" class="route-pages">
-      <button type="button" :disabled="page===1" :aria-label="terminals ? copy('Previous terminals','Předchozí terminály') : copy('Previous routes','Předchozí trasy')" @click="page--">‹</button>
+      <button type="button" :disabled="page===1" :aria-label="labels.back" @click="page--">‹</button>
       <input
         type="number" inputmode="numeric" min="1" :max="pages" :value="page"
-        :aria-label="terminals ? copy('Page of terminals','Strana s terminály') : copy('Page of routes','Strana s trasami')" @focus="($event.target as HTMLInputElement).select()"
+        :aria-label="labels.page" @focus="($event.target as HTMLInputElement).select()"
         @change="jump" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
       >
       <span>/ {{ pages }}</span>
-      <button type="button" :disabled="page===pages" :aria-label="terminals ? copy('Next terminals','Další terminály') : copy('Next routes','Další trasy')" @click="page++">›</button>
+      <button type="button" :disabled="page===pages" :aria-label="labels.next" @click="page++">›</button>
     </div>
   </div>
   <slot :start="start" :end="start+pageSize" />

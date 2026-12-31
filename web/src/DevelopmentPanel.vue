@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DiasporaRoutes from './DiasporaRoutes.vue'
 import AgeComparison from './AgeComparison.vue'
 import ReviewPanel from './ReviewPanel.vue'
 import RuralPanel from './RuralPanel.vue'
@@ -104,18 +105,7 @@ const recovery = computed(()=>props.report.reconstruction)
       <p>Moving up / down one fifth <b>{{ num(report.upwardMoves) }} / {{ num(report.downwardMoves) }}</b></p>
       <p>Regional income gap <b>{{ num(report.regionalGap,3) }}</b></p>
     </details>
-    <details>
-      <summary>Diaspora and returns</summary>
-      <p>Net skilled migration <b>{{ num(report.skillBalance) }}</b></p>
-      <p v-if="!report.diaspora.length">No recorded diaspora yet.</p>
-      <article v-for="d in report.diaspora" :key="d.host">
-        <strong>{{ names.get(d.host) ?? d.host }}</strong>
-        <p>Residents abroad / qualified <b>{{ num(d.residents) }} / {{ num(d.qualified) }}</b></p>
-        <p>Skilled departures <b>{{ num(d.skilledDepartures) }}</b></p>
-        <p>Returns / qualified <b>{{ num(d.returned) }} / {{ num(d.skilledReturns) }}</b></p>
-        <p>Savings brought home <b>{{ money(d.savingsBroughtHomeUsd) }}</b></p>
-      </article>
-    </details>
+    <DiasporaRoutes :report="report" :countries="countries" />
     <details v-if="recovery && (recovery.displaced || recovery.returned || recovery.recoveringRegions || recovery.repairSpendingUsd)">
       <summary>Civilian recovery</summary>
       <p>Still displaced <b>{{ num(recovery.displaced,0) }}</b></p>

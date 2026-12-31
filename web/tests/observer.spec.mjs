@@ -4735,6 +4735,48 @@ test('filters regional migration and food routes and totals every matching page 
   expect(await food.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBeTruthy()
 })
 
+test('compares overseas communities and separates monthly returns from residents on mobile', async ({ request,page }) => {
+  test.setTimeout(150_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const view = await (await request.get(world + '?territory=USA&layers=1')).json()
+  const byId = new Map(view.countries.map(country => [country.id,country]))
+  const communities = byId.get('USA').progress.diaspora
+  const awaiting = communities.filter(row => row.pendingReturns>0)
+  expect(communities.length).toBeGreaterThan(12)
+  expect(awaiting.length).toBeGreaterThan(0)
+  await page.setViewportSize({width:320,height:568})
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Explore country').selectOption('USA')
+  await chooseAdditionalSection(page,'Development')
+  await page.getByText('Diaspora and returns',{exact:true}).click()
+  const panel = page.getByRole('region',{name:'Diaspora and returns'})
+  const communitiesOnPage = panel.locator('.community')
+  await expect(communitiesOnPage).toHaveCount(12)
+  const total = (rows, field) => rows.reduce((sum,r) => sum + (r[field] ?? 0),0).toLocaleString('en')
+  await expect(panel.getByRole('status')).toContainText('Living abroad · ' + total(communities,'residents'))
+  await panel.getByRole('button',{name:'Next countries'}).click()
+  await expect(panel.getByLabel('Page of countries')).toHaveValue('2')
+  await panel.getByRole('button',{name:/Filters and sorting/}).click()
+  await panel.getByLabel('Countries with recorded activity').selectOption('pendingReturns')
+  await panel.getByLabel('Sort host countries by').selectOption('returned')
+  await expect(panel.getByRole('status')).toContainText('Returns · ' + total(awaiting,'returned'))
+  const first = awaiting.sort((a,b) => b.returned-a.returned || byId.get(a.host).name.localeCompare(byId.get(b.host).name,'en'))[0]
+  const target = byId.get(first.host)
+  await expect(communitiesOnPage.first().locator('summary')).toContainText(target.name)
+  await panel.getByRole('searchbox').fill(first.host.toLowerCase())
+  const group = communitiesOnPage.filter({hasText:target.name}).first()
+  await group.locator('summary').click()
+  await expect(group.locator('dl').first()).toContainText(first.residents.toLocaleString('en'))
+  await expect(group.locator('dl').first()).toContainText(first.pendingReturns.toLocaleString('en'))
+  await expect(group.locator('dl').last()).toContainText(first.returned.toLocaleString('en'))
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth+1)).toBeTruthy()
+  await panel.getByRole('button',{name:'Reset filters'}).click()
+  await expect(panel.getByRole('searchbox')).toHaveValue('')
+  await expect(communitiesOnPage).toHaveCount(12)
+})
+
 test('groups food contracts on one port link and keeps homonymous ports distinguishable', async ({ request, page }) => {
   test.setTimeout(150_000)
   const world = '/api/v1/worlds/world-2000'
