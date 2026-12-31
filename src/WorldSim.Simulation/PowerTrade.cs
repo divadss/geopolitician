@@ -42,13 +42,12 @@ internal sealed partial class PowerMarket
         }
     }
 
-    private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
-        WorldState world, Dictionary<string, DisputeState> disputes, IReadOnlySet<string> wars, DateOnly month, double price, Link?[] network, CustomsMonth? customs)
+    private Dictionary<(string, string), double> EnergyRestrictions(WorldState world, DateOnly month)
     {
         var end = month.AddMonths(1);
         var active = (world.Security?.Sanctions ?? []).Where(a => a.ImplementedOn < end && !(a.EndedOn <= month))
             .ToDictionary(a => a.Id);
-        var bans = (_scenario.Security?.Sanctions ?? []).Where(s => s.Instrument == SanctionInstrument.Energy && active.ContainsKey(s.Id))
+        return (_scenario.Security?.Sanctions ?? []).Where(s => s.Instrument == SanctionInstrument.Energy && active.ContainsKey(s.Id))
             .GroupBy(s => (s.Issuer, s.Target)).ToDictionary(g => g.Key, g => g.Max(s =>
             {
                 var record = active[s.Id];
@@ -56,6 +55,12 @@ internal sealed partial class PowerMarket
                 var until = Math.Min(end.DayNumber, (record.EndedOn ?? end).DayNumber);
                 return s.RestrictedShare * Math.Max(0, until - first) / (end.DayNumber - month.DayNumber);
             }));
+    }
+
+    private void Trade(int k, Dictionary<string, Book> books, double[] flows, MaritimeTrade? shipping,
+        WorldState world, Dictionary<string, DisputeState> disputes, IReadOnlySet<string> wars, DateOnly month, double price, Link?[] network,
+        CustomsMonth? customs, Dictionary<(string, string), double> bans)
+    {
         var partners = Atlas.Partners[k];
         double Access(string a, string b, string? pair = null)
         {
@@ -106,8 +111,8 @@ internal sealed partial class PowerMarket
             // transit. Do not book a second through-flow on the same border.
             foreach (var i in route.Legs)
             {
-                if (network[i] == null || network[i]!.Remaining <= 1e-10) return null;
-                if (route.Via.Length > 0 && observed.Contains((Atlas.Lines[i].A, Atlas.Lines[i].B))) return null;
+                if (network[i] is not { Remaining: > 1e-10 } edge) return null;
+                if (route.Via.Length > 0 && observed.Contains((edge.Line.A, edge.Line.B))) return null;
             }
             var pair = BilateralDiplomacy.Key(b.Id, s.Id);
             var access = Access(s.Id, b.Id, pair);
@@ -360,6 +365,10 @@ internal sealed partial class PowerMarket
             if (k is 0 or 1 or 4)
                 foreach (var route in _paths[(k, b.Id)])
                     if (contracted == null ? sellers.ContainsKey(route.Supplier) : route.Supplier == contracted.Id) yield return route;
+            if (b.DirectRoutes != null)
+                foreach (var (carrier, direct) in b.DirectRoutes)
+                    if (carrier == k && (contracted == null ? sellers.ContainsKey(direct.Supplier) : direct.Supplier == contracted.Id))
+                        yield return direct;
             if (k == 4) yield break;
             foreach (var s in sellers.Values)
             {

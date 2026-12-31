@@ -24,11 +24,26 @@ public sealed record FuelBook(double Opening, double Production, double Imports,
 
 public sealed record WellDevelopment(double Capacity, double FundedMonths, int Duration);
 
+public sealed record GasTerminalProject(string Region, bool Export, double Capacity, double FundedMonths)
+{
+    private static int Months(bool export) => export ? 48 : 30;
+    public static double UnitPayment(bool export) => (export ? 900d : 240d) / Months(export);
+    public int Duration => Months(Export);
+    [System.Text.Json.Serialization.JsonIgnore]
+    public double MonthlyCostUsd => Capacity * UnitPayment(Export);
+}
+
+public sealed record GasTerminalSite(string Region, double Receive, double Liquefy);
+
 public sealed record PowerFlow(string Supplier, int Carrier, string Mode, double Volume, double Capacity,
     double Price, double Fee, string? Transit, int ContractMonths, string[]? Via = null,
     double InvoiceUsd = 0, double TransitUsd = 0, double Minimum = 0);
 public sealed record EnergyLine(int Carrier, string A, string B, double Capacity, double Used,
-    double Added = 0, double ConstructionMonths = 0, int CongestedMonths = 0);
+    double Added = 0, double ConstructionMonths = 0, int CongestedMonths = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double PendingCapacity { get; init; }
+}
 public sealed record EnergyContract(int Carrier, string Supplier, string Mode, int Months, double Minimum, double Price);
 public sealed record EnergyTradeBalance(double PurchasesUsd, double SalesUsd, double TransitUsd)
 {
@@ -58,7 +73,18 @@ public sealed record PowerRestrictions(int Stage, double Industry, double Househ
     }
 }
 public sealed record PowerGrid(string Region, double Generation, double Demand, double NetIn, double Lost,
-    double Unserved, double Capacity, double Price);
+    double Unserved, double Capacity, double Price)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DomesticTie? Tie { get; init; }
+}
+
+public sealed record DomesticTie(string Peer, double CapacityMw, int CongestedMonths = 0, double BuildingMw = 0,
+    double FundedMonths = 0)
+{
+    public const int Duration = 30;
+    public const double CostPerMw = 1.5;
+}
 public sealed record StorageBook(double Capacity, double Opening, double Charge, double Discharge, double Closing, double Efficiency);
 public sealed record PowerPoint(DateOnly Month, double Price, double Demand, double Generation,
     double Fuel, double Weather, double Currency, double Grid, double Regulation);
@@ -80,6 +106,12 @@ public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, Pow
     public HydroBasin[]? Basins { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double GasBuildMonths { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int TerminalPressure { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public GasTerminalProject? Terminal { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public GasTerminalSite[]? TerminalSites { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? RetailGas { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]

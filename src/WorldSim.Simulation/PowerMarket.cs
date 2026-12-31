@@ -29,6 +29,10 @@ internal sealed partial class PowerMarket
         Atlas = network.Atlas;
         _regions = network._regions;
         _currency = network._currency;
+        _gasSites = network._gasSites;
+        _crossings = network._crossings;
+        _openingLines = network._openingLines;
+        _legacyTargets = network._legacyTargets;
         _borders = network._borders;
         _links = network._links;
         _paths = network._paths;
@@ -41,6 +45,11 @@ internal sealed partial class PowerMarket
         _regions = scenario.Countries.SelectMany(c => c.Regions).Select((r, i) => (r.Id, i)).ToDictionary();
         _currency = scenario.Currencies.Select((c, i) => (c.Id, i)).ToDictionary();
         var owner = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id))).ToDictionary();
+        _gasSites = (scenario.CivilTransport?.Terminals ?? [])
+            .Where(t => SuitablePort(t) && owner.ContainsKey(t.RegionId))
+            .GroupBy(t => owner[t.RegionId])
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(t => t.MonthlyCapacity.Energy)
+                .ThenByDescending(t => t.MonthlyCapacity.Food).ThenBy(t => t.Id, StringComparer.Ordinal).ToArray());
         _borders = scenario.Countries.ToDictionary(c => c.Id, _ => new HashSet<string>(StringComparer.Ordinal));
         foreach (var link in scenario.Security?.FormationNetwork?.Links ?? [])
         {
@@ -66,6 +75,21 @@ internal sealed partial class PowerMarket
             if (a != b) _links.TryAdd((a, b), i);
         }
         if (scenario.Successions.Length != 0) Atlas = InheritedAtlas(scenario, owner);
+        if (AutonomousNetwork)
+        {
+            _crossings = Crossings(scenario, owner);
+            foreach (var l in Atlas.Lines)
+            {
+                var key = Endpoints(l.Carrier, l.A, l.B);
+                if (l.Year <= scenario.Start.Year) _openingLines.Add(key);
+                else _legacyTargets[key] = l.Annual / 12;
+            }
+            Atlas = Atlas with
+            {
+                Lines = Atlas.Lines.Where(l => l.Year <= scenario.Start.Year).ToArray(),
+                Terminals = Atlas.Terminals.Where(t => t.Year <= scenario.Start.Year).ToArray()
+            };
+        }
         BuildPaths();
         var sites = scenario.Countries.ToDictionary(c => c.Id, c => c.Regions.MaxBy(r => r.Population)!);
         // The shipping fee needs the position in this ordering for every quote.
@@ -85,9 +109,18 @@ internal sealed partial class PowerMarket
         }
     }
 
-    internal static PowerAccount Partition(PowerAccount b, HashSet<string> ids, bool child, double share)
+    internal static PowerAccount Partition(PowerAccount b, HashSet<string> ids, bool child, double share,
+        double? portShare = null)
     {
-        var regions = b.Regions.Where(r => ids.Contains(r.Region) == child).ToArray();
+        var regions = b.Regions.Where(r => ids.Contains(r.Region) == child)
+            .Select(r => r.Tie is { } tie && ids.Contains(tie.Peer) != child ? r with { Tie = null } : r).ToArray();
+        // Only assets without a recorded location use the inherited port share.
+        var sites = b.TerminalSites?.Where(t => ids.Contains(t.Region) == child).ToArray();
+        var ports = portShare ?? share;
+        double Divide(double capacity, Func<GasTerminalSite, double> amount) =>
+            Math.Max(0, capacity - (b.TerminalSites?.Sum(amount) ?? 0)) * ports + (sites?.Sum(amount) ?? 0);
+        var receive = Divide(b.LngImportCapacity, t => t.Receive);
+        var liquefy = Divide(b.LngExportCapacity, t => t.Liquefy);
         return b with
         {
             Regions = regions,
@@ -121,8 +154,11 @@ internal sealed partial class PowerMarket
             Contracts = b.Contracts?.Select(c => c with { Minimum = c.Minimum * share }).ToArray(),
             Trade = b.Trade is { } t ? new(t.PurchasesUsd * share, t.SalesUsd * share, t.TransitUsd * share) : null,
             Lines = child ? [] : b.Lines,
-            LngImportCapacity = b.LngImportCapacity * share,
-            LngExportCapacity = b.LngExportCapacity * share,
+            Terminal = b.Terminal is { } terminal && ids.Contains(terminal.Region) == child ? terminal : null,
+            TerminalPressure = 0,
+            TerminalSites = sites is { Length: > 0 } ? sites : null,
+            LngImportCapacity = receive,
+            LngExportCapacity = liquefy,
             ReservoirTwh = b.ReservoirTwh * share,
             Basins = b.Basins?.Select(x => new HydroBasin(x.Name, x.Opening * share, x.Inflow * share, x.Release * share,
                 x.Spill * share, x.Stored * share, x.Drought)).ToArray(),
@@ -138,9 +174,9 @@ internal sealed partial class PowerMarket
             Unserved = b.Unserved * share,
             InvestmentUsd = b.InvestmentUsd * share,
             Jobs = b.Jobs * share,
-            LngCapacity = b.LngCapacity * share,
-            LngSent = b.LngSent * share,
-            AtSea = b.AtSea * share,
+            LngCapacity = b.TerminalSites == null ? b.LngCapacity * ports : Math.Max(receive, liquefy),
+            LngSent = b.LngSent * (b.LngExportCapacity > 0 ? liquefy / b.LngExportCapacity : ports),
+            AtSea = b.AtSea * (b.LngImportCapacity > 0 ? receive / b.LngImportCapacity : ports),
             TransitRevenue = b.TransitRevenue * share,
             Quota = b.Quota * share,
             Accident = b.Accident is not null && ids.Contains(b.Accident) == child ? b.Accident : null
@@ -163,6 +199,7 @@ internal sealed partial class PowerMarket
         internal readonly List<PowerFlow> Purchases = [];
         internal readonly List<EnergyContract> Contracts = [];
         internal readonly List<EnergyLine> Lines = [];
+        internal List<(int Carrier, Route Route)>? DirectRoutes;
         internal double Paid, Earned, Receive, Liquefy, Wholesale, IslandShare;
         internal double PipelineCapacity;
         internal RegionalPower? Profile;
@@ -172,6 +209,8 @@ internal sealed partial class PowerMarket
         internal double GridDemand => Need[4] * (1 - IslandShare);
         internal Dictionary<string, double>? WindWeights;
         internal double Reservoir, PriceCap;
+        internal GasTerminalProject? Terminal;
+        internal int TerminalPressure;
         internal HydroBasin[]? Basins;
         internal readonly double[] Afloat = new double[4];
         internal readonly double[] Overdue = new double[4];
@@ -234,8 +273,29 @@ internal sealed partial class PowerMarket
             }
             books.Add(b.Id, b);
         }
-        var network = OpenNetwork(books, month);
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
+        var bans = EnergyRestrictions(world, month);
+        bool Permitted(string a, string b)
+        {
+            var key = BilateralDiplomacy.Key(a, b);
+            if (wars.Contains(key) || bans.GetValueOrDefault((a, b)) > 0 || bans.GetValueOrDefault((b, a)) > 0 ||
+                TradeAccess.Fraction(a, b, month, TradeSector.Energy) < 1 ||
+                TradeAccess.Fraction(b, a, month, TradeSector.Energy) < 1 ||
+                TradeAccess.Fraction(a, b, month, TradeSector.Payments) < 1 ||
+                TradeAccess.Fraction(b, a, month, TradeSector.Payments) < 1) return false;
+            var relations = BilateralDiplomacy.Score(a, b, null, disputes.GetValueOrDefault(key),
+                world.Security?.DiplomaticRelations, key);
+            var worst = Math.Min(relations.FromFirst, relations.FromSecond);
+            if (worst < -25) return false;
+            return worst >= 20 || _scenario.Countries[books[a].Index].Access?.Embargo != b &&
+                _scenario.Countries[books[b].Index].Access?.Embargo != a;
+        }
+        var network = OpenNetwork(books, month, AutonomousNetwork ? Permitted : null);
+        if (AutonomousNetwork)
+        {
+            DevelopTerminals(books, world, shipping, Permitted);
+            network = DevelopCorridors(books, network, month, Permitted);
+        }
         var prices = new double[5];
         for (var k = 0; k < 5; k++)
         {
@@ -246,7 +306,7 @@ internal sealed partial class PowerMarket
             var target = 1 + 2.8 * imbalance + (k == 4 ? 0 : .35 * (1 - cover));
             prices[k] = Math.Clamp(.84 * before[k] + .16 * target, .45, 3.5);
             foreach (var b in books.Values) b.Prices[k] = prices[k];
-            Trade(k, books, flows, shipping, world, disputes, wars, month, prices[k], network, customs);
+            Trade(k, books, flows, shipping, world, disputes, wars, month, prices[k], network, customs, bans);
             if (k == 4) break;
             foreach (var b in books.Values)
             {
@@ -492,7 +552,8 @@ internal sealed partial class PowerMarket
         var implicitTransport = transport.Reference * scale * Math.Pow(prices[0], -.16);
         b.Need[3] = boilerOil + Math.Max(0, products - implicitTransport) + transport.Demand;
         if (opening.EstimatedFuels && opening.Extraction[1] == 0 && _paths[(1, b.Id)].Length == 0 &&
-            !Atlas.Terminals.Any(t => t.Country == b.Id && !t.Export && t.Year <= month.Year))
+            old?.Lines?.Any(l => l.Carrier == 1 && l.Capacity > 0) != true &&
+            !HasReceivingTerminal(b, month))
         {
             // Residual primary use was imputed without evidence of gas access.
             var gasForPower = b.Plants[1].Output / Conversion[1];
@@ -518,7 +579,7 @@ internal sealed partial class PowerMarket
         foreach (var t in Atlas.Terminals)
         {
             if (t.Country != b.Id || month.Year < t.Year) continue;
-            var cap = t.Annual / 12 * Math.Min(3, 1 + .045 * (month.Year - t.Year));
+            var cap = t.Annual / 12 * (AutonomousNetwork ? 1 : Math.Min(3, 1 + .045 * (month.Year - t.Year)));
             if (t.Export && exporter is { GasExpansion: > 0 })
             {
                 var trains = Math.Floor((old?.GasBuildMonths ?? 0) / PowerConstruction.TrainMonths);
@@ -526,6 +587,16 @@ internal sealed partial class PowerMarket
             }
             else if (t.Export) b.Liquefy = cap;
             else b.Receive = cap;
+        }
+        if (AutonomousNetwork && old != null)
+        {
+            foreach (var site in old.TerminalSites ?? [])
+            {
+                b.Receive += site.Receive;
+                b.Liquefy += site.Liquefy;
+            }
+            b.Receive = Math.Max(b.Receive, old.LngImportCapacity);
+            b.Liquefy = Math.Max(b.Liquefy, old.LngExportCapacity);
         }
         b.Lng = Math.Max(b.Receive, b.Liquefy);
         for (var k = 0; k < 4; k++)

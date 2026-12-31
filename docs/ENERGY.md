@@ -70,6 +70,15 @@ Orientační náklad činí 300 milionů USD za měsíční kapacitu jedné TWh 
 
 V nabídce **Energie → Obchod s energiemi a trasy** jsou nákupy, prodeje, příjem z tranzitu a saldo za poslední uzavřený měsíc. Volba **Využití sítě** ukazuje využitou i dostupnou kapacitu úseků, stav výstavby a rozšiřování. Časové řady uchovávají nejvýše 60 měsíců.
 
+### Nové spoje a terminály
+
+Ve volné hře se přebírá síť ke startu a zaplacená práce z uložené pozice. Kalendář pozdějších investic se uplatní pouze při historickém ověření. Fialová na mapě znamená dosud neprovozovaný úsek. U stavby se zobrazuje známá projektovaná kapacita a objem zbývající práce. Červená označuje využití nejméně 90 % provozované kapacity.
+
+- Po nejméně dvanácti měsících provozu mohou sousedé jednou ročně dohodnout nový přímý spoj. Krátká podmořská trasa vyžaduje dva nákladní přístavy ve stejném námořním sektoru vzdálené do 1 200 km. O pořadí rozhoduje využitelná dodávka vůči nákladům. Jeden účastník může rozestavět jeden nový koridor najednou. Stávající linky lze nadále posilovat.
+- Poptávku tvoří nedodaná energie nebo nasmlouvané dodávky přes prostředníka. U elektřiny rozhoduje i bilance posledních dvanácti měsíců. U ropy a plynu musí prodávající udržet těžbu deset let a pokrýt domácí odběr i ostatní vývoz. Výstavba vyžaduje finanční zázemí na obou koncích, průchodné platby, obchod s energií a přijatelné vztahy. Válka mezi partnery práci zastaví.
+- Terminál LNG potřebuje otevřený nákladní přístav pod vlastní správou a dosažitelného obchodního partnera. Výběr se opírá o dvanáct po sobě jdoucích měsíců nedostatku, vysoké závislosti na dovozu nebo dostatečného přebytku. Při plném financování trvá výstavba dovozního terminálu 30 měsíců a vývozního 48 měsíců. Modelový náklad na kapacitu 1 TWh měsíčně činí 240 a 900 milionů USD. Projekt i dokončená kapacita následují přístav při změně hranic.
+- Úžina mezi dánskými soustavami a dvě rozhraní japonské sítě jsou dána geografií a výchozím technickým stavem. Posílení vyžaduje nevyužitelný výkon alespoň 20 MW proti neuspokojenému odběru na druhé straně. Za měsíc s přetížením tlak roste o jeden stupeň, bez něj o jeden klesá. Od šestého stupně se může financovat až 500 MW navíc za odhadovaných 1,5 milionu USD na MW a 30 měsíců práce. Když se konce ocitnou v různých státech, vnitřní propojení končí. Oddělení jiné oblasti zachová zaplacenou práci.
+
 ## Kontroly a kalibrace
 
 `dotnet run --project src/WorldSim.Cli -c Release -- audit-all data/scenarios/00-world.json 366 2000` kontroluje první rok v běžné simulaci. Běh zahrnul 198 zemí a 3 470 regionů. Ve dvanácti měsíčních uzávěrkách činily faktury za elektřinu, ropu, plyn, uhlí a ropné produkty dohromady 595,41 miliardy USD. Rozdíl mezi nákupy a příjmy dodavatelů a tranzitních zemí byl v každém měsíci pod 0,01 USD.

@@ -12,7 +12,9 @@ internal sealed class PowerConstruction
     internal readonly Dictionary<string, double> GasAdditions = [];
     private readonly List<(string Country, int Index, int Duration, double Work)> Plants = [];
     private readonly List<(string Country, int Fuel, WellDevelopment Project, double Work)> Wells = [];
+    private readonly List<(string Country, GasTerminalProject Project, double Work)> Terminals = [];
     internal readonly List<(string Country, int Index, double Addition)> Grids = [];
+    private readonly List<(string Country, int Index, double Work)> Ties = [];
     internal readonly List<(string A, string B, int Carrier, double Cost, double Expansion)> Lines = [];
 
     // The equipment available at the last close limits work that can be put
@@ -54,6 +56,23 @@ internal sealed class PowerConstruction
         if (work <= 0 || project.Capacity <= 0) return 0;
         Wells.Add((country, fuel, project, work));
         return unitCost * project.Capacity * work / project.Duration;
+    }
+
+    internal double ScheduleTerminal(string country, GasTerminalProject project, double inputs)
+    {
+        var work = Math.Min(Math.Clamp(inputs, 0, 1), project.Duration - project.FundedMonths);
+        if (work <= 0 || project.Capacity <= 0) return 0;
+        Terminals.Add((country, project, work));
+        return project.MonthlyCostUsd * work;
+    }
+
+    internal double ScheduleTie(string country, int index, DomesticTie tie)
+    {
+        if (tie.BuildingMw <= 0) return 0;
+        var work = Math.Min(1, DomesticTie.Duration - tie.FundedMonths);
+        if (work <= 0) return 0;
+        Ties.Add((country, index, work));
+        return work * tie.BuildingMw * DomesticTie.CostPerMw / DomesticTie.Duration;
     }
 
     internal void Settle(PowerSystem power, Func<PowerGrid, double>? investmentUsd = null)
@@ -112,10 +131,45 @@ internal sealed class PowerConstruction
                     Wells = null
                 };
         }
+        foreach (var (country, project, work) in Terminals)
+        {
+            var book = power.Countries[country];
+            var progress = project.FundedMonths + work * shares[country];
+            if (progress < project.Duration - 1e-9)
+            {
+                power.Countries[country] = book with { Terminal = project with { FundedMonths = progress } };
+                continue;
+            }
+            var sites = book.TerminalSites ?? [];
+            var asset = sites.FirstOrDefault(x => x.Region == project.Region) ?? new(project.Region, 0, 0);
+            asset = project.Export ? asset with { Liquefy = asset.Liquefy + project.Capacity }
+                : asset with { Receive = asset.Receive + project.Capacity };
+            var receive = book.LngImportCapacity + (project.Export ? 0 : project.Capacity);
+            var export = book.LngExportCapacity + (project.Export ? project.Capacity : 0);
+            power.Countries[country] = book with
+            {
+                Terminal = null,
+                TerminalSites = [.. sites.Where(x => x.Region != project.Region), asset],
+                LngCapacity = Math.Max(receive, export),
+                LngImportCapacity = receive,
+                LngExportCapacity = export
+            };
+        }
         foreach (var (country, index, addition) in Grids)
         {
             var grid = power.Countries[country].Regions;
             grid[index] = grid[index] with { Capacity = grid[index].Capacity + addition * shares[country] };
+        }
+        foreach (var (country, index, work) in Ties)
+        {
+            var grid = power.Countries[country].Regions;
+            var tie = grid[index].Tie!;
+            var funded = tie.FundedMonths + work * shares[country];
+            grid[index] = grid[index] with
+            {
+                Tie = funded < DomesticTie.Duration - 1e-9 ? tie with { FundedMonths = funded }
+                    : new DomesticTie(tie.Peer, tie.CapacityMw + tie.BuildingMw)
+            };
         }
         foreach (var (a, b, carrier, cost, expansion) in Lines)
         {
@@ -131,7 +185,8 @@ internal sealed class PowerConstruction
                 lines[index] = l with
                 {
                     ConstructionMonths = complete ? 0 : remaining,
-                    Capacity = l.Capacity + (complete ? expansion : 0),
+                    Capacity = l.Capacity + (complete ? expansion + l.PendingCapacity : 0),
+                    PendingCapacity = complete ? 0 : l.PendingCapacity,
                     Added = l.Added + (complete ? expansion : 0)
                 };
             }

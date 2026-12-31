@@ -111,13 +111,43 @@ internal sealed partial class PowerMarket
         }
     }
 
-    private Link?[] OpenNetwork(Dictionary<string, Book> books, DateOnly month)
+    private static int Lead(int carrier) => carrier == 4 ? 24 : 36;
+    private static double LineCost(int carrier, bool newBuild) =>
+        (carrier == 4 ? 1.8 : .6) * (newBuild ? 2 : 1);
+
+    private static Link ScheduleLine(Book a, Book b, EnergyLine line, double baseline, bool newBuild,
+        Func<string, string, bool>? permitted)
+    {
+        var work = line.ConstructionMonths;
+        var congestion = line.CongestedMonths;
+        var expand = !newBuild && work == 0 && congestion >= 6 &&
+            Math.Min(a.Finance, b.Finance) > .55 && line.Added < 2 * baseline;
+        if ((work > 0 || expand) && permitted?.Invoke(a.Id, b.Id) != false)
+        {
+            if (expand)
+            {
+                work = Lead(line.Carrier);
+                congestion = 0;
+            }
+            var cost = baseline * LineCost(line.Carrier, newBuild);
+            if (Math.Min(a.Gdp, b.Gdp) * .006 >= cost && Math.Min(a.Finance, b.Finance) > .35)
+            {
+                cost *= Math.Min(1, work);
+                a.Investment += cost;
+                b.Investment += cost;
+                a.Construction.Lines.Add((a.Id, b.Id, line.Carrier, cost, newBuild ? 0 : .2 * baseline));
+            }
+        }
+        return new(line with { ConstructionMonths = work, CongestedMonths = congestion });
+    }
+
+    private Link?[] OpenNetwork(Dictionary<string, Book> books, DateOnly month, Func<string, string, bool>? permitted)
     {
         var network = new Link?[Atlas.Lines.Length];
         foreach (var (index, l) in Atlas.Lines.Index())
         {
             if (!books.TryGetValue(l.A, out var a) || !books.TryGetValue(l.B, out var b)) continue;
-            var lead = l.Carrier == 4 ? 24 : 36;
+            var lead = Lead(l.Carrier);
             var untilOpening = (l.Year - month.Year) * 12 - month.Month + 1;
             if (untilOpening > lead) continue;
             var old = a.Old?.Lines?.FirstOrDefault(x => x.Carrier == l.Carrier && x.A == l.A && x.B == l.B);
@@ -126,26 +156,10 @@ internal sealed partial class PowerMarket
             var newBuild = untilOpening > 0 || old is { Capacity: 0 };
             var work = old?.ConstructionMonths ?? Math.Max(0, untilOpening);
             var congestion = old?.CongestedMonths ?? 0;
-            if (!newBuild && work == 0 && congestion >= 6 && Math.Min(a.Finance, b.Finance) > .55 && extra < 2 * baseline)
-            {
-                work = lead;
-                congestion = 0;
-            }
-            // The final construction month is still offline. A financial
-            // interruption delays operation past the earliest opening date.
+            // The final construction month is still offline.
             if (newBuild && work == 0 && untilOpening <= 0) newBuild = false;
-            if (work > 0)
-            {
-                var cost = baseline * (l.Carrier == 4 ? 1.8 : .6) * (newBuild ? 2 : 1);
-                if (Math.Min(a.Gdp, b.Gdp) * .006 >= cost && Math.Min(a.Finance, b.Finance) > .35)
-                {
-                    cost *= Math.Min(1, work);
-                    a.Investment += cost;
-                    b.Investment += cost;
-                    a.Construction.Lines.Add((l.A, l.B, l.Carrier, cost, newBuild ? 0 : .2 * baseline));
-                }
-            }
-            network[index] = new(new(l.Carrier, l.A, l.B, newBuild ? 0 : baseline + extra, 0, extra, work, congestion));
+            var line = new EnergyLine(l.Carrier, l.A, l.B, newBuild ? 0 : baseline + extra, 0, extra, work, congestion);
+            network[index] = ScheduleLine(a, b, line, baseline, newBuild, permitted);
         }
         return network;
     }

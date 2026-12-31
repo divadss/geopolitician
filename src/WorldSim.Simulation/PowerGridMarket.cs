@@ -137,7 +137,7 @@ internal sealed partial class PowerMarket
         var gasAccess = localGas ||
             (old?.Lines?.Any(l => l.Carrier == 1 && l.Capacity > 0) ??
                 Atlas.Lines.Any(l => l.Carrier == 1 && l.Year <= month.Year && (l.A == b.Id || l.B == b.Id))) ||
-            Atlas.Terminals.Any(t => t.Country == b.Id && !t.Export && t.Year <= month.Year);
+            HasReceivingTerminal(b, month);
         var isolated = IslandEconomy.For(b.Id) != null;
         var shortfall = isolated ? IslandDeficit(old?.History) : 0;
         var existing = old == null ? b.Origin.Generation.Sum() / 12 : 0;
@@ -439,7 +439,7 @@ internal sealed partial class PowerMarket
     internal static double Intertie(double surplus, double need, double mw, DateOnly month) =>
         Math.Clamp(surplus, 0, Math.Max(0, Math.Min(need, mw * 24 * DateTime.DaysInMonth(month.Year, month.Month) / 1e6)));
 
-    private static PowerAccount Settle(Book b, DateOnly month, ImmutableArray<WorldEvent>.Builder events)
+    private PowerAccount Settle(Book b, DateOnly month, ImmutableArray<WorldEvent>.Builder events)
     {
         var old = b.Old;
         var total = b.Need[4];
@@ -477,9 +477,11 @@ internal sealed partial class PowerMarket
         var prior = old?.Regions.ToDictionary(r => r.Region);
         var grid = new PowerGrid[regions.Length];
         var excess = 0d;
-        // Before the Great Belt interconnector, balance each zone separately.
-        var split = b.Id == "DNK" && month < new DateOnly(2010, 9, 1);
-        var japan = b.Id == "JPN" && b.Profile != null;
+        // The frequency boundary survives a change of government or borders
+        // even when the opening generation profile no longer fits the country.
+        var historicalUnion = _scenario.ReferenceExperiment && month >= new DateOnly(2010, 9, 1);
+        var split = !historicalUnion && regions.Any(r => r.Id is "DK-84" or "DK-85");
+        var japan = regions.Any(r => JapanGrid(r.Id) != 0);
         int Zone(string id) => japan ? JapanGrid(id) : split && id is "DK-84" or "DK-85" ? 1 : 0;
         // Thermal units within each zone follow residual demand before
         // making interregional transfers. Redispatch is limited by the
@@ -561,21 +563,9 @@ internal sealed partial class PowerMarket
             sent[z] = received[z] = Math.Min(exports[z], deficits[z]);
             spill -= sent[z];
         }
-        if (japan)
-        {
-            // Hokkaido to Honshu, then 50/60 Hz converters. Okinawa is isolated.
-            foreach (var other in new[] { 2, 0 })
-            {
-                var mw = other == 2 ? (month.Year >= 2019 ? 900 : 600) :
-                    month.Year >= 2021 ? 2100 : month.Year >= 2013 ? 1200 : month.Year >= 2006 ? 1000 : 900;
-                var from = exports[other] > deficits[other] ? other : 1;
-                var to = from == 1 ? other : 1;
-                var amount = Intertie(exports[from] - sent[from], deficits[to] - received[to], mw, month);
-                sent[from] += amount;
-                received[to] += amount;
-                spill -= amount;
-            }
-        }
+        if (japan || split && AutonomousNetwork)
+            ExchangeAcrossZones(b, grid, prior, month, japan ? FrequencyInterfaces : StraitInterfaces,
+                exports, deficits, sent, received, ref spill, AutonomousNetwork);
         spill = Math.Max(0, spill);
         var lost = transitLoss;
         var unserved = 0d;
@@ -658,6 +648,9 @@ internal sealed partial class PowerMarket
             ReservoirTwh = b.Reservoir,
             Basins = b.Basins,
             GasBuildMonths = old?.GasBuildMonths ?? 0,
+            Terminal = b.Terminal,
+            TerminalPressure = b.TerminalPressure,
+            TerminalSites = old?.TerminalSites,
             RetailGas = retailGas,
             GasSupportUsd = gasSupport
         };

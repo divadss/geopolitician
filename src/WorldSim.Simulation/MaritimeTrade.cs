@@ -144,6 +144,12 @@ internal sealed partial class MaritimeTrade
 
     internal bool HasPort(string id) => _byOwner.ContainsKey(id);
 
+    // Construction needs an operating port under the project owner's control.
+    // A busy quay is still a usable site, a shut or occupied one is not.
+    internal bool OperatesPort(string country, string terminal) =>
+        _ports.TryGetValue(terminal, out var port) && port.Owner == country &&
+        !port.Site.Caspian && !port.Site.SmallLanding && port.Capacity > CapacityAllocator.QuantityTolerance;
+
     internal bool HasSpace(string terminal) => _ports.TryGetValue(terminal, out var port) &&
         port.Capacity - port.Used > CapacityAllocator.QuantityTolerance;
 

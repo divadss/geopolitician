@@ -235,9 +235,17 @@ internal static class SimulationAudit
                         Balanced(trade.TransitUsd, transit[id].Sum(x => x.Fee)), id, "energy invoices");
                     Check(Balanced(book.AtSea, book.Fuels[1].InTransit) &&
                         book.Purchases.Where(p => p.Mode == "LNG").Sum(p => p.Volume) <= book.LngImportCapacity + 1e-8 && book.LngSent <= book.LngExportCapacity + 1e-8 &&
-                        (book.Lines ?? []).All(l => l.Used >= 0 && l.Used <= l.Capacity + 1e-8) &&
+                        (book.Lines ?? []).All(l => l.Used >= 0 && l.Used <= l.Capacity + 1e-8 &&
+                            l.ConstructionMonths >= 0 && l.PendingCapacity >= 0 &&
+                            (l.PendingCapacity == 0 || l.Capacity == 0 && l.ConstructionMonths > 0)) &&
                         book.Purchases.All(f => f.Volume > 0 && f.Volume <= f.Capacity + 1e-8 && f.InvoiceUsd > 0 &&
                             f.Supplier != id && f.TransitUsd >= 0 && f.TransitUsd < f.InvoiceUsd), id, "energy capacity");
+                    Check(book.Terminal is not { } site || site.Capacity > 0 && site.FundedMonths >= 0 &&
+                        site.FundedMonths < site.Duration && book.Regions.Any(g => g.Region == site.Region),
+                        id, "gas terminal construction");
+                    Check(book.Regions.All(g => g.Tie == null || g.Tie.CapacityMw >= 0 &&
+                        g.Tie.BuildingMw >= 0 && g.Tie.FundedMonths >= 0 && g.Tie.FundedMonths < DomesticTie.Duration &&
+                        book.Regions.Any(r => r.Region == g.Tie.Peer)), id, "domestic grid intertie");
                     Check(book.Fuels.Take(3).All(f => f.Deposit >= 0 && f.Capacity >= 0 &&
                         f.Production <= f.Capacity + 1e-8 && (f.Wells is not { } wells ||
                             wells.Capacity > 0 && wells.FundedMonths > 0 && wells.FundedMonths < wells.Duration)),

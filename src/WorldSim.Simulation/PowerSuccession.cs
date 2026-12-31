@@ -111,6 +111,7 @@ internal sealed partial class PowerMarket
             EnergyLine Scale(double fraction) => line with
             {
                 Capacity = line.Capacity * fraction,
+                PendingCapacity = line.PendingCapacity * fraction,
                 Added = line.Added * fraction,
                 Used = line.Used * fraction
             };
@@ -133,18 +134,13 @@ internal sealed partial class PowerMarket
                 var country = child ? Child : Parent;
                 double Portion(double value) => child ? value : 1 - value;
                 var share = Portion(Ports);
-                var account = Partition(origin, selected, child, Portion(residents));
-                account.Fuels[1] = account.Fuels[1] with { InTransit = origin.Fuels[1].InTransit * share };
+                var account = Partition(origin, selected, child, Portion(residents), share);
+                account.Fuels[1] = account.Fuels[1] with { InTransit = account.AtSea };
                 return account with
                 {
                     Lines = lines.Where(l => l.A == country || l.B == country).ToArray(),
                     Contracts = origin.Contracts?.Select(c => (Deal: c, Share: Portion(Obligation(c, c.Supplier))))
-                        .Where(x => x.Share > 0).Select(x => x.Deal with { Minimum = x.Deal.Minimum * x.Share }).ToArray(),
-                    LngCapacity = origin.LngCapacity * share,
-                    LngImportCapacity = origin.LngImportCapacity * share,
-                    LngExportCapacity = origin.LngExportCapacity * share,
-                    AtSea = origin.AtSea * share,
-                    LngSent = origin.LngSent * share
+                        .Where(x => x.Share > 0).Select(x => x.Deal with { Minimum = x.Deal.Minimum * x.Share }).ToArray()
                 };
             }
             books[Child] = Account(true);

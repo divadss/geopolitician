@@ -347,10 +347,12 @@ public sealed class EnergySystemTests
         }
     }
 
-    [Fact]
-    public void PhysicalMarketStaysBoundedOverFiftyYearsAtFixedIncomesAndPopulation()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PhysicalMarketStaysBoundedOverFiftyYearsAtFixedIncomesAndPopulation(bool reference)
     {
-        var scenario = Load();
+        var scenario = reference ? WorldTestData.Reference : WorldTestData.Opening;
         var world = new WorldEngine(scenario).Create();
         var market = new PowerMarket(scenario);
         var flows = scenario.EnergyLinks.Select(l => l.MonthlyUnits).ToArray();
@@ -360,6 +362,7 @@ public sealed class EnergySystemTests
         var annualGeneration = 0d;
         var borders = new Dictionary<(string, string), double>();
         var newLine = false;
+        var projects = new HashSet<(int, string, string)>();
         var expanded = false;
         for (var i = 1; i <= 600; i++)
         {
@@ -382,7 +385,26 @@ public sealed class EnergySystemTests
                 Assert.Equal(0, power.Countries["RUS"].LngSent);
                 Assert.DoesNotContain(power.Countries["DEU"].Lines!, l => l.A == "RUS" && l.B == "DEU" && l.Capacity > 0);
             }
-            newLine |= power.Countries["DEU"].Lines!.Any(l => l.A == "RUS" && l.B == "DEU" && l.Capacity > 0);
+            if (reference)
+                newLine |= power.Countries["DEU"].Lines!.Any(l => l.A == "RUS" && l.B == "DEU" && l.Capacity > 0);
+            else if (!newLine)
+                foreach (var (owner, book) in power.Countries)
+                    foreach (var line in book.Lines!)
+                    {
+                        if (line.A != owner) continue;
+                        var key = (line.Carrier, line.A, line.B);
+                        if (line.PendingCapacity > 0)
+                        {
+                            Assert.True(i > 12);
+                            Assert.Equal(0, line.Capacity);
+                            projects.Add(key);
+                        }
+                        if (line.Capacity > 0 && projects.Contains(key))
+                        {
+                            Assert.Equal(0, line.ConstructionMonths);
+                            newLine = true;
+                        }
+                    }
             expanded |= power.Countries.Values.Any(b => b.Lines!.Any(l => l.Added > 0));
             if (i == 12) Assert.InRange(annualGeneration / scenario.EnergyOrigins.Values.Sum(b => b.Generation.Sum()), .95, 1.05);
             discovery |= power.Countries.Values.Any(b => b.Fuels.Any(f => f.Discovery > 0));
