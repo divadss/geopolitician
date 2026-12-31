@@ -74,6 +74,40 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void MerchandiseEmbargoPermitsLicensedServicesWithoutReopeningIndustrialSales()
+    {
+        var engine = new WorldEngine(Scenario);
+        var world = February.Value;
+        var licensed = 0d;
+        var goods = 0d;
+        for (var month = 1; month <= 6; month++)
+        {
+            var report = world.Countries.Single(c => c.Id == "IRN").EconomyReport!;
+            var book = report.Merchandise!;
+            var orders = report.External.Other!.Orders!;
+            Assert.Equal(orders.MatchedUsd, book.Invoices.Sum(v => v.Amount + v.Freight + v.Duty), 6);
+            if (month == 2) Assert.True(book.Blocked > 0 && orders.MatchedUsd < orders.ApprovedUsd);
+            foreach (var invoice in book.Invoices)
+            {
+                var industrial = invoice.Goods.Take(MerchandiseData.Goods).Sum();
+                if (invoice.Seller == "USA")
+                {
+                    Assert.Equal(0, industrial);
+                    Assert.Equal(0, invoice.Freight);
+                    Assert.Equal(0, invoice.Duty);
+                    licensed += invoice.Goods.Skip(MerchandiseData.Goods).Sum();
+                }
+                else goods += industrial;
+            }
+            if (month == 6) break;
+            var next = world.Date.AddMonths(1);
+            while (world.Date < next) world = engine.Advance(world, true);
+        }
+        Assert.True(licensed > 0);
+        Assert.True(goods > 0);
+    }
+
+    [Fact]
     public void ImportInvoicesBalanceAndMultipleRatesEndWithoutChangingUnits()
     {
         var world = February.Value;

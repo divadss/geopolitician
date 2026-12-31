@@ -163,7 +163,6 @@ public sealed partial class WorldEngine
         // Every additional dispatch consumes remaining buyer funds and seller capacity.
         var budget = (double[])demand.Clone();
         var remaining = (double[])supply.Clone();
-        var matched = new double[n];
         for (var pass = 0; pass < 3; pass++)
         {
             foreach (var q in routes)
@@ -177,10 +176,12 @@ public sealed partial class WorldEngine
                 if (b.Policy is { } rule) limit = Math.Min(limit, demand[i] * rule.SupplierLimit / 100 - q.Amount);
                 var amount = Math.Min(limit, (pass == 0 ? 1 : pass == 1 ? .75 : 1.8) * q.Limit);
                 if (amount <= 0) continue;
-                var spent = FillQuote(q, b, a, amount, pass, world, customs);
-                budget[i] -= spent;
-                remaining[j] -= spent;
-                matched[i] += spent;
+                // A repeat quote already contains fees from earlier passes.
+                // Only this dispatch consumes new money and export capacity.
+                var charges = q.Duty + q.Freight;
+                var invoiced = FillQuote(q, b, a, amount, pass, world, customs);
+                budget[i] -= invoiced + (q.Duty + q.Freight - charges);
+                remaining[j] -= invoiced;
             }
         }
         foreach (var q in routes)
@@ -231,10 +232,10 @@ public sealed partial class WorldEngine
         {
             var buys = b.Purchases;
             var stages = accounts[i].Other?.Orders ?? new(0, 0, 0, 0);
-            accounts[i].Other = new OtherTrade(buys[0], buys[1], buys[2], buys[3], 0)
-            {
-                Orders = stages with { MatchedUsd = Math.Min(stages.ApprovedUsd, matched[i]) }
-            };
+            // Multiple exchange rates can make part of an approved order
+            // unavailable to the buyer before the first quote.
+            stages = stages with { MatchedUsd = b.TotalDemand - Math.Max(0, budget[i]) };
+            accounts[i].Other = new OtherTrade(buys[0], buys[1], buys[2], buys[3], 0) { Orders = stages };
             accounts[i].Merchandise = CloseBook(world, moved, i, b, stages, sellers[i], buyers[i]);
         }
     }
@@ -287,7 +288,7 @@ public sealed partial class WorldEngine
             var landed = tariff + (service ? 0 : q.FreightRate);
             var value = Math.Min(p.Need - p.Bought, Math.Min(s.Offer - s.Sold,
                 ceiling * shares[k] / sum * switching * (service ? q.Services : q.Industrial) /
-                (1 + landed * (pass == 0 ? 1 : .45) + quality * (pass == 0 ? 1.2 : .2))));
+                (1 + landed + quality * (pass == 0 ? 1.2 : .2))));
             if (value <= 0) continue;
             if (!service)
             {

@@ -11,38 +11,30 @@ public sealed partial class WorldEngine
     private TradeGeography Geography()
     {
         var key = System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsArray(_scenario.Countries)!;
-        var geography = TradePairs.GetValue(key, _ => new(_scenario));
-        return geography.Start == _scenario.Start ? geography : new TradeGeography(_scenario);
+        return TradePairs.GetValue(key, static countries => new(countries));
     }
     private static readonly ConditionalWeakTable<EconomicLinks, IndustryProfile> IndustryProfiles = new();
 
-    // Only the opening-access factor is time invariant. Actual trade restrictions,
-    // contracts and market clearing continue to run on each settlement.
+    // Restrictions depend on the date and sector, so they do not belong in this cache.
     private sealed class TradeGeography
     {
-        public readonly DateOnly Start;
         public readonly double[] Elasticity;
         public readonly Lane[,] Lanes;
         public readonly string[,] Keys;
-        public readonly double[,] Access;
 
-        public TradeGeography(Scenario scenario)
+        public TradeGeography(CountryDefinition[] countries)
         {
-            Start = scenario.Start;
-            var countries = scenario.Countries;
             int n = countries.Length;
             Elasticity = [.. countries.Select(c => ExportMarkets.Elasticity(c.Id))];
             Lanes = new Lane[n, n];
             var hubs = countries.Select(c => c.Regions.MaxBy(r => r.MonthlyOutputMillions)!).ToArray();
             Keys = new string[n, n];
-            Access = new double[n, n];
             for (int i = 0; i < n; i++)
                 for (int j = 0; j < n; j++)
                 {
                     if (i == j) continue;
                     Keys[i, j] = j < i ? Keys[j, i] : BilateralDiplomacy.Key(countries[i].Id, countries[j].Id);
                     Lanes[i, j] = new(countries[j].Id, countries[i].Id, hubs[j], hubs[i]);
-                    Access[i, j] = TradeAccess.Fraction(countries[j].Id, countries[i].Id, scenario.Start, TradeSector.Industry);
                 }
             var owner = countries.Index().SelectMany(p => p.Item.Regions.Select(r => (r.Id, p.Index))).ToDictionary();
             var index = countries.Index().ToDictionary(p => p.Item.Id, p => p.Index);
@@ -366,10 +358,10 @@ public sealed partial class WorldEngine
             var recognition = world.Constitution.MarketAccess(country.Id);
             orders *= (1 + parameters.ImportResponse * (structure?.ImportIntensity ?? 0)) * recognition;
             orders *= prior?.Links?.OrderFactor ?? 1;
-            // The opening basket already reflects the local tariff. Extra
-            // orders have to fit the landed cost into the buyer's budget.
-            var basicOrder = output[i] * share.Imports;
-            orders = LandedOrders(orders, basicOrder, country.PublicAccounts?.Law.Taxes.ImportLevy ?? 0);
+            // Use the aggregate levy only without product customs. Otherwise
+            // each invoice reserves the actual duty, including treaty relief.
+            if (customs == null)
+                orders = LandedOrders(orders, output[i] * share.Imports, country.PublicAccounts?.Law.Taxes.ImportLevy ?? 0);
             components[i] = .32 * orders;
             // Manufacturers look for alternative components when a sustained
             // shortage exhausts their safety stock. These are additional orders,
@@ -499,6 +491,8 @@ public sealed partial class WorldEngine
                 var fraction = access.Fraction(geography.Keys[i, j]);
                 if (fraction == 0 || wars.Contains(geography.Keys[i, j])) continue;
                 if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id))) fraction *= .45;
+                // A goods embargo need not ban licensed services. Both sectors
+                // require payment access and are screened individually in FillQuote.
                 fraction *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments);
                 if (fraction <= 0) continue;
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
@@ -527,7 +521,7 @@ public sealed partial class WorldEngine
                 if (strategic?.Mode == "secure") preference *= (1 - .7 * share) * (1 + ties);
                 if (TradeTrial?.Isolated == seller.Id || TradeTrial?.Isolated == buyer.Id) continue;
                 weights[i * count + j] = (.45 * gravity / (1 + lane.Km / 3300) + loyalty) * preference *
-                    geography.Access[i, j] * fraction / (friction * friction);
+                    fraction / (friction * friction);
             }
         });
         ClearMarkets(world, moved, customs, accounts, record, books, weights, demand, supply, geography, wars,

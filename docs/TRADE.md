@@ -22,7 +22,9 @@ Celkem 21 956 řádků zachycuje dvojice zemí a 364 řádků shrnuje zbytek sv�
 
 Při výběru obchodních partnerů se porovnávají objednávky v penězích. Každý odběratel si ponechá 22 hlavních nabídek a každý dodavatel osm největších dostupných poptávek. Další místa se střídají i po přelomu roku. Před vyrovnáním se nabídka dodavatele rozdělí mezi vybrané zájemce podle jejich původních vah. Výsledný prodej stále omezují rozpočty, zboží na skladě, smlouvy, celní pravidla a kapacita tras.
 
-Náhradní díly pro přestavbu musí mít skutečné krytí ve fakturách, doručených dílech a objednaném množství nad běžnou potřebu.
+Zákaz vývozu zboží neuzavírá automaticky povolené služby. Omezení pro jednotlivé kategorie se uplatní při vypořádání nabídky. Náhradní díly pro přestavbu musí mít skutečné krytí ve fakturách, doručených dílech a objednaném množství nad běžnou potřebu.
+
+Schválená částka kupujícího kryje cenu nákupu včetně dopravy a cla. Při dodatečné objednávce se účtuje pouze nová zásilka. Tržba dodavatele a hodnota dovozu se vedou bez těchto poplatků. V přehledu objednávek `MatchedUsd` zahrnuje i dopravné a clo. Jen zbytek schválené částky může zůstat nevyužitý kvůli přepravě, omezením nebo chybějící nabídce.
 
 | Oblast návrhu | Co se počítá |
 | --- | --- |

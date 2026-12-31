@@ -43,6 +43,11 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(other.Purchases, book.Products.Sum(p => p.Imports), 6);
             Assert.Equal(other.Sales, book.Products.Sum(p => p.Exports), 6);
             Assert.InRange(other.Purchases, 0, other.Orders!.ApprovedUsd + .00001);
+            var cost = book.Invoices.Sum(v => v.Amount + v.Freight + v.Duty);
+            Assert.Equal(cost, other.Orders.MatchedUsd, 6);
+            Assert.InRange(cost, 0, other.Orders.ApprovedUsd + .00001);
+            Assert.Equal(other.Orders.ApprovedUsd,
+                cost + book.Blocked + book.TransportLoss + book.SupplyGap, 6);
             Assert.Equal(book.Regions.Sum(x => x.Delivered), book.Regions.Sum(x => x.Distributed), 7);
             Assert.Equal(book.Duties, book.Invoices.Sum(x => x.Duty), 7);
             foreach (var invoice in book.Invoices)

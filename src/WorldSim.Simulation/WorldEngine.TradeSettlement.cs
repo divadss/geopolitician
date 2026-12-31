@@ -87,7 +87,8 @@ public sealed partial class WorldEngine
         var idle = Math.Max(0, b.Capacity - sales);
         var employment = idle / Math.Max(.001, b.Capacity);
         pressure /= Math.Max(.001, need);
-        var gap = Math.Max(0, stages.ApprovedUsd - purchases);
+        var withheld = Math.Max(0, stages.ApprovedUsd - b.TotalDemand);
+        var gap = Math.Max(0, b.TotalDemand - stages.MatchedUsd);
         var transport = Math.Min(b.Lost, gap);
         var blocked = Math.Min(gap - transport, b.Refused);
         var congestion = Math.Clamp(b.Congestion + .55 * transport / Math.Max(.001, b.TotalDemand), 0, .95);
@@ -100,7 +101,7 @@ public sealed partial class WorldEngine
             .26 * (materials * .55 + commodities * ExportMarkets.Exposure(b.Country.Id)) / Math.Max(.001, sales + commodities);
         return new(products.MoveToImmutable(), [.. b.Invoices], districts, history, duties, b.Support, b.TransitFees,
             congestion, hub, b.Invoices.Sum(v => v.Arrears), b.CreditLoss, b.Invoices.Sum(v => v.Netted), b.Turnover,
-            pressure, employment, Math.Max(0, stages.RequestedUsd - stages.ApprovedUsd), blocked, transport,
+            pressure, employment, Math.Max(0, stages.RequestedUsd - stages.ApprovedUsd), withheld + blocked, transport,
             Math.Max(0, gap - transport - blocked), b.SalesSquares / Math.Max(1e-20, sales * sales), exposure,
             Math.Clamp(.2 - discontent, -4, .45));
     }

@@ -121,7 +121,7 @@ public static class WorldHealth
             if (c.EconomyReport is not { } r) continue;
             if (r.Merchandise is { } trade)
             {
-                double imports = 0, exports = 0;
+                double imports = 0, exports = 0, charges = 0;
                 foreach (var p in trade.Products)
                 {
                     Balance(p.Opening + p.Output + p.Received, p.Stock + p.Sold + p.Used + p.Waste, c.Id, p.Id);
@@ -130,10 +130,12 @@ public static class WorldHealth
                     Nonnegative(p.Price, c.Id, nameof(p.Price));
                     imports += p.Imports;
                     exports += p.Exports;
+                    charges += p.Freight + p.Duty;
                 }
                 Balance(imports, r.External.Other?.Purchases ?? 0, c.Id, "merchandise invoices");
                 Balance(exports, r.External.Other?.Sales ?? 0, c.Id, "merchandise sales");
-                Range(imports, r.External.Other?.Orders?.ApprovedUsd ?? 0, c.Id, "merchandise budget");
+                Balance(imports + charges, r.External.Other?.Orders?.MatchedUsd ?? 0, c.Id, "landed merchandise cost");
+                Range(imports + charges, r.External.Other?.Orders?.ApprovedUsd ?? 0, c.Id, "merchandise budget");
             }
             if (r.External.FrozenUsd is { } frozen) Range(frozen, r.External.ReservesUsd, c.Id, nameof(r.External.FrozenUsd));
             Nonnegative(r.Treasury.DebtRatio, c.Id, nameof(r.Treasury.DebtRatio));
