@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { PassengerRoute, RouteEndpoint } from './api'
+import RoutePages from './RoutePages.vue'
 import CreditButton from './CreditButton.vue'
 import { copy } from './folio'
 import { numberFormat } from './format'
@@ -15,8 +16,6 @@ const mode = ref<PassengerRoute['flow']['mode'] | ''>('')
 const direction = ref<'from'|'to'|'domestic'|'abroad'|'via'|''>('')
 const order = ref<'trips'|'capacity'|'use'|'revenue'>('trips')
 const page = ref(1)
-const pageSize = 12
-const list = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const number = numberFormat({ maximumFractionDigits:2 })
 const percent = numberFormat({ style:'percent', maximumFractionDigits:1 })
@@ -63,17 +62,8 @@ const ordered = computed(() => {
   }[order.value]
   return props.routes.filter(matches).sort((a,b) => score(b) - score(a))
 })
-const pages = computed(() => Math.ceil(ordered.value.length / pageSize))
-const start = computed(() => (page.value - 1) * pageSize)
-const rows = computed(() => ordered.value.slice(start.value, start.value + pageSize))
 const total = computed(() => ordered.value.reduce((sum,r) => sum + trips(r), 0))
 watch([search,mode,direction,order], () => { page.value = 1 })
-watch(pages, n => { page.value = Math.max(1, Math.min(n, page.value)) })
-function jump(event:Event) {
-  const field = event.target as HTMLInputElement
-  if (Number.isInteger(field.valueAsNumber)) page.value = Math.max(1, Math.min(field.valueAsNumber, pages.value))
-  field.value = String(page.value)
-}
 function reset() {
   search.value = ''
   mode.value = ''
@@ -82,15 +72,10 @@ function reset() {
   page.value = 1
   input.value?.focus({ preventScroll:true })
 }
-function turn(delta:number) {
-  page.value += delta
-  list.value?.scrollIntoView({ block:'start' })
-  list.value?.focus({ preventScroll:true })
-}
 </script>
 
 <template>
-  <section class="passenger-routes" aria-labelledby="passenger-heading">
+  <section class="passenger-routes route-reader" aria-labelledby="passenger-heading">
     <h3 id="passenger-heading">Passenger routes</h3>
     <div v-if="routes.length>6 || active" class="route-filters">
       <input
@@ -118,72 +103,37 @@ function turn(delta:number) {
         <option value="revenue">{{ copy('Highest fare revenue','Tržby z jízdného') }}</option>
       </select>
     </div>
-    <div ref="list" class="route-toolbar" tabindex="-1">
-      <div role="status">
-        <b>{{ copy('Routes','Trasy') }} · {{ number.format(ordered.length) }}<template v-if="ordered.length !== routes.length"> / {{ number.format(routes.length) }}</template></b>
-        <small v-if="ordered.length">{{ copy('Trips','Cesty') }} · {{ number.format(total) }}</small>
-        <span v-if="pages>1" class="sr-only">{{ copy('Page','Strana') }} {{ page }} / {{ pages }}</span>
-      </div>
-      <button v-if="active" type="button" class="text-button" @click="reset">{{ copy('Reset filters','Výchozí filtry') }}</button>
-      <div v-if="pages>1" class="route-pages">
-        <button type="button" :disabled="page===1" :aria-label="copy('Previous routes','Předchozí trasy')" @click="page--">‹</button>
-        <input
-          type="number" inputmode="numeric" min="1" :max="pages" :value="page"
-          :aria-label="copy('Page of routes','Strana s trasami')" @focus="($event.target as HTMLInputElement).select()"
-          @change="jump" @keydown.enter.prevent="($event.target as HTMLInputElement).blur()"
-        >
-        <span>/ {{ pages }}</span>
-        <button type="button" :disabled="page===pages" :aria-label="copy('Next routes','Další trasy')" @click="page++">›</button>
-      </div>
-    </div>
-    <p v-if="!rows.length">{{ copy('No routes found. Try a different place or reset the filters.', 'Žádná trasa neodpovídá. Zkuste jiné místo nebo obnovte výchozí filtry.') }}</p>
-    <table v-else aria-label="Passenger routes">
-      <thead><tr><th scope="col">Route</th><th scope="col">Trips / seats</th></tr></thead>
-      <tbody>
-        <tr v-for="route in rows" :key="route.routeId ?? route.from.id + '/' + route.to.id" :data-route="route.routeId">
-          <th scope="row">
-            <b>{{ itinerary(route) }}</b>
-            <span>{{ passengerLegs(route).map(legLabel).join(' → ') }} <template v-if="route.flow.purpose">· {{ t(route.flow.purpose) }}</template> · {{ t(route.flow.crossBorder ? 'cross-border' : 'domestic') }}</span>
-            <span v-if="route.operator">Operator in {{ localRegion(route.operator) }} · {{ number.format(route.flow.fareRevenueUsd * 1_000_000) }} USD in fares</span>
-          </th>
-          <td>
-            {{ number.format(trips(route)) }} / {{ number.format(route.flow.passengerCapacity) }}
-            <div v-if="route.flow.passengerCapacity" class="seat-use">
-              <i aria-hidden="true" :style="{ '--used':Math.min(100,100*use(route))+'%' }" />
-              <span class="sr-only">{{ copy('Occupancy','Obsazenost') }}</span>
-              {{ percent.format(use(route)) }}
-            </div>
-            <CreditButton v-if="route.routeId && scope.has(route.from.id)" metric="seats" :target="route.routeId" :subject="itinerary(route)" />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div v-if="pages>1" class="route-footer">
-      <button type="button" :disabled="page===1" @click="turn(-1)">Previous</button>
-      <span>{{ page }} / {{ pages }}</span>
-      <button type="button" :disabled="page===pages" @click="turn(1)">Next</button>
-    </div>
+    <RoutePages
+      v-slot="{start,end}" v-model="page" :count="ordered.length" :total="routes.length" :active="active"
+      :summary="copy('Trips','Cesty') + ' · ' + number.format(total)" @reset="reset"
+    >
+      <p v-if="!ordered.length">{{ copy('No routes found. Try a different place or reset the filters.', 'Žádná trasa neodpovídá. Zkuste jiné místo nebo obnovte výchozí filtry.') }}</p>
+      <table v-else aria-label="Passenger routes">
+        <thead><tr><th scope="col">Route</th><th scope="col">Trips / seats</th></tr></thead>
+        <tbody>
+          <tr v-for="route in ordered.slice(start,end)" :key="route.routeId ?? route.from.id + '/' + route.to.id" :data-route="route.routeId">
+            <th scope="row">
+              <b>{{ itinerary(route) }}</b>
+              <span>{{ passengerLegs(route).map(legLabel).join(' → ') }} <template v-if="route.flow.purpose">· {{ t(route.flow.purpose) }}</template> · {{ t(route.flow.crossBorder ? 'cross-border' : 'domestic') }}</span>
+              <span v-if="route.operator">Operator in {{ localRegion(route.operator) }} · {{ number.format(route.flow.fareRevenueUsd * 1_000_000) }} USD in fares</span>
+            </th>
+            <td>
+              {{ number.format(trips(route)) }} / {{ number.format(route.flow.passengerCapacity) }}
+              <div v-if="route.flow.passengerCapacity" class="seat-use">
+                <i aria-hidden="true" :style="{ '--used':Math.min(100,100*use(route))+'%' }" />
+                <span class="sr-only">{{ copy('Occupancy','Obsazenost') }}</span>
+                {{ percent.format(use(route)) }}
+              </div>
+              <CreditButton v-if="route.routeId && scope.has(route.from.id)" metric="seats" :target="route.routeId" :subject="itinerary(route)" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </RoutePages>
   </section>
 </template>
 
 <style scoped>
-.passenger-routes { font-variant-numeric:tabular-nums; container-type:inline-size }
-.route-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:8px 0 }
-.route-filters input { grid-column:1/-1 }
-.route-filters :is(input,select),.route-pages input {
-  width:100%; min-width:0; border:1px solid var(--line); padding:6px; background:var(--raised);
-  color:var(--text); font:inherit; font-size:14px; min-height:36px; text-overflow:ellipsis
-}
-.route-toolbar,.route-pages,.route-footer { display:flex; align-items:center; gap:5px }
-.route-toolbar { flex-wrap:wrap; margin-block:8px; scroll-margin-block-start:5px }
-.route-toolbar:focus { outline-offset:2px }
-.route-toolbar [role=status] { font-size:14px; line-height:1.35; margin-inline-end:auto }
-.route-toolbar small { display:block; font-size:13px; color:var(--muted) }
-.route-pages { margin-left:auto; font-size:13px; color:var(--muted) }
-.route-pages button { font-size:20px; padding:2px 6px; min-height:36px; min-width:36px }
-.route-pages input { width:46px; appearance:textfield; padding-inline:1px; text-align:center }
-.route-pages input::-webkit-inner-spin-button { appearance:none }
-.route-toolbar .text-button { color:var(--blue-ink); padding:5px; min-height:34px }
 .passenger-routes table { table-layout:fixed; width:100% }
 .passenger-routes th:first-child { width:67%; text-align:left }
 .passenger-routes :is(th,td) { white-space:normal; overflow-wrap:anywhere; vertical-align:top; line-height:1.4; padding-block:8px }
@@ -191,24 +141,10 @@ function turn(delta:number) {
 .passenger-routes tbody th span { display:block; color:var(--muted); font-weight:400; margin-block-start:3px }
 .seat-use { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-block:4px; color:var(--muted) }
 .seat-use i { background:linear-gradient(to right,var(--mint) var(--used),var(--ruling) var(--used)); height:5px; width:60px; flex-shrink:1 }
-.route-footer { justify-content:space-between; margin-block:10px; font-size:14px }
-.route-footer button { min-height:40px }
-.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
 @container (max-width:460px) {
-  .route-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .route-filters select:last-child { grid-column:1/-1 }
-  .route-pages { gap:3px }
   .passenger-routes th:first-child { width:61% }
-  .passenger-routes .route-toolbar [role=status] { flex:1 1 124px }
 }
 @container (max-width:340px) {
-  .route-toolbar .route-pages { flex:1 1 100%; justify-content:center }
-  .route-filters select { font-size:13px }
   .seat-use i { width:40px }
-}
-@media (pointer:coarse) {
-  .route-filters :is(input,select),.route-pages :is(button,input),.route-toolbar .text-button { min-height:42px }
-  .route-pages button { min-width:42px }
-  .route-filters input,.route-pages input { font-size:16px }
 }
 </style>

@@ -14,7 +14,7 @@ const portCountries: Record<string, string> = {
   'St. Lucia': 'LCA', 'St. Vincent & Grenadines': 'VCT', 'Caribbean Netherlands': 'NLD', 'Myanmar (Burma)': 'MMR',
 }
 
-export function distanceKm(site: HistoricalTransportSite, terminal: CivilTerminalView['terminal']) {
+export function distanceKm(site: Pick<HistoricalTransportSite, 'latitude'|'longitude'>, terminal: CivilTerminalView['terminal']) {
   const radians = Math.PI / 180
   const a = Math.sin((terminal.latitude - site.latitude) * radians / 2) ** 2 +
     Math.cos(site.latitude * radians) * Math.cos(terminal.latitude * radians) *

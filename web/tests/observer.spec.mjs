@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
+import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
 import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
 import { equipmentPlate } from '../src/equipment-icons.ts'
@@ -4549,6 +4550,114 @@ test('pages passenger routes and finds intermediate stops without losing the ter
   expect(await page.locator('.inspector').evaluate(el => el.scrollTop)).toBe(0)
 })
 
+test('combines only movements with the same traffic and direction and preserves each restriction', () => {
+  const request = { fromTerminalId:'A',toTerminalId:'B',traffic:'food',requested:60,delivered:55,causeId:'shortage' }
+  const recovered = { ...request, requested:40,delivered:40,causeId:null }
+  const links = terminalLinks([request,recovered,{...request,traffic:'energy'},
+    {...request,fromTerminalId:'B',toTerminalId:'A'}, {...recovered,toTerminalId:'C'}])
+  expect(links).toHaveLength(4)
+  expect(new Set(links.map(l => l.key)).size).toBe(4)
+  expect(links[0]).toMatchObject({requested:100,delivered:95,movements:[request,recovered]})
+  expect(request.delivered).toBe(55)
+})
+
+test('filters terminal movements by direction and follows the actual destination on a small screen', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const view = await (await request.get(world + '?territory=USA&layers=10')).json()
+  const scope = new Set(view.countries.find(c => c.id === 'USA').regions.map(r => r.id))
+  const {terminals, movements} = view.civilTransport
+  const outgoing = new Map(), incoming = new Map()
+  for (const row of movements) {
+    outgoing.set(row.fromTerminalId, (outgoing.get(row.fromTerminalId) ?? 0) + 1)
+    incoming.set(row.toTerminalId, (incoming.get(row.toTerminalId) ?? 0) + 1)
+  }
+  const busiest = terminals.map(t => t.terminal).filter(t => t.mode === 'airport' && scope.has(t.regionId))
+    .sort((a,b) => (outgoing.get(b.id) ?? 0) - (outgoing.get(a.id) ?? 0))[0]
+  const flights = movements.filter(m => m.fromTerminalId === busiest.id).sort((a,b) => b.delivered - a.delivered)
+  expect(flights.length).toBeGreaterThan(12)
+  const flight = flights.find(f => incoming.get(f.toTerminalId) > 6)
+  const destination = terminals.find(t => t.terminal.id === flight.toTerminalId).terminal
+  await page.setViewportSize({width:320,height:568})
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Explore country').selectOption('USA')
+  await chooseAdditionalSection(page, 'Terminals')
+  const panel = page.getByRole('region',{name:'Civil terminals'})
+  await panel.getByRole('combobox',{name:'Civil terminal',exact:true}).selectOption(busiest.id)
+  await expect(panel.getByRole('heading', {name:busiest.name,exact:true})).toBeVisible()
+  const capacity = panel.getByRole('table',{name:'Terminal capacity'})
+  await expect(capacity).toContainText(busiest.monthlyCapacity.passengers.toLocaleString('en'))
+  expect(await capacity.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  const links = panel.getByRole('region',{name:'Connected routes'})
+  const rows = links.locator('tbody tr')
+  await links.getByLabel('Direction').selectOption('out')
+  await expect(links.getByRole('status')).toContainText(flights.length + ' / ')
+  await expect(rows).toHaveCount(12)
+  await links.getByRole('button',{name:'Next routes'}).click()
+  await expect(links.getByLabel('Page of routes')).toHaveValue('2')
+  await links.getByRole('searchbox').fill(destination.name)
+  await expect(rows.first()).toContainText(destination.name)
+  await rows.first().getByRole('button',{name:/Open terminal/}).click()
+  await expect(panel.getByRole('heading',{name:destination.name,exact:true})).toBeVisible()
+  await expect(panel.getByRole('heading',{name:busiest.name,exact:true})).toHaveCount(0)
+  expect(await page.locator('.inspector').evaluate(el => el.scrollTop)).toBe(0)
+  await links.getByLabel('Direction').selectOption('in')
+  await links.getByRole('searchbox').fill(busiest.name)
+  await rows.first().getByRole('button',{name:/Open terminal/}).click()
+  await expect(panel.getByRole('heading',{name:busiest.name,exact:true})).toBeVisible()
+  await expect(links.getByRole('searchbox')).toHaveValue('')
+})
+
+test('groups food contracts on one port link and keeps homonymous ports distinguishable', async ({ request, page }) => {
+  test.setTimeout(150_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-02-01')
+  const view = await (await request.get(world + '?territory=USA&layers=10')).json()
+  const scope = new Set(view.countries.find(c => c.id === 'USA').regions.map(r => r.id))
+  const {terminals,movements} = view.civilTransport
+  const byId = new Map(terminals.map(t => [t.terminal.id, t.terminal]))
+  const food = movements.filter(m => m.traffic === 'food' && scope.has(byId.get(m.fromTerminalId).regionId))
+  const lanes = Object.values(Object.groupBy(food, m => m.fromTerminalId + ':' + m.toTerminalId))
+  const grouped = lanes.sort((a,b) => b.length-a.length)[0]
+  expect(grouped.length).toBeGreaterThan(1)
+  const { fromTerminalId:port, toTerminalId:partner } = grouped[0]
+  const outgoing = lanes.filter(lane => lane[0].fromTerminalId === port)
+  await useBasemapOnly(page)
+  await page.goto('/')
+  await page.getByLabel('Explore country').selectOption('USA')
+  await chooseAdditionalSection(page, 'Terminals')
+  const select = page.getByRole('combobox', { name:'Civil terminal', exact:true })
+  await select.selectOption(port)
+  const sameName = await select.locator('option').filter({ hasText:/^Portland/ }).allTextContents()
+  expect(sameName.length).toBeGreaterThan(1)
+  expect(new Set(sameName).size).toBe(sameName.length)
+  const links = page.getByRole('region',{name:'Connected routes'})
+  await links.getByLabel('Direction').selectOption('out')
+  const traffic = links.getByLabel('Traffic type')
+  const other = new Set(movements.filter(m => m.traffic !== 'food').flatMap(m => [m.fromTerminalId,m.toTerminalId]))
+  if (other.has(port)) await traffic.selectOption('food')
+  else await expect(traffic).toHaveCount(0)
+  await expect(links.getByRole('status')).toContainText('Routes · ' + outgoing.length)
+  await links.getByRole('searchbox').fill(byId.get(partner).name)
+  const row = links.locator('tbody tr').filter({ hasText:byId.get(partner).name }).filter({hasText:'Records · ' + grouped.length}).first()
+  const amount = key => grouped.reduce((sum,m) => sum + m[key],0).toLocaleString('en',{maximumFractionDigits:2})
+  await expect(row.locator('td')).toContainText(amount('delivered') + ' / ' + amount('requested'))
+  await row.locator('summary').click()
+  await expect(row.locator('details[open] > div')).toHaveCount(grouped.length)
+  await links.getByRole('button',{name:'Reset filters'}).click()
+  await expect(links.getByRole('searchbox')).toHaveValue('')
+  await expect(links.getByLabel('Direction')).toHaveValue('')
+  const mixed = lanes.find(l => other.has(l[0].fromTerminalId))[0].fromTerminalId
+  await select.selectOption(mixed)
+  await links.getByLabel('Direction').selectOption('out')
+  await traffic.selectOption('food')
+  await expect(links.getByRole('status')).toContainText('Routes · ' + lanes.filter(l => l[0].fromTerminalId === mixed).length + ' / ')
+  await links.getByRole('button',{name:'Reset filters'}).click()
+  await expect(traffic).toHaveValue('')
+})
+
 test('shows airport transfers without creating regional airports', async ({ request, page }) => {
   test.setTimeout(100_000)
   const world = '/api/v1/worlds/world-2000'
@@ -4574,6 +4683,9 @@ test('shows airport transfers without creating regional airports', async ({ requ
   await chooseAdditionalSection(page, 'Terminals')
   const panel = page.getByRole('region', { name: 'Civil terminals' })
   await expect(panel.getByText('No civil port or airport in this territory.')).toBeVisible()
+  const distances = await panel.locator('.nearby-link b').allTextContents()
+  expect(distances).toHaveLength(domestic.length)
+  expect(distances.map(s => Number.parseInt(s,10))).toEqual(distances.map(s => Number.parseInt(s,10)).sort((a,b)=>a-b))
   await panel.getByRole('button', { name: /Prague-Ruzyně/ }).click()
   await expect(panel.getByRole('columnheader', { name: 'Monthly capacity' })).toBeVisible()
   await page.locator('summary').filter({ hasText: 'Map layers' }).click()
