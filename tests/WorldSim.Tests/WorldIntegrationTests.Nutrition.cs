@@ -124,7 +124,8 @@ public sealed partial class WorldIntegrationTests
         var areas = world.Regions.Take(4).Select((r, i) => r with
         {
             FoodStock = i == 1 ? 0 : i == 3 ? 1 : 2,
-            RuralLand = null, Accounts = null
+            RuralLand = null,
+            Accounts = null
         }).ToArray();
         var ids = areas.Select(r => r.Id).ToArray();
         var index = ids.Index().ToDictionary(v => v.Item, v => v.Index);
@@ -156,7 +157,10 @@ public sealed partial class WorldIntegrationTests
         var world = February.Value;
         RegionState Area(string id, double stock) => world.Regions[0] with
         {
-            Id = id, FoodStock = stock, RuralLand = null, Accounts = null
+            Id = id,
+            FoodStock = stock,
+            RuralLand = null,
+            Accounts = null
         };
         double Sale(int owner, int termOffset, int days, double stock = 1.6, double customer = 1)
         {
