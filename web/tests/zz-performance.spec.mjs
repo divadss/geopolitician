@@ -568,7 +568,7 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
   const tiles = page.locator('.pulse .data-tile')
   await expect(tiles).toHaveCount(0)
   await trends.click()
-  await expect(tiles.first().locator('small')).toHaveText('GDP · #' + (pulse.comparisons.gdp.higher + 1))
+  await expect(tiles.first().locator('small')).toHaveText('GDP · #' + (pulse.comparisons.gdp.higher + 1) + ' / ' + pulse.comparisons.gdp.count)
   await trends.click()
   await expect(tiles).toHaveCount(0)
   expect(paths.filter(p => p.endsWith('/pulse'))).toHaveLength(1)
@@ -735,13 +735,14 @@ test('the live countdown does not update country options on every tick', async (
     })
   })
   await page.goto('/')
-  const progress = page.locator('.clock-secondary progress')
+  const progress = page.locator('.clock-secondary > progress')
   await expect(progress).toBeVisible()
-  await page.evaluate(() => {
+  await expect(progress).toHaveAttribute('aria-label', 'Progress to next simulated day')
+  await progress.evaluate(day => {
     window.ticks = 0
     window.optionWrites = 0
     new MutationObserver(list => { window.ticks += list.length })
-      .observe(document.querySelector('.clock-secondary progress'), { attributes: true, attributeFilter: ['value'] })
+      .observe(day, { attributes: true, attributeFilter: ['value'] })
     new MutationObserver(list => { window.optionWrites += list.filter(m => m.target.tagName === 'OPTION').length })
       .observe(document.querySelector('.country-picker'), { attributes: true, subtree: true })
   })
