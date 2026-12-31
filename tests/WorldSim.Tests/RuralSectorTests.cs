@@ -6,6 +6,55 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Theory]
+    [InlineData("USA", 1.27, 16.59)]
+    [InlineData("CHN", 1.04, 14.45)]
+    public void FarmProtestsDoNotTriggerExportRestrictionsDuringASurplus(string id, double balance, double months)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var development = country.Development!;
+        CountryState Food(double supply, double reserve, double shortage) => country with
+        {
+            Primary = country.Primary! with { Balance = supply, Stock = reserve, Protests = .85 },
+            Development = development with { Observation = development.Observation with { Shortfall = shortage } }
+        };
+        Assert.False(PrimarySector.SupplyEmergency(Food(balance, months, 0)));
+        Assert.False(PrimarySector.SupplyEmergency(Food(.8, 1.8, .03)));
+        Assert.True(PrimarySector.SupplyEmergency(Food(.8, 1.79, 0)));
+        Assert.True(PrimarySector.SupplyEmergency(Food(balance, months, .10)));
+        Assert.False(PrimarySector.SupplyEmergency(Food(balance, months, .01)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void WarehouseQualityCannotPreserveExposedFood(double quality)
+    {
+        // Of 150 old units and 20 new ones, only 120 fit under cover.
+        Assert.Equal(6.18, FoodMarket.WarehouseLoss(160, 10, 10, 170, 120, quality, 0), 8);
+        Assert.Equal(5.48, FoodMarket.WarehouseLoss(160, 10, 10, 170, 120, quality, 10), 8);
+        Assert.Equal(.18, FoodMarket.WarehouseLoss(160, 10, 40, 140, 120, quality, 0), 8);
+        Assert.Equal(.12 * (1 - .6 * quality),
+            FoodMarket.WarehouseLoss(160, 10, 10, 170, 170, quality, 0), 8);
+        Assert.Equal(0, FoodMarket.WarehouseLoss(160, 10, 10, 0, 0, quality, 0));
+    }
+
+    [Theory]
+    [InlineData(3990, 464, 17)]
+    [InlineData(2521, 369, 14)]
+    public void WarehousesRecoverFromLegacyOverflowsWithoutAnInstantWriteOff(
+        double stock, double capacity, double demand)
+    {
+        var excess = stock - capacity;
+        for (var month = 0; month < 12; month++)
+        {
+            var loss = FoodMarket.WarehouseLoss(stock, demand, 0, stock, capacity, .95, 0);
+            Assert.InRange(loss, 0, .20 * stock);
+            stock -= loss;
+        }
+        Assert.InRange(stock, capacity, capacity + .07 * excess);
+    }
+
     [Fact]
     public void RuralDistrictsShareFiniteLandAndReportOneFoodBalance()
     {

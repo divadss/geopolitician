@@ -681,16 +681,18 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         { RealElectricity = electricity / prices.Services };
 
         var foodConsumed = foodPurchased + donatedConsumption + homeFood;
-        var storageLoss = calibratedMarket && staple.HasValue
-            ? FoodMarket.StorageLoss(old.FoodStock, foodDemand, foodPurchased + homeFood + foodExports + foodAid.Sent) : 0;
+        var circulated = foodPurchased + homeFood + foodExports + foodAid.Sent;
+        double storageLoss;
         if (old.RuralLand is { } districtStore && month.Year > start.Year)
         {
             var remaining = Math.Max(0, foodAvailable - foodConsumed);
             var store = districtStore.Farm;
-            storageLoss = Math.Min(remaining, storageLoss * (1 - .6 * store.StorageQuality) +
-                Math.Max(0, remaining - store.Storage) * .009 * (1 - store.StorageQuality));
+            storageLoss = FoodMarket.WarehouseLoss(old.FoodStock, foodDemand, circulated, remaining,
+                store.Storage, store.StorageQuality, pantry);
             pantry += Math.Min(Math.Max(0, remaining - storageLoss - pantry), foodDemand * store.Panic * .22);
         }
+        else storageLoss = calibratedMarket && staple.HasValue
+            ? FoodMarket.StorageLoss(old.FoodStock, foodDemand, circulated) : 0;
         var foodStock = foodAvailable - foodConsumed - storageLoss;
         // Settle local sales at this month's wholesale price. Carry forward
         // unsold imports and aid so a later resale cannot become farm income.

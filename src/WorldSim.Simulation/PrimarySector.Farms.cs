@@ -19,6 +19,11 @@ internal static partial class PrimarySector
         double Seeds, double Irrigation, double Barns, double Support, double Diesel, double Mill, double Plant,
         RuralPolicy? Policy, bool Emergency);
 
+    // Farm protests also follow low producer prices during a glut. They affect
+    // approval and hiring, but do not by themselves justify withholding food.
+    internal static bool SupplyEmergency(CountryState country) =>
+        country.Primary is { Balance: < .93, Stock: < 1.8 } || country.Development?.Observation.Shortfall >= .10;
+
     private static Inputs Factors(WorldState world, CountryState c, DefenseState? force, RuralPolicy? policy)
     {
         var energy = world.Power?.Countries.GetValueOrDefault(c.Id);
@@ -34,9 +39,8 @@ internal static partial class PrimarySector
         var incoming = d?.Observation.Population ?? 0;
         var migrants = world.Migration?.Flows.Where(f => f.ToCountryId == c.Id && f.FromCountryId != c.Id)
             .Sum(f => (double)f.Moved) ?? 0;
-        var shortage = a is { Balance: < .93, Stock: < 1.8 } || a?.Protests > .2;
         var auto = world.PlayerStates?.Find(c.Id) is not { HasExecutive: true, InOffice: true };
-        var emergency = shortage && (auto || policy?.Emergency == true);
+        var emergency = (auto || policy?.Emergency == true) && SupplyEmergency(c);
         double Paid(string key) => policy is { Grants.IsDefaultOrEmpty: false }
             ? (policy.Grants.FirstOrDefault(g => g.Name == key)?.Level ?? 0) / 5d : 0;
         var rights = c.Institutions?.Practice.Axes.Economic.PropertyRights ?? 62;

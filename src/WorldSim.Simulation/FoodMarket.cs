@@ -604,6 +604,23 @@ internal sealed class FoodMarket
         return demand > 0 ? .004 * Math.Max(0, opening - circulated - 12 * demand) : 0;
     }
 
+    internal static double WarehouseLoss(double opening, double demand, double circulated, double remaining,
+        double capacity, double quality, double pantry)
+    {
+        if (remaining <= 0) return 0;
+        // Move old lots under cover first. Separate household and commercial stores
+        // so that improvements to a full warehouse cannot protect goods outside it.
+        var warehouse = Math.Max(0, capacity);
+        var sheltered = warehouse + Math.Clamp(pantry, 0, .35 * Math.Max(0, demand));
+        var carried = Math.Clamp(opening - circulated, 0, remaining);
+        var aged = StorageLoss(Math.Min(carried, warehouse), demand, 0) * (1 - .6 * Math.Clamp(quality, 0, 1));
+        var exposed = Math.Max(0, carried - sheltered);
+        var fresh = Math.Max(0, remaining - Math.Max(carried, sheltered));
+        // A newly arrived lot incurs handling losses only. Repeated exposure
+        // halves an unprotected mixed food surplus in just over three months.
+        return Math.Min(remaining, aged + .20 * exposed + .009 * fresh);
+    }
+
     // Largest cumulative shortfall through the planning horizon, in months of demand.
     internal static double LeadTimeCover(StapleRegion profile, int month, double demand, double cultivation, int horizon = 3)
     {
