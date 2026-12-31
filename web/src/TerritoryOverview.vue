@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { copy } from './folio'
 import { currencyUnits } from './money'
 import CreditButton from './CreditButton.vue'
 import { numberFormat, dateFormat, periodLabel } from './format'
 import { t } from './observer/locale'
 import TerritoryIcon from './TerritoryIcon.vue'
 import type { Pulse } from './observer/atlas'
+import RegionalRoutes from './RegionalRoutes.vue'
 import CountryPulse from './observer/CountryPulse.vue'
 import type { Indicator, RankedCountry } from './rankings'
 import type { StatusBallot, WorldEvent } from './api'
@@ -37,6 +39,7 @@ const props = defineProps<{
 const unit = computed(() => currencyUnits.value[props.country.currency])
 const currencyCode = computed(() => unit.value?.code ?? props.country.currency)
 const localAmount = (value: number) => number.format(value / (unit.value?.divisor ?? 1))
+const routeScope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(r => r.id)))
 const emit = defineEmits<{ memberships:[]; map: [mode: 'borders']; place: [x: number, y: number]; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const territory = computed(() => props.region ?? props.country)
@@ -408,29 +411,20 @@ const indicators = computed(() => {
           <div><dt>Departures</dt><dd>{{ population.format(migration.departures) }}</dd></div>
           <div><dt>Net migration</dt><dd>{{ population.format(migration.arrivals - migration.departures) }}</dd></div>
         </dl>
-        <details v-if="migrationRoutes.length" class="overview-disclosure ballot">
-          <summary>Migration routes</summary>
-          <ul>
-            <li v-for="route in migrationRoutes" :key="route.id">
-              <span>{{ localPlace(route.from) }} &rarr; {{ localPlace(route.to) }} &middot; {{ t('Moved') }} {{ population.format(route.moved) }} · {{ t('Requested moves') }} {{ population.format(route.requested) }}</span>
-              <button v-if="route.causeId" type="button" class="text-button" @click="emit('cause', route.causeId)">View dispatch</button>
-            </li>
-          </ul>
-        </details>
+        <RegionalRoutes
+          v-if="migrationRoutes.length" kind="migration" :label="t('Migration routes')"
+          :routes="migrationRoutes" :scope="routeScope" @cause="emit('cause', $event)"
+        />
       </section>
       <section v-if="displacementRoutes.length || populationBalance?.militaryDeaths" class="overview-subsection" aria-label="Population affected by conflict">
         <h4>Population affected by conflict</h4>
-        <dl class="overview-facts">
-          <div v-if="populationBalance?.militaryDeaths">
-            <dt>Military deaths to date</dt><dd>{{ population.format(populationBalance.militaryDeaths) }}</dd>
-          </div>
-          <div v-for="route in displacementRoutes" :key="route.id">
-            <dt>{{ localPlace(route.from) }} &rarr; {{ localPlace(route.to) }}</dt>
-            <dd>{{ population.format(route.away) }} away from home<br>
-              <small>Last month · {{ t('Newly displaced') }} {{ population.format(route.displaced) }} · {{ t('Returns home') }} {{ population.format(route.returned) }}</small>
-            </dd>
-          </div>
+        <dl v-if="populationBalance?.militaryDeaths" class="overview-facts">
+          <div><dt>Military deaths to date</dt><dd>{{ population.format(populationBalance.militaryDeaths) }}</dd></div>
         </dl>
+        <RegionalRoutes
+          v-if="displacementRoutes.length" kind="displacement" :label="copy('Displacement and returns','Vysídlení a návraty')"
+          :routes="displacementRoutes" :scope="routeScope" expanded
+        />
       </section>
     </section>
 

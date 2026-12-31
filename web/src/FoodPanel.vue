@@ -4,7 +4,8 @@ import CreditButton from './CreditButton.vue'
 import { percentLabel, language, numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
 import { t } from './observer/locale'
-import { localPlace, localRegion } from './observer/place-names'
+import RegionalRoutes from './RegionalRoutes.vue'
+import { localRegion } from './observer/place-names'
 import type { FoodAccounts, FoodMarket, Region } from './api'
 import { formatMoney } from './money'
 
@@ -174,24 +175,9 @@ function units(value: number) {
       </details>
       <p v-if="region" class="comparison-note">Detailed food accounts become available after the first month.</p>
     </template>
-    <details v-for="group in routeGroups" :key="group.label" :open="!!region">
-      <summary>{{ group.label }} · {{ group.rows.length }}</summary>
-      <p class="scope-note">{{ t('Dispatched / capacity') }}</p>
-      <dl>
-        <div v-for="route in group.rows" :key="route.from.id + '/' + route.to.id">
-          <dt>
-            {{ localRegion(route.from) }} → {{ localRegion(route.to) }}
-            <template v-if="route.shipping">
-              <br><span class="comparison-note">
-                <template v-if="route.shipping.accessKm">{{ numbers.format(route.shipping.accessKm) }} km → </template>
-                {{ localPlace(route.shipping.fromPort) }} ⚓ {{ localPlace(route.shipping.toPort) }}
-                <template v-if="route.shipping.transferKm"> → {{ numbers.format(route.shipping.transferKm) }} km</template>
-              </span>
-            </template>
-          </dt>
-          <dd>{{ numbers.format(route.delivered) }} / {{ units(route.capacity) }}</dd>
-        </div>
-      </dl>
-    </details>
+    <RegionalRoutes
+      v-for="group in routeGroups" :key="group.label" kind="food" :label="t(group.label)"
+      :routes="group.rows" :scope="boundary" :expanded="!!region"
+    />
   </section>
 </template>

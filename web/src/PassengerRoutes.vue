@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { PassengerRoute, RouteEndpoint } from './api'
+import RouteFilters from './RouteFilters.vue'
 import RoutePages from './RoutePages.vue'
 import CreditButton from './CreditButton.vue'
 import { copy } from './folio'
@@ -77,12 +78,14 @@ function reset() {
 <template>
   <section class="passenger-routes route-reader" aria-labelledby="passenger-heading">
     <h3 id="passenger-heading">Passenger routes</h3>
-    <div v-if="routes.length>6 || active" class="route-filters">
-      <input
-        ref="input" v-model="search" type="search" autocomplete="off"
-        :placeholder="copy('Country, region or stop','Země, region nebo zastávka')"
-        :aria-label="copy('Search passenger routes','Hledat osobní spojení')"
-      >
+    <RouteFilters v-if="routes.length>6 || active" :applied="[mode,direction,order!=='trips'].filter(Boolean).length">
+      <template #search>
+        <input
+          ref="input" v-model="search" type="search" autocomplete="off"
+          :placeholder="copy('Country, region or stop','Země, region nebo zastávka')"
+          :aria-label="copy('Search passenger routes','Hledat osobní spojení')"
+        >
+      </template>
       <select v-model="mode" :aria-label="copy('Main transport','Hlavní způsob dopravy')">
         <option value="">{{ copy('All modes','Všechna spojení') }}</option>
         <option v-if="mode && !modes.includes(mode)" :value="mode">{{ legLabel({mode}) }} · 0</option>
@@ -102,7 +105,7 @@ function reset() {
         <option value="use">{{ copy('Highest occupancy','Obsazenost') }}</option>
         <option value="revenue">{{ copy('Highest fare revenue','Tržby z jízdného') }}</option>
       </select>
-    </div>
+    </RouteFilters>
     <RoutePages
       v-slot="{start,end}" v-model="page" :count="ordered.length" :total="routes.length" :active="active"
       :summary="copy('Trips','Cesty') + ' · ' + number.format(total)" @reset="reset"

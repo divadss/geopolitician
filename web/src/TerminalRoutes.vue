@@ -7,6 +7,7 @@ import { t } from './observer/locale'
 import { countryOfPlace, localPlace, localTerritory } from './observer/place-names'
 import { countrySearchKey, fold } from './observer/preferences'
 import { terminalLinks, type TerminalOrigin } from './terminal-movements'
+import RouteFilters from './RouteFilters.vue'
 import RoutePages, { routePageSize } from './RoutePages.vue'
 
 const props = defineProps<{
@@ -107,12 +108,14 @@ function reset() {
 <template>
   <section ref="root" class="terminal-routes route-reader" aria-labelledby="connections">
     <h3 id="connections">Connected routes</h3>
-    <div v-if="connections.length > 6 || active" class="route-filters">
-      <input
-        ref="input" v-model="search" type="search" autocomplete="off"
-        :placeholder="copy('Other terminal, region or country','Druhý terminál, region nebo země')"
-        :aria-label="copy('Find a connection','Hledat spojení')"
-      >
+    <RouteFilters v-if="connections.length > 6 || active" :applied="[traffic,direction,activity].filter(Boolean).length">
+      <template #search>
+        <input
+          ref="input" v-model="search" type="search" autocomplete="off"
+          :placeholder="copy('Other terminal, region or country','Druhý terminál, region nebo země')"
+          :aria-label="copy('Find a connection','Hledat spojení')"
+        >
+      </template>
       <select v-model="direction" :aria-label="copy('Direction','Směr')">
         <option value="">{{ copy('Both ways','Oba směry') }}</option>
         <option value="in">{{ copy('Inbound','Příchozí') }}</option>
@@ -129,7 +132,7 @@ function reset() {
         <option value="gap">{{ copy('Unmet demand','Nepokrytá poptávka') }}</option>
         <option value="idle">{{ copy('No requests','Bez poptávky') }}</option>
       </select>
-    </div>
+    </RouteFilters>
     <RoutePages
       v-slot="{start,end}" v-model="page" :count="rows.length" :total="connections.length" :active="active"
       @reset="reset"
