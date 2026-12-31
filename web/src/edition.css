@@ -140,7 +140,7 @@
   .shell .map-toolbar .map-layers {position:static}
   .shell .map-layer-options {
     left:0;right:auto;max-height:calc(100dvh - var(--panel-top) - var(--timeline-height,52px));
-    width:min(340px,100%);padding:12px
+    width:min(744px,100%)
   }
 }
 @container toolbar (max-width:560px) {
@@ -151,16 +151,6 @@
   .shell .map-toolbar.options-open > select:last-of-type {left:58%;width:42%}
   .shell .map-toolbar.options-open > :is(.segmented,select) {pointer-events:auto}
   .shell .map-toolbar .map-layer-options {z-index:3}
-}
-@container toolbar (min-width:620px) {
-  .shell .map-layer-options {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;
-    width:min(680px,100%);padding:10px 14px;align-items:start
-  }
-  .map-layer-options .security-layers {grid-area:1/2/3/3;border-left:1px solid var(--line);padding-left:14px}
-  .map-layer-options .layer-footer {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .map-layer-options .layer-footer button {flex:none}
-  .map-layer-options label {min-height:30px;padding-block:4px}
 }
 .map-toolbar .map-options {display:none}
 .map-layer-options .layer-title {margin:14px 0 6px;padding:6px 0;border-top:1px solid var(--text);font:600 17px var(--serif)}
@@ -325,7 +315,10 @@
   :root .shell .map-toolbar {top:var(--toolbar-top);gap:4px}
   .shell .map-toolbar :is(select,button,summary) {min-height:40px}
   .shell .map-toolbar .map-layers summary {display:flex;align-items:center}
-  .shell .map-layer-options {max-height:calc(100dvh - var(--toolbar-top) - 60px)}
+  .shell .map-layer-options {
+    max-height:calc(100dvh - var(--toolbar-top) - 56px - env(safe-area-inset-bottom));
+    width:min(440px,calc(100vw - 16px))
+  }
   .shell .map-layer-options label {min-height:42px}
   .shell .map-toolbar .map-options {display:block}
   .shell .map-toolbar:not(.options-open) > :is(.segmented,select) {display:none}

@@ -25,6 +25,8 @@ import { useRecognition, type RecognitionMap } from './states/recognition'
 import { usePerspective } from './observer/perspective'
 import { localPlace, localRegion, localLocation, indexCountryNames } from './observer/place-names'
 import { mapSettings } from './map-settings'
+import MapLayerBrowser from './MapLayerBrowser.vue'
+import MapLayerSwitch from './MapLayerSwitch.vue'
 import { atlasTransfers, territoryAuthority } from './map-sovereignty'
 import { unitZoom } from './map-overlays'
 import { civicBadge } from './map-points'
@@ -289,6 +291,9 @@ function resetMap() {
   lockScale(false)
   resetMapSettings()
   resetFreightLayers()
+  affiliation.value = ''
+  frontLayer.value = 'current'
+  mapChoice.value = 'atlas'
   physicalLayer.value = ''
   basemap.value = 'political'
   level.value = 'auto'
@@ -296,12 +301,19 @@ function resetMap() {
   powerCarrier.value = null
   opacity.value = .58
 }
+const layersOpen = ref(false)
+function toggleLayers() {
+  layersOpen.value = !!layers.value?.open
+  if (layersOpen.value) {
+    historyOpen.value = false
+    mapOptions.value = false
+  }
+}
 function openLayers() {
   if (!layers.value) return
   layers.value.open = true
-  const content = layers.value.querySelector('.map-layer-options')
-  content?.scrollTo(0,0)
-  content?.querySelector('select')?.focus()
+  toggleLayers()
+  void nextTick(() => layers.value?.querySelector<HTMLInputElement>('.layer-search input')?.focus())
 }
 const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureKind[]
 const detailsOpen = ref(false)
@@ -727,11 +739,21 @@ function contextOpen(id:string,section:TerritoryTab){
 const mapName=ref('')
 function captureMap(){
   return {scenario:scenario.value?.id,base:basemap.value,metric:metric.value,lens:lens.value,level:level.value,
+    mode:mapChoice.value, affiliation:affiliation.value,
+    freight:showFreight.value ? { cargo:freightFilter.value, markers:freightMarkers.map(marker=>marker.value) } : undefined,
     physical:physicalLayer.value,opacity:opacity.value,front:frontLayer.value,
     flags:Object.fromEntries(Object.entries(switches).map(([k,v])=>[k,v.value]))}
 }
 type MapView=ReturnType<typeof captureMap>
-const views=localList<{name:string;view:MapView}>('views')
+type SavedView = {name:string;view:MapView}
+const views=localList<SavedView>('views')
+const layerViews = computed(() => views.value.filter(item => item?.view?.scenario === scenario.value?.id && item?.view?.flags))
+const replacesView = computed(() => layerViews.value.some(item => item.name === mapName.value.trim()))
+const viewEdit = shallowRef<{ previous:SavedView[]; name:string; removed:boolean }>()
+watch(() => scenario.value?.id, () => {
+  mapName.value = ''
+  viewEdit.value = undefined
+})
 const prior=shallowRef<MapView>()
 watch(captureMap,(next,last)=>{
   prior.value=next.scenario===last.scenario?last:undefined
@@ -741,19 +763,38 @@ function recall(view:MapView){
   chooseOverlays('none')
   chooseBasemap(view.base)
   lens.value=view.lens
+  // Older saved views only include the base layers.
+  affiliation.value=view.affiliation ?? ''
+  mapChoice.value=view.mode ?? 'atlas'
   metric.value=view.metric
   level.value=view.level
   physicalLayer.value=view.physical
   opacity.value=view.opacity
   frontLayer.value=view.front
-  for(const [key,flag] of Object.entries(switches))flag.value=!!view.flags[key]
+  for (const [key,flag] of Object.entries(switches)) {
+    if (typeof view.flags[key] === 'boolean') flag.value = view.flags[key]
+  }
+  if (showFreight.value) {
+    freightFilter.value = view.freight?.cargo ?? 'all'
+    freightMarkers.forEach((marker,i) => { marker.value = !!view.freight?.markers?.[i] })
+  }
   closeLayers()
 }
 function saveView(){
   const name=mapName.value.trim()
   if(!name)return
+  viewEdit.value={ previous:views.value, name, removed:false }
   views.value=[{name,view:captureMap()},...views.value.filter(v=>v.name!==name||v.view.scenario!==scenario.value?.id)].slice(0,40)
   mapName.value=''
+}
+function removeView(item: SavedView) {
+  viewEdit.value = { previous:views.value, name:item.name, removed:true }
+  views.value = views.value.filter(view => view !== item)
+}
+function undoViewEdit() {
+  if (!viewEdit.value) return
+  views.value = viewEdit.value.previous
+  viewEdit.value = undefined
 }
 const hidePins=ref(false)
 function releasePins(e:Event){if(!(e instanceof KeyboardEvent)||e.code==='KeyH')hidePins.value=false}
@@ -2009,27 +2050,17 @@ onUnmounted(() => {
             <select v-else v-model="level" :disabled="regionOnly(metric)" aria-label="Territory level">
               <option value="auto">Auto level</option><option value="country">Countries</option><option value="region">Regions</option>
             </select>
-            <details ref="layers" class="map-layers" @toggle="layers?.open && (historyOpen = false)">
+            <details ref="layers" class="map-layers" @toggle="toggleLayers">
               <summary role="button"><AtlasGlyph name="modes" /> <span>Map layers</span></summary>
-              <div class="map-layer-options">
-                <div class="geographic-layers">
+              <MapLayerBrowser v-if="layersOpen" @close="closeLayers">
+                <template #views>
                   <p v-if="metric!=='none' && regional && nationalMetric(metric)" class="map-layer-hint">The map shows country totals.</p>
                   <label v-if="relative"><input type="checkbox" :checked="!!locked" :disabled="!coverage" @change="lockScale(($event.target as HTMLInputElement).checked)"> Keep scale when changing dates</label>
                   <div class="saved-maps">
-                    <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" @click="preset(mode);closeLayers()"><i class="map-preview" :style="sample(mode)" />{{ modes[mode] }}</button>
+                    <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" :aria-pressed="activeMap===mode" @click="preset(mode);closeLayers()"><i class="map-preview" :style="sample(mode)" />{{ modes[mode] }}</button>
                     <button v-if="scenario?.map==='earth'" @click="cleanView">{{ copy('Clean atlas','Čistý atlas') }}</button>
                     <button v-if="prior" @click="recall(prior)">⇄ {{ copy('Previous view','Předchozí pohled') }} · V</button>
-                    <small>{{ copy('Hold H to hide markers','Podržením H skryjete značky') }}</small>
-                  </div>
-                  <button type="button" class="text-button" :aria-expanded="toolbarPrefs" @click="toolbarPrefs=!toolbarPrefs">{{ copy('Toolbar and order','Lišty a pořadí') }} {{ toolbarPrefs?'−':'+' }}</button>
-                  <div v-if="toolbarPrefs" class="tool-prefs">
-                    <label><input v-model="prefs.quick" type="checkbox">{{ copy('Map shortcuts','Zkratky mapy') }}</label>
-                    <label><input v-model="prefs.retract" type="checkbox">{{ copy('Retract shortcuts','Zasouvat zkratky') }}</label>
-                    <label><input v-model="prefs.readout" type="checkbox">{{ copy('World indicators','Světové ukazatele') }}</label>
-                    <label><input v-model="prefs.scaleBar" type="checkbox">{{ copy('Scale','Měřítko') }}</label>
-                    <label><input v-model="prefs.ticker" type="checkbox">{{ copy('Headlines','Titulky') }}</label>
-                    <p>{{ copy('Move to first position','Přesunout na první místo') }}</p>
-                    <button v-for="mode of fastModes.filter(modeAvailable)" :key="mode" @click="promote(mode)">↑ {{ t(modes[mode]) }}</button>
+                    <small class="layer-shortcut">{{ copy('Hold H to hide markers','Podržením H skryjete značky') }}</small>
                   </div>
                   <label class="layer-picker layer-preset">Map preset
                     <select :value="''" @change="preset(($event.target as HTMLSelectElement).value as Mode); ($event.target as HTMLSelectElement).value = ''">
@@ -2059,22 +2090,17 @@ onUnmounted(() => {
                     <option value="">Physical relief</option>
                     <option v-for="(layer, id) in physicalLayers" :key="id" :value="id">{{ layer.label }}</option>
                   </select>
-                  <form class="saved-maps" @submit.prevent="saveView">
-                    <input v-model="mapName" maxlength="32" :aria-label="copy('View name','Název pohledu')" :placeholder="copy('View name','Název pohledu')">
-                    <button :disabled="!mapName.trim()">{{ copy('Save layers','Uložit vrstvy') }}</button>
-                    <span v-for="item in views.filter(i=>i.view.scenario===scenario?.id)" :key="item.name">
-                      <button type="button" @click="recall(item.view)">{{ item.name }}</button>
-                      <button type="button" :aria-label="copy('Remove','Odebrat')+' '+item.name" @click="views=views.filter(v=>v!==item)">×</button>
-                    </span>
-                  </form>
-                  <h3 class="layer-title">Geography</h3>
-                  <label v-if="scenario?.map === 'earth'"><input v-model="graticule" type="checkbox"> Latitude and longitude</label>
-                  <label v-if="scenario?.map === 'earth'"><input v-model="rivers" type="checkbox"> Rivers</label>
-                  <label v-if="scenario?.map === 'earth'"><input v-model="lakes" type="checkbox"> Lakes</label>
-                  <label v-if="scenario?.map === 'earth'"><input v-model="landscapeNames" type="checkbox"> Landscape names</label>
-                  <label><input v-model="showPlaces" type="checkbox"> Settlements</label>
-                  <label v-if="scenario?.map === 'earth' && basemap === 'physical'"><input v-model="politicalBorders" type="checkbox"> Political borders</label>
-                  <label v-if="scenario?.map === 'earth'"><input v-model="politicalNames" type="checkbox"> Political names</label>
+                </template>
+                <template #geography>
+                  <MapLayerSwitch v-if="scenario?.map === 'earth'" v-model="graticule" label="Latitude and longitude" aliases="grid coordinates síť souřadnice zeměpisná" />
+                  <MapLayerSwitch v-if="scenario?.map === 'earth'" v-model="rivers" label="Rivers" aliases="water waterways voda toky řeka plavba" />
+                  <MapLayerSwitch v-if="scenario?.map === 'earth'" v-model="lakes" label="Lakes" aliases="water voda jezero" />
+                  <MapLayerSwitch v-if="scenario?.map === 'earth'" v-model="landscapeNames" label="Landscape names" aliases="terrain relief krajina hory" />
+                  <MapLayerSwitch v-model="showPlaces" label="Settlements" aliases="towns villages cities města obce vesnice osady hlavní město" />
+                  <MapLayerSwitch v-if="scenario?.map === 'earth' && basemap === 'physical'" v-model="politicalBorders" label="Political borders" aliases="countries hranice státy" />
+                  <MapLayerSwitch v-if="scenario?.map === 'earth'" v-model="politicalNames" label="Political names" aliases="names labels countries státy popisky země jména" />
+                </template>
+                <template #overlays>
                   <fieldset class="overlay-presets">
                     <legend>Movement and infrastructure</legend>
                     <button type="button" @click="chooseOverlays('trade')">Transport hubs</button>
@@ -2082,9 +2108,8 @@ onUnmounted(() => {
                     <button type="button" @click="chooseOverlays('all')">All</button>
                     <button type="button" @click="chooseOverlays('none')">Hide overlays</button>
                   </fieldset>
-                </div>
-                <div class="security-layers">
-                  <h3 class="layer-title">Security and society</h3>
+                </template>
+                <template #perspective>
                   <label v-if="scenario?.hasSecurity && observers.length" class="layer-picker">
                     {{ t('Country perspective') }}
                     <CountryField>
@@ -2094,47 +2119,56 @@ onUnmounted(() => {
                       </select>
                     </CountryField>
                   </label>
-                  <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Active civic events
-                    <span class="event-key">
-                      <img :src="eventImage('petition')" alt="" :title="t('Petition')">
-                      <img :src="eventImage('assembly')" alt="" :title="t('Peaceful assembly')">
-                      <img :src="eventImage('strike')" alt="" :title="t('Strike')">
-                      <img :src="eventImage('disorder')" alt="" :title="t('Verified disorder')">
-                    </span>
-                  </label>
-                  <div v-if="showCivic && scenario?.hasPublicSafety" class="map-layer-hint" role="status">
-                    <span v-if="!world">Loading data…</span>
-                    <span v-else-if="!world.civicMarkers.length">No active civic events on this date.</span>
-                    <template v-else>
-                      <span>Affected regions</span> · {{ world.civicMarkers.length }} · <span>In view</span> {{ visibleCivic }}
-                      <button v-if="!visibleCivic" class="text-button" @click="resetAtlas">Show world</button>
+                </template>
+                <template #security>
+                  <MapLayerSwitch v-if="scenario?.hasPublicSafety" v-model="showCivic" label="Active civic events" aliases="strike protest disorder petition stávka demonstrace petice protest">
+                    <template #symbol>
+                      <span class="event-key">
+                        <img :src="eventImage('petition')" alt="" :title="t('Petition')">
+                        <img :src="eventImage('assembly')" alt="" :title="t('Peaceful assembly')">
+                        <img :src="eventImage('strike')" alt="" :title="t('Strike')">
+                        <img :src="eventImage('disorder')" alt="" :title="t('Verified disorder')">
+                      </span>
                     </template>
-                    <button v-if="country?.safety" class="text-button" @click="showCivicHistory">Civic history →</button>
-                  </div>
-                  <select
-                    v-if="showCivic && world && world.civicMarkers.length > 1"
-                    class="infrastructure-picker" :aria-label="t('Find civic event')" @change="chooseCivic"
-                  >
-                    <option value="">{{ t('Find civic event') }}</option>
-                    <option v-for="event in world.civicMarkers" :key="event.id" :value="event.id">{{ civicBadge(event).name }}</option>
-                  </select>
+                    <div v-if="showCivic && scenario?.hasPublicSafety" class="map-layer-hint" role="status">
+                      <span v-if="!world">Loading data…</span>
+                      <span v-else-if="!world.civicMarkers.length">No active civic events on this date.</span>
+                      <template v-else>
+                        <span>Affected regions</span> · {{ world.civicMarkers.length }} · <span>In view</span> {{ visibleCivic }}
+                        <button v-if="!visibleCivic" class="text-button" @click="resetAtlas">Show world</button>
+                      </template>
+                      <button v-if="country?.safety" class="text-button" @click="showCivicHistory">Civic history →</button>
+                    </div>
+                    <select
+                      v-if="showCivic && world && world.civicMarkers.length > 1"
+                      class="infrastructure-picker" :aria-label="t('Find civic event')" @change="chooseCivic"
+                    >
+                      <option value="">{{ t('Find civic event') }}</option>
+                      <option v-for="event in world.civicMarkers" :key="event.id" :value="event.id">{{ civicBadge(event).name }}</option>
+                    </select>
+                  </MapLayerSwitch>
                   <template v-if="scenario?.hasSecurity">
-                    <label><input v-model="showStrategic" type="checkbox"> {{ t('Nuclear situation') }}</label>
-                    <p v-if="showStrategic && !world?.strategic" class="map-layer-hint">{{ t('No reports for this date.') }}</p>
-                    <p v-else-if="showStrategic" class="map-layer-hint">
-                      {{ t('Country badges show readiness. Hatching marks regions in recovery. Select a symbol for the latest reports.') }}
-                      <span v-if="world?.strategic?.stores?.length">{{ t('Zoom in to see warheads by region.') }}</span>
-                    </p>
-                    <label><input v-model="showAmmunition" type="checkbox"> {{ t('Ammunition losses and transfers') }} · {{ t('7 days') }}</label>
-                    <p v-if="showAmmunition && !hasAmmunitionReports(world?.strategic)" class="map-layer-hint">{{ t('No ammunition reports in the last seven days.') }}</p>
-                    <label><input v-model="showLogistics" type="checkbox"> {{ t('Military logistics') }}</label>
-                    <p v-if="showLogistics" class="map-layer-hint">
-                      {{ t(world?.strategic?.logistics ? 'Zoom in for field depots and shipments in transit.' : 'No depot data for this date.') }}
-                    </p>
+                    <MapLayerSwitch v-model="showStrategic" label="Nuclear situation" aliases="bombs weapons atomic nukes atomové zbraně jaderný">
+                      <p v-if="showStrategic && !world?.strategic" class="map-layer-hint">{{ t('No reports for this date.') }}</p>
+                      <p v-else-if="showStrategic" class="map-layer-hint">
+                        {{ t('Country badges show readiness. Hatching marks regions in recovery. Select a symbol for the latest reports.') }}
+                        <span v-if="world?.strategic?.stores?.length">{{ t('Zoom in to see warheads by region.') }}</span>
+                      </p>
+                    </MapLayerSwitch>
+                    <MapLayerSwitch v-model="showAmmunition" :label="t('Ammunition losses and transfers')+' · '+t('7 days')" aliases="munice zásoby dodávky">
+                      <p v-if="showAmmunition && !hasAmmunitionReports(world?.strategic)" class="map-layer-hint">{{ t('No ammunition reports in the last seven days.') }}</p>
+                    </MapLayerSwitch>
+                    <MapLayerSwitch v-model="showLogistics" label="Military logistics" aliases="supply lines depots zásobování sklady">
+                      <p v-if="showLogistics" class="map-layer-hint">
+                        {{ t(world?.strategic?.logistics ? 'Zoom in for field depots and shipments in transit.' : 'No depot data for this date.') }}
+                      </p>
+                    </MapLayerSwitch>
                   </template>
-                  <label v-if="scenario?.hasSecurity"><input v-model="battleLayer" type="checkbox"> Active battles
-                    <span class="event-key"><img :src="eventImage('battle')" alt=""></span>
-                  </label>
+                  <MapLayerSwitch v-if="scenario?.hasSecurity" v-model="battleLayer" label="Active battles" aliases="war front battles conflict fronta válka boje konflikt">
+                    <template #symbol>
+                      <span class="event-key"><img :src="eventImage('battle')" alt=""></span>
+                    </template>
+                  </MapLayerSwitch>
                   <template v-if="battleLayer && battlesOnMap.some(b => b.battles.some(entry => entry.line))">
                     <select v-model="frontLayer" class="infrastructure-picker" :aria-label="t('Front line')">
                       <option value="current">{{ t('Current front lines') }}</option>
@@ -2153,92 +2187,124 @@ onUnmounted(() => {
                         frontLayer === 'operations' ? 'Arrows show sector movements of at least two percentage points.' :
                         'Dashed lines show the earlier positions where a report is available. Solid lines show the selected day.') }}
                     </p>
-                    <label v-if="frontLayer !== 'civil'">
-                      <input v-model="showFrontControl" type="checkbox"> {{ t('Occupied territory along the front') }}
-                    </label>
-                    <p v-if="showFrontControl && frontLayer !== 'civil'" class="map-layer-hint">
-                      {{ t('Zoom in to see ground held by the opposing force in its colour. Dots mark ground held by neither side.') }}
-                    </p>
+                    <MapLayerSwitch v-if="frontLayer !== 'civil'" v-model="showFrontControl" label="Occupied territory along the front">
+                      <p v-if="showFrontControl" class="map-layer-hint">
+                        {{ t('Zoom in to see ground held by the opposing force in its colour. Dots mark ground held by neither side.') }}
+                      </p>
+                    </MapLayerSwitch>
                   </template>
                   <template v-if="battleLayer && battlesOnMap.length">
-                    <label><input v-model="showFrontUnits" type="checkbox"> {{ t('Units at high zoom') }}</label>
-                    <template v-if="showFrontUnits && mappedFronts.length">
-                      <p v-if="mapZoom < unitZoom" class="map-layer-hint">{{ t('Zoom in on a front to see its units and sectors.') }}</p>
-                      <select class="infrastructure-picker" :aria-label="t('Zoom to front')" value="" @change="chooseFront">
-                        <option disabled value="">{{ t('Zoom to front') }}</option>
-                        <option v-for="front in mappedFronts" :key="front.id" :value="front.id">{{ localPlace(front.region) }} · {{ front.war }}</option>
-                      </select>
-                    </template>
-                    <p v-else-if="showFrontUnits" class="map-layer-hint">{{ t('Unit positions appear once a front reports its deployment for the day.') }}</p>
+                    <MapLayerSwitch v-model="showFrontUnits" label="Units at high zoom" aliases="battles armies bitvy fronta armády">
+                      <template v-if="showFrontUnits && mappedFronts.length">
+                        <p v-if="mapZoom < unitZoom" class="map-layer-hint">{{ t('Zoom in on a front to see its units and sectors.') }}</p>
+                        <select class="infrastructure-picker" :aria-label="t('Zoom to front')" value="" @change="chooseFront">
+                          <option disabled value="">{{ t('Zoom to front') }}</option>
+                          <option v-for="front in mappedFronts" :key="front.id" :value="front.id">{{ localPlace(front.region) }} · {{ front.war }}</option>
+                        </select>
+                      </template>
+                      <p v-else-if="showFrontUnits" class="map-layer-hint">{{ t('Unit positions appear once a front reports its deployment for the day.') }}</p>
+                    </MapLayerSwitch>
                   </template>
-                  <label v-if="scenario?.hasSecurity"><input v-model="unitLayer" type="checkbox"> Military</label>
-                  <p v-if="unitLayer && world?.journeys.length" class="map-layer-hint">
-                    {{ world.journeys.length }} journeys · Solid lines show travel so far. Dashes show the current route.
-                  </p>
-                  <p v-if="unitLayer && scenario?.map === 'earth'" class="map-layer-hint">
-                    Crossed rectangles mark armies and ships mark fleets. Numbers show personnel. Zoom in or select a country for details.
-                  </p>
-                  <label v-if="scenario?.hasSeaRegions"><input v-model="showSeaRegions" type="checkbox"> Sea regions</label>
+                  <MapLayerSwitch v-if="scenario?.hasSecurity" v-model="unitLayer" label="Military" aliases="army navy fleets soldiers armády vojsko flotily lodě vojáci námořnictvo">
+                    <p v-if="unitLayer && world?.journeys.length" class="map-layer-hint">
+                      {{ world.journeys.length }} journeys · Solid lines show travel so far. Dashes show the current route.
+                    </p>
+                    <p v-if="unitLayer && scenario?.map === 'earth'" class="map-layer-hint">
+                      Crossed rectangles mark armies and ships mark fleets. Numbers show personnel. Zoom in or select a country for details.
+                    </p>
+                  </MapLayerSwitch>
+                  <MapLayerSwitch v-if="scenario?.hasSeaRegions" v-model="showSeaRegions" label="Sea regions" aliases="seas oceans moře oceány" />
                   <template v-if="scenario?.hasSecurity">
-                    <label><input type="checkbox" :checked="stationCount===3" :indeterminate="stationCount>0 && stationCount<3" @change="toggleStations(($event.target as HTMLInputElement).checked)"> Regional bases</label>
-                    <label><input v-model="baseLayer" type="checkbox"> Land bases
-                      <span class="site-key"><img :src="siteImage('base', 'military')" alt=""></span>
-                    </label>
+                    <MapLayerSwitch group :model-value="stationCount===3" :indeterminate="stationCount>0 && stationCount<3" label="Regional bases" @update:model-value="toggleStations" />
+                    <MapLayerSwitch v-model="baseLayer" label="Land bases" aliases="army barracks základny armáda kasárna">
+                      <template #symbol>
+                        <span class="site-key"><img :src="siteImage('base', 'military')" alt=""></span>
+                      </template>
+                    </MapLayerSwitch>
                   </template>
-                  <label v-if="scenario?.hasSecurity"><input v-model="navalLayer" type="checkbox"> Military ports
-                    <span class="site-key"><img :src="siteImage('port', 'military')" alt=""></span>
-                  </label>
-                  <label v-if="scenario?.hasSecurity"><input v-model="airfieldLayer" type="checkbox"> Military airfields
-                    <span class="site-key"><img :src="siteImage('airport', 'military')" alt=""></span>
-                  </label>
+                  <MapLayerSwitch v-if="scenario?.hasSecurity" v-model="navalLayer" label="Military ports" aliases="bases navy naval ports flotily námořnictvo lodě základny">
+                    <template #symbol>
+                      <span class="site-key"><img :src="siteImage('port', 'military')" alt=""></span>
+                    </template>
+                  </MapLayerSwitch>
+                  <MapLayerSwitch v-if="scenario?.hasSecurity" v-model="airfieldLayer" label="Military airfields" aliases="bases aircraft letiště základny letectvo letadla">
+                    <template #symbol>
+                      <span class="site-key"><img :src="siteImage('airport', 'military')" alt=""></span>
+                    </template>
+                  </MapLayerSwitch>
                   <p v-if="scenario?.hasSecurity && stationCount && mapZoom < 4" class="map-layer-hint">Bases appear at zoom 4.
                     <button class="text-button" @click="map?.zoomToSites(); closeLayers()">Zoom in</button>
                   </p>
-                  <label v-if="world?.administration?.length || world?.occupations?.length || world?.contestedControl?.length || world?.oppositionRegions?.length || hasControlZones"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>
-                </div>
-                <div class="civil-layers">
-                  <h3 v-if="scenario?.hasTourism || scenario?.hasCivilTransport || scenario?.hasHistoricalInfrastructure" class="layer-title">Civil infrastructure</h3>
-                  <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
-                  <label v-if="scenario?.hasCivilTransport">
-                    <input type="checkbox" :checked="showFreight" @change="toggleFreight(!showFreight)">
-                    {{ t('Supply chains') }}
-                  </label>
-                  <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals
-                    <span class="site-key"><img :src="siteImage('port', 'civil')" alt=""><img :src="siteImage('airport', 'civil')" alt=""></span>
-                  </label>
-                  <label v-if="scenario?.hasHistoricalInfrastructure">
-                    <input type="checkbox" :checked="showInfrastructure" :disabled="loadingInfrastructure" @change="toggleInfrastructure">
-                    Infrastructure
-                    <span class="site-key">
-                      <img v-for="kind in infrastructureKinds" :key="kind" :src="siteImage(kind, 'infrastructure')" alt="">
+                  <MapLayerSwitch v-if="world?.administration?.length || world?.occupations?.length || world?.contestedControl?.length || world?.oppositionRegions?.length || hasControlZones" v-model="showAdministration" label="Territorial control and administration" />
+                </template>
+                <template #civil>
+                  <MapLayerSwitch v-if="scenario?.hasTourism" v-model="passengers" label="Passenger links" aliases="travel tourism transport cestující turismus doprava" />
+                  <MapLayerSwitch v-if="scenario?.hasCivilTransport" :model-value="showFreight" label="Supply chains" aliases="trade cargo freight transports dodávky obchod zásobování zboží nákladní doprava" @update:model-value="toggleFreight" />
+                  <MapLayerSwitch v-if="scenario?.hasCivilTransport" v-model="terminals" label="Civil terminals" aliases="airports ports harbours doprava letiště přístavy">
+                    <template #symbol>
+                      <span class="site-key"><img :src="siteImage('port', 'civil')" alt=""><img :src="siteImage('airport', 'civil')" alt=""></span>
+                    </template>
+                  </MapLayerSwitch>
+                  <MapLayerSwitch v-if="scenario?.hasHistoricalInfrastructure" :model-value="showInfrastructure" :disabled="loadingInfrastructure" label="Infrastructure" aliases="airports ports railway canals přístavy letiště železnice nádraží kanály doprava" @update:model-value="toggleInfrastructure">
+                    <template #symbol>
+                      <span class="site-key">
+                        <img v-for="kind in infrastructureKinds" :key="kind" :src="siteImage(kind, 'infrastructure')" alt="">
+                      </span>
+                    </template>
+                    <select
+                      v-if="infrastructureSites.length" class="infrastructure-picker"
+                      aria-label="Find infrastructure" :value="selectedInfrastructureId"
+                      @change="selectInfrastructure(($event.target as HTMLSelectElement).value)"
+                    >
+                      <option value="">Find a site</option>
+                      <optgroup v-for="group in infrastructureGroups" :key="group.kind" :label="t(infrastructureLabels[group.kind])">
+                        <option v-for="site in group.sites" :key="site.id" :value="site.id">
+                          {{ localPlace(site.name) }}
+                        </option>
+                      </optgroup>
+                    </select>
+                    <template v-if="showInfrastructure && scenario?.hasHistoricalInfrastructure">
+                      <p v-if="loadingInfrastructure" class="map-layer-hint">Loading data…</p>
+                      <p v-else-if="infrastructureFailed && !infrastructure" class="map-layer-hint" role="alert">
+                        Could not load infrastructure. <button @click="infrastructureRetry++">Retry</button>
+                      </p>
+                      <p v-else-if="!infrastructureSites.length" class="map-layer-hint">No sites on this date.</p>
+                      <p v-else-if="mapZoom < 5" class="map-layer-hint">The largest hubs appear first. Zoom in to see more sites.</p>
+                    </template>
+                  </MapLayerSwitch>
+                </template>
+                <template #saved>
+                  <h3 class="layer-title saved-views-title" tabindex="-1">{{ copy('Saved views','Uložené pohledy') }}</h3>
+                  <form class="saved-maps saved-views" @submit.prevent="saveView">
+                    <input v-model="mapName" maxlength="32" :aria-label="copy('View name','Název pohledu')" :placeholder="copy('View name','Název pohledu')">
+                    <button :disabled="!mapName.trim()">{{ replacesView ? copy('Replace view','Přepsat pohled') : copy('Save layers','Uložit vrstvy') }}</button>
+                    <div v-if="viewEdit" class="view-feedback" role="status">
+                      <span>{{ viewEdit.removed ? copy('Removed','Odebráno') : copy('Saved','Uloženo') }} · {{ viewEdit.name }}</span>
+                      <button type="button" class="text-button" @click="undoViewEdit">{{ copy('Undo','Vrátit') }}</button>
+                    </div>
+                    <span v-for="item in layerViews" :key="item.name">
+                      <button type="button" @click="recall(item.view)">{{ item.name }}</button>
+                      <button type="button" :aria-label="copy('Remove','Odebrat')+' '+item.name" @click="removeView(item)">×</button>
                     </span>
-                  </label>
-                  <select
-                    v-if="infrastructureSites.length" class="infrastructure-picker"
-                    aria-label="Find infrastructure" :value="selectedInfrastructureId"
-                    @change="selectInfrastructure(($event.target as HTMLSelectElement).value)"
-                  >
-                    <option value="">Find a site</option>
-                    <optgroup v-for="group in infrastructureGroups" :key="group.kind" :label="t(infrastructureLabels[group.kind])">
-                      <option v-for="site in group.sites" :key="site.id" :value="site.id">
-                        {{ localPlace(site.name) }}
-                      </option>
-                    </optgroup>
-                  </select>
-                  <template v-if="showInfrastructure && scenario?.hasHistoricalInfrastructure">
-                    <p v-if="loadingInfrastructure" class="map-layer-hint">Loading data…</p>
-                    <p v-else-if="infrastructureFailed && !infrastructure" class="map-layer-hint" role="alert">
-                      Could not load infrastructure. <button @click="infrastructureRetry++">Retry</button>
-                    </p>
-                    <p v-else-if="!infrastructureSites.length" class="map-layer-hint">No sites on this date.</p>
-                    <p v-else-if="mapZoom < 5" class="map-layer-hint">The largest hubs appear first. Zoom in to see more sites.</p>
-                  </template>
-                </div>
-                <div class="layer-footer">
-                  <p class="map-layer-hint">Layer switches are saved on this device for this scenario.</p>
-                  <button type="button" @click="resetMap">Restore map defaults</button>
-                </div>
-              </div>
+                  </form>
+                  <button type="button" class="text-button layer-toolbar-toggle" :aria-expanded="toolbarPrefs" @click="toolbarPrefs=!toolbarPrefs">{{ copy('Toolbar and order','Lišty a pořadí') }} {{ toolbarPrefs?'−':'+' }}</button>
+                  <div v-if="toolbarPrefs" class="tool-prefs">
+                    <label><input v-model="prefs.quick" type="checkbox">{{ copy('Map shortcuts','Zkratky mapy') }}</label>
+                    <label><input v-model="prefs.retract" type="checkbox">{{ copy('Retract shortcuts','Zasouvat zkratky') }}</label>
+                    <label><input v-model="prefs.readout" type="checkbox">{{ copy('World indicators','Světové ukazatele') }}</label>
+                    <label><input v-model="prefs.scaleBar" type="checkbox">{{ copy('Scale','Měřítko') }}</label>
+                    <label><input v-model="prefs.ticker" type="checkbox">{{ copy('Headlines','Titulky') }}</label>
+                    <p>{{ copy('Move to first position','Přesunout na první místo') }}</p>
+                    <button v-for="mode of fastModes.filter(modeAvailable)" :key="mode" @click="promote(mode)">↑ {{ t(modes[mode]) }}</button>
+                  </div>
+                </template>
+                <template #footer>
+                  <div class="layer-footer">
+                    <p class="map-layer-hint">Layer switches are saved on this device for this scenario.</p>
+                    <button type="button" @click="resetMap">Restore map defaults</button>
+                  </div>
+                </template>
+              </MapLayerBrowser>
             </details>
             <nav v-if="prefs.quick" class="quick-maps" :class="{retract:prefs.retract}" :aria-label="t('Map preset')">
               <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" :aria-pressed="activeMap===mode" @click="preset(mode)"><AtlasGlyph :name="mode" />{{ modes[mode] }}</button>

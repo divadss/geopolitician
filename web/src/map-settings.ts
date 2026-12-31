@@ -1,4 +1,4 @@
-import { watch, type Ref } from 'vue'
+import { watch, type InjectionKey, type Ref } from 'vue'
 import type { Scenario } from './api'
 
 // Keep independent views for scenarios that share the same atlas. Older
@@ -38,3 +38,13 @@ export function mapSettings(scenario: Ref<Scenario | undefined>, switches: Recor
   watch(toggles.map(([,flag])=>flag), save)
   return () => restore(true)
 }
+
+// The chooser registers only switches that the current scenario provides. A
+// parent checkbox (e.g. all bases) is a shortcut, not an extra layer.
+export const layerFilterKey: InjectionKey<{
+  words: Readonly<Ref<string[]>>
+  enabledOnly: Ref<boolean>
+  enabled: Set<symbol>
+  matching: Set<symbol>
+  focusSearch: () => void
+}> = Symbol('map-layer-filter')

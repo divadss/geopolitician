@@ -45,7 +45,6 @@
 .quick-maps button:hover,.saved-maps button:hover{background:var(--hover);color:var(--mint)}
 .map-preview{display:inline-block;width:17px;height:13px;margin-right:5px;vertical-align:middle;background:linear-gradient(120deg,var(--a) 36%,var(--b) 37% 66%,var(--c) 67%);clip-path:polygon(0 13%,29% 0,64% 16%,100% 0,100% 87%,66% 100%,30% 84%,0 100%)}
 .saved-maps{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.saved-maps input{min-width:0;width:125px}
 :root .saved-maps button{max-width:100%;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--raised)}
 @container toolbar (max-width:1100px){.quick-maps{display:none}}
 @media(max-width:980px){.quick-maps{display:none}}
