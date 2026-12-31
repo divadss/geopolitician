@@ -1432,6 +1432,9 @@ watch(loadedTerritory,id=>{
   if(top)void nextTick(()=>inspectorBody.value?.scrollTo(0,top))
 },{flush:'post'})
 function chooseAtlasCountry(id: string) {
+  // Moving into the inspector should not leave map presets covering its tabs.
+  if (layers.value) layers.value.open = false
+  mapOptions.value = false
   id = world.value?.constitution?.federations.find(f => f.id === id)?.chair ?? id
   if (observer.value) {
     subject.value = id

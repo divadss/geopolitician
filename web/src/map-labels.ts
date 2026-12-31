@@ -1,6 +1,10 @@
 import { ScreenIndex } from './screen-index'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 
+// Shared with the MapLibre style. Top and bottom anchor offsets are measured in em.
+export const labelLineHeight = 1.18
+export const labelInset = { country:.44, region:.12 }
+
 // MapLibre decides which text to draw. DOM markers are outside that collision
 // system, so read the visible labels once per view, not once per candidate.
 export function visibleNames(view: MapLibreMap, localPlace: (name: string) => string) {
@@ -35,7 +39,10 @@ export function visibleNames(view: MapLibreMap, localPlace: (name: string) => st
     const tracking = Math.min(.34, Math.max(0, .32 * (fitted / limit - 1)))
     const width = Math.max(...lines.map(line => line.length)) * size * ((national ? .845 : .605) + tracking)
     const angle = ((properties.angle ?? 0) - bearing) * Math.PI / 180
-    add({ x, y, w: width / 2 + 2, h: size * (national ? lines.length * 1.18 - .43 : lines.length * 1.18 - .11) + 2, c: Math.cos(angle), s: Math.sin(angle) })
+    const inset = national ? labelInset.country : labelInset.region
+    const halo = .65 + Math.min(1,Math.max(0,zoom / 6)) * (national ? .7 : .35) + .35
+    const h = size * (lines.length * labelLineHeight - inset) + halo
+    add({ x, y, w: width / 2 + 2, h, c: Math.cos(angle), s: Math.sin(angle) })
   }
   return (x: number, y: number, w: number, h: number) => bounds.some(x, y, w, h, p => {
     const dx = x - p.x, dy = y - p.y

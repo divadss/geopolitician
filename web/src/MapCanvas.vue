@@ -43,7 +43,7 @@ import { inlandExits, portPoint, sitePosition, terminalPosition } from './port-p
 import { eventImage } from './event-icons'
 import { activitySize, armyBadges, hubLimit, terminalRanks, worldFrame } from './map-scale'
 import { capitalPlaces } from './capital-places'
-import { visibleNames } from './map-labels'
+import { labelInset, labelLineHeight, visibleNames } from './map-labels'
 import { itinerary, passengerLegs } from './passenger-legs'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
@@ -291,6 +291,7 @@ function balancedName(name:string){
 function territoryLabels(id: string, country: boolean): SymbolLayerSpecification {
   const largest = country ? 46 : 29
   const baseTracking = country ? 0.155 : 0.045
+  const inset = country ? labelInset.country : labelInset.region
   const sizeStops: (number | ExpressionSpecification)[] = []
   const trackingStops: (number | ExpressionSpecification)[] = []
   // The lowest GeoJSON tile starts at zoom 0. Its size stops must also cover the zoomed-out views below 0.
@@ -309,15 +310,14 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
       'text-letter-spacing': ['interpolate', ['exponential', 2], ['zoom'], ...trackingStops],
       'text-size': ['interpolate', ['exponential', 2], ['zoom'], ...sizeStops],
       'text-max-width': 64,
-      'text-line-height': 1.18,
+      'text-line-height': labelLineHeight,
       'text-rotate': ['get', 'angle'],
       'text-rotation-alignment': 'map',
       'text-pitch-alignment': 'map',
       'text-padding': country ? 3 : 1,
       // Try the cartographer's preferred centre first. Alternatives only
       // move by a fraction of a line, to stay near the territorial anchor.
-      'text-variable-anchor-offset': country ? ['center', [0, 0], 'top', [0, -.44], 'bottom', [0, .44]]
-        : ['center', [0, 0], 'top', [0, -.12], 'bottom', [0, .12]],
+      'text-variable-anchor-offset': ['center', [0, 0], 'top', [0, -inset], 'bottom', [0, inset]],
       'text-allow-overlap': false,
       'symbol-sort-key': ['-', ['number', ['get', 'size']]],
       visibility: id === 'region-labels' ? 'none' : 'visible',
@@ -1527,7 +1527,8 @@ const gains = computed(() => new Map(props.showAdministration ?
 
 function drawBattles() {
   if (!map || !ready) return
-  const separation = Math.max(map.getZoom()<3 ? 44 : 26, activitySize(map.getZoom()) + 4)
+  // Only merge markers whose hit areas would overlap, with room for their count.
+  const separation = Math.max(24, activitySize(map.getZoom())) + 4
   const { project } = viewport(map)
   const groups = groupMarkers(props.showBattles ? props.battleMarkers : [], battle => project(battle.territory), separation)
   const next = new Map<string, BattleGroup>()
