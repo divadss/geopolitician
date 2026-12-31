@@ -8,13 +8,17 @@ import { copy } from './folio'
 import { numberFormat } from './format'
 
 const props = defineProps<{
-  count:number; total:number; active:boolean; summary?:string; kind?:'terminals'|'countries'|'stations'|'postings'
+  count:number; total:number; active:boolean; summary?:string; kind?:'terminals'|'countries'|'stations'|'postings'|'fleets'
 }>()
 const emit = defineEmits<{ reset:[] }>()
 const page = defineModel<number>({ required:true })
 const number = numberFormat({ maximumFractionDigits:0 })
 const pageSize = routePageSize
 const labels = computed(() => {
+  if (props.kind === 'fleets') return {
+    items:copy('Fleets','Flotily'), back:copy('Previous fleets','Předchozí flotily'),
+    page:copy('Page of fleets','Strana s flotilami'), next:copy('Next fleets','Další flotily'),
+  }
   if (props.kind === 'stations') return {
     items:copy('Bases','Základny'), back:copy('Previous bases','Předchozí základny'),
     page:copy('Page of bases','Strana se základnami'), next:copy('Next bases','Další základny'),
