@@ -95,10 +95,12 @@ internal static class InputSecurity
 
     // Only invoiced spare parts left after complementary input needs can
     // enter the workshop. The conversion line has limited monthly throughput.
-    internal static double Adapt(InputStocks? store, double received, double required, double ordered)
+    internal static double Adapt(InputStocks? store, double received, double required, double ordered, double invoiced)
     {
-        if (store == null || store.DemandUsd <= 0 || received <= required || ordered <= required) return 0;
-        var spare = Math.Min(received, ordered) - required;
+        if (store == null || store.DemandUsd <= 0 || received <= required || ordered <= required || invoiced <= 0) return 0;
+        // A draw on old inventory can cover ordinary needs, but it does not
+        // fulfil this month's spot purchase. Require both a match and delivery.
+        var spare = Math.Min(invoiced, Math.Min(received, ordered) - required);
         var shortfall = Math.Max(0, store.DemandUsd - store.UsedUsd);
         var restock = Math.Max(0, (store.TargetDays - store.Days) * store.DemandUsd / 30 - .5 * store.InTransitUsd);
         return Math.Min(.5 * spare, Math.Min(.1 * store.DemandUsd, shortfall + restock));

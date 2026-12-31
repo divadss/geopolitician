@@ -476,6 +476,40 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void ShortlistKeepsFundedBidsForSmallExportersWithoutOpeningBlockedLanes()
+    {
+        const int buyers = 48, n = 78, small = n - 2, blocked = n - 1;
+        var demand = new double[n];
+        var supply = new double[n];
+        var quotes = new double[n * n];
+        for (var i = 0; i < buyers; i++)
+        {
+            demand[i] = i + 1;
+            for (var j = buyers; j < small; j++) quotes[i * n + j] = j;
+            // The strongest relative preference is in the smallest market.
+            // The largest buyer cannot import the small exporter's goods.
+            if (i != buyers - 1) quotes[i * n + small] = i == 0 ? .02 : .01;
+        }
+        Array.Fill(supply, 42, buyers, small - buyers);
+        supply[small] = 1;
+        supply[blocked] = 100;
+        WorldEngine.Shortlist(quotes, demand, supply, 1);
+        double Sales(int j) => Enumerable.Range(0, n).Sum(i => quotes[i * n + j]);
+        Close(1, Sales(small));
+        Close(0, Sales(blocked));
+        Assert.All(Enumerable.Range(buyers - 9, 8), i => Assert.True(quotes[i * n + small] > 0));
+        Close(0, quotes[(buyers - 1) * n + small]);
+        WorldEngine.MatchOrders(quotes, demand, supply, new double[n], 1);
+        Assert.InRange(Sales(small), .90, 1.000001);
+        Close(0, Sales(blocked));
+        for (var i = 0; i < n; i++)
+        {
+            Assert.InRange(quotes.AsSpan(i * n, n).ToArray().Sum(), 0, demand[i] + 1e-8);
+            Assert.InRange(Sales(i), 0, supply[i] + 1e-8);
+        }
+    }
+
+    [Fact]
     public void OrdersReachSmallerSuppliersWithoutReopeningBlockedLinksOrOverbooking()
     {
         double[] orders = [0, 98, 2, 0, 0, 0, 0, 0, 0];

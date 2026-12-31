@@ -20,6 +20,10 @@ Celkem 21 956 řádků zachycuje dvojice zemí a 364 řádků shrnuje zbytek sv�
 
 ## Pořadí vypořádání
 
+Při výběru obchodních partnerů se porovnávají objednávky v penězích. Každý odběratel si ponechá 22 hlavních nabídek a každý dodavatel osm největších dostupných poptávek. Další místa se střídají i po přelomu roku. Před vyrovnáním se nabídka dodavatele rozdělí mezi vybrané zájemce podle jejich původních vah. Výsledný prodej stále omezují rozpočty, zboží na skladě, smlouvy, celní pravidla a kapacita tras.
+
+Náhradní díly pro přestavbu musí mít skutečné krytí ve fakturách, doručených dílech a objednaném množství nad běžnou potřebu.
+
 | Oblast návrhu | Co se počítá |
 | --- | --- |
 | 1–8 | Směry, produktové profily, rozdělení průmyslové přidané hodnoty, zaměstnanosti a investic, regionální specializace, celní koše, cyklus poptávky a expozice vůči surovinám. Historická výhoda časem slábne. Nové trhy mohou vzniknout i bez pozorované vazby. |

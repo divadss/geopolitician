@@ -17,10 +17,14 @@ public sealed class InputSecurityTests
     public void AdaptationUsesPurchasedSurplusOnceAndSurvivesTransferAndReload()
     {
         var empty = Close(null, 0, 0, 0, 0);
-        Assert.Equal(0, InputSecurity.Adapt(empty, 99, 100, 110));
-        Assert.Equal(0, InputSecurity.Adapt(empty, 130, 100, 100));
-        Assert.Equal(0, InputSecurity.Adapt(empty with { Days = 90, UsedUsd = 90 }, 120, 100, 120));
-        var paid = InputSecurity.Adapt(empty, 110, 100, 120);
+        Assert.Equal(0, InputSecurity.Adapt(empty, 99, 100, 110, 110));
+        Assert.Equal(0, InputSecurity.Adapt(empty, 130, 100, 100, 100));
+        Assert.Equal(0, InputSecurity.Adapt(empty with { Days = 90, UsedUsd = 90 }, 120, 100, 120, 120));
+        // Old stocks and delayed deliveries may exceed the current order even
+        // when this month's invoices were refused or only partly funded.
+        Assert.Equal(0, InputSecurity.Adapt(empty, 130, 100, 120, 0));
+        Assert.Equal(1, InputSecurity.Adapt(empty, 130, 100, 120, 2));
+        var paid = InputSecurity.Adapt(empty, 110, 100, 120, 120);
         Assert.InRange(paid, .01, 10);
         var staged = empty with { AdaptingUsd = paid };
         Assert.Equal(0, staged.ClosingUsd);

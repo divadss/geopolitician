@@ -537,7 +537,7 @@ public sealed partial class WorldEngine
             if (capacity[i] <= 0 && components[i] <= 0 && buyers[i] <= 0) continue;
             var other = accounts[i].Other ?? new OtherTrade(0, 0, 0, 0, 0);
             accounts[i].AdaptingInputsUsd = InputSecurity.Adapt(world.Countries[i].Development?.Stocks,
-                books[i].LandedInputs, requiredParts[i], components[i]);
+                books[i].LandedInputs, requiredParts[i], components[i], other.Inputs);
             accounts[i].Other = other with
             {
                 Sales = sellers[i],

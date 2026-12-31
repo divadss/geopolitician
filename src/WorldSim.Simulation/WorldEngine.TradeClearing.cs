@@ -21,25 +21,45 @@ public sealed partial class WorldEngine
         internal DateOnly Until;
     }
 
-    // Keep established routes, the largest bids on each side and a rotating margin for entrants.
-    // The full matrix is scratch space for the vectorized proportional fit, never saved as state.
-    private static void Shortlist(double[] weights, int n, int month)
+    // Keep the strongest bids on both sides and rotate some places for entrants.
+    // Compare buyers in money, not the percentage of each buyer's own basket.
+    internal static void Shortlist(double[] weights, double[] demand, double[] supply, int month)
     {
+        int n = demand.Length;
         var cutoff = new double[n];
-        var best = new int[n];
         var row = new double[n];
         for (int i = 0; i < n; i++)
         {
-            Array.Copy(weights, i * n, row, 0, n);
+            var sum = 0d;
+            for (int j = 0; j < n; j++) sum += weights[i * n + j];
+            var scale = sum > 0 ? demand[i] / sum : 0;
             for (int j = 0; j < n; j++)
-                if (row[j] > weights[best[j] * n + j]) best[j] = i;
+            {
+                weights[i * n + j] *= scale;
+                row[j] = weights[i * n + j];
+            }
             Array.Sort(row);
-            cutoff[i] = row[Math.Max(0, n - 26)];
+            cutoff[i] = row[Math.Max(0, n - 22)];
         }
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j < n; j++)
-                if (best[j] != i && weights[i * n + j] < cutoff[i] && (j + i + month) % 53 != 0)
-                    weights[i * n + j] = 0;
+        for (int j = 0; j < n; j++)
+        {
+            for (int i = 0; i < n; i++) row[i] = weights[i * n + j];
+            Array.Sort(row);
+            var bid = row[Math.Max(0, n - 8)];
+            var kept = 0d;
+            for (int i = 0; i < n; i++)
+            {
+                var k = i * n + j;
+                if (weights[k] < bid && weights[k] < cutoff[i] && (j + i + month) % 53 != 0)
+                    weights[k] = 0;
+                kept += weights[k];
+            }
+            // Start the proportional fit from the seller's offer on the retained
+            // routes. Pruning the matrix must not erase a small country's supply.
+            if (kept <= 0) continue;
+            var scale = supply[j] / kept;
+            for (int i = 0; i < n; i++) weights[i * n + j] *= scale;
+        }
     }
 
     private void ClearMarkets(WorldState world, int[][]? moved, CustomsMonth? customs, CrossBorder[] accounts,
@@ -48,7 +68,7 @@ public sealed partial class WorldEngine
     {
         int n = books.Length;
         var date = world.Date.AddMonths(-1);
-        Shortlist(weights, n, date.Month);
+        Shortlist(weights, demand, supply, 12 * (date.Year - _scenario.Start.Year) + date.Month);
         MatchOrders(weights, demand, supply, requested, fill);
         var sea = world.CivilTransport?.Maritime;
         var passages = sea?.Passages.ToDictionary(p => p.Id);
