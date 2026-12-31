@@ -270,7 +270,8 @@ public sealed class DayQueueTests : IDisposable
     {
         using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
         {
-            DataSource = Path.Join(_root.FullName, "world.db"), DefaultTimeout = 5
+            DataSource = Path.Join(_root.FullName, "world.db"),
+            DefaultTimeout = 5
         }.ToString());
         SqliteConnection.ClearPool(connection);
         _root.Delete(recursive: true);

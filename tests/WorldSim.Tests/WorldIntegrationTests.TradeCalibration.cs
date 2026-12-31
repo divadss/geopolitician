@@ -106,21 +106,21 @@ public sealed partial class WorldIntegrationTests
         var review = progress.Review!;
         ExternalAccounts Settle(int months, bool common = false, double integration = 1,
             TradeFinance? credit = null, ExportCycle? cycle = null) => EconomicFinance.External(country with
-        {
-            Budget = null,
-            Banking = null,
-            Progress = progress with
             {
-                Course = null,
-                Review = review with { Annual = review.Period with { Months = months, Imports = 1200 } }
-            },
-            EconomyReport = report with
-            {
-                // Isolate reclassification from repayment and capital flight on commodity markets.
-                ExportCycle = cycle,
-                External = report.External with { ImportsUsd = 100, ReservesUsd = 1400, Credibility = 1, TradeCredit = credit }
-            }
-        }, 1000, 100, 100, 0, 0, 0, 0, .02, .02, true, 1, commonCurrency: common, integration: integration);
+                Budget = null,
+                Banking = null,
+                Progress = progress with
+                {
+                    Course = null,
+                    Review = review with { Annual = review.Period with { Months = months, Imports = 1200 } }
+                },
+                EconomyReport = report with
+                {
+                    // Isolate reclassification from repayment and capital flight on commodity markets.
+                    ExportCycle = cycle,
+                    External = report.External with { ImportsUsd = 100, ReservesUsd = 1400, Credibility = 1, TradeCredit = credit }
+                }
+            }, 1000, 100, 100, 0, 0, 0, 0, .02, .02, true, 1, commonCurrency: common, integration: integration);
 
         var ordinary = Settle(12, integration: 0);
         var invested = Settle(12);

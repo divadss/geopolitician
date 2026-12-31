@@ -112,7 +112,8 @@ public sealed partial class WorldIntegrationTests
         var original = state.NuclearAffairs!.Countries[id];
         var position = original with
         {
-            Doctrine = null, Treaties = [],
+            Doctrine = null,
+            Treaties = [],
             Programme = new("strategic", "Programme", 83, 0, 0, 0, 0, 0, world.Date)
         };
         var bound = model.Programme(position with { Treaties = [new("npt", "NPT", "Party · 1970")] },

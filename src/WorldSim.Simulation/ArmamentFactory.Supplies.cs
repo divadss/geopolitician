@@ -24,10 +24,14 @@ internal sealed partial class ArmamentFactory
                 b.Money[b.Id] -= spent;
             }
         b.Drones = Math.Min(need, (int)Math.Floor((work + 1e-9) / .09));
-        b.Force = force with { Armaments = old with
+        b.Force = force with
         {
-            DroneWork = Math.Max(0, work - b.Drones * .09), Drones = old.Drones + b.Drones
-        }};
+            Armaments = old with
+            {
+                DroneWork = Math.Max(0, work - b.Drones * .09),
+                Drones = old.Drones + b.Drones
+            }
+        };
     }
 
     private static string Family(MissileKind kind) => kind switch
@@ -41,9 +45,14 @@ internal sealed partial class ArmamentFactory
     // with vehicles and aircraft. They are never charged again on delivery.
     private static double Price(MissileKind kind) => kind switch
     {
-        MissileKind.AirDefense => .23, MissileKind.AirToAir => .25, MissileKind.AirToGround => .14,
-        MissileKind.AntiShip => .62, MissileKind.Cruise => .86, MissileKind.Ballistic => 1.05,
-        MissileKind.AntiTank => .06, _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        MissileKind.AirDefense => .23,
+        MissileKind.AirToAir => .25,
+        MissileKind.AirToGround => .14,
+        MissileKind.AntiShip => .62,
+        MissileKind.Cruise => .86,
+        MissileKind.Ballistic => 1.05,
+        MissileKind.AntiTank => .06,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
     private static bool Specialist(Work producer, MissileKind kind, bool licensed = false) =>
@@ -66,8 +75,12 @@ internal sealed partial class ArmamentFactory
         };
         var threshold = kind switch
         {
-            MissileKind.Cruise => .75, MissileKind.AntiShip => .43, MissileKind.Ballistic => .42,
-            MissileKind.AirToAir => .46, MissileKind.AntiTank => .29, _ => .33
+            MissileKind.Cruise => .75,
+            MissileKind.AntiShip => .43,
+            MissileKind.Ballistic => .42,
+            MissileKind.AirToAir => .46,
+            MissileKind.AntiTank => .29,
+            _ => .33
         };
         return ability >= threshold * (licensed ? .65 : 1);
     }
@@ -198,10 +211,15 @@ internal sealed partial class ArmamentFactory
         Debit(plant.Id, spent * (license ? .85 : 1));
         var paid = order.Credit + spent;
         var qty = Math.Min(order.Remaining, (int)Math.Floor((paid + 1e-9) / order.UnitPrice));
-        stock = stock with { Order = qty == order.Remaining ? null : order with
+        stock = stock with
         {
-            Remaining = order.Remaining - qty, Held = 0, Credit = Math.Max(0, paid - qty * order.UnitPrice)
-        }};
+            Order = qty == order.Remaining ? null : order with
+            {
+                Remaining = order.Remaining - qty,
+                Held = 0,
+                Credit = Math.Max(0, paid - qty * order.UnitPrice)
+            }
+        };
         if (qty > 0)
         {
             plant.Missiles += qty;
@@ -226,8 +244,11 @@ internal sealed partial class ArmamentFactory
         {
             Conventional = book with { On = on, Stocks = [.. b.Magazines] },
             Strikes = f.Strikes is { } s ? s with { Missiles = b.Magazines[(int)MissileKind.Cruise].Quantity } : null,
-            AirCampaign = f.AirCampaign is { } a ? a with { AntiShip = b.Magazines[(int)MissileKind.AntiShip].Quantity,
-                Precision = b.Magazines[(int)MissileKind.AirToGround].Quantity } : null
+            AirCampaign = f.AirCampaign is { } a ? a with
+            {
+                AntiShip = b.Magazines[(int)MissileKind.AntiShip].Quantity,
+                Precision = b.Magazines[(int)MissileKind.AirToGround].Quantity
+            } : null
         };
     }
 }

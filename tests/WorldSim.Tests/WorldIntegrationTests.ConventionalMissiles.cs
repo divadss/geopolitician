@@ -129,7 +129,10 @@ public sealed partial class WorldIntegrationTests
         var date = new DateOnly(2002, 1, 1);
         var stock = new MissileMagazine(MissileKind.AirDefense, 12, 8, 35, [new(2000, 7, 62), new(2001, 3, 76)])
         {
-            Made = 12, Exported = 2, Used = 4, Incoming = new("FRA", 2, 58, date),
+            Made = 12,
+            Exported = 2,
+            Used = 4,
+            Incoming = new("FRA", 2, 58, date),
             Order = new("FRA", "plant", "Import", 58, 1, .2)
         };
         var book = new MissileReserve(date, date, [stock]);

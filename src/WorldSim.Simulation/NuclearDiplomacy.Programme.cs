@@ -141,7 +141,8 @@ internal sealed partial class NuclearDiplomacy
         var site = inventory.Stores.First(s => !s.Blocked && s.Available > 0);
         return SetInventory(policy with { Retired = checked(policy.Retired + replaced) }, inventory with
         {
-            AsOf = on, Produced = checked(inventory.Produced + replaced + growth),
+            AsOf = on,
+            Produced = checked(inventory.Produced + replaced + growth),
             Stores = inventory.Stores.Replace(site, site with { Available = checked(site.Available + growth) })
         });
     }

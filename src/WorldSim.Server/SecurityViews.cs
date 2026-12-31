@@ -542,8 +542,19 @@ internal static class SecurityViews
             reserve.Since,
             Stocks = reserve.Stocks.Select(m => new
             {
-                m.Kind, m.Quantity, m.Grade, m.Opening, m.Made, m.Licensed, m.Exported, m.Imported,
-                m.Used, m.Expired, m.Shortfall, m.NetTransfers, m.LostInTransit,
+                m.Kind,
+                m.Quantity,
+                m.Grade,
+                m.Opening,
+                m.Made,
+                m.Licensed,
+                m.Exported,
+                m.Imported,
+                m.Used,
+                m.Expired,
+                m.Shortfall,
+                m.NetTransfers,
+                m.LostInTransit,
                 Order = m.Order == null ? null : new { m.Order.Mode, m.Order.Supplier, m.Order.Plant, m.Order.Remaining, m.Order.Held },
                 m.Incoming
             })

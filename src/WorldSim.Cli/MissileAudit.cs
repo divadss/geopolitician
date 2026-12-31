@@ -24,8 +24,10 @@ internal static class MissileAudit
         var world = engine.Create();
         var (actor, target) = args[4] switch
         {
-            "land" => ("IND", "PAK"), "island" => ("CHN", "TWN"),
-            "coalition" => ("RUS", "USA"), _ => ("", "")
+            "land" => ("IND", "PAK"),
+            "island" => ("CHN", "TWN"),
+            "coalition" => ("RUS", "USA"),
+            _ => ("", "")
         };
         if (actor.Length > 0) world = engine.Declare(world, actor, target, null);
         var war = actor.Length > 0 ? WorldEngine.Pair(scenario, world.Security!, actor, target) : null;

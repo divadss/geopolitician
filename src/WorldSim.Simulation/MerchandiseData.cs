@@ -24,7 +24,7 @@ internal static class MerchandiseData
             var mining = total > 0 ? (Exports[16] + Exports[17]) / total : Math.Clamp(trade?.Exports ?? .12, .02, .5);
             Exposure = total > 0 ? mining + (.85 * Exports[15] + .55 * (Exports[5] + Exports[6])) / total : mining;
             string[] groups = ["Chemicals", "Textiles", "Metals", "Machinery", "Electronics", "Vehicles"];
-            int[] industry = [0,0,0,1,1,2,2,3,3,4,4,5,5,3,1];
+            int[] industry = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 3, 1];
             var inputs = new Dictionary<string, InputDependence>();
             var weights = new double[groups.Length];
             for (var j = 0; j < groups.Length; j++)

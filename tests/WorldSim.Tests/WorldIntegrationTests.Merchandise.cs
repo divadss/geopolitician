@@ -109,8 +109,11 @@ public sealed partial class WorldIntegrationTests
     public void MerchandiseRestrictionsSurviveNewDisputesAndReopenAfterRelease()
     {
         var world = February.Value;
-        var engine = new WorldEngine(Scenario) { TradeTrial = new(Isolated: "PLW", CutTransit: "UGA",
-            Passages: new Dictionary<string, double> { ["Suez"] = 1 }) };
+        var engine = new WorldEngine(Scenario)
+        {
+            TradeTrial = new(Isolated: "PLW", CutTransit: "UGA",
+            Passages: new Dictionary<string, double> { ["Suez"] = 1 })
+        };
         static MerchandiseAccount Book(WorldState state, string id) => state.Countries.Single(c => c.Id == id).EconomyReport!.Merchandise!;
         while (world.Date.Month == 2) world = engine.Advance(world, true);
         Assert.Equal(0, Book(world, "PLW").Products.Sum(p => p.Imports + p.Exports));

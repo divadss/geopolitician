@@ -83,8 +83,12 @@ public sealed partial class WorldEngine
         var next = new CommerceDirective(cmd.Mode, cmd.Key, cmd.Priority, cmd.Days, cmd.Threshold, cmd.Partner,
             cmd.Area, cmd.Amount, order.Mandate, c.GovernmentTerm);
         if (next == c.CommercePolicy) throw BadInstruction();
-        world = world with { Countries = world.Countries.SetItem(_countryIndex[c.Id], c with { CommercePolicy = next }),
-            Events = [], Revision = world.Revision + 1 };
+        world = world with
+        {
+            Countries = world.Countries.SetItem(_countryIndex[c.Id], c with { CommercePolicy = next }),
+            Events = [],
+            Revision = world.Revision + 1
+        };
         office = office with { Leader = office.Leader with { Capital = office.Leader.Capital - 1 } };
         plan = Logged(plan, new(world.Date, cmd.Mode == "open" ? "openMarkets" : cmd.Mode, "commerce", "completed", Subject: cmd.Key));
         return (StorePlan(world, player with { Office = office }, plan),
@@ -171,8 +175,15 @@ public sealed partial class WorldEngine
                 item.Capacity = Math.Clamp((old?.Capacity ?? 1) * .97 + .03 + .055 * shortage - .026 * surplus +
                     (aided ? .016 : 0) + (b.Policy?.Mode == "secure" ? .004 : 0), .62, 1.8);
                 var seasonality = 1 + season * (Use(k) == 2 ? .08 : k is 5 or 8 ? -.04 : .01);
-                var services = k switch { 15 => .4 + b.Digital * 2, 16 => .6 + b.Wealth * .4, 17 => 1.6 * b.Hub,
-                    18 => .56 + b.Congestion, 19 => .2 + b.Digital * b.Skills * 2, _ => 1 };
+                var services = k switch
+                {
+                    15 => .4 + b.Digital * 2,
+                    16 => .6 + b.Wealth * .4,
+                    17 => 1.6 * b.Hub,
+                    18 => .56 + b.Congestion,
+                    19 => .2 + b.Digital * b.Skills * 2,
+                    _ => 1
+                };
                 var importPreference = 1 + 6 * memory * data.Imports.ElementAtOrDefault(k);
                 var exportPreference = 1 + 9 * memory * data.Exports.ElementAtOrDefault(k);
                 if (k >= Goods) importPreference = exportPreference = services;

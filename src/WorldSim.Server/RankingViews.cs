@@ -84,11 +84,32 @@ internal static class RankingViews
             var sale = market.Invoices.FirstOrDefault(v => v.Seller == country);
             return new
             {
-                c.Id, hub?.Longitude, hub?.Latitude, p.Imports, p.Exports, p.Concentration, p.Price, p.Supplier,
-                p.SupplierShare, p.Days, p.Unmet, Bought = purchases.GetValueOrDefault(c.Id)?.Goods[index] ?? 0,
-                Sold = sale?.Goods[index] ?? 0, Sale = sale == null ? null : new
+                c.Id,
+                hub?.Longitude,
+                hub?.Latitude,
+                p.Imports,
+                p.Exports,
+                p.Concentration,
+                p.Price,
+                p.Supplier,
+                p.SupplierShare,
+                p.Days,
+                p.Unmet,
+                Bought = purchases.GetValueOrDefault(c.Id)?.Goods[index] ?? 0,
+                Sold = sale?.Goods[index] ?? 0,
+                Sale = sale == null ? null : new
                 {
-                    sale.Amount, sale.Currency, sale.Fx, sale.Insured, sale.Netted, sale.Days, sale.Deferred, sale.Arrears, sale.Mode, sale.Via, sale.Duty
+                    sale.Amount,
+                    sale.Currency,
+                    sale.Fx,
+                    sale.Insured,
+                    sale.Netted,
+                    sale.Days,
+                    sale.Deferred,
+                    sale.Arrears,
+                    sale.Mode,
+                    sale.Via,
+                    sale.Duty
                 }
             };
         });

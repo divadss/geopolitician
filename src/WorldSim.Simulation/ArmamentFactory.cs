@@ -256,11 +256,18 @@ internal sealed partial class ArmamentFactory
         var month = new OutputMonth(on, b.Built, b.Receipts.Sum(r => r.Quantity), b.Exported, b.Imported, b.Retired,
             b.Missiles, b.Drones, b.Value, b.Held, b.WrittenOff);
         var result = CloseMissiles(b, on);
-        return result with { Armaments = w with
+        return result with
         {
-            On = on, Lines = [.. b.Lines], Orders = [.. b.Orders], Changes = [.. b.Changes.Values.OrderBy(x => x.Type).ThenBy(x => x.Grade)],
-            Receipts = [.. w.Receipts.Concat(b.Receipts).TakeLast(60)], History = [.. w.History.TakeLast(23), month],
-            NewSites = w.NewSites + b.Account.Firms.Count(f => f.Change == "Opened")
-        }};
+            Armaments = w with
+            {
+                On = on,
+                Lines = [.. b.Lines],
+                Orders = [.. b.Orders],
+                Changes = [.. b.Changes.Values.OrderBy(x => x.Type).ThenBy(x => x.Grade)],
+                Receipts = [.. w.Receipts.Concat(b.Receipts).TakeLast(60)],
+                History = [.. w.History.TakeLast(23), month],
+                NewSites = w.NewSites + b.Account.Firms.Count(f => f.Change == "Opened")
+            }
+        };
     }
 }
