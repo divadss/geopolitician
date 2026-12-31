@@ -8,13 +8,21 @@ import { copy } from './folio'
 import { numberFormat } from './format'
 
 const props = defineProps<{
-  count:number; total:number; active:boolean; summary?:string; kind?:'terminals'|'countries'
+  count:number; total:number; active:boolean; summary?:string; kind?:'terminals'|'countries'|'stations'|'postings'
 }>()
 const emit = defineEmits<{ reset:[] }>()
 const page = defineModel<number>({ required:true })
 const number = numberFormat({ maximumFractionDigits:0 })
 const pageSize = routePageSize
 const labels = computed(() => {
+  if (props.kind === 'stations') return {
+    items:copy('Bases','Základny'), back:copy('Previous bases','Předchozí základny'),
+    page:copy('Page of bases','Strana se základnami'), next:copy('Next bases','Další základny'),
+  }
+  if (props.kind === 'postings') return {
+    items:copy('Records','Záznamy'), back:copy('Previous postings','Předchozí umístění'),
+    page:copy('Page of postings','Strana s přesuny'), next:copy('Next postings','Další umístění'),
+  }
   if (props.kind === 'countries') return {
     items:copy('Countries','Státy'), back:copy('Previous countries','Předchozí státy'),
     page:copy('Page of countries','Strana se státy'), next:copy('Next countries','Další státy'),
@@ -31,7 +39,7 @@ const labels = computed(() => {
 const list = ref<HTMLElement>()
 const pages = computed(() => Math.ceil(props.count / pageSize))
 const start = computed(() => (page.value - 1) * pageSize)
-watch(pages, n => { page.value = Math.max(1, Math.min(n, page.value)) })
+watch(pages, n => { page.value = Math.max(1, Math.min(n, page.value)) }, { immediate:true })
 function jump(event:Event) {
   const field = event.target as HTMLInputElement
   const next = Number.isInteger(field.valueAsNumber) ? Math.max(1, Math.min(field.valueAsNumber, pages.value)) : page.value

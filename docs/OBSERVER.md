@@ -71,6 +71,12 @@ U prvního střetu může být více druhů boje, například při odpálení ra
 
 V **Armádě** otevřete **Konflikty** a vyberte dvojici stran. Situační přehled odlišuje nahlášený stav na frontě od počtu padlých za celé tažení. Čárkované spoje v malé mapě ukazují pořadí zásobovacích uzlů. Po zapnutí **Sledovat konflikt** můžete v deníku vybrat příslušnou válku. Kromě přímo navázaných zpráv se hledají vojenská hlášení ze stejného období podle účastníků a zasažených regionů. Při souběhu bojů se jedna zpráva může týkat více válek.
 
+## Základny a pohyb formací
+
+V profilu státu nebo regionu otevřete **Armáda → Regionální základny**. Hledat můžete podle regionu, hostitelské země i státu, kterému vojáci patří. Čísla u základny udávají počet přítomných vojáků a kapacitu. Filtr **Nad kapacitou** ukáže přetížené základny. Rozbalením řádku zjistíte, kolik vojáků tvoří stálou a kolik dočasnou posádku.
+
+V **Historii formací** je nejnovější záznam nahoře. Rozbalte záznam a zvolte **Pouze tato formace**, pokud chcete sledovat jednu jednotku. Stav vojáků platí k uvedenému dni. Stejná formace se může objevit vícekrát.
+
 ## Jednotky na mapě
 
 Ve **Vrstvách mapy** zapněte **Probíhající bitvy** a **Jednotky při velkém přiblížení**. Z nabídky **Přiblížit na frontu** vyberte region. Stejný pohled otevře tlačítko **Zobrazit jednotky na mapě** v denním hlášení bitvy. Nabídka se objeví po prvním hlášení s rozpisem sil.

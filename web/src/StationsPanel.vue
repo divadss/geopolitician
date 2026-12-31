@@ -10,12 +10,13 @@ import CampaignStatus from './CampaignStatus.vue'
 import { groupCampaigns, operationPhase } from './campaignReview'
 import WarMandates from './WarMandates.vue'
 import WarCoalitions from './WarCoalitions.vue'
+import StationDirectory, { type StationView } from './StationDirectory.vue'
 
 export type StationFilters = {
   scope: 'region' | 'country' | 'world'
   status: 'open' | 'frozen' | 'past'
   phase?: string
-  category: string
+  directory?: StationView
   basesOpen: boolean
   episode: string
 }
@@ -26,9 +27,9 @@ const scope = ref<StationFilters['scope']>(props.restore?.scope ?? (regional.val
 const status = ref<StationFilters['status']>(props.restore?.status ?? 'open')
 const phase = ref(props.restore?.phase ?? '')
 const bases = ref<HTMLDetailsElement>()
-const filter=ref(props.restore?.category ?? '')
+const directory = ref<InstanceType<typeof StationDirectory>>()
 function inspect(episode: string, id: string, region: string) {
-  emit('inspect', id, region, { scope: scope.value, status: status.value, phase: phase.value, category: filter.value,
+  emit('inspect', id, region, { scope: scope.value, status: status.value, phase: phase.value, directory: directory.value?.snapshot(),
     basesOpen: !!bases.value?.open, episode })
 }
 const num = numberFormat({ maximumFractionDigits: 1 }).format
@@ -41,7 +42,6 @@ function monthlyMaximum(date:string) {
   return 3 * elapsed
 }
 const burden=computed(()=>regional.value ? null : props.profile.burden)
-const rows=computed(()=>(props.profile.stations??[]).filter(s=>!filter.value||s.branch===filter.value))
 function inScope(e: ConflictEpisode) {
   if (scope.value === 'world') return true
   if (scope.value === 'region') return e.fronts.some(f => f.regionId === props.territoryId)
@@ -79,36 +79,12 @@ const groups = computed(() => groupCampaigns(episodes.value))
     <details v-if="profile.stations" ref="bases" :open="restore?.basesOpen">
       <summary><span>Regional bases</span> · {{ profile.stations.length }}</summary>
       <p class="note">Markers represent regional totals. Costs are included in existing spending.</p>
-      <select v-model="filter" aria-label="Base category">
-        <option value="">All services</option>
-        <option value="Land">Ground forces</option>
-        <option value="Air">Air force</option>
-        <option value="Navy">Navy</option>
-        <option value="Joint">Joint services</option>
-      </select>
-      <details v-for="s in rows" :key="s.id">
-        <summary>{{ location(s.region) }} · {{ s.branch }} · {{ s.country }}</summary>
-        <p>{{ s.status }} <strong>{{ s.host === s.country ? 'Domestic' : 'Foreign presence' }}</strong></p>
-        <p v-if="s.shared">Shared civil use</p>
-        <p>Permanent / temporary <b>{{ num(s.permanent) }} / {{ num(s.temporary) }}</b></p>
-        <p>Capacity <b>{{ num(s.capacity) }}</b></p>
-        <progress :max="s.capacity" :value="s.permanent+s.temporary" aria-label="Occupancy" />
-        <p v-if="s.permanent+s.temporary>s.capacity">Temporary overflow</p>
-        <p>Site condition <b>{{ pct(s.condition) }}</b></p>
-        <p>Operations / construction <b>{{ usd(s.operationsUsd) }} / {{ usd(s.constructionUsd) }}</b></p>
-        <p>Civilian jobs <b>{{ num(s.civilJobs) }}</b></p>
-        <p>Local support <b>{{ num(s.publicSupport) }}%</b></p>
-        <details>
-          <summary>Staffing history</summary>
-          <p v-for="h in s.history" :key="h.date">{{ h.date }} · {{ h.status }} <b>{{ num(h.personnel) }}</b></p>
-        </details>
-      </details>
-      <details v-if="profile.postings?.length">
-        <summary>Formation history</summary>
-        <p v-for="p in profile.postings" :key="p.formation+p.since">{{ p.since }} · {{ p.formation }} <b>{{ location(p.region) }}</b></p>
-      </details>
+      <StationDirectory
+        ref="directory" :sites="profile.stations" :postings="profile.postings" :location="location"
+        :restore="restore?.directory"
+      />
       <article v-for="a in profile.stationAgreements" :key="a.guest+a.region">
-        <strong>{{ a.guest }} → {{ a.host }} · {{ location(a.region) }} · {{ a.basis }}</strong>
+        <strong>{{ location(a.guest) }} → {{ location(a.host) }} · {{ location(a.region) }} · {{ a.basis }}</strong>
         <p class="note">Simulated posting under a treaty framework</p>
         <p>{{ a.from }} – {{ a.ended ?? a.until }} <b>{{ a.reason ?? 'In force' }}</b></p>
         <p>Monthly host payment <b>{{ usd(a.feeUsd) }}</b></p>
@@ -243,7 +219,7 @@ summary{font-weight:600;cursor:pointer;line-height:1.55}
 details details{margin-left:7px;font-size:.95em}
 details details summary{color:var(--mint)}
 p{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:7px 0}
-select,progress{width:100%;margin-top:8px;accent-color:var(--mint)}
+select{width:100%;margin-top:8px;accent-color:var(--mint)}
 article{background:var(--raised);border-radius:8px;padding:8px;margin:8px 0}
 .note{font-size:.87em;color:var(--muted)}
 .bars{display:flex;gap:1px;align-items:end;height:64px}
