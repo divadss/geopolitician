@@ -22,6 +22,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ cause: [id: string] }>()
 const numbers = numberFormat({ maximumFractionDigits: 2 })
+const small = numberFormat({ maximumSignificantDigits: 2 })
 const food = computed(() => props.region?.accounts?.food)
 const regionIds = computed(() => new Set(props.marketRegions.map(item => item.id)))
 const boundary = computed(() => props.region ? regionIds.value : new Set(props.domestic.map(item => item.id)))
@@ -76,6 +77,9 @@ const national = computed(() => {
   }
   return totals
 })
+const emergency = computed(() => routes.value.reduce((sum, route) =>
+  route.shipping?.emergencyImport && boundary.value.has(route.to.id) && !boundary.value.has(route.from.id)
+    ? sum + route.delivered : sum, 0))
 const routeGroups = computed(() => {
   const internal = (r:FoodMarket['routes'][number]) => boundary.value.has(r.from.id) && boundary.value.has(r.to.id)
   return [
@@ -85,10 +89,11 @@ const routeGroups = computed(() => {
 })
 const percent = percentLabel
 function units(value: number) {
-  const count = Math.round(value * 100) / 100
+  const tiny = value > 0 && value < 0.01
+  const count = tiny ? value : Math.round(value * 100) / 100
   const label = language.value === 'cs' && (!Number.isInteger(count) || count >= 2 && count <= 4)
     ? 'jednotky potravin' : t(count === 1 ? 'food unit' : 'food units')
-  return numbers.format(count) + ' ' + label
+  return (tiny ? small : numbers).format(count) + ' ' + label
 }
 </script>
 
@@ -96,6 +101,9 @@ function units(value: number) {
   <section :aria-label="t(hasMarket ? 'Food market' : 'Food accounts')">
     <h3>{{ t(hasMarket ? 'Food market' : 'Food accounts') }}</h3>
     <p v-if="period" class="scope-note">{{ periodLabel(period) }} · Settled</p>
+    <p v-if="emergency > 0 && market" class="scope-note">
+      {{ t('Emergency imports dispatched') }} · {{ units(emergency) }} · {{ formatMoney(emergency * market.unitPriceUsd, 'USD', 1) }}
+    </p>
     <template v-if="food && local">
       <dl>
         <div><dt>Food stock</dt><dd>{{ units(stock) }}<CreditButton metric="food" /></dd></div>

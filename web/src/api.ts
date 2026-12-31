@@ -328,7 +328,7 @@ export interface FoodAccounts {
 export interface FoodMarket {
   unitPriceUsd: number
   routes: { from: RouteEndpoint; to: RouteEndpoint; capacity: number; delivered: number
-    shipping?: {fromPort: string; toPort: string; accessKm: number; transferKm: number} }[]
+    shipping?: {fromPort: string; toPort: string; accessKm: number; transferKm: number; emergencyImport?: boolean} }[]
 }
 
 export interface MonthlyAccounts {

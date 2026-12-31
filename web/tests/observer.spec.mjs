@@ -471,6 +471,13 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
     const response = await fullView(route)
     const snapshot = await response.json()
     const region = snapshot.countries.find(item => item.id === 'CZE').regions.find(item => item.id === 'CZ-10')
+    const routes = ['NS', 'NB', 'ON', 'QC', 'PE', 'MB', 'SK'].map((code, i) => ({
+      from:{ id:'CA-' + code, name:code, latitude:45, longitude:-64 },
+      to:{ id:region.id, name:region.name, latitude:region.latitude, longitude:region.longitude },
+      capacity:5, delivered:i === 0 ? 2 : 1,
+      shipping:{ fromPort:'Halifax', toPort:'Hamburg', accessKm:0, transferKm:650, emergencyImport:i === 0 },
+    }))
+    snapshot.foodMarket = { unitPriceUsd:0.2, routes }
     region.localFood = { restrictedReport: 4, demand: 10, consumed: 6, closingStock: 1, harvest: 7, unitPrice: 1, imports: 0,
       exports: 0, aidReceived: 0, aidSent: 0 }
     await route.fulfill({ response, json: snapshot })
@@ -493,6 +500,13 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   const national = page.getByRole('region', { name: 'Food market' })
   await expect(national.getByRole('term').filter({ hasText:/^Food stock$/ })).toBeVisible()
   await expect(national.getByText('Food emergency')).toBeVisible()
+  await expect(national.getByText('Emergency imports dispatched')).toContainText('2 food units · 0.4m USD')
+  await national.getByText('External trade routes', { exact:true }).click()
+  const arrivals = national.getByRole('region', { name:'External trade routes' })
+  await arrivals.getByLabel('Route status').selectOption('emergency')
+  await expect(arrivals.getByRole('listitem')).toHaveCount(1)
+  await expect(arrivals.getByRole('listitem')).toContainText('Emergency purchase')
+  await expect(arrivals.getByRole('listitem')).toContainText('Halifax')
   await expect(national.getByText('Regional food shortages')).toBeVisible()
   await expect(national.locator('dl div').filter({ hasText: 'Unavailable locally' }).first()).toContainText('3 food units')
   await expect(national.locator('dl div').filter({ hasText: 'Unaffordable food' }).first()).toContainText('1 food unit')

@@ -59,7 +59,8 @@ const connections = computed(() => {
     const ship = 'capacity' in route && route.shipping
     const ports = ship ? fold([ship.fromPort, ship.toPort, localPlace(ship.fromPort), localPlace(ship.toPort)].join(' ')) : ''
     const volume = 'capacity' in route ? route.delivered : 'moved' in route ? route.moved : route.away
-    return { route, from, to, ports, flow, volume, id:'id' in route ? route.id : a + '/' + b }
+    const emergency = ship && ship.emergencyImport && volume > 0
+    return { route, from, to, ports, flow, volume, emergency, id:'id' in route ? route.id : a + '/' + b }
   })
 })
 const directions = computed(() => new Set(connections.value.map(row => row.flow)))
@@ -69,6 +70,7 @@ const visible = computed(() => {
     if (direction.value && row.flow !== direction.value) return false
     if ((activity.value === 'busy' && !row.volume) || (activity.value === 'empty' && row.volume)) return false
     if (activity.value === 'sea' && !row.ports) return false
+    if (activity.value === 'emergency' && !row.emergency) return false
     return words.value.every(word => row.from.key.includes(word) || row.to.key.includes(word) || row.ports.includes(word))
   })
   function score({ route, volume }:typeof rows[number]) {
@@ -110,6 +112,7 @@ const summary = computed(() => {
           <option value="busy">{{ kind==='displacement' ? copy('Still away','Stále mimo domov') : copy('With movement','S přesunem') }}</option>
           <option value="empty">{{ kind==='displacement' ? copy('Nobody away','Nikdo mimo domov') : copy('No movement','Bez přesunů') }}</option>
           <option v-if="kind==='food' && (activity==='sea' || connections.some(row => row.ports))" value="sea">{{ t('By sea') }}</option>
+          <option v-if="kind==='food' && (activity==='emergency' || connections.some(row => row.emergency))" value="emergency">{{ copy('Emergency purchases','Nouzové nákupy') }}</option>
         </select>
         <select v-model="order" :aria-label="copy('Sort routes by','Řazení tras')">
           <option value="amount">{{ measure }}</option>
@@ -136,6 +139,7 @@ const summary = computed(() => {
               {{ from.country || to.country }}
             </small>
             <template v-if="'capacity' in route">
+              <small v-if="route.shipping?.emergencyImport && route.delivered > 0">{{ copy('Emergency purchase','Nouzový nákup') }}</small>
               <small v-if="route.shipping">
                 <template v-if="route.shipping.accessKm">{{ number.format(route.shipping.accessKm) }} km → </template>
                 {{ localPlace(route.shipping.fromPort) }} ⚓ {{ localPlace(route.shipping.toPort) }}
