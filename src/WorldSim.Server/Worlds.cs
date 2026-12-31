@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
@@ -57,7 +58,7 @@ internal sealed class WorldHub(Worlds worlds, SharedOverviews overviews) : Hub
     }
 }
 
-internal sealed class SimulationWorker(Worlds worlds, IHubContext<WorldHub> hub, ILogger<SimulationWorker> logger)
+internal sealed class SimulationWorker(Worlds worlds, IHubContext<WorldHub> hub, SharedOverviews overviews, ILogger<SimulationWorker> logger)
     : BackgroundService
 {
     private static readonly Action<ILogger, string, Exception?> TickFailed =
@@ -68,16 +69,27 @@ internal sealed class SimulationWorker(Worlds worlds, IHubContext<WorldHub> hub,
 
     private async Task Run(WorldRunner runner, CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
         var id = runner.Scenario.Id;
         try
         {
-            while (await timer.WaitForNextTickAsync(stoppingToken))
+            long lastTick = Stopwatch.GetTimestamp();
+            var previous = runner.Current;
+            while (!stoppingToken.IsCancellationRequested)
             {
-                if (runner.Current.Paused) continue;
+                var delay = runner.NextPoll;
+                if (runner.Current.Speed > 60) delay -= Stopwatch.GetElapsedTime(lastTick);
+                if (delay > TimeSpan.Zero) await Task.Delay(delay, stoppingToken);
+                lastTick = Stopwatch.GetTimestamp();
                 try
                 {
-                    if (runner.Tick()) await hub.Clients.Group(id).SendAsync("updated", id, stoppingToken);
+                    var advanced = runner.Tick();
+                    // Use the existing clock wake-up for player and admin changes as well.
+                    // A normal day signals subscribers immediately after the transaction.
+                    var run = runner.Current;
+                    if (!ReferenceEquals(previous.World, run.World) || previous.Paused != run.Paused || previous.Speed != run.Speed)
+                        overviews.Changed(id);
+                    previous = run;
+                    if (advanced) await hub.Clients.Group(id).SendAsync("updated", id, stoppingToken);
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {

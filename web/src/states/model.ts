@@ -1,11 +1,11 @@
 import type { Flag } from './flags'
 import { request, ApiError } from '../api'
 
-export function stateApi<T>(world: string, endpoint: string, body?: unknown, signal?: AbortSignal) {
+export function stateApi<T>(world: string, endpoint: string, body?: unknown, signal?: AbortSignal, queued?: () => void) {
   return request<T>('/' + encodeURIComponent(world) + '/states/' + endpoint, {
     signal, cache: 'no-store', ...(body === undefined ? {} :
       { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  })
+  }, queued)
 }
 export function problem(error: unknown) {
   if (error instanceof ApiError) {

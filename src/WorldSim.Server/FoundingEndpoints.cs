@@ -12,8 +12,19 @@ internal sealed record ReadCabinet(Guid Branch, string Country, long Mandate, bo
 
 internal static class FoundingEndpoints
 {
+    internal static IResult Submission(QueueStatus status) => status.Failure is { } failure
+        ? Results.Problem(failure, statusCode: StatusCodes.Status409Conflict)
+        : status.Receipt is { } receipt ? Results.Ok(receipt)
+        : Results.Json(new { Queued = status.Request, status.Submitted }, statusCode: StatusCodes.Status202Accepted);
+
     internal static void MapFounding(this RouteGroupBuilder world, Accounts users)
     {
+        world.MapGet("/pending/{request:guid}", (string id, Guid request, Worlds worlds, ClaimsPrincipal user, HttpResponse response) =>
+        {
+            response.Headers.CacheControl = "private, no-store";
+            if (!Account(user, out var account)) return Results.Unauthorized();
+            return worlds.Find(id)?.Status(account, request) is { } status ? Submission(status) : Results.NotFound();
+        }).RequireAuthorization();
         var group = world.MapGroup("/states");
         group.MapGet("/public/{polity}", (string id, string polity, DateOnly? date, Worlds worlds) =>
         {
@@ -63,7 +74,7 @@ internal static class FoundingEndpoints
             var policy = db.Rules(id);
             try
             {
-                var cities = map.In(runner.Scenario.Map, region);
+                var cities = map.CitiesFor(runner.Scenario.Map, region);
                 var market = runner.FoundingMarketFor(run, region, cities);
                 return Results.Ok(new { run.BranchId, run.Paused, policy.Version, policy.Enabled, Cities = cities, market.Offer });
             }
@@ -121,7 +132,8 @@ internal static class FoundingEndpoints
                 return Results.Unauthorized();
             try
             {
-                var receipt = runner.Appoint(account, order);
+                var receipt = runner.Submit(account, order);
+                if (receipt is QueueStatus status) return Submission(status);
                 await hub.Clients.Group(id).SendAsync("updated", id);
                 return Results.Ok(receipt);
             }
@@ -134,7 +146,7 @@ internal static class FoundingEndpoints
             if (!Account(user, out var account)) return Results.Unauthorized();
             try
             {
-                runner.Retire(account, exit);
+                if (runner.Submit(account, exit) is QueueStatus status) return Submission(status);
                 await hub.Clients.Group(id).SendAsync("updated", id);
                 return Results.Ok(new { Closed = true });
             }
@@ -147,21 +159,22 @@ internal static class FoundingEndpoints
             {
                 var run = runner.Current;
                 var policy = db.Rules(id);
-                var market = runner.FoundingMarketFor(run, draft.Region, map.In(runner.Scenario.Map, draft.Region));
+                var market = runner.FoundingMarketFor(run, draft.Region, map.CitiesFor(runner.Scenario.Map, draft.Region));
                 var quote = market.Quote(draft, policy.Version, map.Names);
                 return Results.Ok(new { run.BranchId, run.Paused, run.World.Date, policy.Enabled, Quote = quote, market.Offer });
             }
             catch (InvalidOperationException e) { return Conflict(e); }
         }).AddEndpointFilter(Accounts.ValidateCsrf);
         authenticated.MapPost("/reserve", async (string id, FoundingOrder order, Worlds worlds, ClaimsPrincipal user,
-            SqliteAccountStore accounts, TimeProvider clock, FoundingPlaces map, IHubContext<WorldHub> hub) =>
+            SqliteAccountStore accounts, TimeProvider clock, IHubContext<WorldHub> hub) =>
         {
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             if (!Account(user, out var account) || accounts.Visit(account, users.CreditDay(clock.GetUtcNow())) == null)
                 return Results.Unauthorized();
             try
             {
-                var receipt = runner.ReserveState(account, order, map.In(runner.Scenario.Map, order.Draft?.Region), map.Names);
+                var receipt = runner.Submit(account, order);
+                if (receipt is QueueStatus status) return Submission(status);
                 await hub.Clients.Group(id).SendAsync("updated", id);
                 return Results.Ok(receipt);
             }
@@ -204,7 +217,8 @@ internal static class FoundingEndpoints
             if (worlds.Find(id) is not { } runner) return Results.NotFound();
             try
             {
-                var receipt = runner.Govern(account, order);
+                var receipt = runner.Submit(account, order);
+                if (receipt is QueueStatus status) return Submission(status);
                 await hub.Clients.Group(id).SendAsync("updated", id);
                 return Results.Ok(receipt);
             }

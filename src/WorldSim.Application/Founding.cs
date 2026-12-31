@@ -7,7 +7,7 @@ namespace WorldSim.Application;
 
 public sealed record CareerLink(Guid Branch, string Scenario, string Country, string Role, string Seat,
     DateOnly? AvailableOn, bool Ready, string? Reason);
-public sealed record CareerExit(Guid Branch, string Country, string Seat);
+public sealed record CareerExit(Guid Branch, string Country, string Seat, Guid? Request = null);
 
 public interface IFoundingStore : IInterventionStore
 {
@@ -28,7 +28,7 @@ public sealed partial class WorldRunner
 {
     private readonly Lazy<FrozenDictionary<string, RegionPrice>> _stateTariff;
 
-    public CabinetOptions CabinetChoices(WorldState world, PlayerState state) => _engine.CabinetChoices(world, state);
+    public CabinetOptions CabinetChoices(WorldState world, PlayerState state) => AvailableEngine.CabinetChoices(world, state);
 
     // A resumed world may already contain player effects. Prepare the tariff
     // from a pristine engine once, not from visited, paid or occupied regions.
@@ -53,7 +53,9 @@ public sealed partial class WorldRunner
         return new FoundingMarket(Scenario, run.World, price, places, held);
     }
 
-    public StateReceipt Govern(Guid account, PlayerOrder order)
+    public StateReceipt Govern(Guid account, PlayerOrder order) => Govern(account, order, false, null);
+
+    private StateReceipt Govern(Guid account, PlayerOrder order, bool validate, DateOnly? submitted)
     {
         if (account == Guid.Empty || order == null || order.Id == Guid.Empty ||
             _store is not IFoundingStore store || string.IsNullOrEmpty(order.StateId))
@@ -65,7 +67,9 @@ public sealed partial class WorldRunner
                 (order.Seat?.ToString("D") ?? order.StateId) != link.Seat)
                 throw new InvalidOperationException("Tento účet není spojen s daným státem v živé hře.");
             if (store.Order(account, order) is { } known) return known;
-            var (world, receipt) = _engine.Govern(_current.World, order);
+            var (world, receipt) = AvailableEngine.Govern(_current.World, order, submitted);
+            if (validate) return receipt;
+            if (submitted != null) receipt = receipt with { Submitted = submitted.Value };
             var next = _current with { World = world };
             store.Record(account, next, order, receipt);
             _speedSampleRevision++;
@@ -87,19 +91,22 @@ public sealed partial class WorldRunner
             if (career is { AvailableOn: null, Role: GovernmentMarket.Executive, Seat: var seat } && career.Branch == _current.BranchId &&
                 _current.World.PlayerStates?.Find(career.Country) is { Office: not null } elected &&
                 elected.Seats?.Any(s => s.Role == GovernmentMarket.Executive && s.Id.ToString("D") == seat) == true)
-                return (_current, null, _engine.Standing(_current.World, elected.Id));
+                return (_current, null, AvailableEngine.Standing(_current.World, elected.Id));
             var claim = store.Founding(account);
             if (career is not { Role: "founder", AvailableOn: null } && claim?.Status != "Cancelled")
                 return (_current, null, null);
             if (claim == null || claim.Status != "Founded" || claim.Order.Branch != _current.BranchId ||
                 claim.World != Scenario.Id || _current.World.PlayerStates?.Find(claim.StateId)?.Office == null)
                 return (_current, claim, null);
-            return (_current, claim, _engine.Standing(_current.World, claim.StateId));
+            return (_current, claim, AvailableEngine.Standing(_current.World, claim.StateId));
         }
     }
 
     public FoundingReceipt ReserveState(Guid account, FoundingOrder order, ImmutableArray<string> places,
-        IEnumerable<string>? aliases = null)
+        IEnumerable<string>? aliases = null) => ReserveState(account, order, places, aliases, false, false);
+
+    private FoundingReceipt ReserveState(Guid account, FoundingOrder order, ImmutableArray<string> places,
+        IEnumerable<string>? aliases, bool validate, bool queued)
     {
         if (account == Guid.Empty || order == null || order.Id == Guid.Empty || order.Draft == null ||
             _store is not IFoundingStore store || Scenario.StatePriceReference == null)
@@ -113,7 +120,7 @@ public sealed partial class WorldRunner
                     throw new InvalidOperationException("Identifikátor už byl použit pro jinou žádost.");
                 return known;
             }
-            if (_current.BranchId != order.Branch || _current.Paused)
+            if (_current.BranchId != order.Branch || (_current.Paused && !queued))
                 throw new InvalidOperationException("Žádost lze potvrdit jen v běžícím živém světě.");
             var policy = store.Rules(Scenario.Id);
             if (!policy.Enabled || policy.Version != order.Version)
@@ -127,6 +134,7 @@ public sealed partial class WorldRunner
             {
                 Effective = market.Offer.Effective
             };
+            if (validate) return receipt;
             store.Reserve(account, _clock.GetUtcNow(), next, receipt);
             _speedSampleRevision++;
             _current = next;
@@ -142,7 +150,9 @@ public sealed partial class WorldRunner
                 : "Tento účet už má aktivní postavu nebo připravuje vznik státu.");
     }
 
-    public SeatReceipt Appoint(Guid account, SeatOrder order)
+    public SeatReceipt Appoint(Guid account, SeatOrder order) => Appoint(account, order, false, false);
+
+    private SeatReceipt Appoint(Guid account, SeatOrder order, bool validate, bool queued)
     {
         if (account == Guid.Empty || order == null || order.Id == Guid.Empty || string.IsNullOrEmpty(order.Country) ||
             _store is not IFoundingStore store || Scenario.StatePriceReference == null)
@@ -151,14 +161,21 @@ public sealed partial class WorldRunner
         {
             if (store.Appointment(account, order.Id) is { } known)
                 return known.Order == order ? known : throw new InvalidOperationException("Identifikátor už byl použit.");
-            if (order.Branch != _current.BranchId || _current.Paused)
+            if (order.Branch != _current.BranchId || (_current.Paused && !queued))
                 throw new InvalidOperationException("Do funkce lze vstoupit jen v běžícím živém světě.");
             CheckFree(store, account);
             var offer = GovernmentMarket.Offers(Scenario, _current.World, StateTariff, order.Country).SingleOrDefault();
             if (offer == null || !NationalTransition.Matches(offer, order))
                 throw new InvalidOperationException("Funkce není volná nebo se nabídka změnila.");
             var receipt = new SeatReceipt(order, Guid.NewGuid(), _current.World.Date);
-            var next = _current with { World = _engine.Appoint(_current.World, receipt) };
+            var next = _current with { World = AvailableEngine.Appoint(_current.World, receipt) };
+            if (validate)
+            {
+                var rules = store.Rules(Scenario.Id);
+                if (!rules.Enabled || rules.Version != order.Version)
+                    throw new InvalidOperationException("Pravidla se změnila. Obnovte nabídku.");
+                return receipt;
+            }
             store.Purchase(account, _clock.GetUtcNow(), next, receipt, offer.Name);
             _speedSampleRevision++;
             _current = next;
@@ -166,7 +183,9 @@ public sealed partial class WorldRunner
         }
     }
 
-    public void Retire(Guid account, CareerExit exit)
+    public void Retire(Guid account, CareerExit exit) => Retire(account, exit, false, null);
+
+    private void Retire(Guid account, CareerExit exit, bool validate, PendingOrder? queued)
     {
         lock (_gate)
         {
@@ -177,7 +196,9 @@ public sealed partial class WorldRunner
             var world = WorldEngine.Retire(_current.World, current.Country,
                 current.Role == "founder" ? null : Guid.Parse(current.Seat));
             var next = _current with { World = world };
-            _store.Commit(next, [], []);
+            if (validate) return;
+            if (queued != null) ((IPendingOrderStore)_store).CloseSeat(next, queued);
+            else _store.Commit(next, [], []);
             _speedSampleRevision++;
             _current = next;
         }

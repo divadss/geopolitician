@@ -115,7 +115,8 @@ function number(n: number, unit: string) {
   return fmt.format(n) + (suffix ? ' ' + suffix : '')
 }
 function post<T>(path: string, value: unknown) {
-  return request<T>(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) })
+  return request<T>(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) },
+    () => { message.value = prefs.language === 'cs' ? 'Kredity jsou rezervované. Zásah čeká na začátek dalšího dne.' : 'Credits reserved. The change is queued for the new day.' })
 }
 function problem(e: unknown) {
   return e instanceof ApiError ? e.message : 'Connection lost. Please try again.'
@@ -232,7 +233,7 @@ async function apply() {
     else retry.value = order
     rejected.value = problem(e)
     emit('applied')
-  } finally { busy.value = false }
+  } finally { busy.value = false; message.value = '' }
 }
 async function save() {
   const data = catalog.value

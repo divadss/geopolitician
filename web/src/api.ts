@@ -2623,7 +2623,21 @@ export async function signOut(): Promise<void> {
   csrfToken = null
 }
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetchApi('/worlds' + path, init)
+export async function request<T>(path: string, init?: RequestInit, queued?: () => void): Promise<T> {
+  let response = await fetchApi('/worlds' + path, init)
+  if (response.status === 202) {
+    // The durable receipt is scoped to the signed-in account. Poll only that
+    // receipt. Losing connectivity must never cause a second purchase.
+    const { queued: id } = await response.json() as { queued: string }
+    const url = '/worlds/' + path.split('/')[1] + '/pending/' + encodeURIComponent(id)
+    queued?.()
+    let delay = 180
+    while (response.status === 202) {
+      await new Promise(resolve => setTimeout(resolve, delay))
+      init?.signal?.throwIfAborted()
+      response = await fetchApi(url, { signal: init?.signal, cache: 'no-store' })
+      delay = Math.min(2500, Math.round(delay * 1.5))
+    }
+  }
   return response.json() as Promise<T>
 }

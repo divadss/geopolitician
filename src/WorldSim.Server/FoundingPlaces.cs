@@ -6,7 +6,7 @@ namespace WorldSim.Server;
 
 // The map and the charter must offer the same set of seats. Custom maps
 // without a settlement layer can still use their local administrative seat.
-internal sealed class FoundingPlaces(string web)
+internal sealed class FoundingPlaces(string web) : WorldSim.Application.IFoundingPlaces
 {
     private readonly Lazy<FrozenDictionary<string, ImmutableArray<string>>> _cities = new(() => Cities(web, "places"));
     private readonly Lazy<FrozenDictionary<string, ImmutableArray<string>>> _fiction = new(() => Cities(web, "fiction/places"));
@@ -20,7 +20,7 @@ internal sealed class FoundingPlaces(string web)
 
     public IEnumerable<string> Names => _names.Value;
 
-    public ImmutableArray<string> In(string map, string? region)
+    public ImmutableArray<string> CitiesFor(string map, string? region)
     {
         var cities = map == "fiction" ? _fiction : _cities;
         return region != null && cities.Value.TryGetValue(region, out var matches) ? matches : [];

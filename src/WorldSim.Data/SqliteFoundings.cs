@@ -122,6 +122,7 @@ public sealed partial class SqliteRunStore
         var order = receipt.Order;
         using var db = Open(enforceForeignKeys: true);
         using var tx = db.BeginTransaction(deferred: false);
+        FinishQueued(db, tx, updated.BranchId, account, order.Id, receipt);
         var policy = ReadRules(db, tx, updated.ScenarioId);
         if (!policy.Enabled || policy.Version != order.Version)
             throw new InvalidOperationException("Pravidla se změnila. Obnovte nabídku.");
@@ -179,6 +180,7 @@ public sealed partial class SqliteRunStore
         var data = Prepare(updated);
         using var db = Open(enforceForeignKeys: true);
         using var tx = db.BeginTransaction(deferred: false);
+        FinishQueued(db, tx, updated.BranchId, account, order.Id, receipt);
         using var insert = BranchQuery(db, order.Seat == null ? """
             INSERT OR IGNORE INTO state_orders (polity,request,decision,receipt)
             SELECT country,$key,$decision,$receipt FROM player_careers

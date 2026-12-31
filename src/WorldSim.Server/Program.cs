@@ -58,9 +58,11 @@ builder.Services.AddSingleton(services =>
 {
     var store = services.GetRequiredService<IRunStore>();
     var clock = services.GetRequiredService<TimeProvider>();
+    var places = services.GetRequiredService<FoundingPlaces>();
+    var prepareDays = builder.Configuration.GetValue("Simulation:PrepareDays", true);
     return new Worlds(Directory.EnumerateFiles(Path.Combine(data, "scenarios"), "*.json")
         .Order(StringComparer.Ordinal)
-        .Select(path => new WorldRunner(PreparedScenarios.Load(path, Path.Combine(Path.GetDirectoryName(database)!, "scenario-cache")), store, clock)));
+        .Select(path => new WorldRunner(PreparedScenarios.Load(path, Path.Combine(Path.GetDirectoryName(database)!, "scenario-cache")), store, clock, places, prepareDays)));
 });
 builder.Services.AddHostedService<SimulationWorker>();
 builder.Services.AddSingleton<SharedOverviews>();

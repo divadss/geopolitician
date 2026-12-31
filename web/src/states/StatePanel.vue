@@ -36,6 +36,7 @@ function report() {
 const record = shallowRef<State>()
 const mine = shallowRef<Mine>()
 const reserved = shallowRef<Claim>()
+const queued = ref(false)
 const known = computed(() => mine.value?.claim ?? reserved.value)
 const player = computed(() => {
   const snapshot = mine.value
@@ -174,12 +175,12 @@ async function retire() {
   error.value = ''
   try {
     const { branch, country, seat } = career.value
-    await stateApi(props.world, 'retire', { branch, country, seat })
+    await stateApi(props.world, 'retire', { branch, country, seat, request: crypto.randomUUID() }, undefined, () => { queued.value = true })
     retiring.value = false
     dismiss()
     afterOrder()
   } catch (reason) { error.value = problem(reason) }
-  finally { working.value = false }
+  finally { working.value = queued.value = false }
 }
 async function submit(input: Decision, repeated = false) {
   if (working.value || !mine.value || !player.value) return
@@ -194,14 +195,14 @@ async function submit(input: Decision, repeated = false) {
   error.value = ''
   dismiss()
   try {
-    const answer = await stateApi<Receipt>(props.world, 'orders', instruction)
+    const answer = await stateApi<Receipt>(props.world, 'orders', instruction, undefined, () => { queued.value = true })
     receipt.value = answer.action === 'assent' && instruction.target ? { ...answer, id: instruction.target } : answer
     afterOrder()
   } catch (reason) {
     error.value = problem(reason)
     if (!(reason instanceof ApiError) || reason.status >= 500) retry.value = instruction
     void load()
-  } finally { working.value = false }
+  } finally { working.value = queued.value = false }
 }
 function reservation(claim: Claim) {
   reserved.value = claim
@@ -248,6 +249,7 @@ function reservation(claim: Claim) {
       A neutral name or flag is in use.
       <button type="button" class="state-text" @click="review = 'appeal'">Request a review</button>
     </div>
+    <p v-if="queued" class="state-note" role="status">{{ tx('Order saved. Waiting for the new day.', 'Pokyn je uložený a čeká na začátek dalšího dne.') }}</p>
     <div v-if="refreshError || error" class="state-error" role="alert">
       {{ explain(refreshError || error) }}
       <button v-if="retry" type="button" @click="submit(retry, true)">Retry instruction</button>

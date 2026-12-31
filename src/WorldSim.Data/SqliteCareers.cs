@@ -59,6 +59,7 @@ public sealed partial class SqliteRunStore
         var order = receipt.Order;
         using var db = Open(enforceForeignKeys: true);
         using var tx = db.BeginTransaction(deferred: false);
+        FinishQueued(db, tx, updated.BranchId, account, order.Id, receipt);
         var policy = ReadRules(db, tx, updated.ScenarioId);
         if (!policy.Enabled || policy.Version != order.Version)
             throw new InvalidOperationException("Pravidla se změnila. Obnovte nabídku.");

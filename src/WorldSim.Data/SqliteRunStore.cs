@@ -10,7 +10,7 @@ namespace WorldSim.Data;
 
 public enum SnapshotFormat { LargeTables, Packed, Zstandard }
 
-public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposable
+public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDayStaging, IPendingOrderStore, IDisposable
 {
     private readonly string _connectionString;
     private readonly FileStream _lease;
@@ -36,14 +36,14 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is < 0 or > 10)
+            if (schema is < 0 or > 11)
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 10) return;
+            if (schema == 11) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -73,6 +73,15 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
                     WHERE json_extract(CAST(payload AS TEXT), '$.causeId') IS NOT NULL;
                 CREATE INDEX IF NOT EXISTS events_partner ON events
                     (branch, json_extract(CAST(payload AS TEXT), '$.partnerCountryId'), day DESC, id DESC);
+                CREATE TABLE IF NOT EXISTS pending_orders (
+                    seq INTEGER PRIMARY KEY, branch TEXT NOT NULL, account_id TEXT NOT NULL,
+                    request TEXT NOT NULL, submitted INTEGER NOT NULL, body TEXT NOT NULL,
+                    held INTEGER NOT NULL CHECK(held >= 0), result TEXT, failure TEXT,
+                    UNIQUE(branch,account_id,request)
+                );
+                CREATE INDEX IF NOT EXISTS orders_waiting ON pending_orders(branch,seq)
+                    WHERE result IS NULL AND failure IS NULL;
+                CREATE INDEX IF NOT EXISTS orders_held ON pending_orders(account_id) WHERE held>0;
                 CREATE TABLE IF NOT EXISTS observations (
                     branch TEXT NOT NULL, country TEXT NOT NULL, day INTEGER NOT NULL, payload BLOB NOT NULL,
                     PRIMARY KEY (branch, country, day)) WITHOUT ROWID;
@@ -121,7 +130,7 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
                 using var addOverview = Create(connection, "ALTER TABLE battle_days ADD COLUMN overview BLOB;", transaction);
                 addOverview.ExecuteNonQuery();
             }
-            using var upgraded = Create(connection, "PRAGMA user_version=10;", transaction);
+            using var upgraded = Create(connection, "PRAGMA user_version=11;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -482,7 +491,14 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
         WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
         IReadOnlyList<CountryObservation>? observations = null, IReadOnlyList<long>? eventRevisions = null)
     {
-        var data = Prepare(stateToCommit);
+        CommitPrepared(Prepare(stateToCommit), stateToCommit, checkpoints, events, command, discardedBranch, battleDays,
+            observations, eventRevisions);
+    }
+
+    private void CommitPrepared(Prepared data, RunState stateToCommit, IReadOnlyList<RunState> checkpoints,
+        IReadOnlyList<WorldEvent> events, WorldCommand? command, Guid? discardedBranch,
+        IReadOnlyList<BattleDay>? battleDays, IReadOnlyList<CountryObservation>? observations, IReadOnlyList<long>? eventRevisions)
+    {
         using var sample = new RuntimeTiming("write");
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -503,6 +519,7 @@ public sealed partial class SqliteRunStore : IRunStore, IFoundingStore, IDisposa
                 DELETE FROM events WHERE branch = $branch;
                 DELETE FROM observations WHERE branch = $branch;
                 DELETE FROM commands WHERE branch = $branch;
+                DELETE FROM pending_orders WHERE branch = $branch;
                 DELETE FROM battle_days WHERE branch = $branch;
                 """, branch, transaction);
             discard.ExecuteNonQuery();

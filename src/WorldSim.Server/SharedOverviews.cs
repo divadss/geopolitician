@@ -20,12 +20,22 @@ internal sealed class SharedOverviews(Worlds worlds, LiveViews views, IHubContex
         LoggerMessage.Define<string>(LogLevel.Warning, new EventId(2, "OverviewFailed"), "Could not publish overview for {ScenarioId}");
 
     public static string Group(string id) => "overview:" + id;
+    public void Changed(string id)
+    {
+        var audience = _groups[id];
+        if (Volatile.Read(ref audience.Count) > 0) audience.Wake.Writer.TryWrite(true);
+    }
+
     public void Join(string id)
     {
         var audience = _groups[id];
         if (Interlocked.Increment(ref audience.Count) == 1) audience.Wake.Writer.TryWrite(true);
     }
-    public void Leave(string id) => Interlocked.Decrement(ref _groups[id].Count);
+    public void Leave(string id)
+    {
+        var audience = _groups[id];
+        if (Interlocked.Decrement(ref audience.Count) == 0) audience.Wake.Writer.TryWrite(true);
+    }
 
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
         Task.WhenAll(worlds.All.Select(runner => Publish(runner, stoppingToken)));
@@ -38,15 +48,13 @@ internal sealed class SharedOverviews(Worlds worlds, LiveViews views, IHubContex
         var previous = Guid.Empty;
         while (!token.IsCancellationRequested)
         {
+            await audience.Wake.Reader.ReadAsync(token);
             if (Volatile.Read(ref audience.Count) == 0)
             {
                 last = null;
                 previous = Guid.Empty;
-                await audience.Wake.Reader.ReadAsync(token);
                 continue;
             }
-            await Task.Delay(TimeSpan.FromMilliseconds(100), token);
-            if (Volatile.Read(ref audience.Count) == 0) continue;
             try
             {
                 var (run, achieved) = runner.Observe();
@@ -65,12 +73,15 @@ internal sealed class SharedOverviews(Worlds worlds, LiveViews views, IHubContex
                 else await group.SendAsync("updated", id, next.ToString(), token);
                 previous = next;
                 last = key;
-                if (!run.Paused) await Task.Delay(TimeSpan.FromMilliseconds(550), token);
+                if (!run.Paused && run.Speed > 60) await Task.Delay(TimeSpan.FromMilliseconds(550), token);
             }
             catch (Exception failure) when (failure is not OperationCanceledException)
             {
                 SendFailed(logger, id, failure);
                 previous = Guid.Empty;
+                last = null;
+                await Task.Delay(TimeSpan.FromMilliseconds(550), token);
+                Changed(id);
             }
         }
     }

@@ -96,7 +96,8 @@ internal static class InterventionEndpoints
                     return Results.Unauthorized();
                 try
                 {
-                    var receipt = runner.Intervene(account, order, preview);
+                    var receipt = preview ? runner.Intervene(account, order, true) : runner.Submit(account, order);
+                    if (receipt is QueueStatus status) return FoundingEndpoints.Submission(status);
                     if (!preview) await hub.Clients.Group(id).SendAsync("updated", id);
                     return Results.Ok(receipt);
                 }

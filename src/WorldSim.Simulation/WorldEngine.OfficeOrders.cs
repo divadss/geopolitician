@@ -5,9 +5,9 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    public (WorldState World, StateReceipt Receipt) Govern(WorldState world, PlayerOrder order)
+    public (WorldState World, StateReceipt Receipt) Govern(WorldState world, PlayerOrder order, DateOnly? submitted = null)
     {
-        if (For(world) is { } current && current != this) return current.Govern(world, order);
+        if (For(world) is { } current && current != this) return current.Govern(world, order, submitted);
         if (order.Id == Guid.Empty || order.Action == null || order.Action.Length > 30 ||
             (order.Cabinet != null) != (order.Action == "standing") ||
             order.Plan != null && order.Action != "plan" ||
@@ -39,7 +39,9 @@ public sealed partial class WorldEngine
             return OppositionCampaign(world, player, order);
         if (order.Action == "standing") return InstructCabinet(world, player, country, order, minister);
         var legal = PlayerAuthority.Powers(world, player, country, _scenario);
-        var before = world.Date;
+        // Only a server-side queue can carry yesterday's filing date. Recheck
+        // authority and available choices against the actual execution state.
+        var before = submitted is { } filed && filed.DayNumber == world.Date.DayNumber - 1 ? filed : world.Date;
         if (order.Action == "clearance") return ReviewMinistry(world, player, country, order);
         if (order.Talks?.Response is "withdraw" or "decline") return RefuseTalks(world, player, order);
         if (order.Action == "assent") return ReviewBill(world, player, order, legal);
@@ -138,6 +140,7 @@ public sealed partial class WorldEngine
         office = Minuted(office with { Agenda = office.Agenda.Add(motion) },
             MotionRecord(before, motion, motion.Stage, rule.Power.ToString(), cost: motion.Cost));
         var proposed = ReplaceState(world with { Revision = world.Revision + 1, Events = [] }, player with { Office = office });
+        if (motion.Review <= world.Date) proposed = ResolveAgenda(proposed, player.Id);
         return (proposed, new(order.Id, player.Id, order.Action, before, motion.Stage, rule.Authority, order.Mandate, motion.Review));
     }
 

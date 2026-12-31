@@ -98,6 +98,26 @@ public sealed partial class SqliteRunStore
         }
     }
 
+    IStagedDay? IDayStaging.Stage(RunState stateToCommit) =>
+        stateToCommit.World.Regions.Length < 500 ? null : new StagedDay(this, Prepare(stateToCommit));
+
+    private sealed class StagedDay(SqliteRunStore owner, Prepared data) : IStagedDay
+    {
+        public void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
+            IReadOnlyList<BattleDay>? battles, IReadOnlyList<CountryObservation> observations, IReadOnlyList<long> revisions)
+        {
+            // Only the envelope depends on the exact publication instant. Clock controls
+            // can still change while the individual world pages are being compressed.
+            var basis = data.Next!;
+            if (!ReferenceEquals(stateToCommit.World, basis.Run.World) || stateToCommit.BranchId != basis.Run.BranchId)
+                throw new InvalidOperationException("Stale day.");
+            var header = basis.Index with { ClockRemainder = stateToCommit.ClockRemainder, Paused = stateToCommit.Paused, Speed = stateToCommit.Speed };
+            var bytes = Serialize(header);
+            owner.CommitPrepared(new Prepared(bytes, SHA256.HashData(bytes), new(stateToCommit, header), data.Writes),
+                stateToCommit, checkpoints, events, null, null, battles, observations, revisions);
+        }
+    }
+
     private Prepared Prepare(RunState run)
     {
         using var sample = new RuntimeTiming("encode");

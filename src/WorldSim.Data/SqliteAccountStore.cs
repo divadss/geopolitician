@@ -28,7 +28,8 @@ public sealed class SqliteAccountStore
     private const string Granted = "COALESCE((SELECT SUM(g.amount) FROM credit_daily_grants g WHERE g.account_id = a.id), 0)";
     private const string Adjusted = "COALESCE((SELECT SUM(c.after_balance - c.before_balance) FROM credit_adjustments c WHERE c.account_id = a.id), 0)";
     private const string Spent = "COALESCE((SELECT SUM(s.cost) FROM credit_spend s WHERE s.account_id = a.id), 0)";
-    private const string Reserved = "COALESCE((SELECT cost FROM state_foundings WHERE account_id=a.id AND status='Preparing'),0)";
+    private const string Reserved = "(COALESCE((SELECT cost FROM state_foundings WHERE account_id=a.id AND status='Preparing'),0)" +
+        " + COALESCE((SELECT SUM(held) FROM pending_orders WHERE account_id=a.id AND held>0),0))";
     private const string Available = $"{Granted} + {Adjusted} - {Spent} - {Reserved}";
     internal const string AvailableForAccount = $"(SELECT {Available} FROM account_users a WHERE a.id = $id)";
     private const string SummaryFields = $"""

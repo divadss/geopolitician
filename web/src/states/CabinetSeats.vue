@@ -25,6 +25,7 @@ const regime = ref('')
 const confirmed = ref(false)
 const error = ref('')
 const busy = ref(false)
+const queued = ref(false)
 const loading = ref(false)
 const label = (c: Country) => c.country.startsWith('PS-') ? c.name : place(c.country)
 const countries = computed(() => [...offers.value?.countries ?? []].sort((a, b) => label(a).localeCompare(label(b))))
@@ -87,13 +88,13 @@ async function purchase() {
       id: crypto.randomUUID(), branch: offers.value.branchId, version: offers.value.version,
       country: c.country, term: c.term, form: c.form, party: o.party, role: o.role, credits: total.value,
       transition: route.value?.id, newForm: variant.value?.id,
-    })
+    }, undefined, () => { queued.value = true })
     emit('updated')
   } catch (reason) {
     error.value = problem(reason)
     emit('refresh')
     await load()
-  } finally { busy.value = false; emit('working', false) }
+  } finally { busy.value = queued.value = false; emit('working', false) }
 }
 </script>
 
@@ -252,6 +253,7 @@ async function purchase() {
     </div>
     <p v-if="review && !waiting && (paused || !mine.enabled)" class="state-note">{{ !mine.enabled ? tx('Credit purchases are disabled.', 'Kreditní nákupy jsou vypnuté.') :
       tx('Resume the game to take office.', 'Pro nástup do funkce spusťte čas.') }}</p>
+    <p v-if="queued" class="state-note" role="status">{{ tx('Credits reserved. The order will be checked again when the new day starts.', 'Kredity jsou rezervované. Na začátku dalšího dne hra znovu ověří podmínky.') }}</p>
     <footer v-if="current" class="state-foot">
       <div class="state-total">
         <b v-if="step && job">{{ amount(total) }} {{ creditUnit(total) }}</b>

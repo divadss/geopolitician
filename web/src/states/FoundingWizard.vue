@@ -28,6 +28,7 @@ const regions = shallowRef<Region[]>([])
 const region = ref('')
 const loading = ref(false)
 const busy = ref(false)
+const queued = ref(false)
 const terms = shallowRef<Options>()
 const current = computed(() => terms.value?.offer)
 const route = ref('')
@@ -231,7 +232,7 @@ async function reserve() {
   emit('dirty', true)
   failure.value = ''
   try {
-    const receipt = await stateApi<Claim>(props.world, 'reserve', order)
+    const receipt = await stateApi<Claim>(props.world, 'reserve', order, undefined, () => { queued.value = true })
     retry.value = undefined
     emit('reserved', receipt)
   } catch (reason) {
@@ -240,7 +241,7 @@ async function reserve() {
     await conflict(reason)
     if (!(reason instanceof ApiError) || reason.status !== 409) emit('refresh')
   } finally {
-    busy.value = false
+    busy.value = queued.value = false
     emit('dirty', false)
   }
 }
@@ -464,6 +465,7 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
     <div v-else-if="step === 0 && noRoute" class="state-note" role="status">
       No path to independence is open for this region yet. Review the conditions or choose another region.
     </div>
+    <p v-if="queued" class="state-note" role="status">{{ tx('Credits reserved. The order will be checked again when the new day starts.', 'Kredity jsou rezervované. Na začátku dalšího dne hra znovu ověří podmínky.') }}</p>
     <footer class="state-foot">
       <div v-if="current && !current.obstacle" class="state-total">
         <b>{{ amount(price) }} {{ creditUnit(price) }}</b>

@@ -7,7 +7,8 @@ public sealed partial class WorldRunner
 {
     private readonly Lock _gate = new();
     private readonly IRunStore _store;
-    private readonly WorldEngine _engine;
+    private WorldEngine _engine;
+    private readonly Lazy<WorldEngine> _alternate;
     private readonly TimeProvider _clock;
     private volatile RunState _current;
     private long _origin;
@@ -16,9 +17,11 @@ public sealed partial class WorldRunner
     private long _speedSampleTimestamp;
     private long _speedSampleRevision;
 
-    public WorldRunner(Scenario scenario, IRunStore store, TimeProvider clock)
+    public WorldRunner(Scenario scenario, IRunStore store, TimeProvider clock, IFoundingPlaces? places = null, bool prepareDays = true)
     {
         _store = store;
+        _places = places;
+        _prepareDays = prepareDays;
         _clock = clock;
         var (existing, discardedBranch) = store.Load(scenario.Id, scenario.SaveGeneration);
         Scenario = existing is null ? scenario :
@@ -57,7 +60,10 @@ public sealed partial class WorldRunner
         // The API and archive must see the same enacted electoral rules
         // as the engine, including when restoring a saved campaign.
         Scenario = _engine.PlayableScenario;
+        _alternate = new(() => new WorldEngine(Scenario));
         _stateTariff = Tariff(existing == null ? _current.World : null);
+        if (store is IPendingOrderStore queue)
+            foreach (var order in queue.Waiting(_current.BranchId)) _inbox.Enqueue(order);
         ResetClock();
     }
 
@@ -157,13 +163,13 @@ public sealed partial class WorldRunner
         var archive = RestoreElections(stored);
         // Reconcile the archived state's own opening catalog. Replacing the
         // checkpoint with today's state could expose later payments on that day.
-        var restored = _engine.RestoreSecurity(archive.World, openingDisputes: true);
-        return archive with { World = _engine.RestoreStapleStocks(_engine.RestoreEnergyRoutes(_engine.RestoreOpeningBanking(restored))) };
+        var restored = AvailableEngine.RestoreSecurity(archive.World, openingDisputes: true);
+        return archive with { World = AvailableEngine.RestoreStapleStocks(AvailableEngine.RestoreEnergyRoutes(AvailableEngine.RestoreOpeningBanking(restored))) };
     }
 
     private RunState RestoreElections(RunState run) => run with
     {
-        World = _engine.RestoreElections(run.World, eventId => _store.ReadEvent(run.BranchId, eventId, run.World.Revision)),
+        World = AvailableEngine.RestoreElections(run.World, eventId => _store.ReadEvent(run.BranchId, eventId, run.World.Revision)),
     };
 
     public IReadOnlyList<DateOnly> Checkpoints() => _store.CheckpointDates(Current.BranchId);
@@ -246,6 +252,7 @@ public sealed partial class WorldRunner
 
         lock (_gate)
         {
+            DrainOrders();
             // A mandate can change between displaying the form and submitting it, even on a retry.
             if (administrator is { } account && !CanExecute(account, command))
                 throw new UnauthorizedAccessException("Za tento stát nemáte oprávnění vydat tento příkaz.");
@@ -267,11 +274,11 @@ public sealed partial class WorldRunner
                     throw new InvalidOperationException("Pause the world before issuing this order.");
                 var ordered = command switch
                 {
-                    { Peace: not null } => _engine.NegotiatePeace(_current.World, command),
-                    { Ceasefire: not null } => _engine.NegotiateCeasefire(_current.World, command),
-                    { Equipment: not null } => _engine.OrderEquipment(_current.World, command),
-                    { Army: not null } => _engine.OrderArmy(_current.World, command),
-                    _ => _engine.OrderTrade(_current.World, command)
+                    { Peace: not null } => AvailableEngine.NegotiatePeace(_current.World, command),
+                    { Ceasefire: not null } => AvailableEngine.NegotiateCeasefire(_current.World, command),
+                    { Equipment: not null } => AvailableEngine.OrderEquipment(_current.World, command),
+                    { Army: not null } => AvailableEngine.OrderArmy(_current.World, command),
+                    _ => AvailableEngine.OrderTrade(_current.World, command)
                 };
                 var next = _current with { World = ordered };
                 _store.Commit(next, [], ordered.Events, command);
@@ -301,16 +308,29 @@ public sealed partial class WorldRunner
                 _ => 0
             };
             Advance(result, days, command);
+            // The stored control receipt identifies its own commit, before any
+            // queued player orders that become eligible on a manual step.
+            var receipt = new CommandResult(command.Id, _current.World.Revision, _current.World.Date);
+            DrainOrders();
             ResetClock();
-            return new(command.Id, _current.World.Revision, _current.World.Date);
+            return receipt;
         }
     }
 
     public bool Tick()
     {
-        lock (_gate)
+        // A slow close can overrun its lead. Wait without holding the command gate.
+        while (true)
         {
-            return UpdateClock();
+            Task work;
+            lock (_gate)
+            {
+                var delivered = DrainOrders();
+                if (UpdateClock(schedule: true) || delivered) return true;
+                if (_current.Paused || !Sealed || !_overdue) return false;
+                work = _preparation!.Work;
+            }
+            work.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing).GetAwaiter().GetResult();
         }
     }
 
@@ -318,52 +338,54 @@ public sealed partial class WorldRunner
     {
         lock (_gate)
         {
+            DrainOrders();
             UpdateClock();
+            DrainOrders();
             _store.Commit(_current, [], []);
         }
     }
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareEnergy() =>
         Compare(Scenario.Start, (Scenario.Shock?.End ?? Scenario.Start.AddMonths(3)).AddMonths(1),
-            state => _engine.Advance(state, shockEnabled: false));
+            state => AvailableEngine.Advance(state, shockEnabled: false));
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareHarvest()
     {
         var months = (Scenario.SeasonalHarvestShortfalls ?? []).Select(item => item.Month).ToList();
         if (Scenario.FoodMarket?.Shortfall is { } shortfall) months.Add(shortfall.Month);
         return months.Count > 0 ? Compare(months.Min(), months.Max().AddMonths(3),
-            state => _engine.Advance(state, shockEnabled: true, harvestShortfallEnabled: false)) : [];
+            state => AvailableEngine.Advance(state, shockEnabled: true, harvestShortfallEnabled: false)) : [];
     }
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareTourism() =>
         Scenario.Tourism?.Restriction is { } restriction
             ? Compare(restriction.Month, restriction.Month.AddMonths(2),
-                state => _engine.Advance(state, shockEnabled: true, transportRestrictionEnabled: false)) : [];
+                state => AvailableEngine.Advance(state, shockEnabled: true, transportRestrictionEnabled: false)) : [];
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareSchoolStaffing() =>
         Scenario.PublicServices?.SchoolStaffShortage is { } shortage
             ? Compare(shortage.Month.AddMonths(1), shortage.Month.AddMonths(1),
-                state => _engine.Advance(state, shockEnabled: true, schoolStaffShortageEnabled: false)) : [];
+                state => AvailableEngine.Advance(state, shockEnabled: true, schoolStaffShortageEnabled: false)) : [];
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareHealthcareAccess() =>
         Scenario.PublicServices?.HealthcareRestriction is { } restriction
             ? Compare(restriction.Month.AddMonths(1), restriction.Month.AddMonths(1),
-                state => _engine.Advance(state, shockEnabled: true, healthcareRestrictionEnabled: false)) : [];
+                state => AvailableEngine.Advance(state, shockEnabled: true, healthcareRestrictionEnabled: false)) : [];
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareTerminals() =>
         Scenario.CivilTransport?.Disruption is { } disruption
             ? Compare(disruption.Month.AddMonths(1), disruption.Month.AddMonths(1),
-                state => _engine.Advance(state, shockEnabled: true, terminalDisruptionEnabled: false)) : [];
+                state => AvailableEngine.Advance(state, shockEnabled: true, terminalDisruptionEnabled: false)) : [];
 
     private List<(WorldState Observed, WorldState Baseline)> Compare(DateOnly first, DateOnly last,
         Func<WorldState, WorldState> advanceBaseline)
     {
-        var observed = _engine.Create();
+        var observed = AvailableEngine.Create();
         var baseline = observed;
         var rows = new List<(WorldState, WorldState)>();
         while (observed.Date < last)
         {
-            observed = _engine.Advance(observed, true);
+            observed = AvailableEngine.Advance(observed, true);
             baseline = advanceBaseline(baseline);
             if (observed.Date.Day == 1 && observed.Date >= first)
             {
@@ -374,8 +396,11 @@ public sealed partial class WorldRunner
         return rows;
     }
 
-    private bool UpdateClock()
+    private bool UpdateClock(bool schedule = false)
     {
+        _overdue = false;
+        if (_preparation is { Work.IsCompleted: true } && !Sealed)
+            TakePrepared(_current.World, _current.ShockEnabled);
         if (_current.Paused)
         {
             return false;
@@ -384,6 +409,27 @@ public sealed partial class WorldRunner
         var elapsed = _clock.GetElapsedTime(_origin);
         var remainder = SimulationClock.Accumulate(_current.ClockRemainder, elapsed.Ticks - _lastElapsedTicks, _current.Speed, _lastElapsedTicks);
         var days = (int)(remainder / SimulationClock.Day);
+        if (days > 0 && Sealed && !_preparation!.Work.IsCompleted)
+        {
+            // The tick thread must stay available for submissions and clock controls.
+            // Retain elapsed time until the worker completes, even after a slow month close.
+            if (schedule) { _overdue = true; return false; }
+            _lastElapsedTicks = elapsed.Ticks;
+            _current = _current with { ClockRemainder = SimulationClock.Day - 1 };
+            return false;
+        }
+        // Publish an already encoded day on its own. Leave wall time after
+        // that boundary for the next catch-up tick instead of encoding twice.
+        if (schedule && days > 1 && days < SimulationClock.MaximumBatch && (Sealed || HasPending))
+        {
+            long left = SimulationClock.Day - _current.ClockRemainder;
+            long wait = _current.Speed == SimulationClock.Quarter
+                ? (left * 5760 - _lastElapsedTicks % 5760 * 365 % 5760 + 364) / 365
+                : (left + _current.Speed - 1) / _current.Speed;
+            elapsed = TimeSpan.FromTicks(_lastElapsedTicks + wait);
+            remainder = SimulationClock.Accumulate(_current.ClockRemainder, wait, _current.Speed, _lastElapsedTicks);
+            days = 1;
+        }
         var next = _current with { ClockRemainder = remainder - days * SimulationClock.Day };
         if (days > 0)
         {
@@ -401,12 +447,22 @@ public sealed partial class WorldRunner
             _current = next;
         }
         _lastElapsedTicks = elapsed.Ticks;
+        if (schedule && !HasPending && days == 0) Schedule(_current);
         return days > 0;
     }
 
     private void Advance(RunState next, int days, WorldCommand? command = null)
     {
+        // A catch-up batch cannot skip the injection point of a durable order.
+        if (days > 1 && HasPending)
+        {
+            Advance(next, 1);
+            DrainOrders();
+            next = _current;
+            days--;
+        }
         using var timing = new RuntimeTiming("advance");
+        var prepared = days > 0 ? TakePrepared(next.World, next.ShockEnabled) : null;
         var observations = new List<CountryObservation>();
         var checkpoints = new List<RunState>();
         var events = new List<WorldEvent>();
@@ -416,9 +472,14 @@ public sealed partial class WorldRunner
         {
             try
             {
-                var closing = next.World.Date.Day == DateTime.DaysInMonth(next.World.Date.Year, next.World.Date.Month);
-                using var step = new RuntimeTiming(closing ? "advance.month" : "advance.day");
-                next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
+                if (index == 0 && prepared != null)
+                    next = next with { World = prepared.World };
+                else
+                {
+                    var closing = next.World.Date.Day == DateTime.DaysInMonth(next.World.Date.Year, next.World.Date.Month);
+                    using var step = new RuntimeTiming(closing ? "advance.month" : "advance.day");
+                    next = next with { World = AvailableEngine.Advance(next.World, next.ShockEnabled) };
+                }
             }
             catch (InvalidDataException) when (!_current.Paused)
             {
@@ -452,7 +513,10 @@ public sealed partial class WorldRunner
         {
             next = next with { Paused = true };
         }
-        _store.Commit(next, checkpoints, events, command, battleDays: battleDays, observations: observations, eventRevisions: eventRevisions);
+        if (days == 1 && command == null && prepared?.Save is { } staged)
+            staged.Commit(next, checkpoints, events, battleDays, observations, eventRevisions);
+        else
+            _store.Commit(next, checkpoints, events, command, battleDays: battleDays, observations: observations, eventRevisions: eventRevisions);
         if (checkpoints.Count != 0)
             lock (_archiveGate) _archives.Clear();
         _current = next;
