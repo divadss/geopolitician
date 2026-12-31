@@ -237,6 +237,7 @@
   accent-color: var(--mint);
 }
 .territory-body .text-button { min-height: 26px; }
+.territory-body :is(td, th) summary { min-height: 28px; align-content: center; }
 .territory-body details:where(:not(td details, th details)) > summary {
   position: relative;
   min-height: 32px;
@@ -247,7 +248,7 @@
 }
 .territory-body details:where(:not(td details, th details)) > summary::-webkit-details-marker { display: none; }
 @media (pointer: coarse), (max-width: 720px), (max-height: 500px) {
-  .territory-body details:where(:not(td details, th details)) > summary,
+  .territory-body details > summary,
   .territory-body label:has(> input[type=checkbox]) { min-height: 42px; }
   .territory-body .text-button { min-height: 34px; }
 }

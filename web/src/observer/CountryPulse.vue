@@ -20,7 +20,7 @@ defineEmits<{ memberships:[]; budget:[]; trend:[key:Indicator]; story:[item:Worl
 declare const __ATLAS_SEATS__: ReturnType<typeof seatIndex>
 const seats = __ATLAS_SEATS__
 const capital = computed(() => nationalSeats(seats, props.country.id, props.country.regions).map(localPlace).join(' · '))
-const memberships=computed(()=>props.profile?.organizations?.filter(org=>org.active!==false).map(o=>o.name))
+const memberships = computed(() => props.profile?.organizations?.filter(org => org.active !== false))
 type Visit={key:string;date:string;values:Partial<Record<Indicator,number>>}
 const visits=localList<Visit>('visits')
 const prior=shallowRef<Visit>()
@@ -180,10 +180,20 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
           <b>{{ capital }}</b>
         </template>
         <small v-else>{{ t(country.regime) }}</small>
-        <details @toggle.self="($event.target as HTMLDetailsElement).open && $emit('memberships')">
-          <summary>{{ copy('Memberships','Členství') }}</summary>
-          <p v-if="membershipError">{{ copy('Memberships unavailable','Členství nelze načíst') }}</p>
-          <p v-else>{{ memberships?.join(' · ') || (profile?'—':copy('Loading…','Načítání…')) }}</p>
+        <details class="pulse-membership" @toggle.self="($event.target as HTMLDetailsElement).open && $emit('memberships')">
+          <summary><span>{{ copy('Memberships','Členství') }}</span><template v-if="memberships"> · {{ memberships.length }}</template></summary>
+          <p v-if="membershipError" role="status">{{ copy('Memberships unavailable','Členství nelze načíst') }}</p>
+          <p v-else-if="!profile" role="status">{{ copy('Loading…','Načítání…') }}</p>
+          <ul v-else-if="memberships?.length">
+            <li v-for="org of memberships" :key="org.id">
+              {{ t(org.name) }}
+              <small v-if="org.participationStatus">{{ t(org.participationStatus) }}</small>
+              <small v-if="org.memberSince">
+                {{ t('Member since') }} <time :datetime="org.memberSince">{{ date.format(new Date(org.memberSince)) }}</time>
+              </small>
+            </li>
+          </ul>
+          <p v-else>{{ copy('No active memberships','Žádné aktivní členství') }}</p>
         </details>
       </div>
     </div>

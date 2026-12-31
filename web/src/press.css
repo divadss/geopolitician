@@ -55,6 +55,10 @@
 .shell.no-scale .maplibregl-ctrl-scale,.shell.immersive .maplibregl-ctrl-scale{display:none}
 .country-id{display:grid;grid-template-columns:30% 1fr;gap:12px;align-items:center;margin:10px 0}
 .country-id small{display:block;color:var(--muted)}
+.country-id{container-type:inline-size}
+.country-id .pulse-membership ul{margin:14px 0 0;padding:0;list-style:none;margin-inline-start:calc(100% - 100cqi)}
+.country-id .pulse-membership li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px;border-top:1px solid var(--line);padding-block:6px;line-height:1.35;overflow-wrap:anywhere}
+.country-id .pulse-membership li small{margin-top:2px;font-size:13px}
 .country-id svg.inset-atlas{width:100%;margin:0;max-height:85px}
 .near-list,.world-status{display:flex;align-items:center;gap:4px}
 .near-list{flex-wrap:wrap}

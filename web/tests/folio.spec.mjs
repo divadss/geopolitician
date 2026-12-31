@@ -111,6 +111,13 @@ for (const [width,height,theme] of [[1440,900,'light'],[390,844,'dark']]) {
       const text=el.lastElementChild.getBoundingClientRect()
       return svg.right<=text.left+1
     })).toBe(true)
+    const memberships = inset.locator('details')
+    await memberships.getByText('Členství',{exact:true}).click()
+    const un = memberships.getByRole('listitem').filter({ hasText:'Organizace spojených národů' })
+    await expect(un.locator('time')).toHaveAttribute('datetime','1993-01-19')
+    await expect(memberships).not.toContainText('United Nations')
+    await check('memberships','.country-id')
+    await memberships.getByText('Členství',{exact:true}).click()
     const sheet=page.locator('.territory-navigation')
     await page.mouse.move(0,0)
     const baseline=await sheet.screenshot({animations:'disabled'})
