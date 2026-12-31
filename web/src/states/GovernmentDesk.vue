@@ -23,6 +23,7 @@ import GovernmentProgramme from './GovernmentProgramme.vue'
 import GovernmentBudget from './GovernmentBudget.vue'
 import GovernmentPolitics from './GovernmentPolitics.vue'
 import PublicAffairsPanel from './PublicAffairsPanel.vue'
+import FaithPolicy from './FaithPolicy.vue'
 import RuralPolicy from './RuralPolicy.vue'
 import CommercePolicy from './CommercePolicy.vue'
 import MaterialPolicy from './MaterialPolicy.vue'
@@ -284,6 +285,7 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         </button>
         <small v-if="tab === 'standing' && (notifications || alertError)" role="status">{{ alertError ||
           (background ? tx('Also when the game is closed', 'I při zavřené hře') : tx('Only while this office is open', 'Pouze při otevřené kanceláři')) }}</small>
+        <FaithPolicy v-if="tab==='programme' && active && cabinet.briefing?.faith" :brief="cabinet.briefing.faith" :busy="busy" @submit="emit('submit',$event)" />
         <RuralPolicy v-if="tab==='programme' && active && cabinet.briefing?.rural" :cabinet="cabinet" :busy="busy" @submit="emit('submit',$event)" />
         <CommercePolicy
           v-if="tab==='programme' && active && cabinet.briefing?.commerce" :market="cabinet.briefing.commerce"

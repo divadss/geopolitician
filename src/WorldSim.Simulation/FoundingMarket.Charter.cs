@@ -32,6 +32,8 @@ public sealed partial class FoundingMarket
             charter.Money is not ("retain" or "union" or "own") ||
             charter.Languages is not ("retain" or "single" or "multiple") ||
             charter.Religion is not ("secular" or "established") ||
+            charter.Denomination != null && (charter.Religion != "established" ||
+                !Beliefs.Eligible(charter.Denomination)) ||
             charter.Alignment is not ("open" or "neutral" or "alliance" or "integration") ||
             charter.Service is not ("voluntary" or "compulsory" or "mixed"))
             throw new InvalidOperationException("Neplatná volba v zakládací listině.");

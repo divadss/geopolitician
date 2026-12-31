@@ -90,7 +90,7 @@ internal sealed partial class SecuritySimulation
         }
     }
 
-    private static (string, string, string, string)[] LandBorders(Scenario scenario)
+    internal static (string Left, string Right, string From, string To)[] LandBorders(Scenario scenario)
     {
         var owners = ArmyFormations.RegionOwners(scenario);
         return (scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing && !l.FleetOnly &&

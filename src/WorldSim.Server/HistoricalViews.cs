@@ -44,6 +44,12 @@ internal static class HistoricalViews
     {
         if (scenario.History is not { } history) return null;
 
+        if (world.Constitution?.Federations.FirstOrDefault(x => x.Id == territoryId) is { } union)
+            return new
+            {
+                Identity = new { Status = "Federation", Administration = (string?)null, FlagStatus = "National flag" },
+                Religion = Beliefs.Distribution(FaithViews.Federal(world, union))
+            };
         var country = scenario.Countries.FirstOrDefault(candidate => candidate.Id == territoryId ||
             candidate.Regions.Any(region => region.Id == territoryId));
         var successor = world.Constitution?.States.FirstOrDefault(s => s.Id == country?.Id);
@@ -107,7 +113,9 @@ internal static class HistoricalViews
             EuropeanUnion.Conversion(history, world, MonetarySource(candidate))?.Anchor == monetaryArea);
         var authority = datedConversion is null && rateIssuer is null ? openingCurrency.Authority :
             history.Currencies[MonetarySource(memberCountries.First(member => member.CurrencyId == monetaryArea))].Authority;
-        var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
+        var nationalFaith = territoryId == governmentId ? world.Countries.FirstOrDefault(c => c.Id == governmentId)?.Faith : null;
+        var districtFaith = territoryId == governmentId ? null : world.Regions.FirstOrDefault(r => r.Id == territoryId)?.Faith;
+        var religion = nationalFaith?.Shares ?? districtFaith?.Shares;
         var policy = history.NuclearPolicies.GetValueOrDefault(governmentId);
         var posture = world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(governmentId);
         var commitments = posture?.Treaties;
@@ -155,7 +163,9 @@ internal static class HistoricalViews
                 Peg = managed ? null : datedConversion ?? openingCurrency.Peg,
                 Members = local == null ? memberCountries.Select(candidate => candidate.Name).Order(StringComparer.Ordinal) : Enumerable.Empty<string>()
             },
-            Religion = religion?.Shares,
+            Religion = religion.HasValue ? Beliefs.Distribution(religion.Value) :
+                territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId)?.Shares : null,
+            Faith = FaithViews.Summary(nationalFaith, districtFaith, territoryId),
             NuclearPolicy = policy == null ? null : new
             {
                 policy.PublicStatus,

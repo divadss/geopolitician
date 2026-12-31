@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <EmbeddedResource Include="../../data/catalogs/faith-*.json" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/catalogs/primary-2000.json" LogicalName="primary-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/sea-coasts.txt" LogicalName="sea-coasts.txt" />
     <EmbeddedResource Include="../../data/catalogs/sea-passages.json" LogicalName="sea-passages.json" />

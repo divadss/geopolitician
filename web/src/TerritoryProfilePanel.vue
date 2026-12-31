@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FaithProfile from './FaithProfile.vue'
 import { credibilityScore } from './strategic'
 import { t } from './observer/locale'
 import { localCountry } from './observer/place-names'
@@ -57,8 +58,6 @@ const labels = { place: 'Territory profile', currency: 'Currency and monetary po
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const exchange = numberFormat({ maximumSignificantDigits: 5 })
 const percentages = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
-const religions = computed(() => Object.entries(props.profile.religion ?? {})
-  .filter(([, share]) => share >= 0.001).sort((a, b) => b[1] - a[1]))
 const landCover = computed(() => Object.entries(props.profile.terrain?.landCover ?? {}).sort((a, b) => b[1] - a[1]))
 const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? {}).sort((a, b) => b[1] - a[1]))
 </script>
@@ -113,12 +112,7 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
         </details>
       </template>
 
-      <template v-if="!regional && religions.length">
-        <h3>Religion</h3>
-        <dl>
-          <div v-for="[name, share] in religions" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
-        </dl>
-      </template>
+      <FaithProfile v-if="profile.religion" :shares="profile.religion" :report="profile.faith" />
     </template>
 
     <template v-else-if="section === 'currency' && profile.currency">

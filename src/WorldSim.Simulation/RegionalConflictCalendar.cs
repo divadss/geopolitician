@@ -10,6 +10,8 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
     private readonly Dictionary<string, string> _centres = scenario.Countries.ToDictionary(c => c.Id,
         c => c.Regions.MaxBy(r => r.Population)!.Id);
+    private readonly (string Left, string Right, string From, string To)[] _communities =
+        SecuritySimulation.LandBorders(scenario);
     private static readonly ArmedOrganization[] Opening =
     [
         new("hezbollah", "Hezbollah", "LBN", "LB-JA", "ISR", 58, 45, "IRN", 0, 0, null),
@@ -82,8 +84,8 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
             var active = opposition.Since(a, b) != null;
             var hostility = Math.Max(0, -Math.Min(opinion(a, b), opinion(b, a)));
             var exclusion = Exclusion(countries[owner], local?.GetValueOrDefault(area.Region));
-            var religious = area.Kind == "Community" ? ReligiousRightsPressure(countries[owner],
-                owner == a ? b : a, exclusion) : 0;
+            var religious = area.Kind == "Community" ? CommunityPressure(countries[owner],
+                countries[owner == a ? b : a], local?.GetValueOrDefault(area.Region)?.Faith, exclusion) : 0;
             var demand = area.Kind switch
             {
                 "Water" => Math.Max(WaterStress(a), WaterStress(b)),
@@ -120,6 +122,40 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
                 _ => "Border incident"
             };
             Record(a, b, area.Region, cause, 8 + .34 * tension);
+        }
+        // This review is independent of the primary territorial/water/resource
+        // dispute. Select the most exposed district once per directed pair.
+        if (date > scenario.Start && local != null)
+        {
+            var jurisdiction = (state.Administration ?? []).ToDictionary(x => x.RegionId, x => x.AccountingAuthority);
+            var hotspots = new Dictionary<(string Host, string Partner), (string Region, double Level)>();
+            foreach (var edge in _communities)
+            {
+                var a = jurisdiction.GetValueOrDefault(edge.From, edge.Left);
+                var b = jurisdiction.GetValueOrDefault(edge.To, edge.Right);
+                if (a == b || !Live(a, b) || !local.TryGetValue(edge.From, out var r) || r.Faith == null ||
+                    countries[a].Faith is not { Freedom: < 55 }) continue;
+                var pressure = CommunityPressure(countries[a], countries[b], r.Faith, Exclusion(countries[a], r));
+                if (pressure > hotspots.GetValueOrDefault((a, b)).Level)
+                    hotspots[(a, b)] = (edge.From, pressure);
+            }
+            foreach (var ((a, b), (region, level)) in hotspots)
+            {
+                if (allied(a, b) || opposition.Since(a, b) != null ||
+                    Draw("community-rights", a + "/" + b) >= .42 * level * riskScale) continue;
+                var sacred = FaithPopulation.Shrine(region) != null && local[region].Faith!.Tension > 35;
+                Record(b, a, region, sacred ? "Access to holy sites" : "Religious minority rights",
+                    Math.Min(30, 8 + 75 * level));
+            }
+            foreach (var control in state.Administration ?? [])
+            {
+                if (control.RecognizedTerritory == control.Administrator ||
+                    !Live(control.RecognizedTerritory, control.Administrator) ||
+                    FaithPopulation.Shrine(control.RegionId) == null ||
+                    local.GetValueOrDefault(control.RegionId)?.Faith is not { Tension: > 32 } f ||
+                    Draw("pilgrimage", control.RegionId) >= .001 * f.Tension * riskScale) continue;
+                Record(control.RecognizedTerritory, control.Administrator, control.RegionId, "Access to holy sites", 14);
+            }
         }
         foreach (var d in disputes.Values)
         {
@@ -231,15 +267,19 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
 
     // Shared faith alone is neutral. Only exclusion under restricted civil rights
     // can mobilize a community with a substantial constituency across the border.
-    internal double ReligiousRightsPressure(CountryState host, string other, double exclusion)
+    internal static double CommunityPressure(CountryState host, CountryState other, FaithDistrict? local, double exclusion)
     {
-        if (exclusion <= 0 || host.Institutions?.Practice.Axes is not { CivilLiberties: < 40 } axes ||
-            scenario.History?.Religions is not { } profiles || !profiles.TryGetValue(host.Id, out var home) ||
-            !profiles.TryGetValue(other, out var neighbour)) return 0;
-        var link = home.Shares.Where(x => x.Key is not ("Unaffiliated" or "Traditional and other religions") &&
-            x.Value is >= .01 and < .5 && neighbour.Shares.GetValueOrDefault(x.Key) >= .15)
-            .Sum(x => Math.Min(x.Value, neighbour.Shares[x.Key]));
-        return Math.Min(.25, 2 * link) * exclusion * (1 - axes.CivilLiberties / 40);
+        if (host.Faith is not { Freedom: < 55 } home || other.Faith is not { } neighbour ||
+            local == null || exclusion <= 0 || local.Exclusion <= 0) return 0;
+        var link = 0d;
+        for (var k = 0; k < Beliefs.None; k++)
+        {
+            if (!Beliefs.Recognizable(k) || home.Shares[k] >= .5 || local.Shares[k] < .01 ||
+                neighbour.Shares[k] < .15 || Beliefs.Covered(k, Beliefs.Official(home.Law.Established))) continue;
+            link += Math.Min(local.Shares[k], neighbour.Shares[k]);
+        }
+        return Math.Min(.28, 2 * link) * exclusion * (1 - home.Freedom / 55) *
+            Math.Min(1, local.Exclusion / 25) * (.5 + neighbour.Law.Protection / 200d);
     }
 
     private static double Exclusion(CountryState host, RegionState? region)

@@ -362,7 +362,9 @@ public sealed class ElectionCalendarTests
             // ImmutableArray record equality compares storage, which differs
             // between independent reads. Compare every ledger field by value.
             Assert.Equivalent(active.PublicAccounts, checkpoint.PublicAccounts, strict: true);
-            Assert.Equal(active, checkpoint with { PublicAccounts = active.PublicAccounts });
+            // Affiliation indices and yearly snapshots are both order-sensitive.
+            Assert.Equal(JsonSerializer.Serialize(active.Faith), JsonSerializer.Serialize(checkpoint.Faith));
+            Assert.Equal(active, checkpoint with { PublicAccounts = active.PublicAccounts, Faith = active.Faith });
             Assert.Equal("Miloš Zeman", Country(restored.Checkpoint(opening.Date)!.World, "CZE").ParliamentaryOffices!.HeadOfGovernment.Name);
         }
         finally

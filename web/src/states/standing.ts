@@ -3,6 +3,9 @@ import { term } from './actions'
 import { days, tx } from './catalog'
 
 const dictionary: Record<string, [string, string]> = {
+  faith:['Religion','Náboženství'], freedom:['Freedom of religion','Svoboda vyznání'], minorityRights:['Minority protection','Ochrana náboženských menšin'],
+  schools:['Religious education','Náboženská výuka'], faithFunding:['Community grants','Financování náboženských obcí'],
+  establish:['Establish a religion','Zavést nebo změnit státní náboženství'], disestablish:['Separate religion and state','Odluka náboženství od státu'],
   rural:['Land and food','Půda a potraviny'], reserve:['Food reserve','Potravinová rezerva'], foodExport:['Food exports','Vývoz potravin'],
   logging:['Timber harvest','Těžba dřeva'], protected:['Protected forest','Chráněný les'], licences:['Fishing licences','Rybolovné licence'],
   subsidy:['Farm support','Podpora farem'], diesel:['Farm diesel','Zemědělská nafta'], irrigation:['Irrigation','Závlahy'],

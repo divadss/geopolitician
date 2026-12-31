@@ -304,6 +304,8 @@ public sealed partial class WorldEngine
                 plan = plan with { Bargaining = ReadBargaining(world, player.Id, command) };
                 key = "bargaining";
                 break;
+            case "faith":
+                return FaithInstruction(world, player, country, plan, order);
             case "rural":
                 return RuralInstruction(world, player, country, plan, order);
             case "commerce":

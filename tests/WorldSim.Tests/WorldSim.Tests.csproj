@@ -16,6 +16,7 @@
     <Compile Include="../../src/WorldSim.Server/ConflictViews.cs" Link="Server/ConflictViews.cs" />
     <Compile Include="../../src/WorldSim.Server/DiplomaticViews.cs" Link="Server/DiplomaticViews.cs" />
     <Compile Include="../../src/WorldSim.Server/JournalTopics.cs" Link="Server/JournalTopics.cs" />
+    <Compile Include="../../src/WorldSim.Server/FaithViews.cs" Link="Server/FaithViews.cs" />
     <Compile Include="../../src/WorldSim.Server/HistoricalViews.cs" Link="Server/HistoricalViews.cs" />
     <Compile Include="../../src/WorldSim.Server/PoliticalLabels.cs" Link="Server/PoliticalLabels.cs" />
     <Compile Include="../../src/WorldSim.Cli/AuthorityPeriods.cs" Link="Cli/AuthorityPeriods.cs" />

@@ -37,7 +37,7 @@ const label = (code: string) => t(names[code] ?? '—')
     <div><dt>Economic system</dt><dd>{{ label(charter.economy) }}</dd></div>
     <div><dt>Currency policy</dt><dd>{{ charter.money === 'retain' ? t('Keep the original currency') : label(charter.money) }}</dd></div>
     <div><dt>Official languages</dt><dd>{{ label(charter.languages) }}</dd></div>
-    <div><dt>Religion</dt><dd>{{ label(charter.religion) }}</dd></div>
+    <div><dt>Religion</dt><dd>{{ charter.denomination ? t(charter.denomination) : label(charter.religion) }}</dd></div>
     <div><dt>Foreign policy</dt><dd>{{ label(charter.alignment) }}</dd></div>
     <div><dt>Military service</dt><dd>{{ charter.service === 'mixed' ? t('Mixed service') : label(charter.service) }}</dd></div>
   </dl>

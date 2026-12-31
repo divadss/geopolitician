@@ -19,6 +19,7 @@ import AtlasGlyph from './observer/AtlasGlyph.vue'
 import SelectSearch from './SelectSearch.vue'
 import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
 import { t } from './observer/locale'
+import { denominations } from './faith'
 import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
 import { useRecognition, type RecognitionMap } from './states/recognition'
 import { usePerspective } from './observer/perspective'
@@ -652,14 +653,14 @@ function inspectOnMap(id: string, name: string, click?: { x: number }) {
   if (!observer.value) return select(id, name, false, click)
   subject.value = atlasIndex.value.get(id)?.country.id ?? ''
 }
-const { worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
+const { affiliation, worldCounts, rows, detailRows, comparisons, mapRows, published, rankings, theme, locked, lockScale, period: atlasPeriod, failed, retry, summary } =
   useAtlas(world, computed(() => scenario.value?.id), date, computed(() => country.value?.id), lens,
     computed(() => metric.value === 'thematic'), t, displayCountry, computed(() => prefs.contrast), localRegion)
 provide(rankingKey, rankings)
 provide(supplyLayer, shallowRef(null))
 const indicatorLabel = computed(() => metric.value === 'thematic' ? theme.value.label : t(metrics[metric.value].label))
 const legend = computed(()=>metric.value==='thematic' ? theme.value.legend : metrics[metric.value].legend)
-const relative = computed(() => metric.value === 'thematic' && !['relations', 'borders', 'blocs'].includes(lens.value))
+const relative = computed(() => metric.value === 'thematic' && !['relations', 'borders', 'blocs','faith'].includes(lens.value))
 const coverage = computed(() => {
   const key = metric.value
   if (key === 'none') return 0
@@ -673,7 +674,7 @@ function setLens(key:Lens) {
   showFreight.value = false
   powerCarrier.value = null
   lens.value=key
-  level.value=key === 'borders' ? 'auto' : 'country'
+  level.value=key === 'borders' || key === 'faith' ? 'auto' : 'country'
   if (basemap.value === 'physical') chooseBasemap('combined')
   metric.value='thematic'
 }
@@ -2068,6 +2069,13 @@ onUnmounted(() => {
                     <select :value="''" @change="preset(($event.target as HTMLSelectElement).value as Mode); ($event.target as HTMLSelectElement).value = ''">
                       <option value="" disabled>Choose preset</option>
                       <option v-for="(label, mode) in modes" :key="mode" :value="mode" :disabled="!modeAvailable(mode)">{{ label }}</option>
+                    </select>
+                  </label>
+                  <label v-if="metric==='thematic' && lens==='faith'" class="layer-picker">
+                    {{ t('Religious affiliation') }}
+                    <select v-model="affiliation">
+                      <option value="">{{ t('Largest affiliation') }}</option>
+                      <option v-for="name in [...denominations,'Unaffiliated','Unspecified']" :key="name" :value="name">{{ t(name) }}</option>
                     </select>
                   </label>
                   <select

@@ -18,7 +18,7 @@ public sealed partial class WorldEngine
             var from = _countryIndex[flow.FromCountryId];
             var to = _countryIndex[flow.ToCountryId];
             var forced = flow.Id.Contains("/refugee_", StringComparison.Ordinal) ||
-                flow.Id.StartsWith("political-", StringComparison.Ordinal);
+                flow.Id.StartsWith("political-", StringComparison.Ordinal) || flow.Id.StartsWith("faith-", StringComparison.Ordinal);
             var people = PopulationDynamics.Migrants(world.Countries[from], world.Countries[to], flow.Moved, forced);
             profiles[from] = profiles[from] with { Departures = profiles[from].Departures + people };
             profiles[to] = profiles[to] with { Arrivals = profiles[to].Arrivals + people };

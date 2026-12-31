@@ -263,7 +263,7 @@ public sealed partial class WorldEngine
                 Security = MaritimeAccounts.Register(_scenario, world, world.Security,
                 MaritimeAccounts.Yards(_scenario, world), world.Date, opening: true)
             };
-        world = OpenAccounts(WithEuropeanOpening(world), initial: true);
+        world = RestoreFaith(OpenAccounts(WithEuropeanOpening(world), initial: true));
         return _scenario.GlobalCalibration || _scenario.OpeningCalibrationCatalog is not null
             ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
@@ -352,7 +352,7 @@ public sealed partial class WorldEngine
                 countries[index] = restored;
             }
         }
-        return WithEuropeanOpening(countries is null ? state : state with { Countries = countries.ToImmutable() });
+        return RestoreFaith(WithEuropeanOpening(countries is null ? state : state with { Countries = countries.ToImmutable() }));
     }
 
     public WorldState RestoreOpeningBanking(WorldState state)
@@ -431,6 +431,7 @@ public sealed partial class WorldEngine
         // including the first day after the intervention is lifted on the parent engine.
         if (effective != this && effective.TradeTrial != TradeTrial) effective.TradeTrial = TradeTrial;
         using var mode = new NumericBatch.Scope(effective._useSimd);
+        if (state.Regions[0].Faith == null && effective._scenario.Id == "world-2000") state = effective.RestoreFaith(state);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
@@ -440,7 +441,18 @@ public sealed partial class WorldEngine
         if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
         if (effective._scenario.GlobalCalibration)
             result = WarAccountability.OnDeclaration(effective._scenario, result);
-        if (result.Date.Day == 1 && effective._scenario.Id == "world-2000") WorldHealth.Validate(result);
+        if (effective._scenario.Id == "world-2000")
+        {
+            if (result.Date.Day == 1)
+            {
+                result = effective.For(result).CloseFaith(result, true);
+                WorldHealth.Validate(result);
+            }
+            else if (result.Countries.Length != state.Countries.Length ||
+                result.Security?.Administration != state.Security?.Administration &&
+                !(result.Security?.Administration ?? []).SequenceEqual(state.Security?.Administration ?? []))
+                result = effective.For(result).CloseFaith(result, false);
+        }
         return result;
     }
 

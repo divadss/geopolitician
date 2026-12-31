@@ -273,7 +273,11 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             }
             var home = controls.GetValueOrDefault(from);
             var host = controls.GetValueOrDefault(to);
-            if (home == null && host == null && !(states[from].Politics?.Direction?.Capture > .1)) return new Offer(route, from, to, requested, requested);
+            var persecution = from != to && states[from].Faith is { Freedom: < 55 } source &&
+                states[to].Faith is { } refuge && origin.Faith is { Exclusion: > 12 } district
+                ? Math.Clamp((refuge.Freedom - source.Freedom) / 80, 0, 1) * (district.Exclusion - 12) / 88 *
+                    (.6 + .004 * refuge.Law.Protection) : 0;
+            if (persecution == 0 && home == null && host == null && !(states[from].Politics?.Direction?.Capture > .1)) return new Offer(route, from, to, requested, requested);
             var affinity = from == to ? 0 : AccessModel.Affinity(scenario, world, from, to);
             var permits = AccessModel.Permission(home, host, from == to, affinity, freeMovement);
             if (from == to && DevelopmentPlanning.Registration(to, target.Id))
@@ -285,23 +289,34 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             // Political departures and ordinary moves compete for the same route,
             // housing and admission slots and enter the population ledger only once.
             var repression = states[from].Politics?.Direction?.Capture ?? 0;
+            var slots = route.MonthlyCapacity - allowed;
+            if (persecution > 0 && slots > 0)
+            {
+                var wanted = (int)Math.Floor(route.MonthlyCapacity * persecution * .16);
+                var moved = Math.Min(slots, (int)Math.Floor(wanted * (1 - .75 * (home?.Exit ?? 0)) * (1 - (host?.Entry ?? 0))));
+                if (moved > 0)
+                {
+                    political.Add(new(route with { Id = "faith-" + route.Id }, from, to, wanted, moved));
+                    slots -= moved;
+                }
+            }
             if (from != to && (home?.Fear > .45 || repression > .1) && affinity > -35)
             {
                 var wanted = (int)Math.Floor(route.MonthlyCapacity * ((home?.Fear ?? 0) *
                     (.012 + .17 * (home?.Grievance ?? 0) + .07 * (home?.Malnutrition ?? 0)) +
                     .08 * repression * Math.Max(0, 1 - (host?.Fear ?? 0))));
-                var moved = Math.Min(route.MonthlyCapacity - allowed, (int)Math.Floor(wanted *
+                var moved = Math.Min(slots, (int)Math.Floor(wanted *
                     (1 - .75 * (home?.Exit ?? 0)) * (1 - (host?.Entry ?? 0))));
                 if (home?.Exit >= .9 && corridors.TryGetValue(from, out var capacity) && capacity > 0)
                 {
                     var estimate = Math.Max(0, -pressure[from].Net * openingPopulation[from] / 12d);
                     var share = route.MonthlyCapacity / (double)capacity;
                     var departures = (int)Math.Round(estimate * share * (1 + home.Malnutrition + .3 * home.Grievance));
-                    var permitted = Math.Min(route.MonthlyCapacity - allowed, departures);
+                    var permitted = Math.Min(slots, departures);
                     var forced = (int)Math.Round(permitted * home.Fear);
                     allowed += permitted - forced;
                     requested = Math.Max(requested, allowed);
-                    moved = Math.Min(route.MonthlyCapacity - allowed, Math.Max(moved, forced));
+                    moved = Math.Min(slots - permitted + forced, Math.Max(moved, forced));
                     wanted = Math.Max(wanted, moved);
                 }
                 if (moved > 0) political.Add(new(route with { Id = "political-" + route.Id }, from, to, wanted, moved));
@@ -366,9 +381,10 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             else if (item.Moved > 0)
             {
                 var asylum = item.Route.Id.StartsWith("political-", StringComparison.Ordinal);
-                var type = asylum ? "political_migration" : "residential_migration";
+                var faith = item.Route.Id.StartsWith("faith-", StringComparison.Ordinal);
+                var type = faith ? "faith_asylum" : asylum ? "political_migration" : "residential_migration";
                 cause = eventDate + type + "-" + item.Route.Id;
-                events.Add(new(cause, type, date, item.ToCountry, item.Route.ToRegionId, asylum ? "Political emigration" : "Residents relocate",
+                events.Add(new(cause, type, date, item.ToCountry, item.Route.ToRegionId, faith ? "Religious asylum" : asylum ? "Political emigration" : "Residents relocate",
                     string.Create(CultureInfo.InvariantCulture, $"{item.Moved:N0} residents moved from {item.Route.FromRegionId} to {item.Route.ToRegionId}."), null));
             }
             Record(new(item.Route.Id, item.Route.FromRegionId, item.Route.ToRegionId,

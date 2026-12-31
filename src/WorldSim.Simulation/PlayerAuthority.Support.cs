@@ -110,6 +110,9 @@ public static partial class PlayerAuthority
                 _ => p.Taxes
             }, NationalDecisions.LevyLimit(option!)),
             "recapitalize" => 39 + .25 * p.StateScope + .15 * p.Market - value * (option == "bonds" ? 2 : 1),
+            "plan" when option is "freedom" or "minorityRights" => Match(p.Liberties),
+            "plan" when option == "schools" => Match(100 - p.Secularism),
+            "budget" when option == "faithFunding" => Match((100 - p.Secularism + p.Welfare) / 2),
             "budget" => 50 + (.15 + .0175 * value) * (Priority(motion.Target) - Priority(option)),
             "plan" when motion.Target == "debtRatio" => (p.Market + 100 - Priority(option)) / 2,
             "plan" => (Priority(motion.Target == "jobs" ? "Economy" : "Construction") + 100 - Priority(option)) / 2,
@@ -122,6 +125,8 @@ public static partial class PlayerAuthority
                 ? p.Openness : (p.Market + 100 - p.Openness) / 2,
             "peace" => option == "cede" ? 100 - p.Defence : (p.Openness + 100 - p.Defence) / 2,
             "war" => p.Defence - 18,
+            "reform" when option == "disestablish" => p.Secularism,
+            "reform" when option == "establish" => 100 - p.Secularism,
             "reform" when option == "regional" => p.Devolution,
             "reform" when option == "proportional" => p.Liberties,
             "reform" when option is "market" or "social" or "planned" => EconomicFit(option),

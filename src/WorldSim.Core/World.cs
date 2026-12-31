@@ -142,6 +142,8 @@ public sealed record RegionState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? IncomeStandard { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FaithDistrict? Faith { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RuralDistrict? RuralLand { get; init; }
 }
 
@@ -222,6 +224,8 @@ public sealed record CountryState(
     public CommerceDirective? CommercePolicy { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RuralReport? Primary { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FaithReport? Faith { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RuralPolicy? LandPolicy { get; init; }
 

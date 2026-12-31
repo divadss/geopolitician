@@ -168,20 +168,13 @@ public sealed partial class WorldIntegrationTests
     public void ConflictMechanicsFaithAloneIsNeutralAndEmergencyCareIsFundedOnce()
     {
         var world = February.Value;
-        var calendar = new RegionalConflictCalendar(Scenario);
         var india = world.Countries.Single(c => c.Id == "IND");
-        var practice = india.Institutions!.Practice;
-        CountryState Rights(double rights) => india with
-        {
-            Institutions = india.Institutions with
-            {
-                Practice = practice with { Axes = practice.Axes with { CivilLiberties = rights } }
-            }
-        };
-        Assert.Equal(0, calendar.ReligiousRightsPressure(Rights(10), "PAK", 0));
-        Assert.Equal(0, calendar.ReligiousRightsPressure(Rights(70), "PAK", 1));
-        Assert.True(calendar.ReligiousRightsPressure(Rights(10), "PAK", 1) > 0);
-
+        var pakistan = world.Countries.Single(c => c.Id == "PAK");
+        var local = world.Regions.Single(r => r.Id == "IN-JK").Faith! with { Exclusion = 38 };
+        CountryState Rights(double rights) => india with { Faith = india.Faith! with { Freedom = rights } };
+        Assert.Equal(0, RegionalConflictCalendar.CommunityPressure(Rights(10), pakistan, local, 0));
+        Assert.Equal(0, RegionalConflictCalendar.CommunityPressure(Rights(70), pakistan, local, 1));
+        Assert.True(RegionalConflictCalendar.CommunityPressure(Rights(10), pakistan, local, 1) > 0);
         var engine = new WorldEngine(Scenario);
         var geo = world.Security!.Geopolitics! with
         {

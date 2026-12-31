@@ -320,6 +320,39 @@ public sealed partial class WorldEngine
         var power = world.Power;
         if (power?.Countries.ContainsKey(parent.Id) == true)
             power = PowerMarket.Partition(power, _scenario, state, ids, share);
+        // The successor inherits its residents, not the former national average.
+        if (parent.Faith is { } faith && regions.All(r => r.Faith != null))
+        {
+            FaithReport PortionOfPopulation(IEnumerable<RegionState> members, bool successor)
+            {
+                var shares = new double[Beliefs.Names.Length];
+                double practice = 0, count = 0;
+                foreach (var r in members)
+                {
+                    var n = Math.Max(0, _regions[_regionIndex[r.Id]].Population + presence.GetValueOrDefault(r.Id));
+                    count += n;
+                    practice += n * r.Faith!.Practice;
+                    for (var k = 0; k < shares.Length; k++) shares[k] += n * r.Faith.Shares[k];
+                }
+                var composition = FaithPopulation.Normalize(shares);
+                var intensity = practice / Math.Max(1, count);
+                return faith with
+                {
+                    Shares = composition,
+                    Practice = intensity,
+                    History = successor ? [new(world.Date, composition, intensity)] : faith.History,
+                    Grants = faith.Grants * (successor ? share : 1 - share),
+                    Refugees = successor ? 0 : faith.Refugees,
+                    Protest = successor ? null : faith.Protest
+                };
+            }
+            child = child with { Faith = PortionOfPopulation(regions, true) };
+            remaining = remaining with
+            {
+                Faith = PortionOfPopulation(_countryRegions[index].RegionIndexes
+                .Select(j => world.Regions[j]).Where(r => !ids.Contains(r.Id)), false)
+            };
+        }
         return world with
         {
             Power = power,

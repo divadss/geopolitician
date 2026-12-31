@@ -7,7 +7,9 @@ public sealed record StateCharter(
     string Assent = "formal", string Succession = "equal", string Autonomy = "municipal",
     string Ballots = "consultative", string Economy = "mixed", string Money = "retain",
     string Languages = "retain", string Religion = "secular", string? Capital = null,
-    string Alignment = "open", string Service = "voluntary");
+    string Alignment = "open", string Service = "voluntary",
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? Denomination = null);
 
 public sealed record StateFlag(string Pattern, string First, string Second, string Third)
 {

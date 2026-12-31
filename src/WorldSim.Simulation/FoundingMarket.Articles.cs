@@ -82,5 +82,5 @@ public sealed partial class FoundingMarket
         (model.Powers.Taxes is Power.Consent or Power.Propose || model.Powers.Budget is Power.Consent or Power.Propose);
 
     private static string ArticlesKey(StateCharter c) => FormattableString.Invariant(
-        $"{c.Structure}/{c.Chambers}/{c.Years}/{c.Terms}/{c.Assent}/{c.Succession}/{c.Autonomy}/{c.Ballots}/{c.Economy}/{c.Money}/{c.Languages}/{c.Religion}/{c.Alignment}/{c.Service}/{c.Capital}");
+        $"{c.Structure}/{c.Chambers}/{c.Years}/{c.Terms}/{c.Assent}/{c.Succession}/{c.Autonomy}/{c.Ballots}/{c.Economy}/{c.Money}/{c.Languages}/{c.Religion}/{c.Alignment}/{c.Service}/{c.Capital}") + (c.Denomination == null ? "" : "/" + c.Denomination);
 }

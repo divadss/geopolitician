@@ -23,7 +23,7 @@ export const chapters = ['Education', 'Healthcare', 'PublicOrder', 'Administrati
   'Economy', 'Maintenance', 'Construction', 'Defence', 'Benefits', 'Emergency']
 export type Charter = {
   structure: string; chambers: number; years: number; terms: number; assent: string; succession: string; autonomy: string
-  ballots: string; economy: string; money: string; languages: string; religion: string; capital: string | null
+  ballots: string; economy: string; money: string; languages: string; religion: string; denomination?: string | null; capital: string | null
   alignment: string; service: string
 }
 export type Power = 'Decide' | 'Consent' | 'Propose' | 'Negotiate' | 'Excluded'
@@ -268,7 +268,7 @@ export type MaterialBrief = {
 }
 export type Cabinet = {
   meetings?: Meeting[]
-  briefing?: { commerce?:import('../commerce').CommerceBrief;rural?:RuralBrief;materials?:MaterialBrief[];tradingPartners?:string[];affairs?:PublicAffairs; drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }
+  briefing?: { faith?:import('../faith').FaithCabinet;commerce?:import('../commerce').CommerceBrief;rural?:RuralBrief;materials?:MaterialBrief[];tradingPartners?:string[];affairs?:PublicAffairs; drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }
   clock?: { speed: number; paused: boolean; phase: number; branchId: string }
   points?: { id: string; latitude: number; longitude: number }[]
   wings?: { name:string; share:number; loyalty:number }[]

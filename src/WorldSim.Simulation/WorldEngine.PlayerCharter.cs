@@ -89,6 +89,8 @@ public sealed partial class WorldEngine
         };
         return country with
         {
+            Faith = country.Faith is not { } beliefs ? null : beliefs with
+            { Law = SettlementLaw(beliefs, charter, on) },
             Institutions = previous with { Laws = laws, Practice = practice, Government = government, Statutes = statutes },
             NextElection = parliament && on <= DateOnly.MaxValue.AddMonths(-6) ? on.AddMonths(6) : DateOnly.MaxValue,
             ElectionCycle = elections != null ? new(on, charter.Years) : null,

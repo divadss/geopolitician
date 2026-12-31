@@ -7,8 +7,18 @@ internal static class GovernmentView
 {
     private static object? Report(WarMandate? member) => member?.Briefing is { } r ? new
     {
-        r.On, r.ConfirmedOn, r.Reported, r.Confirmed, r.ContactDays, r.Shortages, r.Overloaded,
-        r.Retreats, r.Blackouts, r.Advances, r.PeakCommitment, r.Assessment,
+        r.On,
+        r.ConfirmedOn,
+        r.Reported,
+        r.Confirmed,
+        r.ContactDays,
+        r.Shortages,
+        r.Overloaded,
+        r.Retreats,
+        r.Blackouts,
+        r.Advances,
+        r.PeakCommitment,
+        r.Assessment,
         Limited = member.Limits?.Reached(member) == true
     } : null;
 
@@ -199,6 +209,23 @@ internal static class GovernmentView
                     Support = t.GovernmentSupport
                 }),
             Affairs = c.PublicAffairs,
+            Faith = c.Faith is not { } faith ? null : new
+            {
+                faith.Law,
+                faith.Freedom,
+                faith.Tolerance,
+                faith.Services,
+                faith.Tension,
+                faith.Exclusion,
+                faith.SchoolInfluence,
+                faith.Practice,
+                faith.Grants,
+                faith.Relations,
+                faith.Polarization,
+                faith.Refugees,
+                faith.Protest,
+                Theocracy = c.Institutions?.Government?.Authority == "Theocracy"
+            },
             Rural = c.Primary is not { } farm ? null : new
             {
                 farm.Stock,
@@ -247,7 +274,8 @@ internal static class GovernmentView
             {
                 Directive = WorldEngine.ActiveCommerce(c, world),
                 Products = market.Products.Select(x => new { x.Id, x.Supplier, x.SupplierShare, x.Days, x.Unmet, x.Target }),
-                market.Support, market.Approval
+                market.Support,
+                market.Approval
             } : null,
             TradingPartners = world.Countries.Where(t => t.Id != c.Id).Select(t => t.Id),
             Growth = report?.AnnualGrowth,
@@ -452,7 +480,10 @@ internal static class GovernmentView
             AfterAction = player.InOffice ? security.Disputes.Where(w => w.PeaceOn != null && w.Involves(c.Id))
                 .OrderByDescending(w => w.PeaceOn).Take(12).Select(w => new
                 {
-                    w.Id, w.SideA, w.SideB, w.PeaceOn,
+                    w.Id,
+                    w.SideA,
+                    w.SideB,
+                    w.PeaceOn,
                     Briefing = Report(w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Id))
                 }).Where(x => x.Briefing != null) : null,
             Settlements = clauses.TakeLast(24).Reverse().Select(t => new

@@ -629,6 +629,18 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var demand = revised.Priority * (1 - perceived / 100) * .32 + prestige * .6 +
                 .12 * radical + .14 * optimism - pressureToSettle;
             if (operation?.Talks != null) demand -= Math.Min(35, operation.IdleDays * .3);
+            // Civil mediators can narrow a bargaining gap once both sides have a channel.
+            // They cannot lift a military veto, surrender rule or standing player order.
+            if (open && (war.MediationOfferedOn != null || history.QuietDays >= 30) &&
+                govt.Faith is { Relations: >= 50, Freedom: >= 45 } home &&
+                opponent.Faith is { Relations: >= 50, Freedom: >= 45 } foreign)
+            {
+                var trust = Math.Min(home.Relations, foreign.Relations);
+                demand -= Math.Min(4, trust * Math.Min(home.Services, foreign.Services) / 950);
+                if (id == war.SideA && date.Month is 1 or 7)
+                    events.Add(new($"{date:yyyyMMdd}/interfaith/{conflict}", "interfaith_mediation", date,
+                        id, null, "Mezináboženské mírové jednání", "Zástupci komunit jednají o podmínkách příměří.", null, PartnerCountryId: enemy));
+            }
             var minimum = unable ? 0 : Points(50 + demand - (victory ? 9 : 0));
             var willingness = unable ? 100 : Points(50 - demand + (victory ? 25 : 0) +
                 (Progress(secondary) - 50) * .09 + (history.QuietDays >= 60 ? 10 : 0) +

@@ -49,7 +49,8 @@ public sealed partial class WorldEngine
                 _ when axes.Redistribution > 65 => "social",
                 _ => "mixed"
             },
-            Religion: axes.Secularity < 40 ? "established" : "secular",
+            Religion: (country.Faith != null ? country.Faith.Law.Established != null : axes.Secularity < 40)
+                ? "established" : "secular", Denomination: country.Faith?.Law.Established,
             Alignment: rules.Neutrality != NeutralityRule.None ? "neutral" : "open");
     }
 

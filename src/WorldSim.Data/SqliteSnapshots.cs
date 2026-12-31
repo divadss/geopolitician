@@ -154,9 +154,20 @@ public sealed partial class SqliteRunStore
             }
             var changed = new List<int>();
             var keep = new bool[rows.Length];
+            var codec = Codec(kind);
+            // Independent reads do not share the backing arrays of household
+            // expenses or forest cohorts. During a codec upgrade compare the
+            // actual page contents before throwing away otherwise reusable rows.
+            var upgrading = kind == "regions" && codec != null &&
+                basis?.Index.Blocks.Any(b => b.Kind == kind && b.Codec != codec) == true;
             for (int i = 0; i < rows.Length; i++)
             {
                 keep[i] = i < previous.Length && EqualityComparer<T>.Default.Equals(rows[i], previous[i]);
+                if (!keep[i] && upgrading && i < previous.Length &&
+                    rows[i] is RegionState current && previous[i] is RegionState saved &&
+                    current.Id == saved.Id && current.Accounts?.Month == saved.Accounts?.Month)
+                    keep[i] = MessagePackSerializer.Serialize(current, PageOptions).AsSpan()
+                        .SequenceEqual(MessagePackSerializer.Serialize(saved, PageOptions));
                 if (!keep[i]) changed.Add(i);
             }
             if (basis != null)
@@ -168,7 +179,6 @@ public sealed partial class SqliteRunStore
                     if (slots.Any(i => i >= 0)) blocks.Add(b with { Slots = slots });
                 }
             }
-            var codec = Codec(kind);
             byte[] Encode(int[] slots)
             {
                 var values = slots.Select(i => rows[i]).ToArray();

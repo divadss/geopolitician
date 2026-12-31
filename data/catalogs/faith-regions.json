@@ -1,0 +1,46 @@
+{
+  "Weights": [
+    ["Catholic",2.3,"CZ-72 CZ-63 CZ-64 CZ-71 DE-BY DE-SL DE-RP AT-7"],
+    ["Unaffiliated",2.2,"CZ-10 CZ-42 CZ-41 DE-BE DE-BB DE-MV DE-SN DE-ST DE-TH CA-BC"],
+    ["Catholic",6,"CA-QC US-MA US-RI PL-PK UA-46 UA-61 UA-26"],
+    ["Protestant",3,"US-AL US-TN US-KY US-MS US-AR US-OK US-SC US-GA"],
+    ["Judaism",6,"US-NY US-NJ US-FL US-MA"],
+    ["Orthodox",12,"BIH-4802 BIH-4804 BIH-4801 BIH-4807 BIH-4806 BIH-4808 BIH-4805 UA-43"],
+    ["Sunni",5,"BIH-2890 BIH-2891 BIH-2887 BIH-2225 BIH-2889"],
+    ["Sunni",15,"IN-JK IN-LD"],
+    ["Sunni",3,"IN-AS IN-WB IN-KL IN-UP"],
+    ["Sikhism",120,"IN-PB"],
+    ["Buddhism",120,"IN-LA IN-SK IN-AR"],
+    ["Catholic",25,"IN-GA IN-KL"],
+    ["Protestant",600,"IN-MZ IN-ML IN-NL"],
+    ["Other Christian",150,"IN-MZ IN-ML IN-NL"],
+    ["Hinduism",450,"ID-BA"],
+    ["Protestant",25,"ID-SA ID-PA ID-PB ID-NT ID-MA"],
+    ["Catholic",45,"ID-NT ID-PA ID-PB"],
+    ["Sunni",95,"TH-94 TH-95 TH-96 TH-91"],
+    ["Sunni",24,"IQ-AN IQ-DA IQ-AR IQ-SU IQ-SD IQ-NI"],
+    ["Shia",10,"IQ-BA IQ-KA IQ-MA IQ-MU IQ-QA IQ-NA IQ-DQ IQ-WA LB-JA LB-NA"],
+    ["Sunni",6,"LB-AS IL-Z IL-JM IR-13 IR-16"],
+    ["Catholic",5,"LB-JL LB-AS"],
+    ["Sunni",14,"NG-KN NG-KT NG-KE NG-BO NG-SO NG-ZA NG-YO NG-BA NG-JI NG-GO"],
+    ["Catholic",18,"NG-AN NG-AB NG-IM NG-EN NG-EB"],
+    ["Protestant",7,"NG-RI NG-AK NG-ED NG-DE NG-CR NG-BY"],
+    ["Sunni",30,"RU-CE RU-DA RU-IN RU-TA RU-KB CN-XJ CN-NX"],
+    ["Other Muslim",35,"CN-XJ CN-NX"],
+    ["Buddhism",55,"CN-XZ CN-QH RU-TY RU-KL RU-BU"],
+    ["Hinduism",5,"PK-SD"],
+    ["Shia",4,"PK-GB"]
+  ],
+  "Establishment": {
+    "Catholic":"VAT MCO LIE MLT CRI",
+    "Anglican":"GBR", "Protestant":"DNK NOR ISL", "Orthodox":"GRC",
+    "Buddhism":"KHM", "Hinduism":"NPL", "Shia":"IRN",
+    "Islam":"AFG DZA BHR BGD BRN EGY JOR KWT LBY MYS MDV MRT MAR OMN PAK QAT SAU SOM TUN ARE YEM"
+  },
+  "Sites": {
+    "IL-JM":"Jerusalem", "PS-WBK":"Hebron and Bethlehem", "IN-JK":"Amarnath",
+    "IQ-NA":"Najaf", "IQ-KA":"Karbala", "IN-PB":"Amritsar", "IN-UP":"Varanasi",
+    "SA-02":"Mecca", "SA-03":"Medina", "VAT+00?":"Vatican", "CN-XZ":"Lhasa",
+    "TR-34":"Istanbul", "NP-LU":"Lumbini", "IN-BR":"Bodh Gaya", "JP-26":"Kyoto"
+  }
+}

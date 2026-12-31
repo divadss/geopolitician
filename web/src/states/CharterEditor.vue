@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { denominations } from '../faith'
+import { t } from '../observer/locale'
 import { localPlace } from '../observer/place-names'
 import { place } from './catalog'
 import type { Article, Form, Charter } from './model'
@@ -87,8 +89,14 @@ const veto = computed(() => !appointed.value && !(props.model.crown && props.mod
       <small v-if="charter.languages !== 'retain'">Where there is demand, public support depends on local access and funding for language services.</small>
     </label>
     <label>Religion
-      <select v-model="charter.religion" :disabled="model.id === 'clerics'">
+      <select v-model="charter.religion" :disabled="model.id === 'clerics'" @change="charter.denomination = null">
         <option value="secular">Secular state</option><option value="established">Established religion</option>
+      </select>
+    </label>
+    <label v-if="charter.religion === 'established'">{{ t('Established religion') }}
+      <select v-model="charter.denomination">
+        <option :value="null">{{ t('Largest religious community') }}</option>
+        <option v-for="name in denominations" :key="name" :value="name">{{ t(name) }}</option>
       </select>
     </label>
     <label>Seat of government
