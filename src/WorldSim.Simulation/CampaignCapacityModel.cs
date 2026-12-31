@@ -60,6 +60,8 @@ internal static class CampaignCapacityModel
         var people = Math.Max(1d, force.ActivePersonnel ?? 0);
         var shock = Unit(deaths / people);
         var mobilisation = Unit(force.MobilizedPersonnel / people);
+        var instructors = Unit((.5 * book.Officers + .5 * old.Specialists) /
+            Math.Max(.05, 2 * mobilisation + book.InTraining / people));
         var staff = Unit(old.Specialists + (1 - old.Specialists) * book.Training / 540 -
             shock * (1.3 + .7 * mobilisation) - .0003 * Unit(failures));
         var skill = Unit(.34 * staff + .24 * book.Officers + .22 * book.Training + .2 * CampaignCommand.StandingQuality(force));
@@ -98,7 +100,7 @@ internal static class CampaignCapacityModel
                 Deployed = (int)Math.Min(people, deployed),
                 Engaged = (int)Math.Min(people, Math.Min(engaged, deployed)),
                 Specialists = staff,
-                GroundTraining = Train(old.GroundTraining, skill * (1 - .3 * mobilisation)),
+                GroundTraining = Train(old.GroundTraining, skill * (1 - .3 * mobilisation) * (.72 + .28 * instructors)),
                 AirTraining = Train(old.AirTraining, skill * (.45 + .55 * book.Pilots)),
                 FleetTraining = Train(old.FleetTraining, skill * (.65 + .35 * book.FuelCoverage)),
                 MerchantShare = Unit(old.MerchantShare + (charter - old.MerchantShare) / 18),

@@ -73,7 +73,7 @@ export function contactLines(areas: Shape[], zones: Zone[], owner: (id: string) 
 
 // Keep the reference frame independent of the visible tile cuts. Bearings
 // follow the simulation (east = 0, positive towards north).
-export type FrontLayer = 'current' | 'week' | 'month' | 'operations' | 'supply' | 'civil'
+export type FrontLayer = 'current' | 'week' | 'month' | 'quarter' | 'intensity' | 'operations' | 'supply' | 'civil'
 export type LngLat = [number, number]
 export const unitZoom = 7
 
@@ -329,13 +329,19 @@ export function sectorLines(areas: Shape[], battles: BattleMarker[], layer: Fron
   for (const shape of areas) {
     const battle = regions.get(shape.properties.id ?? '')
     if (!battle) continue
+    if ((layer === 'intensity' || layer === 'supply') && polygons(shape.geometry).length) {
+      const levels = battle.battles.flatMap(({ line }) => !line ? [] :
+        layer === 'intensity' ? [line.intensity] :
+          [100 - Math.min(line.supplyA, line.supplyB), line.loadA ?? 0, line.loadB ?? 0])
+      if (levels.length) features.push({ type: 'Feature', properties: { heat: Math.max(...levels) }, geometry: shape.geometry })
+    }
     if (layer === 'civil' && polygons(shape.geometry).length) {
       const exposure = Math.max(0, ...battle.battles.map(b => b.line?.exposure ?? 0))
       if (exposure) features.push({ type: 'Feature', properties: { exposure }, geometry: shape.geometry })
     }
     for (const { line: report } of battle.battles) {
       if (!report) continue
-      const line = layer === 'week' ? report.weekLine : layer === 'month' ? report.monthLine : report
+      const line = layer === 'week' ? report.weekLine : layer === 'month' ? report.monthLine : layer === 'quarter' ? report.quarterLine : report
       if (!line?.lanes.length) continue
       const point = frontAxis(battle.territory, { bearing: report.bearing, widthKm: line.widthKm })
       const past = line !== report
@@ -389,7 +395,8 @@ export function fieldPaths(battles: BattleMarker[], layer: FrontLayer,
             const prior = points.at(-1)?.[0] ?? point.longitude
             points.push([point.longitude + 360 * Math.round((prior - point.longitude) / 360), point.latitude])
           }
-          if (points.length === route.length + 1) paths.push({ type: 'Feature', properties: { path: 'supply', side: index ? 'B' : 'A' },
+          if (points.length === route.length + 1) paths.push({ type: 'Feature', properties: { path: 'supply', side: index ? 'B' : 'A',
+            load: (index ? line.loadB : line.loadA) ?? 0 },
             geometry: { type: 'LineString', coordinates: points } })
         }
       } else if (line.weekLine?.lanes.length && line.lanes.length % line.weekLine.lanes.length === 0) {

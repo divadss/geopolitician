@@ -359,9 +359,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var share = OccupationSecurity.Coverage(occupier, zone, area);
                 var resistance = CampaignEconomy.Resistance(Math.Min(1, zone.Resistance + .18 * zone.ControlLoss), region.Satisfaction,
                     .5 * (region.HealthCoverage + region.EducationCoverage), share);
+                var cooperation = Math.Clamp(.83 * zone.Cooperation + .17 * share * (1 - resistance), 0, 1);
+                var parallel = Math.Clamp(zone.ParallelAuthority + .12 * resistance * (1 - share) - .08 * cooperation, 0, 1);
+                var insurgency = resistance > (zone.Insurgency ? .42 : .63) && parallel > (zone.Insurgency ? .14 : .27);
+                resistance = Math.Clamp(resistance + .04 * parallel - .03 * cooperation, 0, 1);
                 var disruption = resistance > .25 && RandomEventCalendar.Sample(scenario.EventSeed, month,
-                    zone.BattleId, "resistance") < .22 * resistance;
-                revised[i] = zone with { Resistance = resistance, Disrupted = disruption };
+                    zone.BattleId, "resistance") < (insurgency ? .58 : .22) * resistance;
+                revised[i] = zone with { Resistance = resistance, Disrupted = disruption,
+                    Cooperation = cooperation, ParallelAuthority = parallel, Insurgency = insurgency };
                 if (disruption)
                     events.Add(new($"{date:yyyyMMdd}/resistance/{zone.RegionId}", "occupation_resistance",
                         date, zone.Controller, zone.RegionId, "Odpor proti okupaci",
@@ -554,7 +559,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 {
                     var scale = _field?.Capacity(o.RegionId) is { } capacity
                         ? Math.Min(1, capacity / Math.Max(1, .05 * (item.ActivePersonnel ?? 0))) : 1;
-                    return scale * (.07 + .24 * o.Resistance + (o.Disrupted ? .14 : 0));
+                    return scale * (.07 + .24 * o.Resistance + (o.Disrupted ? .14 : 0) +
+                        .09 * o.ParallelAuthority + (o.Insurgency ? .12 : 0) - .035 * o.Cooperation);
                 }));
                 var active = Math.Clamp((item.ActiveDaysThisMonth - item.ActivityDiscount) / days, 0, 1);
                 var funding = (spending ?? 0) / Math.Max(.001, item.ApprovedMonthlyBudget ?? 0);
@@ -617,7 +623,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     allocations[district.Id] = entry with
                     {
                         CapitalShare = entry.CapitalShare + (1 - entry.CapitalShare) * .055 * plantConversion,
-                        LaborShare = entry.LaborShare + (1 - entry.LaborShare) * ((.036 + .024 * labourGap) * plantConversion + .014 * scars)
+                        LaborShare = entry.LaborShare + (1 - entry.LaborShare) * ((.036 + .024 * labourGap) * plantConversion + .014 * scars +
+                            .013 * labourGap * Math.Clamp(district.IndustrialShare, 0, 1))
                     };
                 }
             }
@@ -1133,8 +1140,9 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
         var updatedDisputes = plans.Select(plan => ResolveDispute(plan, calculations, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
         if (traffic?.OpeningStores is { } stocks) forces = FieldOperations.SettleOpening(forces, stocks, updates);
-        if (traffic?.AntiTankRequests is { Count: > 0 } antiTank)
-            forces = [.. forces.Select(f => MissileLogistics.Spend(f, MissileKind.AntiTank, antiTank.GetValueOrDefault(f.CountryId)))];
+        if (traffic?.AntiTankIssues is { Count: > 0 } antiTank)
+            forces = [.. forces.Select(f => antiTank.TryGetValue(f.CountryId, out var issue)
+                ? f with { Conventional = issue.Conventional, Depots = issue.Depots } : f)];
         detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
@@ -1229,7 +1237,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             }
             clock.Next("accounts");
             detail.Next("other");
-            return finished;
+            return StaffReports.Close(ForwardSupply.Close(finished, date), date);
         }
     }
 
@@ -1706,7 +1714,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                         battle = battle with
                         {
                             Line = line,
-                            Track = [.. (battle.Track ?? []).Where(x => x.On >= date.AddDays(-30)), line.Sample()]
+                            Track = [.. (battle.Track ?? []).Where(x => x.On >= date.AddDays(-90)), line.Sample()]
                         };
                     }
                     result = Contest(dispute, battle, calculation, date, events);

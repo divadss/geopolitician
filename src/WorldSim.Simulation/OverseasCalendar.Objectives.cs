@@ -15,6 +15,7 @@ internal sealed partial class OverseasCalendar
                 Campaign: null, Surrender: null
             } || date.DayNumber - since.DayNumber is < 0 or > 1 ||
             WarStrategyCalendar.Paused(war) || IsMaritime(war) || DeploymentAuthorization.Restricted(war, actor) ||
+            DeploymentAuthorization.DefenceOnly(war, actor) ||
             WarStrategyCalendar.Target(war, actor) is not { } target ||
             war.Battles.Length > 1 || war.Battles.Any(b => b.RegionId == target || b.LocalParties != null ||
                 b.ActiveDays > 0 || b.Score != 0 || b.Line != null || b.CeasefireUntil != null || b.ClosedOn != null ||

@@ -139,6 +139,7 @@ internal static class MilitaryAccounting
         var level = 0;
         var training = 0;
         var entrants = 0;
+        var recruited = state.IntakeYear == month.Year ? state.NewEntrants : 0;
         if (definition.Mobilization is { } policy && definition.ActivePersonnel is > 0 &&
             active is { } serving && reserves is { } available)
         {
@@ -196,7 +197,8 @@ internal static class MilitaryAccounting
                 if (campaignDays >= 365 && eligible > 0 && state.Governance?.CanAuthorize != false &&
                     composition?.Services.Any(s => s.Plan.Branch == MilitaryBranch.Unallocated && s.Plan.Reserves != null) == true)
                 {
-                    entrants = Math.Min(training, Math.Min((int)(eligible.Value * .025 * level),
+                    var remainingClass = Math.Max(0d, eligible.Value - recruited);
+                    entrants = Math.Min(training, Math.Min((int)(remainingClass * .025 * level),
                         Math.Max(0, (definition.Reserves ?? 0) - available - state.MobilizedPersonnel)));
                     available += entrants;
                 }
@@ -276,6 +278,8 @@ internal static class MilitaryAccounting
             LastReleases = releases,
             Recruiting = eligible == null ? state.Recruiting : new(definition.ActivePersonnel ?? 0, level, training, entrants, releases),
             MobilizedPersonnel = state.MobilizedPersonnel + callups - releases,
+            IntakeYear = recruited + entrants > 0 ? month.Year : 0,
+            NewEntrants = recruited + entrants,
             ReserveCohorts = definition.Mobilization is null ? null : cohorts,
             BudgetHistory = history.TakeLast(11).Append(new DefenseLedgerMonth(month, state.ApprovedMonthlyBudget, spending,
                 composition?.Services.ToDictionary(item => item.Plan.Branch, item => item.Spent) ?? [])).ToImmutableArray(),
@@ -403,6 +407,9 @@ internal static class MilitaryAccounting
             Personnel = total,
             Establishment = posts,
             Experience = Average(home.Experience),
+            JointDays = Average(home.JointDays),
+            CrewPractice = Average(home.CrewPractice),
+            StaffPractice = Average(home.StaffPractice),
             Fatigue = Average(home.Fatigue)
         };
     }

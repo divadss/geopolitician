@@ -1763,6 +1763,9 @@ export interface ContactView {
   on: string; hours: number[]; hasPositions: boolean
   weekLine?: { widthKm: number; lanes: number[] } | null
   monthLine?: { widthKm: number; lanes: number[] } | null
+  quarterLine?: { widthKm: number; lanes: number[] } | null
+  quarter?: number | null; loadA?: number; loadB?: number; scale?: string
+  dividedDays?: number; infrastructureA?: number; infrastructureB?: number
   routeA?: string[]; routeB?: string[]; exposure?: number
   intensity: number; supplyA: number; supplyB: number; week: number | null; month: number | null
 }

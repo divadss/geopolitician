@@ -10,13 +10,14 @@ internal sealed partial class ConflictRecoveryCalendar
         (disruption ? .006 : .0012) * (1.3 - .006 * readiness);
 
     private static bool WholeLineCollapses(FieldForce force) =>
-        force.Mutiny && force.CutOffDays >= 7 ||
+        force.Mutiny && force.CutOffDays == 7 ||
+        force.Withdrawal == "Collapse" && force.CutOffDays == 10 && !force.Mutiny ||
         force.CutOffDays == 14 && force.Ammunition <= .35 && force.Delivery <= .2;
 
     private static bool Collapsing(FieldForce force, ConflictSide side, ContactSector sector) =>
         WholeLineCollapses(force) || force.CutOffDays < 14 && (side == ConflictSide.A ? sector.PocketA : sector.PocketB) == 14;
 
-    // One surrender decision when an encirclement reaches two weeks. The
+    // A collapsing force can surrender before the two-week pocket review. The
     // exposed headcount is divided among partners before reporting prisoners.
     internal static int Surrendered(FieldFront line, BattleParticipation member)
     {

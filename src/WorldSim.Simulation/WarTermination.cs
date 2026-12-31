@@ -34,12 +34,13 @@ public static class WarTermination
     internal static WarMandate Resolve(WarMandate member, DisputeState war, SecurityState security,
         CountryState government, DefenseState? force)
     {
-        if (member.PeaceMode == null) return member;
+        if (member.PeaceMode == null && member.Limits == null) return member;
         if (member.Term != government.GovernmentTerm || government.DeploymentMandate == null ||
             member.Country != war.Initiator || member.Left != null || member.Consent?.Permitted == false ||
             force?.Governance?.CanContinue == false || force?.ActivePersonnel == 0 ||
             government.Institutions?.HasState == false || war.Surrender?.SignedOn != null)
-            return member with { PeaceMode = null };
+            return member with { PeaceMode = null, Limits = null };
+        if (member.PeaceMode == null) return member;
         var seek = member.PeaceMode == "urgent" || member.PeaceMode == "objective" && Achieved(war, security, member.Primary);
         if (!seek)
             return !member.OpenToPeace && member.Willingness == 0 ? member :
@@ -83,7 +84,7 @@ public static class WarTermination
         };
     }
 
-    internal static WorldState Set(WorldState world, DisputeState war, CountryState government, string mode)
+    internal static WorldState Set(WorldState world, DisputeState war, CountryState government, string mode, CampaignLimits? limits = null)
     {
         var security = world.Security!;
         var council = war.Chronicle!.Strategy!;
@@ -91,6 +92,7 @@ public static class WarTermination
         var updated = prior with
         {
             PeaceMode = mode == "automatic" ? null : mode,
+            Limits = limits,
             Term = government.GovernmentTerm,
             OpenToPeace = false,
             Willingness = 0,

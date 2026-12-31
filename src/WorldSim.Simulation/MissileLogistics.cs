@@ -144,14 +144,48 @@ internal static class MissileLogistics
     internal static int Power(DefenseState force, MissileKind kind, int platform) =>
         force.Conventional is { } book ? (3 * platform + book[kind].Grade) / 4 : platform;
 
-    internal static int Available(DefenseState force, MissileKind kind) =>
-        force.Conventional?[kind].Quantity ?? int.MaxValue;
+    internal static int Available(DefenseState force, MissileKind kind, string? region = null)
+    {
+        if (force.Conventional is not { } book) return int.MaxValue;
+        var available = book[kind].Quantity;
+        if (region == null || force.Depots.IsDefaultOrEmpty) return available;
+        foreach (var depot in force.Depots)
+        {
+            if (depot.Region == region) return Math.Min(book[kind].Quantity, depot.Rounds[(int)kind]);
+            available -= depot.Rounds[(int)kind];
+        }
+        return Math.Max(0, available);
+    }
 
-    internal static DefenseState Spend(DefenseState f, MissileKind kind, int requested)
+    internal static DefenseState Missed(DefenseState f, MissileKind kind, int count)
+    {
+        if (count < 1 || f.Conventional is not { } book) return f;
+        var bin = book[kind];
+        return f with { Conventional = book with { Stocks = book.Stocks.SetItem((int)kind,
+            bin with { Shortfall = bin.Shortfall + count }) } };
+    }
+
+    internal static DefenseState Spend(DefenseState f, MissileKind kind, int requested, string? region = null)
     {
         if (requested <= 0 || f.Conventional is not { } book) return f;
         var bin = book[kind];
-        var issued = Math.Min(requested, bin.Quantity);
+        var issued = Math.Min(requested, Available(f, kind, region));
+        if (issued > 0 && !f.Depots.IsDefaultOrEmpty)
+        {
+            var j = (int)kind;
+            // A national issue uses unassigned rounds first. If it draws on
+            // forward allocations, remove those earmarks in the same posting.
+            var debitDue = region == null ? issued - bin.Quantity + f.Depots.Sum(d => d.Rounds[j]) : issued;
+            for (int i = 0; i < f.Depots.Length && debitDue > 0; i++)
+            {
+                var store = f.Depots[i];
+                if (region != null && region != store.Region) continue;
+                var n = Math.Min(debitDue, store.Rounds[j]);
+                if (n <= 0) continue;
+                f = f with { Depots = f.Depots.SetItem(i, store with { Rounds = store.Rounds.SetItem(j, store.Rounds[j] - n) }) };
+                debitDue -= n;
+            }
+        }
         var original = Math.Min(bin.Original, issued);
         var lots = bin.Batches;
         for (var left = issued - original; left > 0;)

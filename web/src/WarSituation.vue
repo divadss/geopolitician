@@ -118,6 +118,14 @@ const active=computed(()=>e.value.fronts.filter(f=>f.openedOn&&now.value&&f.open
           <small v-if="f.pauseReason">{{ t(f.pauseReason) }}</small>
           <template v-for="v of [allLines.get(f.id)]" :key="v?.on">
             <span v-if="v">{{ t(v.phase) }} · {{ t('Intensity') }} {{ v.intensity }} · {{ t('Supply A / B') }} {{ v.supplyA }} / {{ v.supplyB }} %</span>
+            <small v-if="v?.scale">{{ t(v.scale) }} · {{ copy('Infrastructure','Infrastruktura') }} A / B
+              {{ v.infrastructureA }} / {{ v.infrastructureB }} %
+              <template v-if="v.dividedDays"> · {{ copy('Divided for','Rozděleno') }} {{ v.dividedDays }} {{ copy('days','dní') }}</template>
+            </small>
+            <small v-if="v?.week != null">{{ t('Side A change in points') }} · 7 d {{ v.week }}
+              <template v-if="v.month != null"> · 30 d {{ v.month }}</template>
+              <template v-if="v.quarter != null"> · 90 d {{ v.quarter }}</template>
+            </small>
           </template>
         </div>
       </div>

@@ -80,7 +80,14 @@ public sealed record CommandCycle(DateOnly From, DateOnly Until, DateOnly Execut
 }
 public sealed record TheatreWorks(double River, double BridgeDamage, double MinesA, double MinesB,
     double DepthA, double DepthB, double EngineersA, double EngineersB);
-public sealed record AirDistrict(string Region, DateOnly On, double Control, double Suppressed, double Interference);
+public sealed record AirDistrict(string Region, DateOnly On, double Control, double Suppressed, double Interference)
+{
+    public double DayControl { get; init; }
+    public double NightControl { get; init; }
+    public double Saturation { get; init; }
+    public double RunwayDamage { get; init; }
+    public double At(bool night) => .45 * Control + .55 * (night ? NightControl : DayControl);
+}
 public sealed record PortHazard(string Terminal, string Region, double Mines, double Interdiction, double SeaControl,
     double Escort, double MerchantTons, long Lost);
 

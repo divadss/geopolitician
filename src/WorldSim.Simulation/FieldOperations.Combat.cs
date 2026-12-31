@@ -301,6 +301,8 @@ internal sealed partial class FieldOperations
             var engineers = old?.Report?.Engineers ?? 0;
             var overload = Unit(supply.Congestion) * Unit(count / 30000d) * (1 - .6 * engineers);
             var delivered = Unit(supply.Capacity + support) * flow * industrial * (1 - .22 * overload);
+            if (battle.Line is { } heldLine) delivered *= Corridor(heldLine, flank == ConflictSide.A);
+            delivered *= ForwardSupply.Efficiency(force.Depot(battle.RegionId));
             if (depot != null)
             {
                 var deployed = troops.Away;
@@ -749,16 +751,21 @@ internal sealed partial class FieldOperations
                 var qty = (int)(share + RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, member.CountryId));
                 if (qty <= 0) continue;
                 var bin = book[MissileKind.AntiTank];
-                var orders = day.AntiTankRequests ??= new(StringComparer.Ordinal);
-                var earlier = orders.GetValueOrDefault(member.CountryId);
-                orders[member.CountryId] = earlier + qty;
-                effective += Math.Min(qty, Math.Max(0, bin.Quantity - earlier)) * (.68 + .004 * bin.Grade);
+                var orders = day.AntiTankIssues ??= new(StringComparer.Ordinal);
+                var issuing = orders.GetValueOrDefault(member.CountryId) ?? forces[member.CountryId];
+                var available = MissileLogistics.Available(issuing, MissileKind.AntiTank, region.Id);
+                orders[member.CountryId] = MissileLogistics.Spend(issuing, MissileKind.AntiTank, qty, region.Id);
+                effective += Math.Min(qty, available) * (.68 + .004 * bin.Grade);
                 requested += qty;
             }
             return requested == 0 ? own : own with { Report = report with
             { AntiTank = Unit(report.AntiTank * (.60 + .43 * effective / requested)) } };
         }
         (a, b) = Coordinate(a, b);
+        var commandA = forces.GetValueOrDefault(localA);
+        var commandB = forces.GetValueOrDefault(localB);
+        a = Direct(war, battle, a, commandA, commandB, true, homeA, date);
+        b = Direct(war, battle, b, commandB, commandA, false, !homeA, date);
         // A small contingent can be entirely in support or still forming.
         // Its orders remain in force, but it cannot contest the line yet.
         if (a.Engaged == 0 || b.Engaged == 0)
@@ -829,6 +836,8 @@ internal sealed partial class FieldOperations
         var staging = security.Occupations?.FirstOrDefault(o => o.WarId == (war.ActiveWarId ?? war.Id) &&
             o.Controller == origin && !o.Disrupted && land[region.Id].Contains(o.RegionId));
         var bearing = prior?.Bearing ?? Axis(region, origin, homeA, staging?.RegionId);
+        var sites = prior is { Sites.IsDefaultOrEmpty: false } ? prior.Sites :
+            Sites(region, bearing, width, depth, urban, rough, engineering.River);
         int Edge(string id)
         {
             var r = regions[id];
@@ -912,16 +921,22 @@ internal sealed partial class FieldOperations
                 continue;
             }
             var centre = (1 + s.A - s.B) / 2;
-            var district = .35 + .30 * Draw(region.Id, scenario.Start, $"district-{i}");
-            var town = Math.Abs(centre - district) < .19;
-            var obstacle = Draw(region.Id, scenario.Start, $"crossing-{i}");
-            var crossing = Math.Abs(centre - obstacle) < .045 && rough > .15;
-            var resistance = (town ? urban * (campaign ? 1.05 : .7) : urban * .15) + rough * .45 + mines * .35 + (crossing ? .65 * rough : 0);
+            var (town, crossing, terrainResistance) = Landscape(sites, (i + .5) / count, centre, count,
+                engineering.River, rough, urban, campaign);
+            var resistance = terrainResistance + mines * .35 + .45 * s.Local.Rubble;
             if (opposed && !limited)
                 resistance += TheatreEngineering.Obstruction(engineering, signal >= 0,
-                    Math.Abs(centre - obstacle) < .08);
+                    crossing);
             var local = signal + (counterPush ? (homeA ? 9 : -9) : 0) + (Draw(battle.Id, week, $"sector-{i}") - .5) * 24;
             local += axisBalance;
+            if (both && !limited)
+            {
+                var along = (i + .5) / count;
+                local += Initiative(a, along, date) - Initiative(b, along, date);
+                // Counterattacks can recover ground locally after culmination.
+                local += 6 * (s.Local.StrainB * s.Local.PreparationA * a.Delivery -
+                    s.Local.StrainA * s.Local.PreparationB * b.Delivery);
+            }
             if (opposed)
             {
                 local += multiAxis ? i == focus ? .65 * concentration : i == second ? .35 * concentration :
@@ -990,11 +1005,16 @@ internal sealed partial class FieldOperations
                 if (crossing || mines > .12) resistance *= 1 - .32 * kit.Engineers;
                 if (attacker.Posture is "Resupply" or "Reorganize") pace *= .32;
             }
+            if (opposed && !limited || attacker.Order?.Restricted == true)
+                pace *= AdvanceRate(attacker, defender, s.Local, pressure > 0);
             var motion = Math.Clamp(pressure / 12, -2.5, 2.5) * pace * mobility * basic.Availability *
                 Math.Clamp(510 / depth, 1.2, limited ? 50 : 8) / (1 + resistance);
             if (island && opposed && !broken && both)
                 motion *= .5 + .5 * Unit(attacker.Delivery - defender.Delivery);
-            lanes.Add(Shift(s, motion, pressure, sectorIntensity, BuildWorks(a, left[i]), BuildWorks(b, right[i])) with
+            var shifted = Shift(s, motion, pressure, sectorIntensity, BuildWorks(a, left[i]), BuildWorks(b, right[i]));
+            if (attacker.Order is { Restricted: true, Mission: "Defend" })
+                shifted = shifted with { A = s.A, B = s.B };
+            lanes.Add(shifted with
             {
                 EngagedA = left[i],
                 EngagedB = right[i],
@@ -1003,7 +1023,9 @@ internal sealed partial class FieldOperations
             });
         }
         combatTimer.Next("field.tactics");
-        var sectors = Pockets(lanes.MoveToImmutable(), prior?.Sectors, a.Engaged > 0, b.Engaged > 0, axes);
+        for (int i = 0; i < count; i++)
+            lanes[i] = lanes[i] with { Local = Dig(prior?.Sectors[i] ?? initial, lanes[i], a, b) };
+        var sectors = Pockets(lanes.MoveToImmutable(), prior?.Sectors, a.Engaged > 0, b.Engaged > 0, axes, sites, a, b);
         a = Deploy(a, ConflictSide.A, sectors, prior, date, focus);
         b = Deploy(b, ConflictSide.B, sectors, prior, date, focus);
         var surrounded = sectors.Any(s => s.PocketA > 0 || s.PocketB > 0);
@@ -1030,6 +1052,8 @@ internal sealed partial class FieldOperations
         var line = new FieldFront(date, phase, bearing,
             width, urban, weather, rough, intensity, a, b, sectors, mines, damage, exposure)
         {
+            Sites = sites,
+            DividedDays = sectors.Any(x => x.A > .1) && sectors.Any(x => x.B > .1) ? 1 + (prior?.DividedDays ?? 0) : 0,
             Works = engineering,
             LimitedTheatre = limited,
             IslandFront = island,
@@ -1042,6 +1066,9 @@ internal sealed partial class FieldOperations
         if (opposed)
             line = line with { Left = CloseField(line, ConflictSide.A, battle.Id), Right = CloseField(line, ConflictSide.B, battle.Id) };
         var change = RegionalContest.BaseChange(signal) * (opposed ? intensity * .25 : 1);
+        var gaining = change > 0 ? a : b;
+        if (gaining.Order is { Restricted: true } restriction)
+            change *= restriction.Mission == "Defend" ? 0 : .23;
         if (!opposed && empty > 0) change *= (count - empty) / (double)count;
         if (!opposed && (homeA ? change < 0 : change > 0)) change *= 1 - protection;
         // Once the last local position falls there is no strategic depth to trade for time.

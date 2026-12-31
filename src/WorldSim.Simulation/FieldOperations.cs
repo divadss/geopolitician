@@ -55,6 +55,12 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
             Math.Max(2, war.Battles.Where(Assigned).SelectMany(b => land[b.RegionId]).Distinct().Count()),
             war.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == war.Initiator)?.OfficerShortage ?? 0);
         var open = war.Battles.Count(b => b.ClosedOn == null && Assigned(b));
+        if (war.Initiator is { } leaderId &&
+            WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, leaderId, true) is { Limits: { } limits } member)
+        {
+            if (limits.Reached(member) || limits.Scope == "objective") return war;
+            if (limits.Scope == "regional") limit = Math.Min(2, limit);
+        }
         if (open >= limit) return war;
         // RegionalConflicts manages local occupations with their actual belligerents.
         var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.WarId == (war.ActiveWarId ?? war.Id) && o.CessionOn == null &&

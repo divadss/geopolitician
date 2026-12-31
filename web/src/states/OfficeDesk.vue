@@ -27,6 +27,7 @@ const emit = defineEmits<{ working: [boolean]; updated: []; refresh: []; locate:
 const action = ref('')
 const target = ref('')
 const option = ref('')
+const limits = ref<import('./model').CampaignLimits>()
 const peaceMode = ref<PeaceMode>('automatic')
 const value = ref(0)
 const confirmed = ref(false)
@@ -58,6 +59,7 @@ function reset() {
   error.value = result.value = ''
   target.value = option.value = ''
   peaceMode.value = 'automatic'
+  limits.value = undefined
   value.value = 0
   confirmed.value = false
   switch (action.value) {
@@ -100,6 +102,7 @@ watch(() => props.office.powers, list => {
 watch(choices, options => {
   if (action.value === 'treaty' && !options.includes(option.value)) option.value = options[0] ?? ''
 })
+watch(limits, () => { confirmed.value = false }, { deep: true })
 watch([action, target, option, value, peaceMode], () => { confirmed.value = false })
 const requiresConfirmation = computed(() => ['war', 'minister', 'treaty'].includes(action.value))
 const incomplete = computed(() => {
@@ -126,6 +129,7 @@ async function submit(input?: Decision) {
   const decision = input ?? (action.value === 'delegation'
     ? { action: action.value, policy: { ...props.office.policy, defence: option.value } }
     : { action: action.value, target: target.value || undefined, option: option.value || undefined,
+      limits: action.value === 'war' ? limits.value : undefined,
       peaceMode: action.value === 'war' ? peaceMode.value : undefined,
       value: value.value, confirm: confirmed.value })
   busy.value = true
@@ -225,7 +229,7 @@ async function submit(input?: Decision) {
             <label v-if="choices.length">{{ action === 'delegation' ? tx('Defence mandate', 'Mandát k obraně') : tx('Terms', 'Podmínky') }}
               <select v-model="option"><option v-for="id in choices" :key="id" :value="id">{{ term(id) }}</option></select>
             </label>
-            <PeaceModeField v-if="action === 'war'" v-model="peaceMode" />
+            <PeaceModeField v-if="action === 'war'" v-model="peaceMode" v-model:limits="limits" />
             <template v-if="action === 'treaty'">
               <PartnerOpinions v-if="office.opinions?.[target]" :opinion="office.opinions[target]!" />
               <small v-for="r in restrictions" :key="r.kind">

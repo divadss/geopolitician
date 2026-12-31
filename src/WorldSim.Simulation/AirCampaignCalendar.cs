@@ -55,9 +55,9 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         // change deck slots, not the service plan or the daily stock ceiling.
         private StrikeReserve? stock;
         internal StrikeReserve Stock(DateOnly date) => stock ??= StrikeOperations.Stock(Force, date);
-        internal void Spend(DateOnly date, int sorties, bool sea = false)
+        internal void Spend(DateOnly date, int sorties, bool sea = false, string? region = null)
         {
-            Force = StrikeOperations.Spend(Force, date, sorties, sea, Stock(date));
+            Force = StrikeOperations.Spend(Force, date, sorties, sea, Stock(date), region);
             stock = Force.Strikes;
         }
 
@@ -465,11 +465,14 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 candidates.Clear();
                 var mandate = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true);
                 var goal = mandate?.Primary;
+                var defensive = mandate?.Limits is { } limits && limits.Reached(mandate);
+                if (defensive) missionLimit = Math.Max(1, missionLimit / 2);
                 var observer = RandomEventCalendar.Append(RandomEventCalendar.Hash(id), "/");
                 foreach (var c in known)
                 {
                     if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) || areas.UnderCeasefire(c) ||
-                        mandate?.Consent is { Permitted: false } && _owners.GetValueOrDefault(c.Region) != id) continue;
+                        (mandate?.Consent is { Permitted: false } || defensive && mandate?.Limits?.Response == "defend") &&
+                        (controllers.GetValueOrDefault(c.Region) ?? _owners.GetValueOrDefault(c.Region)) != id) continue;
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;
                     var score = Priority(c, war, goal) + .4 * freshness +

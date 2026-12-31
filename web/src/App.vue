@@ -2159,13 +2159,16 @@ onUnmounted(() => {
                       <option value="current">{{ t('Current front lines') }}</option>
                       <option value="week">{{ t('Lines seven days ago') }}</option>
                       <option value="month">{{ t('Lines thirty days ago') }}</option>
+                      <option value="quarter">{{ t('Lines ninety days ago') }}</option>
+                      <option value="intensity">{{ t('Combat intensity') }}</option>
                       <option value="operations">{{ t('Weekly advance') }}</option>
                       <option value="supply">{{ t('Main supply routes') }}</option>
                       <option value="civil">{{ t('Civilian exposure') }}</option>
                     </select>
                     <p v-if="frontLayer !== 'current'" class="map-layer-hint">
                       {{ t(frontLayer === 'civil' ? 'Darker areas indicate higher civilian exposure.' :
-                        frontLayer === 'supply' ? 'Dashes show supply corridors between regions.' :
+                        frontLayer === 'supply' ? 'Thicker routes are congested. Dark regions face shortages or congestion.' :
+                        frontLayer === 'intensity' ? 'Darker regions have more intense fighting.' :
                         frontLayer === 'operations' ? 'Arrows show sector movements of at least two percentage points.' :
                         'Dashed lines show the earlier positions where a report is available. Solid lines show the selected day.') }}
                     </p>

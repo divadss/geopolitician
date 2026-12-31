@@ -21,7 +21,7 @@ internal static class OccupationSecurity
         var supply = force.DeploymentSupply?.At(region.Id)?.Coverage ??
             (force.DeploymentSupply == null ? 1 : .25);
         return Math.Min(1, (double)Present(force, region.Id) / Required(region, zone.Resistance)) *
-            Math.Clamp(supply, 0, 1) * (zone.Disrupted ? .65 : 1);
+            Math.Clamp(supply, 0, 1) * (zone.Disrupted ? .65 : 1) * (1 - .25 * zone.ParallelAuthority);
     }
 
     internal static double Erosion(double prior, double share, double resistance) =>

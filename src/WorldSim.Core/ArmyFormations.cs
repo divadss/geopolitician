@@ -14,6 +14,12 @@ public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Br
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Experience { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double JointDays { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double CrewPractice { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double StaffPractice { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? DispersedUntil { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

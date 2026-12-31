@@ -2,8 +2,12 @@
 import { computed } from 'vue'
 import { tx } from './catalog'
 import { peaceLabel } from './actions'
-import type { PeaceMode } from './model'
+import type { CampaignLimits, PeaceMode } from './model'
 
+const limits = defineModel<CampaignLimits | undefined>('limits')
+function toggle() {
+  limits.value = limits.value ? undefined : { scope: 'general', military: 0, civilian: 0, outputPercent: 0, response: 'defend' }
+}
 const mode = defineModel<PeaceMode>({ required: true })
 defineProps<{ current?: PeaceMode | null; territorial?: boolean }>()
 const modes: PeaceMode[] = ['automatic', 'manual', 'objective', 'urgent']
@@ -24,7 +28,7 @@ const help = computed(() => {
 <template>
   <label>{{ tx('When to seek peace', 'Ukončení války') }}
     <select v-model="mode" data-testid="peace-mode" required>
-      <option v-for="item in modes" :key="item" :value="item" :disabled="item === current">
+      <option v-for="item in modes" :key="item" :value="item">
         {{ peaceLabel(item) }}{{ item === current ? tx(' (current)', ' (platí)') : '' }}
       </option>
     </select>
@@ -32,4 +36,45 @@ const help = computed(() => {
   <small aria-live="polite">{{ mode === 'objective' && territorial ?
     tx('Offer peace once the region is under military control. The other side must agree to a border change.',
        'Vláda nabídne mír po obsazení kraje. Změnu hranic musí protistrana odsouhlasit.') : help }}</small>
+  <label class="risk-toggle">
+    <input type="checkbox" :checked="!!limits" @change="toggle">
+    {{ tx('Set limits for this war', 'Stanovit meze války') }}
+  </label>
+  <fieldset v-if="limits" class="war-limits">
+    <legend>{{ tx('Standing orders', 'Stálý pokyn vládě') }}</legend>
+    <label>{{ tx('Scope', 'Rozsah') }}
+      <select v-model="limits.scope">
+        <option value="general">{{ tx('General campaign', 'Bez územního omezení') }}</option>
+        <option value="regional">{{ tx('Up to two ground fronts', 'Nejvýše dvě pozemní fronty') }}</option>
+        <option value="objective">{{ tx('No additional ground fronts', 'Neotevírat další pozemní fronty') }}</option>
+      </select>
+    </label>
+    <small>{{ tx('The first limit reached triggers the order. Zero disables a limit.',
+                 'Stačí dosáhnout jedné hranice. Nula znamená bez omezení.') }}</small>
+    <label>{{ tx('Military deaths reported', 'Hlášení padlí') }}
+      <input v-model.number="limits.military" type="number" min="0" max="100000000" required>
+    </label>
+    <label>{{ tx('Civilian deaths', 'Zemřelí civilisté') }}
+      <input v-model.number="limits.civilian" type="number" min="0" max="100000000" required>
+    </label>
+    <label>{{ tx('Cost as % of annual GDP at entry', 'Výdaje v % ročního HDP při vstupu do války') }}
+      <input v-model.number="limits.outputPercent" type="number" min="0" max="100" required>
+    </label>
+    <label>{{ tx('When reached', 'Po dosažení hranice') }}
+      <select v-model="limits.response">
+        <option value="defend">{{ tx('Switch to defence', 'Přejít do obrany') }}</option>
+        <option value="contain">{{ tx('Limit the offensive', 'Omezit ofenzivu') }}</option>
+      </select>
+    </label>
+    <small>{{ tx('Reports can be delayed. The peace instruction still applies.',
+                 'Hlášení mohou mít zpoždění. Pravidlo pro sjednání míru zůstává v platnosti.') }}</small>
+  </fieldset>
 </template>
+
+<style scoped>
+.risk-toggle { display: flex; align-items: center; gap: .55rem; }
+.risk-toggle input { width: auto; margin: 0; }
+.war-limits { display: grid; min-width: 0; gap: .55rem; padding: .65rem; margin: 0; border: 1px solid #87978b80; }
+.war-limits label { display: grid; gap: .2rem; }
+.war-limits select, .war-limits input { width: 100%; min-width: 0; }
+</style>

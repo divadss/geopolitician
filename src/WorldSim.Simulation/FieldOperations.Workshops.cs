@@ -150,7 +150,8 @@ internal sealed partial class FieldOperations
             var failures = Math.Min(survivors[i], Roll(keys[i], wear[i], "wear"));
             if (hits + failures == 0) continue;
             var retreat = Unit(line.Sectors.Average(x => x.Momentum) * (left ? -1 : 1));
-            var abandoned = Roll(keys[i], hits * Unit(isolation + retreat) * (1 - rescue) * .68, "left");
+            var disorder = own.Withdrawal switch { "Rout" => .28, "Collapse" => .5, "Orderly" => -.1, _ => 0 };
+            var abandoned = Roll(keys[i], hits * Unit(isolation + retreat + disorder) * (1 - rescue) * .68, "left");
             var destroyed = Roll(keys[i], (hits - abandoned) * (.49 - .2 * rescue + .08 * enemy.Air), "lost");
             var repair = hits - abandoned - destroyed;
             var heavy = Roll(keys[i], repair * (.34 - .14 * rescue), "heavy");
@@ -215,7 +216,10 @@ internal sealed partial class FieldOperations
             var donor = supply < .35 && old.Heavy > 0 && old.Light + old.Medium > 0 && old.Progress < 1 && skill > .2 ? 1 : 0;
             stripped += donor;
             var input = old with { Heavy = old.Heavy - donor, Missing = old.Missing + donor, Progress = old.Progress + donor * 2 };
-            var next = Service(input, supply, skill, Math.Min(old.Missing, free));
+            var specialist = old.Role is "MainBattleTanks" or "SelfPropelledArtillery" or "AirDefenseSystems";
+            var fit = 1 - (specialist ? .35 : .18) * (1 - skill) * Unit(old.Grade / 100d);
+            var familiar = old.Repairs + old.Missing + old.Captured > 0 || free > 0;
+            var next = Service(input, supply * fit, skill * (familiar ? 1 : .55), Math.Min(old.Missing, free));
             repaired += input.Repairs - next.Repairs;
             free -= input.Missing - next.Missing;
             shops[(old.Role, old.Grade)] = next;

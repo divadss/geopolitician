@@ -5,6 +5,13 @@ namespace WorldSim.Server;
 
 internal static class GovernmentView
 {
+    private static object? Report(WarMandate? member) => member?.Briefing is { } r ? new
+    {
+        r.On, r.ConfirmedOn, r.Reported, r.Confirmed, r.ContactDays, r.Shortages, r.Overloaded,
+        r.Retreats, r.Blackouts, r.Advances, r.PeakCommitment, r.Assessment,
+        Limited = member.Limits?.Reached(member) == true
+    } : null;
+
     internal static object? Defence(WorldState world, Scenario scenario, string id, bool executive)
     {
         var state = world.Security!;
@@ -427,6 +434,10 @@ internal static class GovernmentView
                     w.SideB,
                     w.WarSince,
                     PeaceMode = player.InOffice ? WarTermination.Mode(w, c) : null,
+                    Limits = player.InOffice ? w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
+                        m.Country == c.Id && m.Left == null && m.Term == c.GovernmentTerm)?.Limits : null,
+                    Briefing = player.InOffice ? Report(w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
+                        m.Country == c.Id && m.Left == null)) : null,
                     Aim = player.InOffice ? w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
                         m.Country == c.Id && m.Left == null)?.Primary : null,
                     Truce = (w.SideA == c.Id || w.SideB == c.Id) && CeasefireAccords.CanNegotiate(w, world.Countries) &&
@@ -438,6 +449,12 @@ internal static class GovernmentView
                         security.TerritorialOffers?.Any(t => t.BattleId == o.BattleId && t.SettledOn == null &&
                             t.Accepted != false) != true).Select(o => new { o.RegionId, o.Controller, o.Sovereign, o.Disrupted })
                 }),
+            AfterAction = player.InOffice ? security.Disputes.Where(w => w.PeaceOn != null && w.Involves(c.Id))
+                .OrderByDescending(w => w.PeaceOn).Take(12).Select(w => new
+                {
+                    w.Id, w.SideA, w.SideB, w.PeaceOn,
+                    Briefing = Report(w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Id))
+                }).Where(x => x.Briefing != null) : null,
             Settlements = clauses.TakeLast(24).Reverse().Select(t => new
             {
                 t.RegionId,

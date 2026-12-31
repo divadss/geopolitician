@@ -71,6 +71,15 @@ internal sealed partial class ConflictRecoveryCalendar
         return new(date, mines < .001 && laying == 0 ? 0 : mines, loss < .001 && attack == 0 ? 0 : loss);
     }
 
+    // Aggregate wear is a fraction of the patrol force awaiting relief.
+    // Forward support can perform routine work, major refits need a home yard.
+    internal static double FleetCycle(double wear, double work, double parts, bool abroad, double endurance)
+    {
+        var rest = Math.Clamp(1 - work, .12, 1);
+        var repair = .18 * rest * parts * (abroad ? .32 + .3 * endurance : 1);
+        return Math.Clamp(wear + .09 * work * (1 - .5 * endurance) - repair, 0, 1);
+    }
+
     private SecurityState Patrols(SecurityState state, DateOnly date, List<CrewClaim> claims,
         ImmutableArray<WorldEvent>.Builder events, MaritimeMonth? shipping)
     {
@@ -97,6 +106,7 @@ internal sealed partial class ConflictRecoveryCalendar
             .Where(id => index.ContainsKey(id) && home.TryGetValue(id, out var ports) &&
                 (ports.Length > 0 || access?.ContainsKey(id) == true)).ToArray())).ToArray();
         var assignments = sides.SelectMany(w => w.Fleets).ToLookup(id => id);
+        var work = new Dictionary<string, (double Load, bool Abroad)>();
         var pressure = new Dictionary<string, PatrolPressure>();
         foreach (var (war, members) in sides)
         {
@@ -117,7 +127,7 @@ internal sealed partial class ConflictRecoveryCalendar
             void Raid(string actor, string target)
             {
                 var force = forces[index[actor]];
-                if (force.Governance?.CanContinue == false || force.Composition == null ||
+                if (DeploymentAuthorization.DefenceOnly(war, actor) || force.Governance?.CanContinue == false || force.Composition == null ||
                     !ArmyFormations.For(force.Composition).Any(g => g.Branch == MilitaryBranch.Navy &&
                         g.Personnel > 0 && g.Movement == null)) return;
                 var own = Fleet(actor);
@@ -138,7 +148,12 @@ internal sealed partial class ConflictRecoveryCalendar
                 var nearby = km < 1600;
                 var limited = nearby && war.Chronicle?.Strategy?.Scale == "Limited war" &&
                     war.Battles.Any(b => b.ClosedOn == null && !b.Suspended) ? .12 : 0;
-                var reach = Reach(km, own, force.Sustainment?.FuelCoverage ?? 1);
+                var forward = km + 1 < HomeDistance(actor, port.RegionId, home[actor]);
+                var cycle = work.GetValueOrDefault(actor);
+                var rotation = Math.Clamp((force.FleetWear - .48) * 1.65, 0, .8);
+                var reach = Reach(km, own, force.Sustainment?.FuelCoverage ?? 1) * (1 - rotation);
+                work[actor] = (Math.Min(1, cycle.Load + (1 - rotation) * (.5 + .5 * Math.Min(1, km / 3000)) *
+                    Math.Clamp(WarEffort.Pressure(war), limited, 1) / assignments[actor].Count()), cycle.Abroad || forward);
                 var intensity = Math.Clamp(WarEffort.Pressure(war), limited, 1) * reach / assignments[actor].Count();
                 if (intensity <= 0) return;
                 var screen = enemy.Screening(own);
@@ -180,6 +195,10 @@ internal sealed partial class ConflictRecoveryCalendar
         }
         foreach (var (i, force) in state.Defense.Index())
         {
+            var cycle = work.GetValueOrDefault(force.CountryId);
+            if (cycle.Load > 0 || force.FleetWear > 0)
+                forces[i] = forces[i] with { FleetWear = FleetCycle(force.FleetWear, cycle.Load,
+                    force.Sustainment?.PartsCoverage ?? 1, cycle.Abroad, Fleet(force.CountryId).Endurance) };
             if (!_portsByCountry.TryGetValue(force.CountryId, out var ports) ||
                 force.Approaches == null && !ports.Any(t => pressure.ContainsKey(t.Id))) continue;
             var risks = ImmutableArray.CreateBuilder<PortHazard>();

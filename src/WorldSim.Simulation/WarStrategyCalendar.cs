@@ -214,7 +214,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         // Recheck possession and executive authority before any vote, including a
         // vote between monthly strategy reviews. Never speed up attrition or support ticks.
         var expedite = false;
-        if (prior is { Accepted: false } && Mandate(prior, war.Initiator, active: true) is { PeaceMode: not null } signer)
+        if (prior is { Accepted: false } && Mandate(prior, war.Initiator, active: true) is { } signer &&
+            (signer.PeaceMode != null || signer.Limits != null))
         {
             var current = WarTermination.Resolve(signer, war, state, countries[signer.Country], forces.GetValueOrDefault(signer.Country));
             if (current != signer)
@@ -480,7 +481,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 war.Battles.Any(b => b.ClosedOn == null && !b.Suspended && b.ActiveDays > 0));
             var stalled = (fought || inaccessible) && progress < entry.BestProgress + 3 && progress < 90 ? entry.StalledMonths + 1 : 0;
             var people = Math.Max(1, govt.Development?.Observation.Population ?? population.GetValueOrDefault(id));
-            var losses = Points(1000d * (entry.Killed + .35 * entry.Wounded) / Math.Max(1, start.Personnel));
+            var losses = Points(1000d * ((entry.Briefing?.Reported ?? entry.Killed) + .35 * entry.Wounded) / Math.Max(1, start.Personnel));
             var civilians = Points(100000d * entry.CivilDeaths / people);
             var contraction = start.Output <= 0 ? 0 : Points(400 * (1 - Output(govt) / start.Output));
             var finances = Points(3 * (Debt(govt) - start.DebtRatio) +
@@ -503,7 +504,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var propaganda = WarDynamics.Messaging(entry, threat, tempo, govt.Politics?.Power?.Competition ?? 50,
                 instruction?.Messaging);
             var capacity = force?.Sustainment?.Capacity;
-            var tolerance = Math.Clamp(.35 + .4 * threat + .25 * govt.GovernmentSupport / 100 - .2 * fatigue / 100, .15, 1);
+            var socialCost = Math.Clamp((force?.Burden?.Trauma ?? 0) / 100, 0, 1);
+            var tolerance = Math.Clamp(.35 + (invaded ? .12 : attack ? -.07 : 0) - .12 * socialCost + .4 * threat + .25 * govt.GovernmentSupport / 100 - .2 * fatigue / 100, .15, 1);
             var divergence = partner && !invaded ? (1 - threat) * (1 - progress / 100) * (1 + stalled / 12d) : 0;
             var dependency = (capacity?.AidShare ?? 0) * (1 - (force?.Sustainment?.ShellCoverage ?? 1));
             var politicalCost = DeploymentAuthorization.CasualtyPressure(govt, threat, fatigue);
@@ -647,6 +649,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var reviewed = entry with
             {
                 Entry = start with { Allies = Math.Max(start.Allies, allies) },
+                Limits = entry.Term == govt.GovernmentTerm ? entry.Limits : null,
                 Term = govt.GovernmentTerm,
                 Regime = regime ?? entry.Regime,
                 Primary = revised with { Progress = progress },

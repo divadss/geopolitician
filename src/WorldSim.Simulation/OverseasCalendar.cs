@@ -154,7 +154,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
     {
         if (WarStrategyCalendar.Paused(d) || d.Campaign?.Theatre != null || d.Initiator is not { } attacker || d.WarSince is not { } since || d.PeaceOn != null ||
             d.DomesticOpposition != null || d.Battles.IsEmpty || date.DayNumber - since.DayNumber < 7 ||
-            DeploymentAuthorization.Restricted(d, attacker)) return d;
+            DeploymentAuthorization.Restricted(d, attacker) || DeploymentAuthorization.DefenceOnly(d, attacker)) return d;
         var defender = attacker == d.SideA ? d.SideB : d.SideA;
         var target = WarStrategyCalendar.Target(d, attacker);
         var battle = d.Battles.OrderByDescending(b => b.RegionId == target).FirstOrDefault(b => b.LocalParties == null && b.ClosedOn == null &&
@@ -425,7 +425,12 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             var deficit = Math.Clamp(-treasury.BudgetBalance / (12 * force.ApprovedMonthlyBudget.Value), 0, 1);
             charter *= (1 - .2 * deficit) * (1 - .18 * (force.Sustainment?.TransportLoad ?? 0));
         }
-        var shippingService = StrikeOperations.Shipping(force, date) * (.7 + .3 * (merchant?.FleetTraining ?? 1));
+        var sailing = morning.Where(g => g.Mission?.Lift is { Mode: "port", Returning: false }).ToArray();
+        var wear = sailing.Length == 0 ? 0 : sailing.Average(g => Math.Clamp(g.Fatigue / 100, 0, 1));
+        var navalRisk = force.Approaches?.Ports?.Select(MaritimeTrade.Insurance).DefaultIfEmpty().Max() ?? 0;
+        var seaCost = 1.4 + navalRisk * (2 + 3 * transport.ConvoyEscort);
+        var shippingService = (1 - .2 * force.FleetWear) * (1 - .14 * wear) * (1 - navalRisk * (1 - transport.ConvoyEscort)) *
+            StrikeOperations.Shipping(force, date) * (.7 + .3 * (merchant?.FleetTraining ?? 1));
         var naval = Projection.For(transport, force.Sustainment, 1).Tons;
         var occupied = returning.Ships;
         var shipping = new SealiftCapacity(naval, charter, shippingService, occupied, returning.Charters);
@@ -504,6 +509,26 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         bool Origin(CivilTerminal t) => (Controlled(t, id, day) || forward.TryGetValue(t.RegionId, out var host) && Controlled(t, host, day)) &&
             (t.Mode != "port" || scenario.Security?.FormationNetwork?.InlandPorts?.Contains(t.RegionId) != true);
         var recalled = RecallReserve(force.Deployment, groups, date);
+        // Evacuate one exhausted detachment at a time through the ordinary
+        // return process. Neither a blocked beach nor an island garrison can
+        // be teleported into the reserve.
+        if (recalled == null && shipping.Available > 0)
+        {
+            var evacuate = sailing.Where(g => g.Mission!.Lift!.Arrived && g.Fatigue > 72 &&
+                _owners.GetValueOrDefault(g.Mission.RegionId) != id && !day.Blocked(g.Mission.RegionId) &&
+                force.DeploymentSupply?.At(g.Mission.RegionId) is { ConsecutiveShortfallDays: >= 14, Coverage: < .25 } &&
+                g.Personnel + g.Mission.Lift.Cargo <= shipping.Available).MaxBy(g => g.Fatigue);
+            if (evacuate?.Mission?.Lift is { } evacuation && _terminals.TryGetValue(evacuation.Terminal, out var homeDock) &&
+                day.Open(homeDock) && day.Available(homeDock) >= evacuate.Personnel + evacuation.Cargo)
+            {
+                recalled = evacuate.Id;
+                var days = Math.Max(1, evacuation.VoyageDays);
+                var count = evacuate.Personnel + evacuation.Cargo;
+                day.Reserve(homeDock, count, evacuate.Mission.BattleId);
+                returning.Book(new("port", date.AddDays(2 * days), evacuate.Personnel, evacuation.Cargo, homeDock.Id)
+                { CharteredSlots = shipping.Book(count, portTransfer: true) });
+            }
+        }
         // A split leaves a new offshore reserve for the next day.
         var retained = new Dictionary<string, int>();
         var morningCount = groups.Count;
@@ -625,7 +650,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 // Charge once on departure. A cancelled, partially loaded journey
                 // only incurs expenses for the share that travelled.
                 repatriation += Math.Min(lift.Loaded + (lift.Freight?.Loaded ?? 0), group.Personnel + lift.Cargo) *
-                    (policy?.DailyCostMillionsPerThousand ?? 0) / 1000 * (lift.Mode == "airport" ? 3 : 1.4);
+                    (policy?.DailyCostMillionsPerThousand ?? 0) / 1000 * (lift.Mode == "airport" ? 3 : seaCost);
                 lift = Recall(lift);
             }
             if (lift.Returning)
@@ -786,7 +811,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var passengers = Math.Min(amount, Math.Max(0, group.Personnel - lift.Loaded));
                 Book(site, receiving, passengers, amount - passengers, lift.Remaining - (lift.Onward?.Length ?? 0), flight);
                 allowance -= amount;
-                spent += amount * policy!.DailyCostMillionsPerThousand / 1000 * (lift.Mode == "airport" ? 3 : 1.4);
+                spent += amount * policy!.DailyCostMillionsPerThousand / 1000 * (lift.Mode == "airport" ? 3 : seaCost);
                 lift = lift with { Loaded = lift.Loaded + amount, Terminal = site.Id };
             }
             else if (!wasPresent && !portColumn && assaultSite && campaign.Operation is ("Amphibious" or "Relief") && lift.Remaining == 1)
@@ -833,7 +858,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var volume = day.Load(dock, spare, mission.BattleId);
                     day.Reserve(receiving, volume, mission.BattleId);
                     Book(dock, receiving, 0, volume, cargo.Remaining - (lift.Onward?.Length ?? 0), flight);
-                    spent += volume * policy.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : 1.4);
+                    spent += volume * policy.DailyCostMillionsPerThousand / 1000 * (dock.Mode == "airport" ? 3 : seaCost);
                     allowance -= volume;
                     cargo = cargo with { Loaded = cargo.Loaded + volume };
                 }

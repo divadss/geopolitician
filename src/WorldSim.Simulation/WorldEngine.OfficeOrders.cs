@@ -20,6 +20,8 @@ public sealed partial class WorldEngine
             office.Leader.Mandate != order.Mandate)
             throw new InvalidOperationException("Tento mandát již není platný. Aktualizujte kancelář.");
         var timing = order.Action == "peace" && order.Option == "timing";
+        if (order.Limits is { } limits && (!limits.Valid() || order.PeaceMode == null))
+            throw new InvalidOperationException("Neplatný rozsah nebo limity války.");
         if ((order.PeaceMode != null || timing) && (order.Action != "war" && !timing ||
             !WarTermination.Valid(order.PeaceMode) || order.Talks != null))
             throw new InvalidOperationException("Vyberte platné pravidlo pro ukončení války.");
@@ -102,6 +104,7 @@ public sealed partial class WorldEngine
             Seat = order.Seat,
             Quality = order.Quality,
             PeaceMode = order.PeaceMode,
+            Limits = order.Limits,
             // Retain the country for the history after a case or war closes.
             // Resolve it from the authorized choice, never the submitted text.
             Counterparty = order.Action == "peace" &&
@@ -381,6 +384,7 @@ public sealed partial class WorldEngine
             Value = item.Action is "emergency" or "intelligence" or "pledge" || NationalDecisions.IsAction(item.Action) ? item.Value : null,
             Quality = item.Quality,
             PeaceMode = item.PeaceMode,
+            Limits = item.Limits,
             Chambers = division?.Chambers,
             Bill = item.Action is "tax" or "budget" or "plan"
                 ? new(item.Value, item.Option, item.Plan, item.Region) : null

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StaffBrief from './StaffBrief.vue'
 import MandateLedger from './MandateLedger.vue'
 import {computed,ref} from 'vue'
 import {dated,decimal,place,tx} from './catalog'
@@ -10,6 +11,9 @@ const emit=defineEmits<{decide:[key:string];jump:[page:string,id:string]}>()
 const c=computed(()=>props.cabinet)
 const p=computed(()=>c.value.office.continuity)
 const b=computed(()=>c.value.briefing!)
+const from = computed(() => props.last?.on ?? c.value.office.leader.since)
+const military = computed(() => [...c.value.wars, ...(c.value.afterAction ?? [])]
+  .filter(w => w.briefing && w.briefing.on > from.value))
 const top=computed(()=>{
   const a=props.last??c.value.office.checkpoint
   const n=c.value.today
@@ -100,6 +104,17 @@ const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemm
       <p v-for="a in p?.assignments?.filter(t=>!t.status)" :key="a.id">{{ label(a.key) }} · {{ decimal(a.paid) }} / {{ decimal(a.contract??0) }} {{ cabinet.currency }}</p>
       <p v-for="a in p?.outcomes?.filter(t=>t.annualService>0)" :key="a.key+a.on">{{ label(a.key) }} · {{ decimal(a.annualService) }} {{ cabinet.currency }} / {{ tx('year','rok') }}</p>
       <p v-for="(e,i) in upcoming" :key="i">{{ dated(e.on) }} · {{ e.text }} · {{ timeLeft(cabinet,e.on) }}</p>
+    </details>
+    <details v-if="military.length" :open="military.some(w => w.briefing?.limited)">
+      <summary>{{ tx('Updated military reports', 'Nová vojenská hlášení') }} · {{ military.length }}</summary>
+      <p>{{ tx('Since last visit', 'Od poslední návštěvy') }} · {{ dated(from) }}</p>
+      <p v-if="last">{{ tx('Change in casualties', 'Změna celkových ztrát') }} · {{ decimal(cabinet.today.losses - last.losses) }}
+        · {{ tx('Fronts', 'Fronty') }} {{ last.fronts }} → {{ cabinet.today.fronts }}</p>
+      <small>{{ tx('The following totals cover each entire campaign.', 'Údaje níže zahrnují vždy celé tažení.') }}</small>
+      <article v-for="war in military" :key="war.id" class="state-file">
+        <b>{{ place(war.sideA) }} / {{ place(war.sideB) }}</b>
+        <StaffBrief v-if="war.briefing" :report="war.briefing" />
+      </article>
     </details>
     <MandateLedger :cabinet="cabinet" />
   </section>

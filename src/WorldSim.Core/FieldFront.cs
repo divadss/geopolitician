@@ -10,6 +10,8 @@ public sealed record ContactSector(double A, double B, double WorksA, double Wor
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Intensity { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public SectorWorks Local { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Hours { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int EngagedA { get; init; }
@@ -82,7 +84,7 @@ public sealed record LineSample(DateOnly On, double A, double B, int StrengthA, 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Width { get; init; }
 }
-public sealed record FieldFront(DateOnly On, string Phase, double Bearing, double WidthKm, double Urban,
+public sealed partial record FieldFront(DateOnly On, string Phase, double Bearing, double WidthKm, double Urban,
     double Weather, double Terrain, double Intensity, FieldForce Left, FieldForce Right,
     ImmutableArray<ContactSector> Sectors, double Mines, double Damage, double CiviliansAtRisk)
 {
@@ -107,8 +109,8 @@ public sealed record FieldFront(DateOnly On, string Phase, double Bearing, doubl
     public double ControlA => Sectors.Average(s => s.A);
     public double ControlB => Sectors.Average(s => s.B);
     public double Disputed => Math.Max(0, 1 - ControlA - ControlB);
-    public double PopulationA => ControlA * (1 - Urban) + Urban * Sectors.Average(s => Math.Clamp((s.A - .3) / .4, 0, 1));
-    public double PopulationB => ControlB * (1 - Urban) + Urban * Sectors.Average(s => Math.Clamp((s.B - .3) / .4, 0, 1));
+    public double PopulationA => Residents(true);
+    public double PopulationB => Residents(false);
     public FieldForce Side(ConflictSide side) => side == ConflictSide.A ? Left : Right;
     public LineSample Sample() => new(On, ControlA, ControlB, Left.Engaged, Right.Engaged)
     {

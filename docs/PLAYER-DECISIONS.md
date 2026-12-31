@@ -179,6 +179,16 @@ Při úpravě pravidel vlády zkontroluj vedle sazeb i částky. Volná hotovost
 
 Hráč vybere sousední kraj, do kterého vede použitelný přechod. Přesuny, dopravní kapacitu a zásobování řídí armáda. Válečný cíl zadaný při vyhlášení má po dobu mandátu stejnou váhu jako pozdější pokyn v přehledu války. Změna vlády, odvolané povolení k nasazení nebo odražená výprava mohou stav změnit. Zprostředkování nebo konzultace o podezření na porušení smlouvy mění ochotu k ústupkům. Samy o sobě při platném pokynu nestačí k ukončení bojů. Naléhavá mezinárodní krize může otevřít mírová jednání i za této situace. Ani platný pokyn nezabrání kapitulaci či ztrátě schopnosti bojovat.
 
+#### Meze války
+
+Při vyhlášení války lze zaškrtnout **Stanovit meze války**. Při pozdější změně pokynu pro mírová jednání může vláda upravit i samotné meze. Pokyn prochází stejným schvalováním jako ostatní rozhodnutí o válce. Vztahuje se na tuto válku a vládu.
+
+- **Rozsah** omezuje otevírání dalších pozemních front. Regionální rozsah dovolí rozšiřovat tažení do dvou souběžných front. Omezení na cíl zastaví další rozšiřování a mimo vybraný region ponechá obranný postoj. Již otevřené fronty, spojenci a útoky protivníka mohou počet front zvýšit.
+- **Hranice** platí pro hlášené padlé vlastní armády, civilní oběti vlastní země a souhrnné výdaje na válku v procentech ročního výkonu při vstupu. Výchozí nula dané měřítko vypíná. Stačí první dosažená hranice. Zpoždění hlášení může vést k překročení hranice.
+- **Reakce** omezí ofenzivu, případně přepne armádu do obrany. Ochrana domovského území zůstává možná. Jednotky se pohybují samostatně. Mírové jednání má vlastní pravidlo.
+
+V části **Od poslední návštěvy** jsou aktualizovaná vojenská hlášení. Generální štáb rozlišuje hlášené a potvrzené padlé. Celkové ztráty zahrnují i zraněné a nezvěstné. Po válce lze v přehledu otevřít poválečné hodnocení.
+
 #### Ukončení války
 
 Při vyhlášení zvolíš pravidlo pro tuto válku. Později ho můžeš změnit v části **Mírová jednání** volbou **Pokyn k ukončení války**. Úprava se schvaluje jako rozhodnutí o míru. Nová volba ruší předchozí potvrzení v rozepsaném formuláři.

@@ -25,7 +25,8 @@ internal sealed partial class FieldOperations
     // For an invading force, the original boundary is still a way out until a
     // counterattack has actually severed an adjacent part of its bridgehead.
     internal static ImmutableArray<ContactSector> Pockets(ImmutableArray<ContactSector> sectors,
-        ImmutableArray<ContactSector>? previous, bool presentA, bool presentB, int axes = 1)
+        ImmutableArray<ContactSector>? previous, bool presentA, bool presentB, int axes = 1,
+        ImmutableArray<FrontSite> sites = default, FieldForce? a = null, FieldForce? b = null)
     {
         if (previous is not { } old) return sectors;
         var result = sectors.ToBuilder();
@@ -58,6 +59,12 @@ internal sealed partial class FieldOperations
                     for (int i = start + 1; i < end; i++)
                     {
                         if (Held(sectors[i]) <= .03 || Held(old[i]) <= .03) continue;
+                        var force = left ? a : b;
+                        // A functioning terminal inside a pocket allows relief
+                        // only when actual supplies still reach this formation.
+                        if (force is { Delivery: > .45, Routes: > 0 } && !sites.IsDefaultOrEmpty &&
+                            sites.Any(t => t.Kind is "port" or "airport" && t.Lane(sectors.Length) == i &&
+                                t.Holder(sectors) == (left ? 1 : -1))) continue;
                         result[i] = left ? result[i] with { PocketA = Days(i) + 1 } : result[i] with { PocketB = Days(i) + 1 };
                     }
                 }

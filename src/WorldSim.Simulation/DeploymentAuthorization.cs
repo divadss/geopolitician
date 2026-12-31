@@ -4,6 +4,10 @@ namespace WorldSim.Simulation;
 
 internal static class DeploymentAuthorization
 {
+    internal static bool DefenceOnly(DisputeState war, string id) =>
+        WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true) is
+            { Limits: { Response: "defend" } limits } member && limits.Reached(member);
+
     internal static bool Restricted(DisputeState war, string id) =>
         WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true)?.Consent is { Permitted: false } or { Basis: ConsentBasis.DomesticGuard };
 

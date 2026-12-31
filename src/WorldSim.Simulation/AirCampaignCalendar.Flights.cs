@@ -109,6 +109,12 @@ internal sealed partial class AirCampaignCalendar
     {
         var force = wing.Force;
         var tempo = wing.Account;
+        var log = force.FlightLog ?? new AirOperationsLog(date, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        StrategicIncidentRecord? Cancel(AirOperationsLog reason)
+        {
+            wing.Force = wing.Force with { FlightLog = reason with { On = date } };
+            return null;
+        }
         var weather = line?.Weather ?? 1;
         var naval = Maritime(task.Target);
         var (key, channel, night, standard) = order;
@@ -118,7 +124,8 @@ internal sealed partial class AirCampaignCalendar
         var drone = unmanned > 0 && !naval && standard < .25 * wing.Tech.Armed;
         var expendable = unmanned > 0 && !naval && !drone && standard < .25 * wing.Tech.Armed + .22 * wing.Tech.Loitering;
         var funding = Math.Ceiling((force.ApprovedMonthlyBudget ?? 0) * .03);
-        if (weather <= 0 || funding < 1) return null;
+        if (weather <= 0) return Cancel(log with { Weather = log.Weather + 1 });
+        if (funding < 1) return Cancel(log with { Budget = log.Budget + 1 });
         var targetRange = targets.At(task);
         double Distance(string site) => targetRange.Distance(site);
         var landStrike = !naval && !drone && !expendable && task.Target is (StrikeTarget.Port or StrikeTarget.Airfield) &&
@@ -148,7 +155,8 @@ internal sealed partial class AirCampaignCalendar
             // rotations and the land-attack missiles in StrikeReserve.
             var available = cruise ? wing.Stock(date).Missiles : tempo.AntiShip;
             maximum = (int)Math.Min(available, Math.Min(funding, Math.Ceiling(wing.Surface * readiness)));
-            if (cruise) maximum = Math.Min(maximum, wing.Screens[site!]);
+            if (cruise) maximum = Math.Min(maximum, Math.Min(wing.Screens[site!],
+                MissileLogistics.Available(force, MissileKind.Cruise, site)));
         }
         else if (!crewed)
         {
@@ -156,14 +164,16 @@ internal sealed partial class AirCampaignCalendar
             origin = task.Position == null && wing.Runway.Count >= 8
                 ? (wing.Grid ??= new(_routes, wing.Runway.Keys)).Nearest(task.Region, radius, wing.Runway, Distance)
                 : wing.Runway.Keys.Where(r => wing.Runway[r] > 0 && Distance(r) <= radius).MinBy(Distance);
-            if (origin == null) return null;
+            if (origin == null) return Cancel(log with { Base = log.Base + 1 });
+            readiness *= (.65 + .2 * wing.Tech.Electronic + .15 * log.Adaptation) *
+                (.6 + .4 * (force.Sustainment?.Capacity?.AirTraining ?? 1));
             var allowance = Math.Ceiling(8 * (drone ? wing.Tech.Armed : wing.Tech.Loitering) * readiness);
             maximum = (int)Math.Min(Math.Min(unmanned, budget), Math.Min(wing.Runway[origin], allowance - wing.Uncrewed));
         }
         else
         {
             budget = Math.Min(budget, wing.Stock(date).Sorties);
-            if (budget < 1 || readiness <= 0) return null;
+            if (budget < 1 || readiness <= 0) return Cancel(log with { Budget = log.Budget + 1 });
             pool = SelectAircraft(wing, targetRange);
             // Ferry a limited detachment to a permitted airport only when home
             // bases cannot reach. Planes, servicing and losses stay on the home ledger.
@@ -181,7 +191,7 @@ internal sealed partial class AirCampaignCalendar
                     break;
                 }
             }
-            if (pool == null) return null;
+            if (pool == null) return Cancel(log with { Base = log.Base + 1 });
             origin = pool.Region;
             level = pool.Group.TechPower;
             platform = Role(pool, wing.Tech);
@@ -194,13 +204,25 @@ internal sealed partial class AirCampaignCalendar
         var airspace = AirBalance.At(wing.Force, task);
         var local = AirBalance.At(defender.Force, task);
         if (crewed && wing.Force.Sustainment is { } resources)
+        {
+            if (resources.Pilots <= 0) return Cancel(log with { Pilots = log.Pilots + 1 });
+            if (resources.FuelCoverage <= 0) return Cancel(log with { Fuel = log.Fuel + 1 });
+            if (resources.AirCoverage <= 0) return Cancel(log with { Munitions = log.Munitions + 1 });
             maximum = (int)Math.Ceiling(maximum * resources.Pilots * resources.FuelCoverage * resources.AirCoverage);
+        }
+        if (!missile && origin != null && pool?.Deck != true && AirBalance.At(force, origin) is { } field)
+            maximum = (int)Math.Floor(maximum * (1 - field.RunwayDamage) + Roll("runway"));
+        if (missile && !cruise && origin != null && maximum > 0)
+        {
+            maximum = Math.Min(maximum, MissileLogistics.Available(force, MissileKind.AntiShip, origin));
+            if (maximum == 0) return Cancel(log with { Munitions = log.Munitions + 1 });
+        }
         if (staging != null) maximum = Math.Min(maximum, Math.Min(wing.Refuelling, wing.Staging[staging].Free));
         maximum = Math.Min(maximum, 24);
-        if (origin == null || maximum < 1) return null;
+        if (origin == null || maximum < 1) return Cancel(log with { Base = log.Base + 1 });
         var refuel = crewed && staging == null && Distance(origin) > wing.Support.Radius(platform, level, false);
         if (refuel) maximum = Math.Min(maximum, wing.Refuelling);
-        if (maximum < 1) return null;
+        if (maximum < 1) return Cancel(log with { Refuelling = log.Refuelling + 1 });
         var count = refuel ? Math.Max(1, maximum / 2) : maximum;
         if (refuel || staging != null) wing.Refuelling -= count;
         if (staging != null)
@@ -215,14 +237,17 @@ internal sealed partial class AirCampaignCalendar
         var guided = missile || expendable ? count : Math.Min(count, (int)(tempo.Precision ?? 0));
         if (cruise)
         {
-            wing.Spend(date, count, sea: true);
+            wing.Spend(date, count, sea: true, region: origin);
             wing.Screens[origin] -= count;
         }
-        else if (missile) wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AntiShip, count);
+        else if (missile) wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AntiShip, count, origin);
         else if (crewed || drone)
         {
+            var available = MissileLogistics.Available(wing.Force, MissileKind.AirToGround, origin);
+            var requestedGuided = guided;
+            guided = Math.Min(guided, available);
             if (guided > 0) level = MissileLogistics.Power(wing.Force, MissileKind.AirToGround, level);
-            wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AirToGround, guided);
+            wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AirToGround, requestedGuided, origin);
         }
         var stealth = crewed && level >= 80 && Roll("stealth") < (platform == StrikePlatform.Bomber && wing.Support.Strategic
             ? Math.Max(.12 * wing.Support.Equipment.Training, wing.Support.Stealth) : wing.Support.Stealth);
@@ -249,7 +274,9 @@ internal sealed partial class AirCampaignCalendar
         response = (int)Math.Ceiling(response * (defender.Force.Sustainment?.Pilots ?? 1) *
             (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1) *
             (defender.Force.Sustainment?.AirCoverage ?? 1));
-        response = Math.Min(response, MissileLogistics.Available(defender.Force, MissileKind.AirToAir));
+        var demand = response;
+        response = Math.Min(response, MissileLogistics.Available(defender.Force, MissileKind.AirToAir, cover?.Region));
+        defender.Force = MissileLogistics.Missed(defender.Force, MissileKind.AirToAir, demand - response);
         if (response > 0 && cover != null)
         {
             cover.Free -= response;
@@ -277,13 +304,14 @@ internal sealed partial class AirCampaignCalendar
         void Engage(int attempts, int power, InterceptionSource source)
         {
             if (source == InterceptionSource.AirDefense && !naval)
-                attempts = (int)Math.Floor(attempts * (1 - (local?.Suppressed ?? 0)) + Roll("suppression"));
+                attempts = (int)Math.Floor(attempts * (1 - (local?.Suppressed ?? 0)) * (1 - .38 * (local?.Saturation ?? 0)) + Roll("suppression"));
             attempts = Math.Min(count - lost, attempts);
             if (attempts <= 0) return;
             var kind = source == InterceptionSource.Fighters ? MissileKind.AirToAir : MissileKind.AirDefense;
-            var used = Math.Min(attempts, MissileLogistics.Available(defender.Force, kind));
+            var depot = source == InterceptionSource.Fighters ? cover?.Region : naval ? null : task.Region;
+            var used = Math.Min(attempts, MissileLogistics.Available(defender.Force, kind, depot));
             power = MissileLogistics.Power(defender.Force, kind, power);
-            defender.Force = MissileLogistics.Spend(defender.Force, kind, attempts);
+            defender.Force = MissileLogistics.Spend(defender.Force, kind, attempts, depot);
             attempts = used;
             if (attempts == 0) return;
             fired += attempts;
@@ -300,8 +328,8 @@ internal sealed partial class AirCampaignCalendar
         if (response > 0 && escort > 0 && wing.Force.Conventional != null)
         {
             var shots = Math.Min(response, escort);
-            armedEscort = Math.Min(shots, MissileLogistics.Available(wing.Force, MissileKind.AirToAir));
-            wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AirToAir, shots);
+            armedEscort = Math.Min(shots, MissileLogistics.Available(wing.Force, MissileKind.AirToAir, origin));
+            wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AirToAir, shots, origin);
         }
         Engage(response, cover?.Group.TechPower ?? 0, InterceptionSource.Fighters);
         var shield = naval ? (int)(defender.Fleet.Ships.Sensors * 100) : ground?.Level ?? 0;
@@ -322,13 +350,19 @@ internal sealed partial class AirCampaignCalendar
         }
         var interceptorsLost = (int)Math.Floor(Math.Min(response, armedEscort) * .008 + Roll("escort"));
         if (interceptorsLost > 0) Lose(defender, cover!, interceptorsLost, date, key);
-        var quality = Math.Clamp(AirCapabilities.Freshness(task, date) * (1 + .15 * (airspace?.Control ?? 0) -
+        var quality = Math.Clamp(AirCapabilities.Freshness(task, date) * (1 + .15 * (airspace?.At(night) ?? 0) -
             .25 * (airspace?.Interference ?? 0)), 0, 1);
         var accuracy = quality * readiness * (.55 + .004 * level) *
             (.85 + .34 * guided / count) * (warning ? 1.09 : 1) * (1 + .025 * (generation - 3)) *
             (1 + .1 * wing.Support.Satellites) * (night ? .58 + .42 * wing.Tech.Electronic : 1) *
             (1 - jam * (crewed ? .22 : .5)) * (1 - .38 * (defender.Force.Conventional == null ? response + defence : fired) / (2d * count + armedEscort));
         var hits = accurate ? (int)Math.Floor((count - lost) * Math.Clamp(accuracy, 0, 1) + Roll("effects")) : 0;
+        wing.Force = wing.Force with { FlightLog = log with
+        {
+            On = date, Night = log.Night + (night ? count : 0), Day = log.Day + (night ? 0 : count),
+            Adaptation = Math.Min(1, log.Adaptation + (drone || expendable || electronic ? .002 : .0002) *
+                (force.Sustainment?.Training ?? .5) * count)
+        } };
         wing.Missions++;
         if (crewed)
         {

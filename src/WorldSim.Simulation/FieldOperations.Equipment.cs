@@ -216,7 +216,8 @@ internal sealed partial class FieldOperations
             {
                 Home = g.Home,
                 Mobility = g.Mobility,
-                Readiness = UnitReadiness(member.Readiness, staffingLevel, g.Fatigue, strain)
+                Readiness = Unit(UnitReadiness(member.Readiness, staffingLevel, g.Fatigue, strain) *
+                    (1 + .04 * Unit(g.JointDays / 90) + .03 * g.StaffPractice + .03 * g.CrewPractice))
             });
         }
         var share = Unit(member.AllocatedShare);
@@ -248,7 +249,8 @@ internal sealed partial class FieldOperations
             var hold = home || main ? .03 : grade >= 65 ? .18 : .08;
             var terrain = heavy ? 1 - .5 * ground.Obstruction : 1;
             var modern = Unit((grade - 25) / 55d);
-            var maintain = force.Sustainment?.Capacity?.Specialists ?? 1;
+            var maintain = (force.Sustainment?.Capacity?.Specialists ?? 1) *
+                (force.Depot(battle.RegionId)?.Mechanics ?? 1);
             var storage = (.04 + .22 * (1 - modern)) * (1 - Unit(opened / 90d) * supply * maintain);
             var active = Unit((1 - hold) * terrain * (.82 + .18 * trained));
             // Stored stocks have a longer return to service than regular reserves.

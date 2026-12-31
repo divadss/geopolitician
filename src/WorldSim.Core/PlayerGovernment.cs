@@ -31,6 +31,8 @@ public sealed record PlayerOrder(Guid Id, Guid Branch, string StateId, long Mand
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PeaceMode { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignLimits? Limits { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CabinetCommand? Cabinet { get; init; }
 }
 
@@ -120,6 +122,8 @@ public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PeaceMode { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignLimits? Limits { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Counterparty { get; init; }
 }
 
@@ -149,6 +153,8 @@ public sealed record OfficeRecord(DateOnly On, string Action, string Result, str
     public int? Quality { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PeaceMode { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignLimits? Limits { get; init; }
 }
 
 public sealed record OfficeCheckpoint(DateOnly On, double Cash, double Debt, long Residents, double Output,

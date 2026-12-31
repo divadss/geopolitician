@@ -44,6 +44,12 @@ public sealed record RegionalOccupation(string RegionId, string Sovereign, strin
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ControlLoss { get; init; }
     public double Resistance { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double Cooperation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ParallelAuthority { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Insurgency { get; init; }
     public bool Disrupted { get; init; }
     public bool CanNegotiate(SecurityState security) => WithdrawalOn is null && CessionOn is null &&
         security.Disputes.Any(item => item.Id == DisputeId && item.PeaceOn is null &&

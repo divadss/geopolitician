@@ -1,5 +1,7 @@
 # Válka ve World 2000
 
+Aktuální pravidla řízení a vyhodnocení boje shrnuje [Velení a zásobování bojišť](THEATRES.md). Níže jsou také výsledky dřívějších etap.
+
 Cílem je souvislá, samovolná simulace. Hráč sleduje potvrzený průběh. Nepřidáváme rozkazy, předpovědi ani změny právních hranic odvozené jen z převahy. Číslování navazuje na návrh 160 bodů. Práce se ověřuje po vrstvách.
 
 | Pořadí | Body | Změna a podmínka ověření |
@@ -41,7 +43,7 @@ Model platí pro scénář World 2000. Mapa je schéma uvnitř regionu. Pruh mez
 | 6 | Samotná letecká a námořní podpora nezabírá území. Počasí, průzkum a zásoby mění dostupnost podpory. Nálet může využít část stíhaček. Ztráty se přiřadí správnému typu. | Rozpočet vzletů pro všechny mise, místní zásoby protivzdušné obrany, rušení, drony, rozvinuté blokády a eskorty. |
 | 7 | Zasažení obyvatelstva a intenzita se promítají do dosavadních civilních a hospodářských následků. Úspěšné znovudobytí může ukončit okupaci. | Dlouhodobé odminování, více režimů okupace, přímá vazba částečné kontroly na místní správu a daně. |
 | 8 | Priorita obrany a izolované fronty, rozšiřování války sousedstvím, přesměrování, hodnocení mírových cílů podle kontroly. Velení přehodnocuje postup podle zásob, stavu útvarů a průzkumu. | Odlišné dlouhodobé doktríny armád, rozpad koalic, vláda v exilu, režimy kapitulace a demobilizace. |
-| 9 | Schématická čára kontaktu oříznutá polygonem, souhrn při vzdálení, intenzita, zásobování a změny za 7 a 30 dní, pokud existují obě měření. | Časové vrstvy celé mapy, souvislé šipky operací, přepínání civilních dopadů a zásobovacích tras. |
+| 9 | Schématická čára kontaktu oříznutá polygonem, souhrn při vzdálení, intenzita, zásobování a změny za 7, 30 a 90 dní, pokud existují obě měření. | Časové vrstvy celé mapy, souvislé šipky operací, přepínání civilních dopadů a zásobovacích tras. |
 | 10 | Rozpis obou stran, činnost velení, obklíčení, pásy sektorů a posledních 31 dostupných hlášení, procházení dat v historii bitvy. Staré záznamy mohou zůstat bez detailu fronty. | Přehrávání celé války napříč mnoha regiony, delší archiv a vysvětlení dlouhodobých zvratů. |
 
 ## Ověření
@@ -170,7 +172,7 @@ Výsledných 15 řízených případů má stejných 951 aktivních dnů bojiš�
 | 6 | Pozemní podpora spotřebovává vzlety dostupné pro nálety. Protivzdušná obrana reaguje na stav munice, pokusy o zachycení se účtují při dalším hlášení. Drony a rušení ovlivňují průzkum. Blokáda omezuje námořní složku dodávek podle převahy a ochrany konvojů. |
 | 7 | Ztráta kontroly nad obyvatelstvem a sporná část území omezují výběr daně z příjmů. Okupace má vlastní pravidlo, které se s částečnou kontrolou nesčítá. Místní správa vyžaduje aspoň rok a nízký odpor. Miny po uzavření bojiště omezují výrobu. Odminování je pomalejší při odporu a zastaví se za nových bojů. |
 | 8 | Doktrína vychází ze složení vojska. Odchod sponzora oslabí dobrovolné spojence. Jednání o kapitulaci vyžaduje dlouhodobou okupaci, ztrátu území i obyvatel a další známky kolapsu. Vláda v exilu s aktivní pomocí může pokračovat. Poválečná demobilizace zohledňuje další probíhající války. |
-| 9 | Na mapě lze u aktivních bitev střídat aktuální linii, hlášení před 7 a 30 dny, šipky týdenního pohybu, hlavní zásobovací trasy a ohrožení civilistů. Při chybějícím měření se minulost nedopočítává. Značky a územní správa patří k datu zobrazeného světa. |
+| 9 | Na mapě lze u aktivních bitev střídat aktuální linii, hlášení před 7, 30 a 90 dny, šipky týdenního pohybu, hlavní zásobovací trasy a ohrožení civilistů. Při chybějícím měření se minulost nedopočítává. Značky a územní správa patří k datu zobrazeného světa. |
 | 10 | Detail ukazuje souběžné fronty stejné válečné epizody k vybranému dni. Lze přehrávat načtená hlášení, zvolit konkrétní den nebo načíst starší stránky po 90 dnech. První stránka má 31 dnů. U obratů se zobrazí tehdejší stav ustupující strany. Ovládání archivu nemění čas hry. |
 
 ### Předpoklady a omezení

@@ -1451,7 +1451,7 @@ const fronts = computed(() => {
     regionId: z.region, sovereign: z.sovereign, controller: z.controller
   }))]
 })
-const frontLayers = ['front-lines', 'front-halo', 'front-past', 'front-exposure', 'front-control', 'front-supply', 'front-movement']
+const frontLayers = ['front-lines', 'front-halo', 'front-past', 'front-heat', 'front-exposure', 'front-control', 'front-supply', 'front-movement']
 // Only the missing regions depend on which vector tiles are in view.
 const tiledFronts = computed(() => {
   const ids = new Set(activeLines.value.map(m => m.territory.id))
@@ -1495,7 +1495,7 @@ function drawFronts(view: MapLibreMap) {
   if (fullOnly && publishedFullShapes) return
   publishedFullShapes = fullOnly
   const layerMode = props.showBattles ? props.frontLayer : 'current'
-  const historical = layerMode === 'week' || layerMode === 'month'
+  const historical = layerMode === 'week' || layerMode === 'month' || layerMode === 'quarter'
   const lines = contactLines(fronts.value.length ? shapes : [], fronts.value, ownerId)
   if (activeLines.value.length) {
     const local = partial.length ? [...frontShapes.value, ...partial] : frontShapes.value
@@ -1564,6 +1564,9 @@ function drawBattles() {
           line.hours.filter(h => h > 0).length + '/' + line.hours.length
         if (line.week != null) button.title += ' · ' + t('Side A change in points') + ' · 7 d ' + line.week
         if (line.month != null) button.title += ' · 30 d ' + line.month
+        if (line.quarter != null) button.title += ' · 90 d ' + line.quarter
+        if (props.frontLayer === 'supply') button.title += ' · ' + t('Route congestion') + ' ' +
+          (line.loadA ?? 0) + '% / ' + (line.loadB ?? 0) + '%'
       }
       button.setAttribute('aria-label', button.title)
       button.addEventListener('click', event => {
@@ -2698,11 +2701,14 @@ onMounted(() => {
           { id: 'food-routes', type: 'line', source: 'food-routes', layout: { visibility: 'none' },
             paint: { 'line-color': '#166457', 'line-width': ['interpolate', ['linear'], ['get','intensity'], 0, .8, 1, 5],
               'line-opacity': ['interpolate', ['linear'], ['get','intensity'], 0, .32, 1, .9] } },
+          { id: 'front-heat', type: 'fill', source: 'front-lines', filter: ['has', 'heat'], layout: { visibility: 'none' },
+            paint: { 'fill-color': ['interpolate', ['linear'], ['get', 'heat'], 0, '#f2d875', 50, '#e58a31', 100, '#ae2343'],
+              'fill-opacity': ['interpolate', ['linear'], ['get', 'heat'], 0, .08, 100, .77] } },
           { id: 'front-exposure', type: 'fill', source: 'front-lines', filter: ['has', 'exposure'], layout: { visibility: 'none' },
             paint: { 'fill-color': '#bc4521', 'fill-opacity': ['interpolate', ['linear'], ['get', 'exposure'], 0, .05, 100, .75] } },
           { id: 'front-supply', type: 'line', source: 'front-lines', filter: ['==', ['get', 'path'], 'supply'],
             layout: { visibility: 'none' }, paint: { 'line-color': ['match', ['get', 'side'], 'A', '#155786', '#9c401e'],
-              'line-width': 3, 'line-dasharray': [3, 1.5] } },
+              'line-width': ['interpolate', ['linear'], ['coalesce', ['get', 'load'], 0], 0, 2, 100, 8], 'line-dasharray': [3, 1.5] } },
           { id: 'front-past', type: 'line', source: 'front-lines', filter: ['==', ['get', 'past'], true],
             layout: { visibility: 'none' }, paint: { 'line-color': '#32322d', 'line-width': 2.5, 'line-dasharray': [3, 1.8] } },
           { id: 'front-halo', type: 'line', source: 'front-lines',

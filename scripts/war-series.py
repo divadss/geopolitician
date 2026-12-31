@@ -13,6 +13,8 @@ from math import isfinite
 DAYS = dict(global_=730, world=730, pacific=730, ukraine=730, alliance=365, strait=365,
             border=365, islands=365, remote=365, micro=30)
 DAYS['global'] = DAYS.pop('global_')
+STANDARD = list(DAYS)
+DAYS.update(korea=365, gulf=365, central=365, indochina=365, kurils=365)
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -34,6 +36,8 @@ def summarize(path, case, seed, drops):
     for r in data:
         if date.fromisoformat(r['Date']) != date(2000, 1, 1) + timedelta(days=r['day']):
             raise ValueError(f'Calendar mismatch in {path} day {r["day"]}')
+        if any(not 0 <= r.get(key, 0) <= r['fronts'] for key in ('divided', 'disrupted', 'congested')):
+            r['flags'].append('theatre counts')
         if not (0 <= r['reserves'] <= r['present'] <= r['assigned'] <= r['personnel'] and
                 0 <= r['idle'] <= r['open'] == sum(r['phases'].values()) and
                 0 <= r['defenderDeaths'] <= r['killed']):
@@ -81,6 +85,9 @@ def summarize(path, case, seed, drops):
                 peak_reserves=max(r['reserves'] for r in data),
                 contact_days=sum(bool(r['contact']) for r in data), peak_fronts=max(r['fronts'] for r in data),
                 front_days=sum(r['fronts'] for r in data), peak_members=max(r['participants'] for r in data),
+                divided_front_days=sum(r.get('divided', 0) for r in data),
+                blackout_front_days=sum(r.get('disrupted', 0) for r in data),
+                congested_front_days=sum(r.get('congested', 0) for r in data),
                 peak_assigned=max(r['assigned'] for r in data),
                 peak_share=round(max(r['assigned']/max(1,r['personnel']) for r in data), 5),
                 arrived=len({a for r in data for a in r['arrived']}), peak_present=max(r['present'] for r in data),
@@ -102,7 +109,7 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--baseline', type=Path)
     parser.add_argument('--seeds', type=int, nargs='+', default=[100, 2000])
-    parser.add_argument('--cases', choices=list(DAYS), nargs='+', default=list(DAYS))
+    parser.add_argument('--cases', choices=list(DAYS), nargs='+', default=STANDARD)
     parser.add_argument('--workers', type=int, default=2)
     parser.add_argument('--read', action='store_true')
     parser.add_argument('--cli', type=Path, default=ROOT/'src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll')
@@ -134,6 +141,7 @@ def main():
     comparison = []
     for case in args.cases:
         for metric in ('contact_days', 'front_days', 'peak_share', 'killed', 'civil', 'violations', 'peak_stalled',
+                       'divided_front_days', 'blackout_front_days', 'congested_front_days',
                        'stalled_days', 'last_idle', 'open', 'arrived', 'peak_present', 'peak_reserves'):
             values = [r[metric] for r in results if r['case'] == case]
             comparison.append(dict(case=case, metric=metric, low=min(values), median=median(values), high=max(values)))

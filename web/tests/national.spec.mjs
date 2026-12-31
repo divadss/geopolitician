@@ -308,6 +308,11 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   const peaceMode = war.getByTestId('peace-mode')
   await expect(peaceMode).toHaveValue('automatic')
   await expect(peaceMode.locator('option')).toHaveCount(4)
+  await war.locator('.risk-toggle input').check()
+  const ceilings = war.locator('.war-limits')
+  await ceilings.locator('input').first().fill('500')
+  await ceilings.locator('select').first().selectOption('regional')
+  await ceilings.locator('select').last().selectOption('contain')
   await war.locator('input[type=checkbox]').last().check()
   await peaceMode.selectOption('objective')
   await expect(war.locator('input[type=checkbox]').last()).not.toBeChecked()
@@ -327,7 +332,8 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   await expect(panel.locator('[role=status]').first()).toContainText('Slovensko')
   await expect(war.locator('.state-note')).toContainText('Slovensko')
   await expect(war.locator('.state-error')).toHaveCount(0)
-  expect((await mine()).cabinet.office.agenda.some(o => o.action === 'war' && o.target === 'SVK' && o.region === district && o.peaceMode === 'objective')).toBe(true)
+  expect((await mine()).cabinet.office.agenda.some(o => o.action === 'war' && o.target === 'SVK' && o.region === district && o.peaceMode === 'objective' &&
+    o.limits?.military === 500 && o.limits?.scope === 'regional' && o.limits?.response === 'contain')).toBe(true)
   await command('step')
   const after = (await mine()).cabinet
   expect(after.office.minutes.findLast(n => n.action === 'war')?.result).toBe('implemented')

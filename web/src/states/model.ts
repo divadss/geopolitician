@@ -123,10 +123,15 @@ export type Proposal = {
 export type ProgrammeTerm = { months: number; share: number }
 export type FiscalTerms = { value: number; option?: string | null; plan?: ProgrammeTerm | null; region?: string | null }
 export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
+export type CampaignLimits = { scope: 'general' | 'regional' | 'objective'; response: 'defend' | 'contain'
+  military: number; civilian: number; outputPercent: number }
+export type StaffReport = { on: string; confirmedOn: string; reported: number; confirmed: number; contactDays: number
+  shortages: number; overloaded: number; retreats: number; blackouts: number; advances: number; peakCommitment: number
+  limited: boolean; assessment?: string | null }
 export type PeaceMode = 'automatic' | 'manual' | 'objective' | 'urgent'
-export type Motion = { peaceMode?: PeaceMode; counterparty?: string; plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+export type Motion = { limits?: CampaignLimits; peaceMode?: PeaceMode; counterparty?: string; plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; quality?: number; origin?: string; act?: string | null }
-export type Note = { peaceMode?: PeaceMode; counterparty?: string; motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+export type Note = { limits?: CampaignLimits; peaceMode?: PeaceMode; counterparty?: string; motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   option?: string; region?: string; value?: number; quality?: number
   bill?: FiscalTerms
   chambers?: { lowerVotes: number; lowerRequired: number; upperVotes: number; upperRequired: number }
@@ -297,7 +302,8 @@ export type Cabinet = {
     cash: number | null; held: number | null; arrears: number | null; limit: number | null; issued: number | null; debtLimit: number | null
   }
   sheets?: Record<string, string>
-  wars: { id: string; sideA: string; sideB: string; warSince: string; peaceMode?: PeaceMode | null; truce?: boolean; conference?: boolean
+  afterAction?: { id: string; sideA: string; sideB: string; peaceOn: string; briefing: StaffReport }[] | null
+  wars: { limits?: CampaignLimits | null; briefing?: StaffReport | null; id: string; sideA: string; sideB: string; warSince: string; peaceMode?: PeaceMode | null; truce?: boolean; conference?: boolean
     aim?: { goal: string; region?: string; progress: number } | null
     districts?: { regionId: string; sovereign: string; controller: string; disrupted: boolean }[] }[]
   settlements?: { regionId: string; term: string; outcome?: string; respondedOn: string;
@@ -331,6 +337,6 @@ export type Appointment = {
 export type Mine = { speed: number; phase: number; branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   career?: Career | null; appointment?: Appointment | null
   available: boolean; story?: Story | null; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { limits?: CampaignLimits; cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }

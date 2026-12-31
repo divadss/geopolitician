@@ -49,8 +49,9 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             if (f.Conventional == null) return layer;
             var kind = layer.Source == InterceptionSource.Fighters ? MissileKind.AirToAir : MissileKind.AirDefense;
             var requested = Math.Min(remaining, layer.Capacity);
-            var available = Math.Min(requested, MissileLogistics.Available(f, kind));
-            forces[owner] = MissileLogistics.Spend(f, kind, requested);
+            var depot = layer.Shipborne ? null : layer.Region;
+            var available = Math.Min(requested, MissileLogistics.Available(f, kind, depot));
+            forces[owner] = MissileLogistics.Spend(f, kind, requested, depot);
             return layer with { Capacity = available, TechPower = MissileLogistics.Power(f, kind, layer.TechPower) };
         }
 
@@ -83,7 +84,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     defender != left && defender != right ||
                     attacker == dispute.Initiator && dispute.Chronicle?.Operation?.Posture is "Withdraw" or "Defence" or "Embargo" or "Support" ||
                     Cooling(attacker, dispute) ||
-                    DeploymentAuthorization.Restricted(dispute, attacker) && _owners[battle.RegionId] != attacker ||
+                    (DeploymentAuthorization.Restricted(dispute, attacker) || DeploymentAuthorization.DefenceOnly(dispute, attacker)) && _owners[battle.RegionId] != attacker ||
                     !forces.TryGetValue(attacker, out var attackingForce) || attackingForce.Composition is not { } aviation ||
                     attackingForce.Governance?.CanContinue == false) continue;
                 var support = attacker == left ? battle.Line?.Left : battle.Line?.Right;
@@ -92,16 +93,18 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 // launch authorization, nuclear flight or nuclear effects are involved.
                 if (support is { Engaged: > 0, Delivery: > .25 } && attackingForce.Governance?.CanAuthorize != false &&
                     attackingForce.Conventional?[MissileKind.Ballistic] is { Quantity: > 0 } rockets &&
+                    MissileLogistics.Available(attackingForce, MissileKind.Ballistic, battle.RegionId) > 0 &&
                     RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "conventional") < .12 * WarEffort.Pressure(dispute))
                 {
-                    var launch = Math.Min(rockets.Quantity, 1 + support.Engaged / 18000);
+                    var launch = Math.Min(MissileLogistics.Available(attackingForce, MissileKind.Ballistic, battle.RegionId),
+                        1 + support.Engaged / 18000);
                     var key = FormattableString.Invariant($"conventional-{battle.Id}-{attacker}-{date:yyyy-MM-dd}");
                     var attack = new StrategicIncident(key, date, dispute.Id, attacker, battle.RegionId, StrategicIncidentKind.Bombardment);
                     var target = defender == left ? battle.Line?.Left : battle.Line?.Right;
                     var flight = InterceptionModel.Resolve(key, Enumerable.Repeat(rockets.Grade, launch).ToArray(),
                         Defenses(defender, battle.RegionId, target, 0).Where(l => l.Source != InterceptionSource.Fighters),
                         (layer, n) => Supply(defender, layer, n)).Outcome;
-                    forces[attacker] = MissileLogistics.Spend(attackingForce, MissileKind.Ballistic, launch);
+                    forces[attacker] = MissileLogistics.Spend(attackingForce, MissileKind.Ballistic, launch, battle.RegionId);
                     raids.Add(new(attack, key, MissileFlight: flight) { ConventionalStrike = MissileKind.Ballistic });
                     events.Add(new(key, "conventional_missile", date, attacker, battle.RegionId,
                         flight.Reached > 0 ? "Conventional missile strike" : "Conventional missiles intercepted", dispute.Name, null,
@@ -217,7 +220,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             {
                 var response = actor == campaign.Defender;
                 var force = forces[actor];
-                if (Cooling(actor, war) || DeploymentAuthorization.Restricted(war, actor) ||
+                if (Cooling(actor, war) || DeploymentAuthorization.Restricted(war, actor) || DeploymentAuthorization.DefenceOnly(war, actor) ||
                     force.Governance?.CanAuthorize == false ||
                     force.Composition is not { } pool || force.Stores?.Availability < .25) continue;
                 double Draw(string key) => RandomEventCalendar.Sample(scenario.EventSeed, date, war.Id + "/" + actor, key);

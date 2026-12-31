@@ -18,7 +18,9 @@ public sealed partial class WorldIntegrationTests
         var target = StateFrontier.Read(Scenario, world, actor).With(other)!.TerritorialTargets[0];
         var order = new PlayerOrder(Guid.NewGuid(), Guid.NewGuid(), actor, world.PlayerStates!.Find(actor)!.Office!.Leader.Mandate,
             "war", other, "territory", Confirm: true, Region: target, Seat: seat)
-        { PeaceMode = mode };
+        { PeaceMode = mode, Limits = new("regional", 100, 50, 5, "defend") };
+        Assert.Throws<InvalidOperationException>(() => engine.Govern(world,
+            order with { Limits = new("regional", -1, 0, 0, "defend") }));
         Assert.Throws<InvalidOperationException>(() => engine.Govern(world, order with { PeaceMode = "force" }));
         Assert.Throws<InvalidOperationException>(() => engine.Govern(world, order with { Action = "audit", Target = null, Region = null, Option = null }));
         var filed = engine.Govern(world, order).World;
@@ -31,6 +33,7 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(WarTermination.Mode(war, rival));
         Assert.Equal(mode, first.PlayerStates!.Find(actor)!.Office!.Minutes.Single(m => m.MotionId == order.Id && m.Result == "implemented").PeaceMode);
         var member = WarStrategyCalendar.Mandate(war.Chronicle!.Strategy, actor)!;
+        Assert.Equal(order.Limits, member.Limits);
         Assert.Equal(mode == "urgent", member.OpenToPeace);
         Assert.Equal(target, member.Primary.Region);
         Assert.Null(WarStrategyCalendar.Mandate(war.Chronicle.Strategy, other)!.PeaceMode);
@@ -45,6 +48,10 @@ public sealed partial class WorldIntegrationTests
         };
         Assert.Throws<InvalidOperationException>(() => engine.Govern(first, change with { Confirm = false }));
         Assert.Throws<InvalidOperationException>(() => engine.Govern(first, change with { PeaceMode = mode }));
+        var limitsOnly = engine.Govern(first, change with
+        { PeaceMode = mode, Limits = new("objective", 50, 0, 3, "contain") }).World;
+        var limited = engine.Advance(limitsOnly, true).Security!.Disputes.Single(w => w.Id == war.Id);
+        Assert.Equal("contain", WarStrategyCalendar.Mandate(limited.Chronicle!.Strategy, actor)!.Limits?.Response);
         var pending = engine.Govern(first, change).World;
         var second = engine.Advance(pending, true);
         var changed = second.Security!.Disputes.Single(w => w.Id == war.Id);

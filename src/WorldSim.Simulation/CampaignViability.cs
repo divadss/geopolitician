@@ -14,7 +14,7 @@ internal sealed class CampaignViability(Scenario scenario)
         .Where(t => t.Mode is "airport" or "port").ToLookup(t => t.RegionId);
 
     internal static bool GroundClosed(DisputeState w, string id) =>
-        DeploymentAuthorization.Restricted(w, id) || w.Initiator == id &&
+        DeploymentAuthorization.Restricted(w, id) || DeploymentAuthorization.DefenceOnly(w, id) || w.Initiator == id &&
         w.Chronicle?.Operation?.Posture is "Air" or "Naval" or "Support" or "Embargo" or "Defence" or "Withdraw";
 
     internal static bool Advances(ArmyFormation g, DateOnly on) =>

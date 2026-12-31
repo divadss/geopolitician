@@ -45,6 +45,10 @@ public sealed record WarMandate(string Country, string Side, DateOnly Joined, En
     // A cabinet instruction for this member and this episode only. Null keeps the ordinary simulation.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? PeaceMode { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignLimits? Limits { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public StaffReport? Briefing { get; init; }
 }
 public sealed record SettlementBid(DateOnly On, string Author, double ShareA, bool Observers,
     double ReparationsUsd, string? Payer, string Response);

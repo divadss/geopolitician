@@ -73,7 +73,8 @@ public sealed partial class WorldEngine
         if (motion.Option == "timing")
             return motion.Region == null && motion.Talks == null && motion.WarSince == war.WarSince &&
                 WarTermination.Valid(motion.PeaceMode) &&
-                WarTermination.Mode(war, world.Countries.First(c => c.Id == id)) is { } current && current != motion.PeaceMode;
+                WarTermination.Mode(war, world.Countries.First(c => c.Id == id)) is { } current &&
+                (current != motion.PeaceMode || WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true)?.Limits != motion.Limits);
         if (TerritoryTerm(motion.Option) != null)
             return NegotiableArea(world, id, war, motion.Region, motion.Option) != null;
         if (motion.Region != null) return false;
@@ -164,7 +165,7 @@ public sealed partial class WorldEngine
             if (clause == "timing")
             {
                 if (!ValidPeace(world, player, motion)) return Minute(world, player, motion, "cancelled", "changed");
-                world = WarTermination.Set(world, war, world.Countries[_countryIndex[signer]], motion.PeaceMode!);
+                world = WarTermination.Set(world, war, world.Countries[_countryIndex[signer]], motion.PeaceMode!, motion.Limits);
                 return Minute(world, player, motion, "implemented", "timing", division);
             }
             var area = NegotiableArea(world, signer, war, motion.Region, clause);

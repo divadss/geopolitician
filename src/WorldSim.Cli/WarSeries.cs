@@ -20,7 +20,10 @@ internal static class WarSeries
         new("alliance", "RUS", "POL", 365), new("pacific", "RUS", "USA", 730, ["CHN"]),
         new("world", "RUS", "USA", 730, ["CHN", "PRK", "IND", "BRA", "IRN", "MEX", "EGY", "ZAF"],
             ["POL", "KOR", "JPN", "AUS", "ARG"]), new("global", "*", "USA", 730),
-        new("coalition", "RUS", "USA", 365)
+        new("coalition", "RUS", "USA", 365),
+        new("korea", "PRK", "KOR", 365), new("gulf", "IRN", "IRQ", 365),
+        new("central", "CZE", "SVK", 365), new("indochina", "CHN", "VNM", 365),
+        new("kurils", "JPN", "RUS", 365)
     ];
 
     internal static int Seed(string[] args)
@@ -119,6 +122,15 @@ internal static class WarSeries
             foreach (var f in s.Defense.Where(f => participants.Contains(f.CountryId)))
             {
                 var id = f.CountryId;
+                if (!f.Depots.IsDefaultOrEmpty)
+                {
+                    if (f.Depots.Any(d => d.Rounds.Any(n => n < 0) || d.Rounds.Sum() > d.Capacity))
+                        flags.Add("depotCapacity/" + id);
+                    if (f.Conventional is { } arsenal)
+                        foreach (var bin in arsenal.Stocks)
+                            if (f.Depots.Sum(d => (long)d.Rounds[(int)bin.Kind]) > bin.Quantity)
+                                flags.Add("forwardStock/" + id + "/" + bin.Kind);
+                }
                 personnel += f.ActivePersonnel ?? 0;
                 var roster = f.Composition?.Formations ?? [];
                 var trained = f.ReserveCohorts?.Sum(r => r.Assigned) ?? 0;
@@ -213,6 +225,9 @@ internal static class WarSeries
                         w.Chronicle.Strategy?.Accepted,
                         w.Chronicle.Strategy?.FrozenSince
                     }).ToArray() : null,
+                divided = fights.Count(b => b.Line!.DividedDays >= 30),
+                disrupted = fights.Count(b => b.Line!.Left.Intelligence?.Blackout == true || b.Line!.Right.Intelligence?.Blackout == true),
+                congested = fights.Count(b => Math.Max(b.Line!.Left.Congestion, b.Line!.Right.Congestion) > .65),
                 contact = wars.Count(w => w.Chronicle?.LastContact == world.Date),
                 blocks,
                 drops,

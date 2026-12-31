@@ -8,7 +8,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
     internal SecurityState Security => state;
-    internal Dictionary<string, int>? AntiTankRequests { get; set; }
+    internal Dictionary<string, DefenseState>? AntiTankIssues { get; set; }
     internal IReadOnlyDictionary<string, double>? EvacuationDemand { get; init; }
     internal Scenario Scenario => scenario;
     internal EquipmentEstimate? Equipment(string country) => scenario.Security?.EquipmentEstimates?.GetValueOrDefault(country);
@@ -506,6 +506,22 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     private DisputeState[]? _coalitions;
     private HashSet<string>? _closed;
 
+    private readonly Lazy<HashSet<string>> inaccessible = new(() =>
+    {
+        var closed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var war in state.Disputes)
+            if (war.PeaceOn == null && war.WarSince != null)
+                foreach (var battle in war.Battles)
+                    if (battle.ClosedOn == null && battle.Line is { Sites.IsDefaultOrEmpty: false } line)
+                    {
+                        var administrator = battle.Administrator == (battle.LocalParties?.SideA ?? war.SideA) ? 1 : -1;
+                        foreach (var node in line.Sites)
+                            if (node.Kind is "port" or "airport" && node.Holder(line.Sectors) != administrator)
+                                closed.Add(node.Id);
+                    }
+        return closed;
+    });
+
     public bool Open(CivilTerminal? site)
     {
         if (site is null) return true;
@@ -513,7 +529,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
             .Where(rule => rule.LostShare >= 1 && rule.From <= date && date < rule.Until &&
                 state.Transport?.Actions.Any(action => action.Active && action.Id == rule.Id) == true)
             .Select(rule => rule.TerminalId).ToHashSet(StringComparer.Ordinal);
-        return !_closed.Contains(site.Id);
+        return !_closed.Contains(site.Id) && !inaccessible.Value.Contains(site.Id);
     }
 
     private Dictionary<string, TerminalActivity>? activityByTerminal;

@@ -283,6 +283,18 @@ function heldGround(side = 'B', lanes = [.65, .65], gaps = [.1, .1]) {
   return { area, line, features, ground, box, marker }
 }
 
+test('quarter history and theatre overlays use reported positions and bottlenecks', () => {
+  const { line, features } = heldGround()
+  expect(features('quarter')).toEqual([])
+  line.quarterLine = { widthKm: 222, lanes: [.32] }
+  expect(features('quarter').some(f => f.properties.past)).toBe(true)
+  expect(features('intensity').find(f => 'heat' in f.properties).properties.heat).toBe(80)
+  Object.assign(line, { supplyA: 90, supplyB: 75, loadA: 70, loadB: 10 })
+  expect(features('supply').find(f => 'heat' in f.properties).properties.heat).toBe(70)
+  line.supplyB = 12
+  expect(features('supply').find(f => 'heat' in f.properties).properties.heat).toBe(88)
+})
+
 test('a displaced force, sector pins and arrivals follow the shared land border instead of the coast', () => {
   for (const depth of [0, 1]) {
     const { area, line, box, marker } = heldGround(depth ? 'A' : 'B', [depth, depth], [0, 0])

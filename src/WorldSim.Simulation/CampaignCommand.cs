@@ -75,7 +75,7 @@ internal static class CampaignCommand
         if (continuing && !pending) return old!;
         var resources = force.Sustainment;
         var intel = (IntelligenceCalendar.Service(state, id)?.Quality ?? 40) / 100d;
-        var practice = resources?.Lessons ?? 0;
+        var practice = Math.Max(resources?.Lessons ?? 0, force.Practice);
         var staff = Math.Clamp(.28 * intel + .34 * force.Readiness / 100 + .28 * (resources?.Officers ?? .7) + .1 * practice, .1, 1);
         var command = Math.Clamp(.5 * (resources?.Officers ?? .6) + .4 * force.Readiness / 100 +
             .1 * (resources?.Training ?? 0), .1, 1);
@@ -125,14 +125,15 @@ internal static class CampaignCommand
         var axis = ordered[0];
         var war = state.Disputes.FirstOrDefault(w => w.Involves(id) && w.Battles.Any(b => b.Id == axis.BattleId));
         var joint = war != null && (war.Members().Any(p => p.CountryId == id || p.Ally == id) || CampaignViability.Partners(war, id).Any());
-        var delay = 1 + (int)(6 * (1 - staff) + 4 * (1 - command));
+        var overload = Math.Clamp((fronts.Length - 1) / (4 + 12 * staff), 0, 1);
+        var delay = 1 + (int)(6 * (1 - staff) + 4 * (1 - command) + 4 * overload);
         var execute = date.AddDays(delay);
         // Allies work toward the same fortnightly window. A missed window costs time.
         if (joint && war?.WarSince is { } began)
             execute = execute.AddDays((14 - (execute.DayNumber - began.DayNumber) % 14) % 14);
         var diversion = staff >= .55 && ordered.Length > 1 && axis.Effort >= .45 && war != null
             ? SelectDiversion(war, axis, ordered.AsSpan(1), force.AirCampaign?.Contacts ?? [], date) : null;
-        return new(date, date.AddDays(75 + (int)(45 * staff)), execute, axis.BattleId, diversion, doctrine,
+        return new(date, date.AddDays(75 + (int)(45 * staff + 20 * overload - 30 * Math.Clamp(Risk(axis), 0, 1))), execute, axis.BattleId, diversion, doctrine,
             staff, command, Risk(axis), .25 + .10 * Risk(axis) + .05 * (1 - command), joint)
         { DoctrineSince = since };
     }

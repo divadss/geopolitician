@@ -173,11 +173,11 @@ public sealed partial class WorldEngine
                 world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády", RequestedAim(motion));
                 var declared = world.Security!.Disputes.FirstOrDefault(d => d.Opposes(player.Id, target!));
                 if (declared == null) return Denied("deployment");
-                if (motion.PeaceMode is "manual" or "objective" or "urgent")
+                if (motion.PeaceMode is "manual" or "objective" or "urgent" || motion.Limits != null)
                 {
                     if (WarTermination.Mode(declared, country) == null)
                         return Minute(beforeDeclaration, player, motion, "failed", "deployment", division);
-                    world = WarTermination.Set(world, declared, country, motion.PeaceMode);
+                    world = WarTermination.Set(world, declared, country, motion.PeaceMode ?? "automatic", motion.Limits);
                 }
                 return Minute(world, player, motion, "implemented", "deployment", division);
             case "peace":

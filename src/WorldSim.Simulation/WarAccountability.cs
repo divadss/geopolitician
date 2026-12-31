@@ -34,7 +34,9 @@ internal static class WarAccountability
         var losses = (mandate.Killed + .25 * mandate.Wounded) / Math.Max(1, mandate.Entry.Personnel);
         var backlash = Math.Clamp((55 - mandate.Support) / 40, 0, 1);
         var failure = Math.Clamp(losses * 10 + mandate.Exhaustion / 120 + mandate.StalledMonths / 18d, 0, 1);
-        return 24 * failure * backlash * Math.Max(0, 1 - months / 18);
+        var disarray = mandate.Briefing is { ContactDays: > 0 } report
+            ? Math.Min(1, (report.Retreats + .25 * report.Blackouts) / report.ContactDays) : 0;
+        return (24 + 6 * disarray) * failure * backlash * Math.Max(0, 1 - months / 18);
     }
 
     internal static double Compensation(DisputeState war, ConflictHistory history, WarMandate attacker, WarMandate defender)

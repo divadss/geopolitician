@@ -117,7 +117,13 @@ internal sealed partial class FieldOperations
             {
                 var trained = stationed.Select(g => g.Movement == null && g.Mission?.Lift is not { Arrived: false } &&
                     experience.TryGetValue(g.Id, out var intensity)
-                    ? g with { Experience = Unit(g.Experience + .002 * intensity) } : g).ToImmutableArray();
+                    ? g with
+                    {
+                        Experience = Unit(g.Experience + .002 * intensity),
+                        JointDays = Math.Min(365, g.JointDays + 1),
+                        CrewPractice = Unit(g.CrewPractice + .003 * intensity * (force.Sustainment?.PartsCoverage ?? 1)),
+                        StaffPractice = Unit(g.StaffPractice + .002 * intensity * (force.Sustainment?.Officers ?? 1))
+                    } : g).ToImmutableArray();
                 revised = force with { Composition = force.Composition with { Formations = trained } };
             }
             var purchases = force.EquipmentPurchases?.ToBuilder();
@@ -126,6 +132,7 @@ internal sealed partial class FieldOperations
             var supply = engagements.Length == 0 ? 1 :
                 engagements.Average(x => x.Line.Side(x.Member.Side).Delivery * x.Line.Side(x.Member.Side).Parts);
             supply = Math.Min(supply, force.Sustainment?.PartsCoverage ?? 1);
+            if (!force.Depots.IsDefaultOrEmpty) supply *= .7 + .3 * force.Depots.Average(d => d.Mechanics);
             var industry = force.Industry is { Budget: > 0 } plants
                 ? Unit((plants.Domestic + plants.Imports) / plants.Budget) * (force.Stores?.Availability ?? 1) : 0;
             var workshop = engagements.Select(x => x.Line.Side(x.Member.Side).Report?.Workshop ?? 1)

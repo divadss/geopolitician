@@ -55,6 +55,8 @@ internal sealed partial class FieldOperations
         var trucks = Density("Trucks", 64);
         var engineers = Density("Engineers", 900);
         var recovery = Density("Recovery", 1350);
+        var generations = new Dictionary<string, (int Low, int High)>(StringComparer.Ordinal);
+        int converting = 0;
         int crew = 0, domestic = 0, imported = 0, procured = 0;
         checked
         {
@@ -63,6 +65,9 @@ internal sealed partial class FieldOperations
                 if (lot.Ready == 0) continue;
                 if (lot.Category != EquipmentCategory.Aircraft) crew += lot.Ready * lot.Crew;
                 if (lot.Ready < 0) continue;
+                if (lot.Arrived > 0) converting += Math.Min(lot.Ready, lot.Arrived);
+                var range = generations.GetValueOrDefault(lot.Role, (Low: lot.Grade, High: lot.Grade));
+                generations[lot.Role] = (Math.Min(range.Low, lot.Grade), Math.Max(range.High, lot.Grade));
                 if (lot.Order != null) procured += lot.Ready;
                 else if (lot.ImportShare >= .65) imported += lot.Ready;
                 else domestic += lot.Ready;
@@ -74,9 +79,12 @@ internal sealed partial class FieldOperations
         var variety = 1 - common / Math.Max(1d, checked(domestic + imported + procured));
         var partners = CountPartners(units);
         var compatibility = Unit(1 - .34 * variety - .035 * Math.Min(5, Math.Max(0, partners - 1)) * (1 - coordination));
-        var teamwork = Unit((.46 + .25 * coordination + .18 * experience + .11 * technology) * compatibility * (1 - .4 * incoming));
+        double Fit(string role) => generations.TryGetValue(role, out var g) ? 1 - .26 * Unit((g.High - g.Low) / 55d) : 1;
+        var refit = converting / Math.Max(1d, domestic + imported + procured);
+        var teamwork = (1 - .17 * refit) * Unit((.46 + .25 * coordination + .18 * experience + .11 * technology) * compatibility * (1 - .4 * incoming));
         var distribution = (.72 + .28 * trucks) * (1 - .16 * ground.Damage) * (1 - .1 * ground.Wear);
-        var service = (.58 + .42 * parts) * compatibility;
+        var service = (.58 + .42 * parts) * compatibility *
+            (generations.Count == 0 ? 1 : generations.Keys.Average(Fit));
         var workshop = (.32 + .68 * recovery) * service;
         var observation = Unit(recon + .18 * Density("ArmoredReconnaissanceVehicles", 450) +
             .13 * Density("ReconnaissanceAircraft", 5500)) * (1 - .23 * ground.Forest);
@@ -101,9 +109,9 @@ internal sealed partial class FieldOperations
             return new(kind, balance, used, used > 0 ? Math.Round(balance * capacity / used, 1) : 0);
         }
         var small = Supply("Infantry", .58 + .24 * infantry, 10, 1, delivered?.SmallArms);
-        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility * (coverage?.Tank ?? 1), delivered?.Tank);
-        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility * (coverage?.Tube ?? 1), delivered?.Tube);
-        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility * (coverage?.Rocket ?? 1), delivered?.Rocket);
+        var shells = Supply("Tank", Math.Min(1.55, (tank + light + .35 * ifv) * 90 / n), 7, compatibility * Fit("MainBattleTanks") * (coverage?.Tank ?? 1), delivered?.Tank);
+        var guns = Supply("Artillery", Math.Min(1.7, (towed + self) * 185 / n), 9, compatibility * Math.Min(Fit("TowedArtillery"), Fit("SelfPropelledArtillery")) * (coverage?.Tube ?? 1), delivered?.Tube);
+        var rockets = Supply("Rocket", Math.Min(2.1, rocket * 900 / n), 5, compatibility * compatibility * Fit("RocketArtillery") * (coverage?.Rocket ?? 1), delivered?.Rocket);
         var air = Supply("Air", Math.Min(1.4, aircraft * 350 / n), 6, compatibility, delivered?.Aviation);
         var screen = Unit(infantry * 1.25) * teamwork;
         var armour = Unit((tank * 24 * (1 - .62 * ground.Obstruction) + light * 13 * (1 - .23 * ground.Obstruction)

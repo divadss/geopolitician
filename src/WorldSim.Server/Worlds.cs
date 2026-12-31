@@ -232,7 +232,9 @@ internal sealed record PastContact(double WidthKm, double[] Lanes);
 internal sealed record ContactView(string Phase, double Bearing, double WidthKm, double[] Lanes,
     int Intensity, int SupplyA, int SupplyB, double? Week, double? Month, PastContact? WeekLine, PastContact? MonthLine,
     string[]? RouteA, string[]? RouteB, int Exposure, DateOnly On, int[] Hours, bool HasPositions,
-    FrontControl Control, double[] Gaps, string CountryA, string? CountryB)
+    FrontControl Control, double[] Gaps, string CountryA, string? CountryB,
+    double? Quarter = null, PastContact? QuarterLine = null, int LoadA = 0, int LoadB = 0,
+    string? Scale = null, int DividedDays = 0, int InfrastructureA = 0, int InfrastructureB = 0)
 {
     internal static ContactView? From(BattleState battle, DisputeState dispute, WorldState world, string? openingOwner)
     {
@@ -271,7 +273,9 @@ internal sealed record ContactView(string Phase, double Bearing, double WidthKm,
             f.On, hours, Located(f.Left) || Located(f.Right),
             FrontControl.From(world, openingOwner, dispute, battle, f), gaps,
             battle.LocalParties?.SideA ?? dispute.SideA,
-            battle.LocalParties?.SideB ?? (dispute.DomesticOpposition == null ? dispute.SideB : null));
+            battle.LocalParties?.SideB ?? (dispute.DomesticOpposition == null ? dispute.SideB : null),
+            Gain(90), Position(90), (int)Math.Round(f.Left.Congestion * 100), (int)Math.Round(f.Right.Congestion * 100),
+            f.Scale, f.DividedDays, (int)Math.Round(f.InfrastructureA * 100), (int)Math.Round(f.InfrastructureB * 100));
     }
 }
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);

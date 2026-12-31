@@ -15,6 +15,7 @@ internal sealed partial class MaritimeTrade
         public readonly double Capacity = capacity;
         public double Used, Waiting, Reserved, FoodSpace, ReceivedFood, DeferredFood, CurrentFood;
         public int PriorCongestion;
+        public double WarPremium;
         public double FreeFood => Math.Max(0, FoodSpace - ReceivedFood - CurrentFood);
         public PortReport Report(int days)
         {
@@ -28,6 +29,10 @@ internal sealed partial class MaritimeTrade
             };
         }
     }
+
+    internal static double Insurance(PortHazard? p) => p == null ? 0 :
+        Math.Clamp((.11 * p.Interdiction + .045 * p.Mines + .018 * Math.Max(0, -p.SeaControl)) *
+            (1 - .5 * p.Escort), 0, .12);
 
     internal static double PortAvailability(MaritimePressure risk, string terminal)
     {
@@ -96,6 +101,7 @@ internal sealed partial class MaritimeTrade
                 _ports.Add(t.Id, new(t, group.Key, cap * access * (1 + works / 100), yards.GetValueOrDefault(t.RegionId))
                 {
                     FoodSpace = foodCapacity?.GetValueOrDefault(t.Id) ?? t.MonthlyCapacity.Food * access,
+                    WarPremium = Insurance(attacks.GetValueOrDefault(group.Key)?.Ports?.FirstOrDefault(p => p.Terminal == t.Id)),
                     PriorCongestion = priorPorts.GetValueOrDefault(t.Id)?.CongestedMonths ?? 0
                 });
             }
@@ -125,6 +131,7 @@ internal sealed partial class MaritimeTrade
         foreach (var (id, p) in source._ports)
             _ports.Add(id, new(p.Site, p.Owner, p.Capacity, null)
             {
+                WarPremium = p.WarPremium,
                 Used = p.Used,
                 Reserved = p.Reserved,
                 FoodSpace = p.FoodSpace,
@@ -225,7 +232,7 @@ internal sealed partial class MaritimeTrade
             if (recordHeld) Hold(a, b, traffic, value, order);
             return 0;
         }
-        var insurance = Math.Max(_risk.GetValueOrDefault(a.Owner), _risk.GetValueOrDefault(b.Owner));
+        var insurance = Math.Max(_risk.GetValueOrDefault(a.Owner), _risk.GetValueOrDefault(b.Owner)) + Math.Max(a.WarPremium, b.WarPremium);
         var slots = Math.Max(0, Math.Min(value / 10, Math.Min(a.Capacity - a.Used, b.Capacity - Math.Max(b.Used, b.Reserved))));
         if (order is { Traffic: "food" }) slots = Math.Min(slots, a.FreeFood * price / 10);
         if (a == b) slots = Math.Min(slots, .5 * (a.Capacity - a.Used));

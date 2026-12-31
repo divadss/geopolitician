@@ -46,7 +46,8 @@ internal sealed partial class FieldOperations
                     {
                         var homeA = b.Administrator == (b.LocalParties?.SideA ?? war.SideA);
                         var displaced = homeA ? line.PopulationB : line.PopulationA;
-                        loss[b.RegionId] = Math.Max(loss.GetValueOrDefault(b.RegionId), .65 * displaced + .2 * line.Disputed);
+                        loss[b.RegionId] = Math.Max(loss.GetValueOrDefault(b.RegionId), .4 * displaced +
+                            .25 * (homeA ? line.InfrastructureB : line.InfrastructureA) + .2 * line.Disputed);
                     }
         foreach (var o in security.Occupations ?? [])
             loss[o.RegionId] = o.Disrupted ? .85 : .65 + .2 * o.Resistance;

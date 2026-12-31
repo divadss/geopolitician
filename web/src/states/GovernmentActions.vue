@@ -37,6 +37,7 @@ const searchLabel = computed(() => tx('Find a decision or ministry', 'Hledat roz
 watch([query, readyOnly], () => choicesPanel.value?.scrollTo(0, 0))
 const target = ref('')
 const option = ref('')
+const limits = ref<import('./model').CampaignLimits>()
 const peaceMode = ref<PeaceMode>('automatic')
 const timing = computed(() => action.value === 'peace' && option.value === 'timing')
 const value = ref(0)
@@ -156,7 +157,10 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
     Math.abs(value.value - 100 * c.value.finances.incomeTaxRate) < .005)) ||
   (action.value === 'war' && (!selected.value || !option.value || selected.value.basis === 'war' || opponentBlocked(target.value))) ||
   (action.value === 'peace' && !peaceChoices.value.includes(option.value)) ||
-  (timing.value && peaceMode.value === war.value?.peaceMode) ||
+  (timing.value && peaceMode.value === war.value?.peaceMode &&
+    limits.value?.scope === war.value?.limits?.scope && limits.value?.response === war.value?.limits?.response &&
+    limits.value?.military === war.value?.limits?.military && limits.value?.civilian === war.value?.limits?.civilian &&
+    limits.value?.outputPercent === war.value?.limits?.outputPercent) ||
   (action.value === 'minister' && !nominations.value?.some(p => p.id === option.value)) ||
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
   (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
@@ -276,7 +280,7 @@ function choose(id: string, context = '') {
       break
     case 'reform': option.value = 'law'; target.value = eligible.value[0]?.id ?? ''; break
     case 'succession': option.value = 'deputy'; break
-    case 'war': option.value = 'limited'; peaceMode.value = 'automatic'; break
+    case 'war': limits.value = undefined; option.value = 'limited'; peaceMode.value = 'automatic'; break
     case 'peace': target.value = context || state.wars[0]?.id || ''; option.value = peaceChoices.value[0] ?? ''; break
     case 'treaty': target.value = context || state.state.parent || partners.value[0]?.country || ''; option.value = choices.value[0] ?? ''; break
   }
@@ -292,8 +296,12 @@ watch(selectable, items => {
 }, { immediate: true })
 watch([option, target], () => { years.value = 0; share.value = 100 })
 watch([timing, target, () => war.value?.peaceMode], () => {
-  if (timing.value) peaceMode.value = war.value?.peaceMode === 'urgent' ? 'automatic' : 'urgent'
-})
+  if (timing.value) {
+    limits.value = war.value?.limits ? { ...war.value.limits } : undefined
+    peaceMode.value = war.value?.peaceMode ?? 'automatic'
+  }
+}, { flush: 'sync' })
+watch(limits, () => { confirm.value = false }, { deep: true })
 watch([target, option, value, region, years, share, lobby, peaceMode, () => war.value?.warSince, () => war.value?.peaceMode, () => ministry.value?.occupied, () => ministry.value?.party], () => { confirm.value = false })
 watch(() => c.value.office.policy, (current, previous) => {
   // Retain local edits across a live update without reverting unrelated decisions.
@@ -326,7 +334,7 @@ function changeSubject() {
 const editable = ['budget','tax','prioritize','emergency','levy','intelligence','minister','treaty','delegation','peace','war','pledge']
 function saveDraft() {
   emit('save',JSON.stringify({ action:action.value, target:target.value, option:option.value,
-    value:value.value, peaceMode:peaceMode.value, policy:policy.value }))
+    value:value.value, peaceMode:peaceMode.value, limits:limits.value, policy:policy.value }))
 }
 function loadDraft() {
   try {
@@ -339,6 +347,7 @@ function loadDraft() {
     target.value=d.target
     value.value=d.value
     if(['automatic','manual','objective','urgent'].includes(d.peaceMode)) peaceMode.value=d.peaceMode
+    if(d.limits && typeof d.limits === 'object') limits.value={...d.limits}
     if(d.action==='delegation' && d.policy && typeof d.policy==='object') policy.value={...policy.value,...d.policy}
     confirm.value=false; lobby.value=false
   } catch { /* An unsupported draft cannot trigger a submission. */ }
@@ -355,6 +364,7 @@ function submit() {
     coalition: action.value === 'coalition' ? { members: coalition.value.map(s => ({ ...s })) } : undefined,
     talks: timed.value ? { years: years.value } : option.value === 'loan' ? { share: share.value } : undefined,
     region: selectable.value.length ? region.value : undefined,
+    limits: action.value === 'war' || timing.value ? limits.value : undefined,
     peaceMode: action.value === 'war' || timing.value ? peaceMode.value : undefined,
     option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
     confirm: confirm.value, policy: action.value === 'delegation' ? { ...policy.value } : undefined })
@@ -645,7 +655,7 @@ function submit() {
               : 'Peace restores control to the sovereign state.' }}</small>
         </template>
         <PeaceModeField
-          v-if="action === 'war' || timing" v-model="peaceMode"
+          v-if="action === 'war' || timing" v-model="peaceMode" v-model:limits="limits"
           :current="timing ? war?.peaceMode : null" :territorial="timing ? !!war?.aim?.region : option === 'territory'"
         />
         <template v-if="selectable.length">
