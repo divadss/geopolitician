@@ -16,8 +16,8 @@ const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
 const Watchlist = defineAsyncComponent(() => import('./AtlasWatchlist.vue'))
 
-const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; recent:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; panel:boolean; quiet?:boolean }>()
-const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[target:RankingTarget]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[]; jump:[target:AtlasTarget] }>()
+const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; recent:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; signed:boolean; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; panel:boolean; quiet?:boolean }>()
+const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[target:RankingTarget]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; play:[]; pause:[]; retry:[]; expand:[]; jump:[target:AtlasTarget] }>()
 const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map layers', watch:'Watchlist', news:'Events', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
 type Page = keyof typeof pages | 'shortcuts'
 const page = ref<Page>('search')
@@ -65,14 +65,50 @@ function dismissTools(event: KeyboardEvent) {
 }
 compactViewport.addEventListener('change', updateTools)
 onUnmounted(() => compactViewport.removeEventListener('change', updateTools))
+const world2000 = computed(()=>props.scenario.id==='world-2000')
 const tour = ref(0)
-const guideSteps = [
-  ['Explore the atlas','Use the magnifying glass or Ctrl + K to find a country, region, city or indicator.','search'],
-  ['Follow a country','Select a country and use the star next to its name. The watchlist keeps your countries on this device.','watch'],
-  ['Read the news','Open a report to locate it on the map or trace the decisions that led to it.','news'],
-  ['Explore history','Choose an archived date without interrupting the shared simulation. Return to live at any time.','timeline'],
-] as const
-const guide = computed(() => guideSteps.filter(step => step[2] !== 'watch' || world2000.value))
+type TourAction = 'search' | 'watch' | 'rankings' | 'news' | 'timeline' | 'office'
+const guide = computed(() => {
+  const steps = [
+    { action:'search', label:copy('Search','Hledat'), title:t('Explore the atlas'),
+      hint:t(compactGuide.value ? 'Tap the magnifying glass to find a country, region, city or indicator.' :
+        'Use the magnifying glass or Ctrl + K to find a country, region, city or indicator.') },
+    { action:'watch', label:copy('Follow','Sledovat'), title:t('Follow a country'),
+      hint:t('Select a country and use the star next to its name. The watchlist keeps your countries on this device.') },
+    { action:'rankings', label:copy('Compare','Porovnat'), title:t('World rankings'),
+      hint:copy('Choose an indicator, mark two to five countries and select “Compare selected” to see their figures side by side.',
+        'Zvolte ukazatel, označte dva až pět států a stiskněte „Porovnat vybrané“. Uvidíte jejich údaje vedle sebe.'),
+      button:copy('Open rankings','Otevřít žebříčky') },
+    { action:'news', label:copy('News','Zprávy'), title:t('Read the news'),
+      hint:t('Open a report to locate it on the map or trace the decisions that led to it.') },
+    { action:'timeline', label:copy('Archive','Archiv'), title:t('Explore history'),
+      hint:t('Choose an archived date without interrupting the shared simulation. Return to live at any time.') },
+    { action:'office', label:copy('Play','Hrát'), title:copy('Enter government','Vstup do vlády'),
+      hint:props.snapshot ? copy('This is a saved date. Return to the live world to take office or open your government.',
+        'Prohlížíte si uložený stav. Do funkce můžete nastoupit a vládu spravovat v živé hře.') :
+        props.signed ? copy('In My state, compare the cost of founding a state and taking office. If you already govern, this opens your office. Browsing costs no credits.',
+          'V okně Můj stát si zdarma porovnáte ceny založení státu a převzetí funkce. Pokud už vládnete, otevře se vaše kancelář.') :
+          copy('Guests can explore the atlas and compare countries. Sign in, then open My state to found a state or take office in an existing one.',
+            'Jako host můžete zkoumat atlas a porovnávat země. Po přihlášení otevřete Můj stát. Tam můžete založit stát nebo převzít funkci v některé zemi.'),
+      button:props.snapshot ? copy('Return to live','Zpět do živé hry') : t(props.signed ? 'My state' : 'Sign in') },
+  ] satisfies { action:TourAction; label:string; title:string; hint:string; button?:string }[]
+  return steps.filter(step => world2000.value || !['watch','rankings','office'].includes(step.action))
+})
+const currentStep = computed(() => guide.value[tour.value]!)
+function tryStep() {
+  const { action } = currentStep.value
+  if (action === 'office') {
+    // Entering the office, looking at prices and signing in are separate choices.
+    tour.value = 0
+    close()
+    if (props.snapshot) emit('archive','')
+    else emit('play')
+    return
+  }
+  trying.value = true
+  if (action === 'rankings') ranks({})
+  else open(action)
+}
 const news = computed(()=>[...props.world.events].sort((a,b)=>priority(b)-priority(a)||b.date.localeCompare(a.date)))
 const headlines = computed(()=>{
   const top = news.value.slice(0,6)
@@ -95,7 +131,6 @@ const rotate = window.setInterval(()=>{
   cursor.value=(cursor.value+1)%headlines.value.length
 },10000)
 onUnmounted(()=>window.clearInterval(rotate))
-const world2000 = computed(()=>props.scenario.id==='world-2000')
 watch(()=>props.admin, admin=>{ if (!admin) pauseAt.value=5 })
 watch(()=>props.snapshot,()=>{ pauseAt.value=5; close() })
 // An explicit, session-only opt-in in an authenticated live view. Skip already displayed stories.
@@ -169,7 +204,7 @@ defineExpose({ open, pauseLevel })
     </Teleport>
   </div>
   <Teleport to="body">
-    <dialog ref="dialog" class="desk" :class="{ narrow: page==='help' || page==='shortcuts', 'key-desk':page==='shortcuts', 'time-desk': page==='timeline', 'finder-desk': page==='search', 'watch-desk':page==='watch' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
+    <dialog ref="dialog" class="desk" :class="{ 'tour-desk':page==='help', narrow: page==='help' || page==='shortcuts', 'key-desk':page==='shortcuts', 'time-desk': page==='timeline', 'finder-desk': page==='search', 'watch-desk':page==='watch' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
       <header role="none">
         <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ page==='shortcuts' ? keyboardTitle : t(pages[page]) }}</h2></div>
         <button aria-label="Close tools" @click="close">×</button>
@@ -195,20 +230,26 @@ defineExpose({ open, pauseLevel })
         <div v-else-if="page==='help'" class="tour">
           <nav :aria-label="copy('Tour steps','Kroky průvodce')">
             <button
-              v-for="(step,i) of guide" :key="step[2]" :aria-current="tour===i ? 'step':undefined"
-              :aria-label="t(step[0])" :title="t(step[0])" @click="tour=i"
+              v-for="(step,i) of guide" :key="step.action" :aria-current="tour===i ? 'step':undefined"
+              :title="step.title" @click="tour=i"
             >
-              <Glyph :name="step[2]" />
+              <Glyph :name="step.action" /><span>{{ step.label }}</span>
             </button>
           </nav>
-          <div class="tour-step" aria-live="polite">
+          <div class="tour-step" aria-live="polite" aria-atomic="true">
             <small>{{ copy('Step','Krok') }} {{ tour+1 }} / {{ guide.length }}</small>
-            <h3>{{ t(guide[tour]![0]) }}</h3>
-            <p>{{ t(guide[tour]![2]==='search' && compactGuide ? 'Tap the magnifying glass to find a country, region, city or indicator.' : guide[tour]![1]) }}</p>
+            <!-- Share the same grid cell so the longest step reserves its space.
+                 The back, next and close buttons then stay under the pointer. -->
+            <div class="tour-copy">
+              <div v-for="(step,i) of guide" :key="step.action" :aria-hidden="i!==tour">
+                <h3>{{ step.title }}</h3>
+                <p>{{ step.hint }}</p>
+              </div>
+            </div>
           </div>
           <div class="tour-actions">
             <button :disabled="!tour" @click="tour--">Previous</button>
-            <button class="primary" @click="trying=true; open(guide[tour]![2])">Try it</button>
+            <button class="primary" @click="tryStep">{{ currentStep.button ?? t('Try it') }}</button>
             <button v-if="tour<guide.length-1" @click="tour++">Next</button>
             <button v-else @click="tour=0; close()">Finish</button>
           </div>

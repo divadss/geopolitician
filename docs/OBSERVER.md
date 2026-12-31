@@ -2,6 +2,14 @@
 
 Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nastavení a sledované země se ukládají do tohoto prohlížeče. Přepnutí jazyka změní i názvy zemí, popisky mapy a překlady zpráv včetně starších záznamů. U zpráv bez českého překladu se zobrazí původní znění. Země lze hledat i podle původního názvu nebo kódu.
 
+## Kde začít
+
+Pod otazníkem otevřete **Rychlý průvodce**. Každý krok vede přímo do příslušného okna. Tlačítkem **Pokračovat v průvodci** se vrátíte k dalšímu kroku. V mobilním rozložení najdete průvodce v nabídce vlevo nahoře.
+
+- Pro porovnání dvou až pěti zemí otevřete **Porovnat → Otevřít žebříčky**, vyberte ukazatel, označte země a zvolte **Porovnat vybrané**.
+- V části **Hrát** se jako host dostanete k možnostem přihlášení. Po přihlášení vede **Můj stát** k výběru funkce, založení státu nebo do vaší kanceláře. Prohlížení nabídek kredity nespotřebovává.
+- V archivu vás tlačítko **Zpět do živé hry** vrátí do aktuálního světa. Návrat nemění rychlost hry.
+
 ## Mapa a vyhledávání
 
 - **Ctrl+K** nebo **⌘K** otevře vyhledávání. Na telefonu klepněte na lupu. Zkuste třeba `Cesko`, `CZE` nebo název města. Výsledky můžete omezit na jednu kategorii. Šipkami vyberete položku a klávesou **Enter** ji otevřete.

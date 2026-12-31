@@ -2138,8 +2138,8 @@ onUnmounted(() => {
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <AtlasDesk
             v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario" :quiet="!!observer"
-            :rows="rows" :subscribed="followedIds" :recent="finderRecent" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector" :panel="panelOpen" @jump="jumpToArea"
-            @inspect="inspect" @story="openNews" @events="openEvents" @layers="openLayers" @metric="chooseIndicator" @pause="command('pause')" @archive="date=$event" @retry="retry++"
+            :rows="rows" :subscribed="followedIds" :recent="finderRecent" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :signed="signed" :failed="failed" :immersive="immersive" :blocked="modalInspector" :panel="panelOpen" @jump="jumpToArea"
+            @play="signed ? openState() : accountPanel?.open()" @inspect="inspect" @story="openNews" @events="openEvents" @layers="openLayers" @metric="chooseIndicator" @pause="command('pause')" @archive="date=$event" @retry="retry++"
             @ranks="journal?.ranks($event)" @journal="journal?.show($event)" @trace="journal?.chainOf($event)" @expand="toggleFocus"
             @place="locateCity"
             @site="(site,sites)=>{ infrastructure={referenceYear:2000,sites};showInfrastructure=true;selectInfrastructure(site.id) }"

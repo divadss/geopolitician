@@ -212,18 +212,73 @@ test('mobile settings resize, undo appearance only and step through the tour', a
     stars:['CZE'],language:'cs',currency:'CZK',density:'compact',contrast:true,ticker:true,reduced:true,
   })
   await button('Rychlý průvodce').click()
-  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 1 / 4')
+  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 1 / 6')
   await button('Další').click()
-  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 2 / 4')
+  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 2 / 6')
   await button('Předchozí').click()
   await button('Vyzkoušet').click()
   await expect(dialog.getByRole('searchbox')).toBeVisible()
   await button('Pokračovat v průvodci').click()
-  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 2 / 4')
-  await dialog.locator('.tour nav button').last().click()
+  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 2 / 6')
+  const current=dialog.locator('.tour nav [aria-current=step]')
+  const position=await current.boundingBox()
+  await button('Hrát').click()
+  await expect(current).toHaveText('Hrát')
+  await expect(dialog.getByRole('heading',{name:'Vstup do vlády'})).toBeVisible()
+  expect((await button('Sledovat').boundingBox()).y).toBeCloseTo(position.y,0)
+  await expect(dialog.locator('.tour-step small')).toHaveText('Krok 6 / 6')
+  await expect(button('Můj stát')).toBeVisible()
   await noOverflow()
   await button('Dokončit').click()
   await expect(dialog).toHaveCount(0)
+})
+
+test('quick tour opens rankings and the right entry point for guests, players and archived dates', async ({page}) => {
+  test.setTimeout(100_000)
+  let guest=true
+  let writes=0
+  await page.route('**/api/v1/session', route=>guest ? route.fulfill({
+    json:{ account:null, providers:[{id:'Google',name:'Google'}], isAdministrator:false, csrfToken:null },
+  }) : route.continue())
+  page.on('request',req=>{
+    if (req.url().includes('/session/sign-in/') || (req.method()!=='GET' && req.url().includes('/api/v1/worlds/'))) writes++
+  })
+  const tour=page.locator('dialog.desk[open]')
+  const guide=page.locator('.rail').getByRole('button',{name:'Quick tour',exact:true})
+  const step = name=>tour.getByRole('button',{name,exact:true})
+  await page.goto('/')
+  await guide.click()
+  await step('Compare').click()
+  await expect.poll(()=>tour.locator('.tour nav button').evaluateAll(items=>{
+    const active=items.find(b=>b.hasAttribute('aria-current'))
+    return getComputedStyle(active).borderBottomColor!==getComputedStyle(items[0]).borderBottomColor
+  })).toBe(true)
+  await step('Open rankings').click()
+  const journal=page.locator('dialog.journal')
+  await expect(journal.getByLabel('Rank by')).toBeVisible()
+  await journal.getByRole('button',{name:'Close journal'}).click()
+  await page.locator('.rail-continue').click()
+  await expect(tour.locator('.tour nav [aria-current=step]')).toHaveText('News')
+  await step('Play').click()
+  await step('Sign in').click()
+  const account=page.locator('.account-dialog')
+  await expect(account.getByRole('link',{name:'Continue with Google'})).toBeVisible()
+  await account.getByRole('button',{name:'Continue as guest'}).click()
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await guide.click()
+  await step('Play').click()
+  await expect(step('Sign in')).toHaveCount(0)
+  await step('Return to live').click()
+  await expect(page.getByLabel('Saved snapshot')).toHaveValue('')
+  guest=false
+  await page.reload()
+  await expect(page.locator('.my-state')).toBeVisible()
+  await guide.click()
+  await step('Play').click()
+  await step('My state').click()
+  await expect(page.locator('dialog.state-panel')).toBeVisible()
+  await expect(account).not.toBeVisible()
+  expect(writes).toBe(0)
 })
 
 test('browsing multiple snapshot dates keeps the live world until explicitly opened', async ({page}) => {

@@ -143,15 +143,44 @@ dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .desk select {max-width:60%}
 .desk p {margin:12px 0}
 .story button {margin:4px 6px 0 0}
-.tour nav,.tour-actions {display:flex;gap:6px;align-items:center}
-.tour nav button {display:grid;place-items:center;flex:1;min-height:44px;background:transparent;border:0;border-bottom:3px solid var(--line);border-radius:0}
-.tour nav button[aria-current] {border-color:var(--mint);color:var(--mint);background:var(--raised)}
+.tour-actions {display:flex;gap:6px;align-items:center}
+.tour nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:4px}
+.tour nav button {
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  min-height:58px;padding:5px 2px;color:var(--text);font-size:13px;
+  background:transparent;border:0;border-bottom:3px solid var(--line);border-radius:0
+}
+:root .desk .tour nav button:hover {background:var(--hover)}
+:root .desk .tour nav button[aria-current] {border-bottom-color:var(--mint);color:var(--mint);background:color-mix(in srgb,var(--mint) 8%,var(--panel))}
+.tour-copy {display:grid}
+.tour-copy>div {grid-area:1/1}
+.tour-copy>div[aria-hidden=true] {visibility:hidden}
 .tour .tour-step {padding:16px 0 12px;min-height:152px}
 .tour-step small {color:var(--muted)}
 .tour-step h3 {margin:4px 0;font-size:22px}
 .tour-step p {font-size:1em}
 .tour-actions {justify-content:space-between;flex-wrap:wrap}
-.tour-actions button {min-height:40px}
+.tour-actions button {min-height:42px}
+@media (max-width:555px) {
+  .tour nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tour nav button {flex-direction:row;flex-wrap:wrap;min-height:44px;gap:4px}
+}
+@media (max-width:440px),(max-height:540px) {
+  .desk.tour-desk header {padding:10px 14px}
+  .desk.tour-desk header small {display:none}
+  .desk.tour-desk header h2 {font-size:21px}
+  .desk.tour-desk .desk-content {padding:10px 14px 14px}
+  .tour .tour-step {padding:12px 0;min-height:0}
+  .tour-step p {margin:4px 0;line-height:1.45}
+}
+@media (max-height:450px) {
+  .tour nav svg {display:none}
+  .tour nav button {min-height:40px}
+  .tour .tour-step {padding:8px 0}
+  .tour .tour-step {position:relative}
+  .tour .tour-step small {position:absolute;inset:8px 0 auto auto}
+  .tour .tour-step h3 {padding-right:6em;font-size:18px;margin:0}
+}
 @media (max-width:440px) {
   .tour-actions .primary {order:-1;flex:1 1 100%}
   .tour-actions button:not(.primary) {flex:1}
