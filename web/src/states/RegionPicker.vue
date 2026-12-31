@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import CountryField from '../CountryField.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { t } from '../observer/locale'
+import { creditUnit, t } from '../observer/locale'
+import { fold, prefs } from '../observer/preferences'
 import { localCountry, localRegion } from '../observer/place-names'
-import { amount, change, decimal, ratio, place } from './catalog'
+import { amount, change, decimal, ratio, place, tx } from './catalog'
 import { explain } from './messages'
 import type { Offer, Region } from './model'
 import RegionInset from './RegionInset.vue'
@@ -14,21 +15,47 @@ const filter = ref('')
 const country = ref(props.offer?.parent ?? props.selectedCountry ?? '')
 const cheap = ref(false)
 const maximum = ref(70)
-const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+const byPrice = ref(false)
 const directory = computed(() => {
+  const names = new Intl.Collator(prefs.language)
   const regions = props.regions.map(r => {
     const territory = localCountry(r.country)
     const name = localRegion(r)
-    return { ...r, territory, name, key: normalize([r.id, name, r.name, territory, r.country].join(' ')) }
+    return { ...r, territory, name, key: fold([r.id, name, r.name, territory, r.country, r.parent].join(' ')) }
   })
-  return regions.sort((a, b) => a.territory.localeCompare(b.territory) || a.name.localeCompare(b.name))
+  return regions.sort((a, b) => names.compare(a.territory, b.territory) || names.compare(a.name, b.name))
 })
 const countries = computed(() => [...new Map(directory.value.map(r => [r.parent, r.territory]))])
-const matches = computed(() => {
-  const query = normalize(filter.value)
+const words = computed(() => fold(filter.value).split(/\s+/).filter(Boolean))
+const filtered = computed(() => {
+  const query = words.value
   return directory.value.filter(r => (!country.value || r.parent === country.value) &&
-    (!cheap.value || r.credits <= props.credits) && (!query || r.key.includes(query)))
+    query.every(word => r.key.includes(word)))
 })
+const withinBudget = computed(() => filtered.value.filter(r => r.credits <= props.credits))
+const selection = computed(() => cheap.value ? withinBudget.value : filtered.value)
+const costs = computed(() => [...filtered.value].sort((a, b) => a.credits - b.credits))
+const matches = computed(() => {
+  if (!byPrice.value) return selection.value
+  return cheap.value ? costs.value.slice(0, withinBudget.value.length) : costs.value
+})
+const minimum = computed(() => costs.value[0]?.credits)
+const examples = computed(() => {
+  const found = new Set<string>()
+  const picks = []
+  for (const r of costs.value) {
+    if (r.credits !== minimum.value || picks.length === 3) break
+    if (!country.value && found.has(r.parent)) continue
+    found.add(r.parent)
+    picks.push(r)
+  }
+  return picks
+})
+function clearFilters() {
+  filter.value = ''
+  cheap.value = false
+  country.value = ''
+}
 const available = computed(() => new Set(props.regions.map(r => r.id)))
 const choices = ref<HTMLElement>()
 let sizes: ResizeObserver | undefined
@@ -52,11 +79,16 @@ const visible = computed(() => {
   }
   return page
 })
-watch([filter, country, cheap], () => {
+watch([filter, country, cheap, byPrice], () => {
   maximum.value = 70
   if (props.region && !matches.value.some(r => r.id === props.region)) emit('pick', '')
   if (choices.value) choices.value.scrollTop = 0
+  void nextTick(reveal)
 })
+function inspect(id: string) {
+  emit('pick', id)
+  void nextTick(() => choices.value?.querySelector<HTMLElement>('[aria-pressed=true]')?.focus({ preventScroll: true }))
+}
 function fromMap(id: string) {
   const candidate = props.regions.find(r => r.id === id)
   if (!candidate) return
@@ -77,10 +109,10 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
 </script>
 
 <template>
-  <div class="state-columns state-choice">
+  <div class="state-columns state-choice region-browser" :class="{ browsing: !region }">
     <div class="state-list-side">
       <div class="region-filters">
-        <label>Country
+        <label><span>Country</span>
           <CountryField>
             <select v-model="country" aria-label="Country">
               <option value="">All countries</option>
@@ -88,13 +120,21 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
             </select>
           </CountryField>
         </label>
-        <label>Search regions
-          <input v-model="filter" type="search" autocomplete="off" placeholder="Region or country" @keydown.enter.prevent="matches[0] && emit('pick', matches[0].id)">
+        <label><span>Search regions</span>
+          <input v-model="filter" type="search" autocomplete="off" aria-label="Search regions" placeholder="Region or country" @keydown.enter.prevent="matches[0] && emit('pick', matches[0].id)">
         </label>
       </div>
       <div class="state-row">
         <label class="state-check"><input v-model="cheap" type="checkbox"> Within my balance</label>
-        <small>{{ amount(matches.length) }} {{ 'regions' }}</small>
+        <button
+          type="button" class="state-text price-order" :aria-pressed="byPrice"
+          :title="byPrice ? tx('Sort by country and region', 'Řadit podle země a regionu') : tx('Lowest base price first', 'Od nejnižší základní ceny')"
+          @click="byPrice = !byPrice"
+        >{{ tx('Lowest price', 'Od nejlevnějších') }} <span aria-hidden="true">{{ byPrice ? '↑' : '↕' }}</span></button>
+      </div>
+      <div class="region-count" aria-live="polite" aria-atomic="true">
+        <span>{{ amount(matches.length) }} {{ 'regions' }}</span>
+        <span v-if="minimum != null && matches.length">{{ tx('From', 'Od') }} {{ amount(minimum) }} {{ creditUnit(minimum) }}</span>
       </div>
       <div ref="choices" class="state-options region-options" aria-label="Available regions">
         <button
@@ -104,7 +144,12 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
           <span><b>{{ r.name }}</b><small>{{ r.territory }}</small></span><strong>{{ amount(r.credits) }}</strong>
         </button>
         <button v-if="matches.length > visible.length" type="button" class="state-more" @click="maximum += 100">Show more</button>
-        <p v-if="!matches.length && !pending" class="state-empty">No regions match these filters.</p>
+        <div v-if="!matches.length && !pending" class="state-empty">
+          <p v-if="cheap && filtered.length">{{ tx('All matching regions cost more than your balance.', 'Všechny nalezené regiony stojí víc, než máte na účtu.') }}</p>
+          <p v-else>No regions match these filters.</p>
+          <button v-if="cheap && filtered.length" type="button" @click="cheap = false">{{ tx('Show all prices', 'Zobrazit všechny ceny') }}</button>
+          <button v-else-if="country || filter || cheap" type="button" @click="clearFilters">{{ tx('Clear filters', 'Zrušit filtry') }}</button>
+        </div>
       </div>
       <small>Player-controlled, reserved and contested regions are excluded.</small>
     </div>
@@ -137,6 +182,29 @@ const types: Record<string, string> = { none: 'No terminal', inland: 'Inland por
         <small>{{ t('Prices use the opening economy, round to 25 credits and start at 250. Prague sets the 1,000-credit reference.') }}</small>
       </details>
     </div>
-    <p v-else class="state-empty">{{ pending ? 'Loading data…' : 'Select an available region to inspect its territory and price.' }}</p>
+    <p v-else-if="pending" class="state-empty">Loading data…</p>
+    <section v-else-if="minimum == null" class="state-detail region-guide">
+      <h3>{{ tx('Find a region', 'Jak najít region') }}</h3>
+      <p>{{ tx('Try part of its name or a region code. Clear the country filter to search the entire map.',
+               'Zadejte část názvu nebo kód regionu. Pro hledání na celé mapě zrušte omezení na vybraný stát.') }}</p>
+    </section>
+    <section v-else class="state-detail region-guide">
+      <h3>{{ tx('Choose a starting region', 'Vyberte výchozí region') }}</h3>
+      <p>{{ tx('Select a region to see the map, resources and founding conditions. You can explore offers without spending credits.',
+               'Po výběru uvidíte mapu, zdroje a podmínky vzniku státu. Nabídky si můžete projít bez utrácení kreditů.') }}</p>
+      <dl>
+        <div><dt>{{ tx('Lowest base price', 'Nejnižší základní cena') }}</dt><dd>{{ amount(minimum) }} {{ creditUnit(minimum) }}</dd></div>
+        <div v-if="minimum > credits"><dt>{{ tx('Still needed', 'Ještě chybí') }}</dt><dd>{{ amount(minimum - credits) }} {{ creditUnit(minimum - credits) }}</dd></div>
+        <div v-else><dt>{{ tx('Regions within your balance', 'Regiony v rámci zůstatku') }}</dt><dd>{{ amount(withinBudget.length) }}</dd></div>
+      </dl>
+      <small>{{ tx('The form of government and founding event can increase the final price.',
+                   'Konečnou cenu může zvýšit forma vlády a zvolená událost.') }}</small>
+      <template v-if="matches.length">
+        <h4>{{ tx('Regions at the lowest price', 'Regiony za nejnižší cenu') }}</h4>
+        <button v-for="r in examples" :key="r.id" type="button" class="state-option" @click="inspect(r.id)">
+          <span><b>{{ r.name }}</b><small>{{ r.territory }}</small></span><strong>{{ amount(r.credits) }} <span aria-hidden="true">›</span></strong>
+        </button>
+      </template>
+    </section>
   </div>
 </template>

@@ -141,6 +141,37 @@
 .state-list-side > :first-child { margin-top: 0 }
 .state-list-side > small { margin-top: 8px }
 .region-filters { gap: 8px }
+.region-browser .state-list-side { container-type:inline-size }
+.region-browser .region-count {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px;
+  color:var(--muted); font-size:.88em; margin-bottom:6px; font-variant-numeric:tabular-nums
+}
+.region-browser .state-row { margin:2px 0; gap:6px; flex-wrap:wrap }
+.region-browser .state-check, :root .region-browser button.price-order { font-size:.94em; min-height:38px; line-height:1.2 }
+:root .region-browser button.price-order[aria-pressed=true] { text-decoration:underline; text-underline-offset:4px }
+.region-browser .region-options .state-empty { padding:8px }
+.region-browser .region-guide h3 { font:600 1.65em/1.16 var(--serif); margin-bottom:8px }
+.region-browser .region-guide h4 { border-bottom:1px solid var(--line); padding-bottom:7px; margin-bottom:0 }
+.region-browser .region-guide dl {
+  margin:16px 0 7px; padding:10px 14px; background:var(--raised); border-inline-start:3px solid var(--gold)
+}
+.region-browser .region-guide dl div { display:flex; align-items:baseline; gap:8px; justify-content:space-between; padding-block:4px }
+.region-browser .region-guide dd { margin:0; text-align:end; font-variant-numeric:tabular-nums }
+.region-guide .state-option strong span { display:inline; margin-inline-start:6px }
+@container (max-width:380px) {
+  .region-filters { grid-template-columns:minmax(0,1fr); gap:6px }
+  .region-filters label > span:first-child { display:none }
+  .state-panel .region-filters :is(input, select) { min-height:40px }
+  .region-browser .state-check, :root .region-browser button.price-order { font-size:clamp(13px, .92em, 15px) }
+}
+@media (max-width:700px) {
+  .region-browser.browsing { height:100%; min-height:350px; grid-template-rows:minmax(0,1fr) }
+  .region-browser.browsing .region-options { flex:1; min-height:124px }
+  .region-browser .region-guide, .state-foot:has(.region-prompt) { display:none }
+  .region-browser:not(.browsing) .state-list-side > small { display:none }
+  .region-browser:not(.browsing) .region-count { display:none }
+  .region-browser:not(.browsing) .region-options { height:clamp(100px,18dvh,155px) }
+}
 .state-options { border-block: 1px solid var(--line) }
 :root .state-panel .state-option {
   display: flex;
@@ -268,4 +299,25 @@
 @media (max-height: 490px) {
   .state-heading time { display: none }
   :root .state-panel .state-tabs button { padding-block: 7px }
+}
+@media (max-height:590px) and (min-width:540px) {
+  /* Put filters beside results in landscape. A nested list otherwise shrinks
+     to zero between the two step bars and the sticky price. */
+  .region-browser.browsing { height:100%; min-height:185px; grid-template-columns:minmax(0,1fr) }
+  .region-browser.browsing .state-list-side {
+    display:grid; grid-template-columns:minmax(240px, .86fr) minmax(0, 1.14fr); grid-template-rows:auto auto auto minmax(0,1fr);
+    column-gap:var(--state-pad); padding:0; border:0
+  }
+  .region-browser.browsing .region-filters { grid-template-columns:minmax(0,1fr); gap:5px }
+  .region-browser.browsing .region-filters label > span:first-child,
+  .region-browser.browsing .region-guide, .state-foot:has(.region-prompt) { display:none }
+  .region-browser.browsing .region-options { height:auto; grid-column:2; grid-row:1/-1 }
+  .region-browser.browsing .state-list-side > small { overflow:auto; margin:0 }
+  .region-browser.browsing :is(.state-check,button.price-order) { font-size:13px }
+  .region-browser.browsing .state-row { gap:3px }
+  .region-browser.browsing .region-count { font-size:13px; margin:0 }
+}
+@media (max-height:590px) and (min-width:701px) {
+  .state-choice .state-list-side { overflow-y:auto }
+  .state-choice:not(.browsing) .state-options { min-height:145px }
 }

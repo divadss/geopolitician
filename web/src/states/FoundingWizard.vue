@@ -470,12 +470,13 @@ onBeforeUnmount(() => { lifetime.abort(); reading?.abort() })
       <div v-if="current && !current.obstacle" class="state-total">
         <b>{{ amount(price) }} {{ creditUnit(price) }}</b>
         <span>{{ place(current.region) }}</span>
-        <small v-if="noRoute || !step">Base price</small>
+        <small v-if="noRoute || !step">{{ t('Base price') }}<template v-if="gap > 0"> · {{ tx('Short by', 'Chybí') }} {{ amount(gap) }}</template></small>
         <small v-else-if="!path">Subtotal before choosing an event</small>
         <small v-else-if="date">{{ dated(date) }} · {{ days(current.date, date) }} {{ 'game days' }}</small>
         <small v-else>8–38 game days</small>
         <small v-if="step && step < 4 && !noRoute">{{ amount(current.price.credits) }} + {{ amount(variant?.premium ?? 0) }}<template v-if="path"> + {{ amount(path.premium) }}</template><template v-if="articles"> + {{ amount(articles) }}</template></small>
       </div>
+      <small v-else-if="!step" class="region-prompt">{{ tx('Select a region to continue.', 'Nejprve vyberte region.') }}</small>
       <div class="state-actions">
         <button v-if="step" type="button" :disabled="busy" @click="back(step - 1)">Back</button>
         <button type="submit" class="primary" :disabled="disabled" data-testid="state-advance">
