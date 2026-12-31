@@ -83,6 +83,33 @@ internal sealed partial class OverseasCalendar
         return shortest;
     }
 
+    internal bool CanReach(DefenseState force, string other, SecurityState state, DateOnly date,
+        AirCampaignCalendar? aviation)
+    {
+        if (_routes == null || force.Governance?.CanContinue == false) return false;
+        var actor = force.CountryId;
+        var controllers = ArmyFormations.Controllers(state);
+        string? Holder(string r) => controllers.GetValueOrDefault(r) ?? _owners.GetValueOrDefault(r);
+        bool Open(string r) => state.BufferRegions?.Contains(r) != true &&
+            state.ContestedControl?.Any(c => c.RegionId == r) != true;
+        var targets = ScenarioIndex.For(scenario).Countries[other].Regions.Select(r => r.Id)
+            .Where(r => Holder(r) == other && Open(r)).ToArray();
+        if (targets.Length == 0) return false;
+        if (targets.Any(t => _links[t].Any(r => Holder(r) == actor && Open(r)))) return true;
+        if (state.Stations?.Agreements.Any(a => a.Guest == actor && a.Host != other && Open(a.Region) &&
+            _links[a.Region].Any(targets.Contains) && a.Usable(MilitaryBranch.Land, date, state, controllers)) == true) return true;
+        if (aviation?.CanReach(force, other, targets, state, date, controllers) == true) return true;
+        if (!targets.Any(_coast.Contains) || Fleet(force, date) <= 0) return false;
+        var ports = _ports[actor].Where(t => DeparturePort(t, actor, controllers) && Open(t.RegionId))
+            .Select(t => t.RegionId).Distinct().ToArray();
+        if (ports.Length == 0) return false;
+        var stops = state.Stations is { } register
+            ? MovementDay.NavalAccess(register, controllers, date, state).GetValueOrDefault(actor) ?? [] : [];
+        var deck = Projection.For(NavalCapabilities.Read(scenario.Security!, force, date), force.Sustainment, 1);
+        return targets.Any(t => _coast.Contains(t) && double.IsFinite(
+            ApproachKm(ports, t, deck, stops, ports.Min(p => _routes.Distance(p, t)))));
+    }
+
     private bool DeparturePort(CivilTerminal port, string country, IReadOnlyDictionary<string, string> controllers) =>
         port.Mode == "port" && !port.Caspian && controllers.GetValueOrDefault(port.RegionId, country) == country &&
         scenario.Security?.FormationNetwork?.InlandPorts?.Contains(port.RegionId) != true;

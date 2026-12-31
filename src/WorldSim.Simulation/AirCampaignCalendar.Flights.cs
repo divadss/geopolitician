@@ -182,10 +182,7 @@ internal sealed partial class AirCampaignCalendar
                 foreach (var stop in wing.Staging.Where(s => s.Value.Free > 0 && !war.Opposes(wing.Id, s.Value.Host))
                     .OrderBy(s => Distance(s.Key)))
                 {
-                    pool = wing.Aircraft.Where(p => !p.Deck && p.Free > 0 && wing.Runway[p.Region] > 0 &&
-                        Distance(stop.Key) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, false) &&
-                        targets.Ferry(p.Region, stop.Key) <= 4 * wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, true))
-                        .MaxBy(p => p.Free);
+                    pool = StagedAircraft(wing, targets, targetRange, stop.Key);
                     if (pool == null) continue;
                     staging = stop.Key;
                     break;
@@ -404,6 +401,33 @@ internal sealed partial class AirCampaignCalendar
                 LowObservable = stealth
             }
         };
+    }
+
+    private static FlightPool? StagedAircraft(Wing wing, TargetIndex routes, TargetRange target, string stop) =>
+        wing.Aircraft.Where(p => !p.Deck && p.Free > 0 && wing.Runway[p.Region] > 0 &&
+            target.Distance(stop) <= wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, false) &&
+            routes.Ferry(p.Region, stop) <= 4 * wing.Support.Radius(Role(p, wing.Tech), p.Group.TechPower, true))
+            .MaxBy(p => p.Free);
+
+    // Review an opening campaign without dispatching a flight or consuming stores.
+    // The usual delay before staging a detachment still applies once fighting starts.
+    internal bool CanReach(DefenseState force, string opponent, string[] regions, SecurityState state, DateOnly date,
+        IReadOnlyDictionary<string, string> controllers)
+    {
+        if (force.Composition == null) return false;
+        var wing = Open(force, state, date);
+        if (wing.Missions == int.MaxValue || wing.Stock(date).Sorties < 1) return false;
+        Load(wing, date, controllers, state);
+        if (wing.Aircraft.Count == 0) return false;
+        var routes = new TargetIndex(_routes);
+        foreach (var region in regions)
+        {
+            var target = new TargetRange(_routes, region, null);
+            if (SelectAircraft(wing, target) != null) return true;
+            if (wing.Refuelling > 0 && wing.Staging.Any(s => s.Value.Free > 0 && s.Value.Host != opponent &&
+                StagedAircraft(wing, routes, target, s.Key) != null)) return true;
+        }
+        return false;
     }
 
     private static FlightPool? SelectAircraft(Wing wing, TargetRange target)

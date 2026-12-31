@@ -276,6 +276,8 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         return cost >= 42 || country.GovernmentSupport < 38 ? "Seek a settlement" : objective;
     }
 
+    internal const double MinimumBackingForWar = 45;
+
     internal static double PoliticalBacking(CountryState c)
     {
         if (c.Politics?.Power is not { } power) return c.GovernmentSupport;
@@ -327,7 +329,7 @@ internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rul
         {
             var force = forces[government.Id];
             if (force.Governance?.CanAuthorize == false) return "Authorization withheld";
-            if (PoliticalBacking(government) < 45) return "Insufficient political backing";
+            if (PoliticalBacking(government) < MinimumBackingForWar) return "Insufficient political backing";
             var margin = policy.Pressure - 72 + 9 * (government.Politics?.Direction?.Escalation ?? 0) + (policy.Demand is { Status: "Refused" } rejected &&
                 rejected.Issuer == government.Id ? 10 * rejected.PerceivedOdds : 0);
             var cost = Deterrence(assessment?.PoliticalCost ?? 0, caution);

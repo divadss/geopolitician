@@ -503,16 +503,16 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void InvitationsPrecedeDeclarationAndACabinetCanStillDecline()
     {
-        var world = CoalitionWorld(["FJI", "CZE", "CAN"], ("FJI", "CAN", 100), ("FJI", "CZE", -100), ("CAN", "CZE", -100));
+        var world = CoalitionWorld(["POL", "CZE", "CAN"], ("POL", "CAN", 100), ("POL", "CZE", -100), ("CAN", "CZE", -100));
         var engine = new WorldEngine(Scenario);
-        world = engine.Advance(WorldEngine.BeginCrisis(world, "FJI", "CZE", null), true);
-        var opening = Assert.Single(world.Events, e => e.Type == "coalition_consultation" && e.CountryId == "FJI");
-        var crisis = Assert.Single(world.Security!.OpinionCrises!.Value, c => c.Country == "FJI");
+        world = engine.Advance(WorldEngine.BeginCrisis(world, "POL", "CZE", null), true);
+        var opening = Assert.Single(world.Events, e => e.Type == "coalition_consultation" && e.CountryId == "POL");
+        var crisis = Assert.Single(world.Security!.OpinionCrises!.Value, c => c.Country == "POL");
         Assert.Contains("CAN", crisis.Invited!.Value);
         Assert.DoesNotContain(world.Events, e => e.Type == "war_entry");
         world = world with { Countries = [.. world.Countries.Select(c => c.Id == "CAN" ? c with { GovernmentSupport = 5 } : c)] };
         for (var i = 0; i < 5 && world.Security!.OpinionCrises != null; i++) world = engine.Advance(world, true);
-        var war = world.Security!.Disputes.Single(d => d.Initiator == "FJI");
+        var war = world.Security!.Disputes.Single(d => d.Initiator == "POL");
         Assert.True(war.WarSince > opening.Date);
         Assert.False(war.Involves("CAN"));
     }

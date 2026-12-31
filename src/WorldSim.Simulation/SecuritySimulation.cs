@@ -73,6 +73,40 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             .SelectMany(item => new[] { (item.Restriction.From, item.RegionId, item.Restriction, Starts: true),
                 (item.Restriction.Until, item.RegionId, item.Restriction, Starts: false) })
             .ToLookup(item => item.Item1, item => (item.RegionId, item.Restriction, item.Starts));
+
+    // A collapse of relations opens consultations. It cannot by itself create
+    // a territorial dispute, an expeditionary force or public backing for war.
+    internal string? EscalationObstacle(CountryState actor, string other, double reciprocal,
+        DisputeState? dispute, SecurityState state, DateOnly date)
+    {
+        var id = actor.Id;
+        if (state.DefensePacts?.Any(p => p.Since <= date && (p.Owes(id, other) || p.Owes(other, id))) == true)
+            return "A mutual defence commitment is still in force.";
+        var force = state.Defense.FirstOrDefault(d => d.CountryId == id);
+        if (force?.ActivePersonnel is not > 0 || force.Governance?.CanAuthorize == false)
+            return "No active force is available for deployment.";
+        if (ConflictCalendar.PoliticalBacking(actor) < ConflictCalendar.MinimumBackingForWar)
+            return "The government lacks political support for war.";
+        var politics = dispute?.Politics;
+        if (politics?.Demand is { } demand && (demand.Status == "Pending" ||
+            demand.Status == "Accepted" && date < demand.Deadline.AddMonths(6)))
+            return "Negotiations or a recent settlement are still in effect.";
+        var sustained = politics is { Pressure: >= 72, Months: >= 3 } or { Acute: true } ||
+            state.Geopolitics?.Incidents.Any(i => i.On <= date && i.On >= date.AddDays(-90) && i.Pressure >= 60 &&
+                (i.First == id && i.Second == other || i.Second == id && i.First == other)) == true;
+        if (!sustained && reciprocal > -60)
+            return "The dispute has not escalated beyond unilateral hostility.";
+        if (_strategy != null)
+        {
+            var input = dispute == null ? null : _disputes.GetValueOrDefault(dispute.Id);
+            if (_overseas?.CanReach(force, other, state, date, _airCampaign) == false ||
+                _strategy.OpeningCase(id, other, input, actor, state, state.Defense.ToDictionary(d => d.CountryId),
+                    date, verifiedReach: _overseas != null) < 12)
+                return "The armed forces cannot sustain a campaign against this country.";
+        }
+        return null;
+    }
+
     // Political transitions at the end of a monthly close take effect on that
     // date. Do not run that day's military decisions or monthly settlement twice.
     internal SecurityState GovernmentsSettled(SecurityState state, ImmutableArray<CountryState> countries,

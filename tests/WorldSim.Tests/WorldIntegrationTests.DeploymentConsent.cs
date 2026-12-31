@@ -124,24 +124,59 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void EscalationRequiresAReasonToFightAndAFeasibleMandateEvenAtMutualHostility()
+    {
+        var world = CoalitionWorld(["CZE", "SVK", "FJI"], ("CZE", "SVK", -100));
+        var state = world.Security!;
+        var date = world.Date;
+        var actor = world.Countries.Single(c => c.Id == "CZE");
+        var model = new SecuritySimulation(Scenario, Scenario.Security!);
+        string? Obstacle(SecurityState security, double reciprocal = -100, DisputeState? dispute = null) =>
+            model.EscalationObstacle(actor, "SVK", reciprocal, dispute, security, date);
+        Assert.Null(Obstacle(state));
+        var pact = new DefensePact("allies", "Allies", date, false, ["SVK", "CZE"], 100, []);
+        Assert.NotNull(Obstacle(state with { DefensePacts = [pact] }));
+        Assert.Null(Obstacle(state with { DefensePacts = [pact with { DissolvedOn = date }] }));
+        Assert.NotNull(Obstacle(state with { Defense = [.. state.Defense.Where(f => f.CountryId != actor.Id)] }));
+        Assert.NotNull(model.EscalationObstacle(actor with { GovernmentSupport = 44, Politics = null }, "SVK", -100, null, state, date));
+        Assert.Null(model.EscalationObstacle(actor with { GovernmentSupport = 45, Politics = null }, "SVK", -100, null, state, date));
+        Assert.NotNull(model.EscalationObstacle(actor, "FJI", -100, null, state, date));
+        var island = world.Countries.Single(c => c.Id == "FJI");
+        Assert.True(OverseasCalendar.Fleet(state.Defense.Single(d => d.CountryId == island.Id), date) > 0);
+        Assert.NotNull(model.EscalationObstacle(island, "CZE", -100, null, state, date));
+
+        var politics = new ConflictPolitics("Border", 75, 3, "", "", [], []);
+        var dispute = new DisputeState("border", "Border", "CZE", "SVK", "", "", -100, 0,
+            null, null, null, "", [])
+        { Politics = politics };
+        Assert.NotNull(Obstacle(state, 0, dispute with { Politics = politics with { Months = 2 } }));
+        Assert.Null(Obstacle(state, 0, dispute));
+        var demand = new DiplomaticDemand(actor.Id, "SVK", "Trade concessions", date, "Pending", .5, .5);
+        DisputeState Talks(DiplomaticDemand terms) => dispute with { Politics = politics with { Demand = terms } };
+        Assert.NotNull(Obstacle(state, -100, Talks(demand)));
+        Assert.NotNull(Obstacle(state, -100, Talks(demand with { Status = "Accepted" })));
+        Assert.Null(Obstacle(state, -100, Talks(demand with { Status = "Accepted", Deadline = date.AddMonths(-6) })));
+    }
+
+    [Fact]
     public void DeploymentConsentAtMinusOneHundredStillRequiresALegalMandate()
     {
-        var world = CoalitionWorld(["CZE", "FJI"], ("CZE", "FJI", -100));
+        var world = CoalitionWorld(["CZE", "SVK"], ("CZE", "SVK", -100));
         var before = world.Countries.Single(c => c.Id == "CZE");
         var caretaker = before with { Assembly = before.Assembly! with { Caretaker = true } };
         world = world with { Countries = world.Countries.Replace(before, caretaker) };
-        var open = WorldEngine.BeginCrisis(world, "CZE", "FJI", null);
+        var open = WorldEngine.BeginCrisis(world, "CZE", "SVK", null);
         var engine = new WorldEngine(Scenario);
         var denied = engine.ReviewCrises(open with { Date = open.Date.AddDays(5) });
         Assert.Null(denied.Security!.OpinionCrises);
         Assert.Single(denied.Events, e => e.Type == "war_consent_denied" && e.CountryId == "CZE");
-        Assert.DoesNotContain(denied.Security.Disputes, d => d.Opposes("CZE", "FJI"));
+        Assert.DoesNotContain(denied.Security.Disputes, d => d.Opposes("CZE", "SVK"));
         var resolved = engine.ReviewCrises(denied);
         Assert.Same(denied, resolved);
         var authorized = engine.ReviewCrises(WorldEngine.BeginCrisis(world with
-        { Countries = world.Countries.Replace(caretaker, before) }, "CZE", "FJI", null) with
+        { Countries = world.Countries.Replace(caretaker, before) }, "CZE", "SVK", null) with
         { Date = open.Date.AddDays(5) });
-        var war = Assert.Single(authorized.Security!.Disputes, d => d.Opposes("CZE", "FJI"));
+        var war = Assert.Single(authorized.Security!.Disputes, d => d.Opposes("CZE", "SVK"));
         Assert.Equal(ConsentStatus.Granted, war.OpeningConsent!.Status);
         Assert.Equal(war.OpeningConsent, WarStrategyCalendar.Mandate(war.Chronicle!.Strategy, "CZE")!.Consent);
     }

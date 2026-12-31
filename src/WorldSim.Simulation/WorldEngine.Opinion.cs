@@ -68,8 +68,8 @@ public sealed partial class WorldEngine
             var state = world.Security!;
             var dispute = Pair(_scenario, state, a, b);
             if (state.Disputes.Any(d => d.Opposes(a, b))) continue;
-            var attitude = BilateralDiplomacy.Score(a, b, null, dispute, state.DiplomaticRelations).FromFirst;
-            if (attitude > -100 || world.Constitution?.Order is { } order && (order.Status(a)?.Lost == true || order.Status(b)?.Lost == true) || world.Countries.Count(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState != false) != 2 ||
+            var relations = BilateralDiplomacy.Score(a, b, null, dispute, state.DiplomaticRelations);
+            if (relations.FromFirst > -100 || world.Constitution?.Order is { } order && (order.Status(a)?.Lost == true || order.Status(b)?.Lost == true) || world.Countries.Count(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState != false) != 2 ||
                 world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true)
             {
                 world = world with
@@ -93,6 +93,16 @@ public sealed partial class WorldEngine
                     {
                         Events = world.Events.Add(new(id + "-denied", "war_consent_denied", world.Date,
                             a, null, "Deployment authorization denied", consent.Basis.ToString(), id, PartnerCountryId: b))
+                    };
+                    continue;
+                }
+                var reason = SecurityModel?.EscalationObstacle(country, b, relations.FromSecond, dispute, state, world.Date);
+                if (reason != null)
+                {
+                    world = world with
+                    {
+                        Events = world.Events.Add(new(id + "-closed", "opinion_crisis_closed", world.Date,
+                            a, null, "Diplomatic crisis ended without war", reason, id, PartnerCountryId: b))
                     };
                     continue;
                 }

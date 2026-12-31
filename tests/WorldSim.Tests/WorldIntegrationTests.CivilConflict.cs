@@ -74,7 +74,7 @@ public sealed partial class WorldIntegrationTests
             Security = security with
             {
                 DiplomaticRelations = (security.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty)
-                    .SetItem(key, new(0, -100)),
+                    .SetItem(key, new(-80, -100)),
                 OpinionCrises = [new("USA", "AFG", world.Date.AddDays(-5), "audit")],
                 Disputes = [.. security.Disputes.Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB) == key
                     ? d with { AttitudeA = -100, AttitudeB = -100 } : d)]

@@ -82,6 +82,11 @@ const available = computed(() => (catalog.value?.metrics ?? []).filter(m =>
   tab.value === 'admin' || ((!local.value || m.regional) && (m.id !== 'interest' || catalog.value?.canSetPolicyRate))))
 const groups = computed(() => [...new Set(available.value.map(m => m.group))])
 const bilateral = computed(() => ['opinion', 'trust'].includes(metric.value))
+const crisisNotice = computed(() => {
+  const other = catalog.value?.partners.find(p => p.id === partner.value)
+  const pair = props.name + ' → ' + (other ? displayCountry(other) : partner.value)
+  return pair + ' · −100. ' + t('I confirm a diplomatic crisis. The government may authorize war in 2–5 days, depending on the dispute, treaties, political support and military reach.')
+})
 const partisan = computed(() => ['party', 'activists'].includes(metric.value))
 const transport = computed(() => ['seats', 'portFood'].includes(metric.value))
 const parties = computed(() => catalog.value?.parties.filter(p => metric.value !== 'activists' || p.members > 0) ?? [])
@@ -398,7 +403,7 @@ function typeValue(event: Event) {
       </div>
       <label v-if="preview?.declaresWar" class="warn">
         <input v-model="confirmed" type="checkbox">
-        I confirm the start of a diplomatic crisis. If opinion does not improve, {{ name }} may authorize war against {{ partner }}.
+        {{ crisisNotice }}
       </label>
     </template>
     <p v-if="message" role="status">{{ message }}</p>
@@ -543,7 +548,7 @@ function typeValue(event: Event) {
             <button v-if="paid" class="primary" @click="show('edit')">Another change</button>
             <template v-else>
               <label v-if="preview?.declaresWar" class="warn line"><input v-model="confirmed" type="checkbox">
-                Opinion will fall to −100. I confirm the start of a diplomatic crisis. If the relationship fails to improve, {{ name }} may authorize war within a few days against {{ partner }}.
+                {{ crisisNotice }}
               </label>
               <small v-if="!Number.isSafeInteger(amount) || amount <= 0">Enter a positive whole number of credits.</small>
               <small v-else-if="amount > balance">Short by {{ credits(amount - balance) }}</small>

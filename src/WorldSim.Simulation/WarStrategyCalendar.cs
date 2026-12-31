@@ -153,8 +153,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             .Select(r => r.Confidence).DefaultIfEmpty().Max() ?? 0));
     }
 
-    internal double OpeningCase(string actor, string other, DisputeDefinition dispute, CountryState government,
-        SecurityState state, Dictionary<string, DefenseState> forces, DateOnly date)
+    internal double OpeningCase(string actor, string other, DisputeDefinition? dispute, CountryState government,
+        SecurityState state, Dictionary<string, DefenseState> forces, DateOnly date, bool verifiedReach = false)
     {
         if (!forces.TryGetValue(actor, out var own) || own.Governance?.CanAuthorize == false) return 0;
         var land = scenario.Countries.First(c => c.Id == actor).Regions.Select(r => r.Id).ToHashSet();
@@ -162,10 +162,10 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var shared = scenario.Security?.FormationNetwork?.Links.Any(l => !l.FleetOnly && !l.SeaCrossing &&
             (land.Contains(l.From) && foreign.Contains(l.To) || land.Contains(l.To) && foreign.Contains(l.From))) == true;
         var stationed = state.Stations?.Agreements.Any(a => a.Guest == actor &&
-            dispute.Fronts.Any(f => f.RegionId == a.Region) &&
+            dispute?.Fronts.Any(f => f.RegionId == a.Region) == true &&
             a.Usable(MilitaryBranch.Land, date, state, ArmyFormations.Controllers(state))) == true;
-        var naval = OverseasCalendar.Fleet(own, date) > 0 && OverseasCalendar.CanLift(scenario, actor);
-        var reach = shared || stationed || naval;
+        var reach = verifiedReach || shared || stationed ||
+            OverseasCalendar.Fleet(own, date) > 0 && OverseasCalendar.CanLift(scenario, actor);
         var backing = (state.DefensePacts ?? []).Where(p => p.DissolvedOn == null && p.Since <= date &&
             p.Members.Contains(actor) && !p.Members.Contains(other)).SelectMany(p => p.Members)
             .Where(id => id != actor && forces.GetValueOrDefault(id)?.Governance?.CanAuthorize == true).Distinct().Count();

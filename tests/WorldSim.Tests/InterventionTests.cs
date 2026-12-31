@@ -349,6 +349,24 @@ public sealed class InterventionTests
         }
     }
 
+    // Transport scenarios start with an already hostile counterparty and a
+    // government with a mandate. A unilateral intervention is tested separately.
+    private static WorldState HostileCounterparty(WorldState world, string from, string to)
+    {
+        var state = world.Security!;
+        var key = BilateralDiplomacy.Key(from, to);
+        var opening = BilateralDiplomacy.Opening(Source.Value.Security, from, to);
+        var opinion = BilateralDiplomacy.Score(from, to, opening, null, state.DiplomaticRelations).FromFirst;
+        var stored = string.CompareOrdinal(from, to) < 0 ? new BilateralScore(opinion, -80) : new(-80, opinion);
+        var ties = state.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
+        var actor = world.Countries.Single(c => c.Id == from);
+        return world with
+        {
+            Countries = world.Countries.Replace(actor, actor with { GovernmentSupport = Math.Max(55, actor.GovernmentSupport) }),
+            Security = state with { DiplomaticRelations = ties.SetItem(key, stored) }
+        };
+    }
+
     private static WorldState AwaitDeclaration(WorldEngine engine, WorldState world, out string id)
     {
         var crisis = Assert.Single(world.Security!.OpinionCrises!.Value);
@@ -376,7 +394,7 @@ public sealed class InterventionTests
         var order = Order("opinion", cost) with { Country = from, Partner = to, Direction = -1, ConfirmWar = true };
         // Keep this a bilateral offshore scenario. An allied land border can open
         // a separate ground battle even while the amphibious command is waiting.
-        var start = engine.Create();
+        var start = HostileCounterparty(engine.Create(), from, to);
         start = start with { Security = start.Security! with { DefensePacts = [] } };
         var world = engine.Intervene(start, order, Rules).World;
         world = AwaitDeclaration(engine, world, out var id);
@@ -496,7 +514,8 @@ public sealed class InterventionTests
     {
         var engine = new WorldEngine(Source.Value);
         var order = Order("opinion", 11200) with { Country = "USA", Partner = "RUS", Direction = -1, ConfirmWar = true };
-        var world = AwaitDeclaration(engine, engine.Intervene(engine.Create(), order, Rules).World, out var id);
+        var opening = HostileCounterparty(engine.Create(), "USA", "RUS");
+        var world = AwaitDeclaration(engine, engine.Intervene(opening, order, Rules).World, out var id);
         DisputeState Episode() => world.Security!.Disputes.Single(d => d.ActiveWarId == id);
         Assert.Empty(Episode().Battles);
         // A supplied expedition may change coasts and prepare a second approach.
@@ -583,7 +602,8 @@ public sealed class InterventionTests
         var scenario = Source.Value;
         var engine = new WorldEngine(scenario);
         var order = Order("opinion", 11200) with { Country = "USA", Partner = "RUS", Direction = -1 };
-        var world = AwaitDeclaration(engine, engine.Intervene(engine.Create(), order, Rules).World, out var id);
+        var opening = HostileCounterparty(engine.Create(), "USA", "RUS");
+        var world = AwaitDeclaration(engine, engine.Intervene(opening, order, Rules).World, out var id);
         var evolution = new ConflictEvolution(scenario.At(world));
         var state = world.Security!;
         var dispute = state.Disputes.Single(d => d.ActiveWarId == id);
@@ -615,7 +635,7 @@ public sealed class InterventionTests
     }
 
     [Fact]
-    public void DirectedOpinionAtMinusOneHundredCreatesOneRestorableWarEvenAcrossOceans()
+    public void UnilateralHostilityCreatesOneRestorableCrisisWithoutForcingAWar()
     {
         var engine = new WorldEngine(Source.Value);
         var state = engine.Create();
@@ -643,7 +663,7 @@ public sealed class InterventionTests
         Assert.Equal(state.Date, state.Security.Intelligence!.Value.Single(s => s.CountryId == "FJI").ReviewedOn);
         var restoredEngine = new WorldEngine(Source.Value);
         var restored = restoredEngine.RestoreSecurity(state);
-        var declarations = new List<WorldEvent>();
+        var decisions = new List<WorldEvent>();
         for (var i = 1; i < 33; i++)
         {
             state = engine.Advance(state, true);
@@ -653,11 +673,30 @@ public sealed class InterventionTests
                 Assert.Equal(WorldEngine.Pair(Source.Value, state.Security!, "CZE", "FJI")?.WarSince,
                     WorldEngine.Pair(Source.Value, restored.Security!, "CZE", "FJI")?.WarSince);
             }
-            declarations.AddRange(state.Events.Where(e => e.Type == "war_declared" && e.CauseId == crisis.Id));
+            Assert.DoesNotContain(state.Events, e => e.Type == "war_declared" && e.CauseId == crisis.Id);
+            decisions.AddRange(state.Events.Where(e => e.Type == "opinion_crisis_closed" && e.CauseId == crisis.Id));
         }
-        var declaration = Assert.Single(declarations);
-        Assert.InRange(declaration.Date.DayNumber - crisis.Date.DayNumber, 2, 5);
+        var decision = Assert.Single(decisions);
+        Assert.InRange(decision.Date.DayNumber - crisis.Date.DayNumber, 2, 5);
+        Assert.Null(WorldEngine.Pair(Source.Value, state.Security!, "CZE", "FJI")?.WarSince);
         Assert.Null(state.Security!.OpinionCrises);
         Assert.True(engine.CanRestore(state));
+    }
+
+    [Theory]
+    [InlineData("USA", "CAN", 17600)]
+    [InlineData("CAN", "USA", 18000)]
+    [InlineData("CZE", "SVK", 17400)]
+    [InlineData("CRI", "ISL", 11200)]
+    public void SpendingCreditsCannotOverridePactsForcesOrTheOtherGovernmentsPosition(string actor, string other, int cost)
+    {
+        var engine = new WorldEngine(Source.Value);
+        var order = Order("opinion", cost) with { Country = actor, Partner = other, Direction = -1, ConfirmWar = true };
+        var plan = engine.Intervene(engine.Create(), order, Rules);
+        var crisis = Assert.Single(plan.World.Security!.OpinionCrises!.Value);
+        var decision = engine.ReviewCrises(plan.World with { Date = crisis.Since.AddDays(5) });
+        Assert.Null(decision.Security!.OpinionCrises);
+        Assert.Single(decision.Events, e => e.Type == "opinion_crisis_closed" && e.CauseId == crisis.EventId);
+        Assert.DoesNotContain(decision.Security.Disputes, d => d.Opposes(actor, other));
     }
 }
