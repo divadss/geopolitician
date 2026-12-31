@@ -5,6 +5,7 @@ import InsetAtlas from './InsetAtlas.vue'
 import {atlasContext} from './atlas-context'
 import {copy,localList} from './folio'
 import CountryField from './CountryField.vue'
+import JournalFilters, { type NewsScope } from './JournalFilters.vue'
 import Glyph from './observer/AtlasGlyph.vue'
 import { reportText } from './observer/reports'
 import { t } from './observer/locale'
@@ -183,14 +184,23 @@ function storyGraph(e:WorldEvent){
   indexed.value=false
   tab.value='compare'
 }
-const scope=ref<'all'|'return'|'foreign'|'watched'|'local'|'saved'|'major'|'conflicts'>('all')
+const scope = ref<NewsScope>('all')
+const newsSection = ref('')
+const newest = ref(false)
+watch(active, open => {
+  if (!open && scope.value === 'return') scope.value = 'all'
+})
 const editionFilter = computed(() => {
   const params = new URLSearchParams()
   if(tab.value==='compare'&&annotations.value)params.set('milestones','true')
   if(extra.value.length&&tab.value==='compare')params.set('extra',extra.value.join(','))
   if(scope.value==='return'&&previous.value && previous.value<=(through.value||geo?.world.value?.date||''))params.set('since',previous.value)
   if(scope.value==='foreign')params.set('abroad','true')
-  if(topic.value)params.set('topic',topic.value)
+  if(scope.value !== 'saved' && topic.value)params.set('topic',topic.value)
+  if (tab.value === 'news' && scope.value !== 'saved') {
+    if (newsSection.value) params.set('section',newsSection.value)
+    if (newest.value) params.set('newest','true')
+  }
   if(scope.value==='local') params.set('local','true')
   if(scope.value==='major') params.set('major','true')
   if(scope.value==='watched') params.set('watched',prefs.stars.join(',')||'-')
@@ -201,7 +211,7 @@ watch(tracked, list=>{
   if(war.value && !list.some(w=>w.id===war.value))war.value=''
   if(!list.length && scope.value==='conflicts')scope.value='all'
 })
-watch([primary, days, through, editionFilter], () => { page.value = 0 })
+watch([primary, days, through, scope, editionFilter], () => { page.value = 0 })
 watch([active, () => props.period, () => tab.value === 'ranks', () => months.value === Infinity, primary, partner, days, through, editionFilter, page, revision], async (_, __, cleanup) => {
   if (!active.value || tab.value === 'ranks') return
   const controller = new AbortController()
@@ -218,7 +228,12 @@ watch([active, () => props.period, () => tab.value === 'ranks', () => months.val
   busy.value = true
   try {
     const data = await request<Edition>('/' + encodeURIComponent(props.worldId) + '/journal?' + params, { signal: controller.signal })
-    if (!controller.signal.aborted) edition.value = data
+    if (!controller.signal.aborted) {
+      // A new issue may be shorter than the one the reader was browsing.
+      const last = Math.max(0, Math.ceil(data.total / data.pageSize) - 1)
+      if (page.value > last) page.value = last
+      else edition.value = data
+    }
   } catch {
     if (!controller.signal.aborted) failed.value = true
   } finally {
@@ -461,36 +476,27 @@ function format(n?: number) {
             <p v-else>No society report is available for this date.</p>
           </section>
           <section v-else-if="tab === 'news'" v-show="!traceId" :aria-busy="busy">
-            <div v-if="scope!=='saved'" class="controls edition-date">
-              <select v-model="days" aria-label="Edition length">
-                <option :value="1">Daily</option><option :value="7">Weekly</option><option :value="31">31 days</option>
-              </select>
-              <label>Edition ending <input
-                type="date" :value="through || edition.date" :min="edition.opening" :max="edition.date"
-                @change="through = ($event.target as HTMLInputElement).value"
-              ></label>
-              <span>{{ edition.from }} – {{ edition.through }} · {{ edition.total }} stories · {{ edition.countries }} countries</span>
-            </div>
-            <p v-if="!edition.total && scope==='all'">No reports in this edition. Try a longer interval or a different day.</p>
+            <JournalFilters
+              v-model:scope="scope" v-model:section="newsSection" v-model:page="page" v-model:newest="newest"
+              v-model:days="days" v-model:through="through" v-model:war="war" v-model:topic="topic"
+              :edition="edition" :country="name(primary)" :saved="bookmarks.length" :busy="busy"
+              :previous="snapshot ? '' : previous" :topics="topics" :tracked="tracked"
+            />
             <p v-if="scope==='return' && previous<edition.from">{{ copy('Showing the most recent 366 days.','Zobrazeno posledních 366 dní.') }}</p>
-            <nav class="controls reading">
-              <button v-for="k in (['all','local','foreign','watched','major','saved'] as const)" :key="k" :aria-pressed="scope===k" @click="scope=k">{{ ({all:copy('Edition','Vydání'),local:name(primary),foreign:copy('Abroad','Zahraničí'),watched:t('Watchlist'),major:copy('Major','Významné'),saved:copy('Saved','Uložené')+' · '+bookmarks.length})[k] }}</button>
-              <button v-if="!snapshot && previous && previous<edition.date" :aria-pressed="scope==='return'" @click="through='';scope='return'">{{ copy('Since your visit','Od poslední návštěvy') }} · {{ previous }}</button>
-              <select v-if="topics.length" v-model="topic" :aria-label="copy('Followed topics','Sledovaná témata')">
-                <option value="">{{ copy('All topics','Všechna témata') }}</option>
-                <option v-for="s of topics" :key="s.type" :value="s.type">{{ s.title }}</option>
-              </select>
-              <button v-if="tracked.length" :aria-pressed="scope==='conflicts'" @click="scope='conflicts'">{{ copy('Followed wars','Sledované války') }}</button>
-              <select v-if="scope==='conflicts'" v-model="war" :aria-label="t('Conflict filter')">
-                <option value="">{{ t('World conflicts') }}</option><option v-for="w in tracked" :key="w.id" :value="w.id">{{ w.title }}</option>
-              </select>
-            </nav>
-            <p v-if="!reports.length && scope!=='all'">{{ copy('No stories in this selection.','Pro tento výběr nejsou k dispozici žádné zprávy.') }}</p>
-            <div v-if="scope==='all'&&!page && edition.sections.length" class="headlines">
-              <button v-for="s of edition.sections" :key="s.name" @click="trace(s.lead.id)">
-                <small>{{ s.name }} · {{ s.count }} · {{ name(s.lead.countryId) }}</small>{{ s.lead.title }}
-              </button>
-            </div>
+            <p v-if="!busy && !reports.length" role="status" class="issue-empty">
+              <template v-if="scope === 'saved'">{{ copy('Select the star on a story to save it here.', 'Zprávu sem uložíte hvězdičkou u titulku.') }}</template>
+              <template v-else-if="scope === 'watched' && !prefs.stars.length">{{ copy('Follow a country using the star next to its name.', 'Sledování zapnete hvězdičkou vedle názvu země.') }}</template>
+              <template v-else-if="newsSection || scope !== 'all' || topic">{{ copy('No stories in this selection. Try another section or date.', 'Pro tento výběr nejsou žádné zprávy. Zkuste jinou rubriku nebo datum.') }}</template>
+              <template v-else>No reports in this edition. Try a longer interval or a different day.</template>
+            </p>
+            <details v-if="scope==='all' && !newsSection && !page && edition.sections.length" class="issue-leads">
+              <summary>{{ copy('Headlines by section', 'Hlavní zprávy podle rubrik') }} · {{ edition.sections.length }}</summary>
+              <div class="headlines">
+                <button v-for="s of edition.sections" :key="s.name" @click="trace(s.lead.id)">
+                  <small>{{ t(s.name) }} · {{ name(s.lead.countryId) }}</small>{{ s.lead.title }}
+                </button>
+              </div>
+            </details>
             <div v-if="!busy || scope==='saved'" class="edition-stories">
               <article v-for="{story,related} in reports" :key="story.id" class="report" :class="{unread:priority(story)>=3&&!seen.includes(newsKey(story.id))}" :data-priority="priority(story)">
                 <small><b v-if="priority(story) >= 3">{{ importance[priority(story)] }} · </b>{{ name(story.countryId) }} · {{ story.date }}</small>
@@ -721,7 +727,6 @@ nav button { flex: none; min-height: 42px; }
 .controls, .series-key { flex-wrap: wrap; }
 .controls { margin: 8px 0; }
 .controls label { display: flex; align-items: center; gap: 5px; }
-.edition-date span { color: var(--muted); font-size: 13px; margin-left: auto; }
 .chart-controls > :is(select,.country-field) { flex: 1 1 150px; }
 .chart-controls select:nth-child(2) { flex: 2 1 240px; }
 select, input { max-width: 100%; }
@@ -760,7 +765,6 @@ th, td { padding: 5px; }
   .journal-bar { flex-wrap: wrap; gap: 0; }
   .journal-tools { flex: 1 1 220px; justify-content: flex-end; padding-block: 4px; }
   .journal-tools .country-field { flex: 1; }
-  .edition-date span { margin-left: 0; }
   .chart-controls > :is(select,.country-field) { flex: 1 1 40%; }
 }
 @media (max-width: 680px) {
@@ -769,8 +773,6 @@ th, td { padding: 5px; }
   .chart { padding: 8px; }
   .chart-controls > :is(select,.country-field), .controls label { flex: 1 1 auto; }
   .chart-controls > select { width: 100%; min-width: 0; }
-  .headlines { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(78%, 245px); overflow-x: auto; scroll-snap-type: x proximity; }
-  .headlines button { scroll-snap-align: start; }
   .journal-tools button, select, header button, .controls label, input[type=date] { min-height: 42px; }
 }
 .chart.chart-wide{position:fixed;inset:0;display:block;z-index:20;background:var(--panel);overflow:auto;padding:16px}
@@ -790,12 +792,12 @@ th, td { padding: 5px; }
 @media (max-width:680px){
   :root .journal .edition-stories .report .clip{min-width:44px;min-height:44px}
 }
-.reading{border-block-end:1px solid var(--text);padding:10px 0}
+.issue-leads { border-bottom:1px solid var(--line); margin:0 }
+.issue-leads summary { padding:8px 0; color:var(--mint); font-weight:600; cursor:pointer }
+.issue-empty { padding-block:15px; color:var(--muted) }
 .edition-stories .report{display:flow-root;padding:14px 10px;border-bottom:1px solid var(--line)}
 .report.unread{border-left:3px solid var(--mint)}
 .report.unread h3 button{font: bold 1.2em var(--serif);text-align:left}
 .report .clip{float:right;padding:6px;border:0;font-size:18px}
 .report p{line-height:1.55;max-width:76ch}
-.headlines button:first-child{font:bold var(--heading) var(--serif)}
-.headlines button:first-child small{font:var(--caption) Arial,sans-serif}
 </style>

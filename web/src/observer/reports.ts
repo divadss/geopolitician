@@ -77,7 +77,39 @@ export function reportText(text: string) {
   }
 
   let match = /^([\d,]+) residents moved from (\S+) to (\S+)\.$/.exec(text)
-  if (match) return 'Stěhování obyvatel · ' + match[2] + ' → ' + match[3] + ' · počet osob ' + decimal(match[1]!)
+  if (match) return 'Stěhování obyvatel · ' + localTerritory(match[2]!) + ' → ' + localTerritory(match[3]!) + ' · počet osob ' + decimal(match[1]!)
+  match = /^([\d,]+) returned to military service and ([\d,]+) returned to civilian life\.$/.exec(text)
+  if (match) return 'Zpět do služby · ' + decimal(match[1]!) + ' · Návrat do civilu · ' + decimal(match[2]!)
+  match = /^([\d,]+) died and ([\d,]+) entered recovery\.$/.exec(text)
+  if (match) return 'Zemřelí · ' + decimal(match[1]!) + ' · Nově v léčení · ' + decimal(match[2]!)
+  match = /^([\d,]+) reservists called up\.$/.exec(text)
+  if (match) return 'Počet povolaných záložníků · ' + decimal(match[1]!)
+  match = /^The scenario records ([\d,]+) deaths and ([\d,]+) injuries this month\.$/.exec(text)
+  if (match) return 'Za tento měsíc · ' + decimal(match[1]!) + ' úmrtí a ' + decimal(match[2]!) + ' zranění.'
+  match = /^([\d,]+) residents moved to a host region and ([\d,]+) returned home\.$/.exec(text)
+  if (match) return 'Přesídlení do jiného regionu · ' + decimal(match[1]!) + ' · Návrat domů · ' + decimal(match[2]!)
+  match = /^Banks paid ([\d,.]+) million in their accounting currency from available liquidity\.$/.exec(text)
+  if (match) return 'Banky z dostupných prostředků vyplatily ' + decimal(match[1]!) + ' mil. ve své účetní měně.'
+  match = /^Investors subscribed ([\d,.]+) million in new bank equity\.$/.exec(text)
+  if (match) return 'Investoři upsali nový bankovní kapitál ve výši ' + decimal(match[1]!) + ' mil.'
+  match = /^(.+): weather changed aggregate food production by ([+\-\d.]+)\s*% across ([\d,]+) regions\.$/.exec(text)
+  if (match) return localPlace(localCountry(match[1]!)) + ' · Vliv počasí na produkci potravin · ' + decimal(match[2]!) + ' % · Počet regionů · ' + decimal(match[3]!)
+  match = /^The government imposed a surcharge on (machinery|vehicles|electronics|metals)\. ([\w-]+) supplied ([\d.]+)\s*% of industrial imports\. Domestic jobs and the cabinet's trade policy informed the decision\.$/.exec(text)
+  if (match) {
+    const sector = { machinery:'stroje', vehicles:'vozidla', electronics:'elektroniku', metals:'kovy' }[match[1]!]
+    return 'Vláda zavedla celní přirážku na ' + sector + '. Podíl dodavatele ' + localTerritory(match[2]!) +
+      ' na průmyslovém dovozu činil ' + decimal(match[3]!) + ' %. Při rozhodování vláda zohlednila domácí zaměstnanost a obchodní politiku.'
+  }
+  match = /^The partner introduced a 10% duty on (machinery|vehicles|electronics|metals) in response\.$/.exec(text)
+  if (match) return 'Partner v reakci zavedl 10% clo. Odvětví · ' + t(match[1]![0]!.toUpperCase() + match[1]!.slice(1))
+  match = /^No deal was reached\. The two surcharges now stand at ([\d.]+)\s*% and ([\d.]+)\s*%\.$/.exec(text)
+  if (match) return 'Dohoda nevznikla. Přirážky nyní činí ' + decimal(match[1]!) + ' % a ' + decimal(match[2]!) + ' %.'
+  match = /^The enacted budget changes the income tax rate from ([\d.]+)\s*% to ([\d.]+)\s*%\.$/.exec(text)
+  if (match) return 'Schválený rozpočet mění sazbu daně z příjmů ze ' + decimal(match[1]!) + ' % na ' + decimal(match[2]!) + ' %.'
+  match = /^The connection's monthly care referral capacity fell from ([\d,]+) to ([\d,]+)\.$/.exec(text)
+  if (match) return 'Měsíční kapacita spojení pro přepravu pacientů klesla z ' + decimal(match[1]!) + ' na ' + decimal(match[2]!) + '.'
+  match = /^An assessment from ([\w-]+) reported heightened tensions with ([\w-]+)\.$/.exec(text)
+  if (match) return localTerritory(match[1]!) + ' · Zpravodajské služby hlásí zvýšené napětí ve vztazích se zemí ' + localTerritory(match[2]!) + '.'
   match = /^(\d+) warheads disabled\. (\d+) remain inaccessible to both sides\.$/.exec(text)
   if (match) return 'Znehodnocené hlavice · ' + decimal(match[1]!) + '. Hlavice nedostupné oběma stranám · ' + decimal(match[2]!) + '.'
   match = /^([\d,]+) additional residents arrived along pooled migration routes\.$/.exec(text)

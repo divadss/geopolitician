@@ -44,7 +44,8 @@ internal static partial class JournalViews
     public static IResult Read(string id, Worlds worlds, string country, string? partner, DateOnly? date,
         DateOnly? through, int? days, bool? local, int? page, bool? fullHistory,
         string? watched = null, bool? major = null, string? conflicts = null, string? extra = null,
-        bool? milestones = null, DateOnly? since = null, bool? abroad = null, string? topic = null)
+        bool? milestones = null, DateOnly? since = null, bool? abroad = null, string? topic = null,
+        string? section = null, bool? newest = null)
     {
         if (worlds.Find(id) is not { } runner) return Results.NotFound();
         var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Current;
@@ -58,7 +59,7 @@ internal static partial class JournalViews
         if (!Known(country) || partner != null && !Known(partner)) return Results.NotFound();
         var peers = (extra ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Distinct().ToArray();
         if (peers.Length > 3 || peers.Any(k => !Known(k) || k == partner || k == country) ||
-            since > end || topic?.Length > 120) return Results.BadRequest();
+            since > end || topic?.Length > 120 || section?.Length > 60) return Results.BadRequest();
         var members = unions.FirstOrDefault(f => f.Id == country)?.Members ?? [country];
         var start = DateOnly.FromDayNumber(Math.Max(runner.Scenario.Start.DayNumber, end.DayNumber - (days ?? 7) + 1));
         if (since is { } first)
@@ -72,12 +73,19 @@ internal static partial class JournalViews
                 .Concat(unions.Where(u => ids.Contains(u.Id)).SelectMany(u => u.Members)).Distinct().ToArray();
         }
         var wars = conflicts == null ? null : WarFilter(world, conflicts);
-        var news = runner.Edition(start, end, world.Revision, selected)
+        var entries = runner.Edition(start, end, world.Revision, selected)
             .Where(e => (topic == null || e.Type == topic) && (abroad != true ||
                 (!members.Contains(e.CountryId) && (e.PartnerCountryId == null || !members.Contains(e.PartnerCountryId)))))
-            .Where(e => (major != true || Priority(e) >= 3) && (wars == null || wars(e)))
-            .OrderByDescending(Significance).ThenByDescending(e => e.Date).ThenBy(e => e.Id, StringComparer.Ordinal).ToArray();
+            .Where(e => (major != true || Priority(e) >= 3) && (wars == null || wars(e)));
+        var ordered = newest == true
+            ? entries.OrderByDescending(e => e.Date).ThenByDescending(Significance)
+            : entries.OrderByDescending(Significance).ThenByDescending(e => e.Date);
+        var news = ordered.ThenBy(e => e.Id, StringComparer.Ordinal).ToArray();
         var digest = Group(news);
+        // Keep the entire edition's section counts available when switching
+        // sections. Filter complete stories, including related migration reports.
+        var stories = section == null ? digest : digest.Where(g => Section(g[0]) == section).ToArray();
+        var reports = section == null ? news : stories.SelectMany(g => g);
         const int pageSize = 25;
         return Results.Ok(new
         {
@@ -85,13 +93,13 @@ internal static partial class JournalViews
             Opening = runner.Scenario.Start,
             From = start,
             Through = end,
-            Total = digest.Length,
-            Reports = news.Length,
+            Total = stories.Length,
+            Reports = section == null ? news.Length : stories.Sum(g => g.Length),
             PageSize = pageSize,
-            Countries = news.Select(e => e.CountryId).Distinct().Count(),
+            Countries = reports.Select(e => e.CountryId).Distinct().Count(),
             Sections = digest.GroupBy(g => Section(g.First())).OrderByDescending(g => g.Count())
                 .Select(g => new { Name = g.Key, Count = g.Count(), Lead = WorldViews.DescribeEvent(runner.Scenario, g.First().First()) }),
-            Items = digest.Skip((page ?? 0) * pageSize).Take(pageSize).Select(g => Describe(runner.Scenario, g)),
+            Items = stories.Skip((page ?? 0) * pageSize).Take(pageSize).Select(g => Describe(runner.Scenario, g)),
             Peers = peers.Select(Profile),
             Milestones = milestones == true ? runner.Edition(
                     fullHistory == true || world.Date.Year < 51 ? runner.Scenario.Start :

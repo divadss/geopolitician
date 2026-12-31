@@ -4792,6 +4792,60 @@ test('loads equal-area sea regions and rejects manual transfers', async ({ page,
   expect(station.formations).toContainEqual(expect.objectContaining({ id: fleet.id, movement: null, personnel: fleet.personnel }))
 })
 
+test('filters and pages a full edition by section, date and priority on a phone', async ({ request, page }) => {
+  test.setTimeout(180_000)
+  const world = '/api/v1/worlds/world-2000'
+  await advanceUntil(request, world, '2000-03-01')
+  await useBasemapOnly(page)
+  await page.setViewportSize({ width:320, height:568 })
+  await page.goto('/')
+  const modal = page.getByRole('dialog', { name:'World journal' })
+  const load = async action => {
+    const [response] = await Promise.all([
+      page.waitForResponse(r => new URL(r.url()).pathname === world + '/journal'),
+      action(),
+    ])
+    expect(response.ok()).toBe(true)
+    return response.json()
+  }
+  const issue = await load(() => page.getByRole('button', { name:'Journal', exact:true }).click())
+  expect(issue.sections.reduce((sum,s) => sum + s.count, 0)).toBe(issue.total)
+  const largest = issue.sections[0]
+  expect(largest.count).toBeGreaterThan(2 * issue.pageSize)
+  const section = modal.getByLabel('News section')
+  const first = await load(() => section.selectOption(largest.name))
+  expect(first.total).toBe(largest.count)
+  await expect(section.locator('option')).toHaveCount(issue.sections.length + 1)
+  const jump = modal.getByLabel('Edition page')
+  await expect(jump).toHaveValue('1')
+  const third = await load(async () => { await jump.fill('3'); await jump.press('Enter') })
+  await expect(jump).toHaveValue('3')
+  expect(third.items.length).toBeGreaterThan(0)
+  expect(third.items.every(e => first.items.every(f => f.id !== e.id))).toBe(true)
+  await load(() => modal.getByRole('button', {name:'Previous page', exact:true}).click())
+  await expect(jump).toHaveValue('2')
+  await modal.getByRole('button', {name:'Filters', exact:true}).click()
+  const byDate = await load(() => modal.getByLabel('Story order').selectOption('true'))
+  await expect(jump).toHaveValue('1')
+  const dates = byDate.items.map(e => e.date)
+  expect(dates).toEqual([...dates].sort().reverse())
+  expect(byDate.total).toBe(largest.count)
+  const date = modal.locator('input[type=date]')
+  await expect(date).toHaveAttribute('max',issue.date)
+  const older = await load(() => date.fill('2000-01-01'))
+  expect(older.through).toBe('2000-01-01')
+  expect(older.items.every(e => e.date <= older.through)).toBe(true)
+  await page.setViewportSize({ width:740, height:346 })
+  const reset = await load(() => modal.getByRole('button',{name:'Reset filters'}).click())
+  expect(reset.items.map(e => e.id)).toEqual(issue.items.map(e => e.id))
+  await expect(section).toHaveValue('')
+  await expect(date).toHaveValue(issue.date)
+  expect(await modal.locator('.issue-tools').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+  const journal = world + '/journal?country=CZE&date=2000-01-01&newest=true&section='
+  expect((await request.get(journal + largest.name + '&through=2000-03-01')).status()).toBe(400)
+  expect((await request.get(journal + 'a'.repeat(61))).status()).toBe(400)
+})
+
 test('reads the journal and compares monthly results without exposing later history', async ({ request, page }) => {
   test.setTimeout(90_000)
   const world = '/api/v1/worlds/world-2000'

@@ -48,9 +48,24 @@ internal static partial class JournalViews
         "coalition_consultation" or "defense_requested" or "separate_armistice" or "defense_council" or "foreign_response" or "allied_refusal" or "defense_founded" or "defense_membership"
             or "defense_dissolved" or "peace_guarantee" or "guarantee_response" => "Diplomacy",
         "technology_milestone" => "Technology",
+        "residential_migration" or "political_migration" or "historical_migration" or "faith_asylum"
+            or "conflict_displacement" => "Migration",
+        "DefenseAppropriation" or "prisoner_exchange" or "reserve_callup" or "personnel_released"
+            or "personnel_located" or "naval_cruise" or "battle_resumed" => "Military",
+        "crisis_consultations" or "mission_coalition" => "Diplomacy",
+        "conflict_civilian_impacts" or "conflict_civilian_casualties" or "regional_incident" => "International",
+        "terminal_route_shortfall" or "passenger_route_restriction" or "maritime_delay" => "Transport",
+        "supply_crisis" or "harvest_weather_gain" or "harvest_weather_loss" or "aid_delivered"
+            or "public_construction_started" or "labour_dispute" => "Economy",
+        "Blackout" or "regional_energy_recovery" or "regional_energy_shortage" or "government_energy_response"
+            or "energy_export_restricted" => "Energy",
+        "war_protest" or "nuclear_demonstration" or "regional_unrest" or "disaster_damage" or "health_crisis"
+            or "healthcare_connection_restricted" => "Society",
         "supply_chain" or "business_cycle" or "funding_squeeze" or "debt_distress" or "currency_float"
             or "financial_stress" or "fund_program" => "Economy",
         _ when GovernmentNews(e.Type) > 0 => "Government",
+        _ when e.Type.StartsWith("army_", StringComparison.Ordinal) || e.Type.StartsWith("military_", StringComparison.Ordinal) => "Military",
+        _ when e.Type.StartsWith("bank_", StringComparison.Ordinal) => "Economy",
         _ when e.Type.Contains("war_", StringComparison.Ordinal) || e.Type.Contains("peace", StringComparison.Ordinal) => "International",
         _ when e.Type.StartsWith("random_", StringComparison.Ordinal) || e.Type.StartsWith("living_costs_", StringComparison.Ordinal) => "Society",
         _ => "Other"
