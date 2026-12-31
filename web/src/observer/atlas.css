@@ -107,6 +107,9 @@ dialog[open],.data-tile strong {animation:open-card .18s ease-out}
 :root[data-density=compact] .territory-header {padding-block:10px}
 .desk {padding:0;width:min(820px,94vw);max-height:88dvh;overscroll-behavior:contain}
 .desk.narrow {width:min(540px,94vw)}
+.desk.time-desk {width:min(660px,94vw)}
+.desk {scroll-padding-top:95px}
+.desk .resume-tour {margin-bottom:10px;display:flex;align-items:center;gap:8px}
 .desk.watch-desk {margin-block:clamp(6dvh,12dvh,110px) auto;max-height:82dvh;width:min(700px,94vw);scroll-padding-top:94px}
 dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .desk header {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -115,17 +118,28 @@ dialog::backdrop {background:#030e1ba8;backdrop-filter:blur(4px)}
 .desk header small {color:var(--mint);font-size:11px;text-transform:uppercase;letter-spacing:.12em}
 .desk h3 {margin:16px 0 8px;font-size:17px}
 .desk-content {padding:20px 22px}
-.desk-options label,.desk-row,.row-tools,.party-line {display:flex;align-items:center;gap:10px;justify-content:space-between}
-.desk-options label,.desk-row,.party-line {padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0}
+.desk-row,.row-tools,.party-line {display:flex;align-items:center;gap:10px;justify-content:space-between}
+.desk-row,.party-line {padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0}
 .desk-row {width:100%;text-align:left;background:none;padding-inline:5px;overflow-wrap:anywhere}
 .desk-row small,.note,.data-tile small,.story p {color:var(--muted)}
 .desk-row small {text-align:right}
 .desk input[type=checkbox] {width:18px;height:18px}
 .desk select {max-width:60%}
-.desk p,.tour h3,.desk-options details {margin:12px 0}
-.tour button,.story button {margin:4px 6px 0 0}
-.time-strip {display:grid;gap:14px;padding-block:12px}
-.time-strip strong {text-align:center;font-size:23px}
+.desk p {margin:12px 0}
+.story button {margin:4px 6px 0 0}
+.tour nav,.tour-actions {display:flex;gap:6px;align-items:center}
+.tour nav button {display:grid;place-items:center;flex:1;min-height:44px;background:transparent;border:0;border-bottom:3px solid var(--line);border-radius:0}
+.tour nav button[aria-current] {border-color:var(--mint);color:var(--mint);background:var(--raised)}
+.tour .tour-step {padding:16px 0 12px;min-height:152px}
+.tour-step small {color:var(--muted)}
+.tour-step h3 {margin:4px 0;font-size:22px}
+.tour-step p {font-size:1em}
+.tour-actions {justify-content:space-between;flex-wrap:wrap}
+.tour-actions button {min-height:40px}
+@media (max-width:440px) {
+  .tour-actions .primary {order:-1;flex:1 1 100%}
+  .tour-actions button:not(.primary) {flex:1}
+}
 .tile-grid,.duo {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
 .pulse .tile-grid,.duo {grid-template-columns:repeat(2,minmax(0,1fr))}
 .data-tile,.story,.modes button {padding:15px;border:1px solid var(--line);border-radius:11px;background:var(--raised);overflow-wrap:anywhere;text-align:left;min-width:0}
