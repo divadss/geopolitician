@@ -237,7 +237,10 @@ const layout = computed(() => {
       .concat(t(indicators[indicator.value]) + ' ' + (reading == null ? '—' : percent(reading))).join('\n')
     const country = box.members.every(m => m.unit.country === first.unit.country) ? first.unit.country : null
     const label = box.members.length === 1 ? first.code : (country ?? 'Σ') + ' ×' + box.members.length
-    return { ...box, first, title, label, total, reading, country, color: groupColor(box.members, first.side) }
+    // A group can disperse as the legend folds. Reusing its button for
+    // the first member would transfer a pending click to another selection.
+    const key = JSON.stringify([first.battle, ...box.members.map(m => m.id)])
+    return { ...box, key, first, title, label, total, reading, country, color: groupColor(box.members, first.side) }
   })
   const trailColors = [...new Set(items.filter(m => m.trail.length).map(unitTint))]
   return { counters, badges, leaders, keys, pin, trailColors }
@@ -378,7 +381,13 @@ watch(regions, ids => { if (!ids) selection.value = undefined })
 onMounted(() => {
   footer.value = props.map.getContainer().parentElement?.querySelector<HTMLElement>('.map-footer') ?? undefined
   if (footer.value) {
-    resize = new ResizeObserver(scheduleMeasure)
+    // ResizeObserver already runs after layout, before paint. Waiting one
+    // extra frame lets a badge change under the pointer when a
+    // player folds the map key and immediately selects a grouped unit.
+    resize = new ResizeObserver(() => {
+      if (measurement) cancelAnimationFrame(measurement)
+      measure()
+    })
     resize.observe(footer.value)
   }
   scheduleMeasure()
@@ -436,7 +445,7 @@ function travel(m: Projected) {
             <path :fill="color" d="M0 0L7 3.5 0 7 2 3.5Z" />
           </marker>
         </defs>
-        <g v-for="box in layout.counters" :key="box.first.id">
+        <g v-for="box in layout.counters" :key="box.key">
           <g v-for="m in box.members" :key="m.id" :stroke="unitTint(m)">
             <line
               v-for="({ a, b, head }, index) in m.trail" :key="index" class="unit-move"
@@ -468,7 +477,7 @@ function travel(m: Projected) {
         @click="open($event, s.battle, { sector: s.index })"
       >{{ s.index + 1 }}</button>
       <button
-        v-for="box in layout.counters" :key="box.first.id"
+        v-for="box in layout.counters" :key="box.key"
         type="button" class="unit-counter" :data-side="box.first.side" :data-country="box.country"
         :class="{ reserve: !box.first.forward, second: box.first.echelon === 'Second line', cut: box.members.some(m => m.cut), linked: box.members.some(relevant) }"
         :aria-pressed="box.members.some(m => m.id === selected?.id || !selected && selection?.stack?.includes(m.id))"
