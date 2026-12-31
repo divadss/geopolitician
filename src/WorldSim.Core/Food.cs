@@ -30,11 +30,17 @@ public sealed record StapleRegion(string RegionId, double MonthlyDemand, double 
         if (ThirdHarvest != 0) yield return ThirdHarvest;
     }
 }
-public sealed record FoodCrossing(string? FromPort, string? ToPort, double AccessKm = 0, double TransferKm = 0);
+public sealed record FoodCrossing(string? FromPort, string? ToPort, double AccessKm = 0, double TransferKm = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EmergencyImport { get; init; }
+}
 public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity, FoodCrossing? Shipping = null)
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public bool FlexibleImport { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool EmergencyImport => Shipping?.EmergencyImport == true;
 }
 public sealed record HarvestShortfall(string RegionId, DateOnly Month, double LostShare);
 

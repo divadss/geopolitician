@@ -19,6 +19,8 @@ public sealed partial class WorldIntegrationTests
         var wars = new HashSet<string>();
         LandPassages.Month Open() => new(map, world, null, wars);
         var month = Open();
+        Assert.True(month.GatewayAccess(a, b) > 0);
+        Assert.True(month.GatewayAccess(b, a) > 0);
         var outbound = Assert.IsType<TransitDelivery>(month.Book(a, b, 1));
         Assert.Equal(via, outbound.Via);
         Assert.InRange(outbound.ValueUsd, .01, .9);
@@ -45,6 +47,8 @@ public sealed partial class WorldIntegrationTests
         foreach (var pair in new[] { (from, via), (via, to), (from, to) })
         {
             wars.Add(BilateralDiplomacy.Key(pair.Item1, pair.Item2));
+            Assert.Equal(0, Open().GatewayAccess(a, b));
+            Assert.Equal(0, Open().GatewayAccess(b, a));
             Assert.Null(Open().Book(a, b, 1));
             Assert.Null(Open().Book(b, a, 1));
             wars.Clear();

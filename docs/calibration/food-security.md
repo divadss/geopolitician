@@ -27,6 +27,16 @@ Přímá úmrtí závisejí na přetrvávajícím deficitu a aktuálním nedosta
 - Úřady mohou v izolované zemi se silnou cenzurou snížit hlášený stupeň a blokovat pomoc. V takovém případě se v přehledu dočasně skryjí podrobné ztráty. Odmítání zvyšuje index zahraničního tlaku. Prosazený přístup zůstává během probíhající krize otevřený.
 - Humanitární koridor využívá existující trasu. Pomoc je omezená stavem infrastruktury, korupcí, nepokoji, dostupnou přepravou a skutečným přebytkem dárce po ochraně tří měsíců jeho spotřeby. Pozemní pomoc může rezervovat část trasy před běžným obchodem. Dodatečné dodávky využívají zbývající kapacitu včetně přístavů. Odeslaná jednotka se odečte dárci a příjemci se nezapočítá jako nákup.
 
+## Nouzový dovoz
+
+Země s méně než dvěma běžnými zámořskými dodavateli může mít připravené další spojení. Pro tři regiony s největší spotřebou se při sestavení scénáře vyberou nejvýše dva zdroje z různých zemí, včetně stávajících dodavatelů. Výběr zohledňuje vzdálenost, výchozí převahu sklizně nad domácí spotřebou a obslužnou kapacitu obou přístavů. Horní mez jednoho dodatečného spojení je menší z 20 % místní poptávky a 15 % využitelného přebytku a kapacity přístavů. Tato spojení sama nezakládají obchodní vztah ani nárok na podporu.
+
+Region smí nakoupit, pokud poslední účet vykázal alespoň 12 % neuspokojené poptávky a krizi stupně 3 nebo vyšší při trvání potíží alespoň dva měsíce. Nejprve se vyřídí běžné objednávky, uvolní se dostupné domácí zásoby a vyzkoušejí se volné pozemní trasy. Od aktuálního nedostatku se odečtou už nakoupené zásilky na cestě. Před doplňováním skladů lze doobjednat jen chybějící jídlo, které má prodávající skutečně k dispozici. Vývozní omezení, přístup přes hranice, vlastnictví přístavů i dosud volná kapacita zůstávají závazné.
+
+Na měsíc lze pro celou zemi vyčlenit nejvýše 4 % dostupných deviz a 10 % tržeb z vývozu za předchozí měsíc. Pro rozdělení mezi regiony se používá nejvyšší možná cena při aktuálním tržním šoku. Při více nabídkách na tutéž poptávku se potřebné devizy počítají jen jednou. Do zahraničních účtů vstoupí pouze odeslané množství ve skutečné tržní ceně. Pro spotřebu je k dispozici po doručení. Číselné meze jsou parametry modelu.
+
+Průchod přes cizí přístav a sdílení deviz prověřují testy pro Malawi a Ugandu. Testy pozemních tras kontrolují i zastavení průjezdu přes mezilehlou zemi a znovuotevření hranic. V přehledu jídla se zobrazí množství a cena odeslaných nouzových zásilek, v seznamu tras je lze samostatně vyfiltrovat.
+
 ## Ověření
 
 Regresní testy jsou v `WorldIntegrationTests.Nutrition.cs`. Zahrnují dopad chudoby při dostupných zásobách, trvání a ukončení krize, věkovou strukturu, utajování, přístup pomoci, obchod a započtení úmrtí v míru. Test v `observer.spec.mjs` ověřuje národní i regionální zobrazení.

@@ -48,7 +48,8 @@ internal sealed class RandomEventCalendar
         var countriesById = _countries.ToDictionary(target => target.Id, StringComparer.Ordinal);
         var regionsById = _regionalTargets.ToDictionary(target => target.Id, StringComparer.Ordinal);
         var links = scenario.EnergyLinks.Select(link => (link.FromRegionId, link.ToRegionId))
-            .Concat((scenario.FoodMarket?.Links ?? []).Select(link => (link.FromRegionId, link.ToRegionId)))
+            .Concat((scenario.FoodMarket?.Links ?? []).Where(link => !link.EmergencyImport)
+                .Select(link => (link.FromRegionId, link.ToRegionId)))
             .Concat((scenario.Tourism?.Links ?? []).Select(link => (link.FromRegionId, link.ToRegionId)))
             .Concat((scenario.PublicServices?.HealthcareLinks ?? []).Select(link => (link.ResidenceRegionId, link.ProviderRegionId)))
             .Where(link => regionsById.ContainsKey(link.Item1) && regionsById.ContainsKey(link.Item2));

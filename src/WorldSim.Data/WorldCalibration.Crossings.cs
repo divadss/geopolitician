@@ -85,6 +85,7 @@ internal sealed partial class WorldCalibration
             if (routes[j].ToRegionId is "GRL" or "FRO" && routes[j].Shipping != null)
                 routes[j] = routes[j] with { MonthlyCapacity = routes[j].MonthlyCapacity * 1.55 };
         CalibrateFoodImports(market, routes, sites, Gateway, (from, to) => existing.Contains(("food", from, to)));
+        AlternativeFoodImports(market, routes, sites, (from, to) => existing.Contains(("food", from, to)));
         double Inland(string id, CivilTerminal port)
         {
             var region = _regionById[id];
@@ -95,7 +96,14 @@ internal sealed partial class WorldCalibration
         {
             var link = routes[i];
             if (link.Shipping is not { FromPort: { } a, ToPort: { } b }) continue;
-            routes[i] = link with { Shipping = new(a, b, Inland(link.FromRegionId, sites[a]), Inland(link.ToRegionId, sites[b])) };
+            routes[i] = link with
+            {
+                Shipping = link.Shipping with
+                {
+                    AccessKm = Inland(link.FromRegionId, sites[a]),
+                    TransferKm = Inland(link.ToRegionId, sites[b])
+                }
+            };
         }
         // A shared land mass has one storm season, irrespective of political borders.
         // Exclude continental masses and disconnected inland areas without a port.
@@ -114,7 +122,7 @@ internal sealed partial class WorldCalibration
         return (market with
         {
             Links = routes.ToImmutable(),
-            MaritimeGrants = [.. FoodGrants(routes)],
+            MaritimeGrants = [.. FoodGrants(routes.Where(l => !l.EmergencyImport))],
             ReliefProgrammes = [.. FoodReliefProgrammes(routes, (from, to) => existing.Contains(("food", from, to)))],
             Regions = [.. market.Regions.Select(r => r with { Island = islands.GetValueOrDefault(_land[r.RegionId]) })]
         }, transport with

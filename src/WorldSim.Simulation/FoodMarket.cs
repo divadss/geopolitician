@@ -11,7 +11,7 @@ internal readonly record struct FoodSupply(double Demand, double Harvest, double
 
 internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
 
-internal sealed class FoodMarket
+internal sealed partial class FoodMarket
 {
     internal bool UseSimd { get; init; }
 
@@ -72,6 +72,7 @@ internal sealed class FoodMarket
                 && p.Item.Shipping?.ToPort is { } port && ports.TryGetValue(port, out var gateway)
                 && gateway != _routes[p.Index].To).Select(p => (p.Index, ports[p.Item.Shipping!.ToPort!]))];
         }
+        _standby = StandbyLinks(scenario?.CivilTransport, definition, regionIndex);
         var islands = _profiles.Where(p => p.Profile.Island != null).ToDictionary(p => p.Index, p => p.Profile.Island);
         _islandRoutes = [.. _routes.Index().Select(pair => (pair.Index,
                 From: islands.GetValueOrDefault(pair.Item.From), To: islands.GetValueOrDefault(pair.Item.To)))
@@ -396,6 +397,8 @@ internal sealed class FoodMarket
             totalDemand += demand[index];
         }
 
+        // Keep emergency purchases out of the regular and comparison rounds.
+        var alternatives = ReserveStandby(world, ref routes, owners, terminals);
         double[]? normalImports = null;
         if (shortfall is not null)
         {
@@ -496,6 +499,9 @@ internal sealed class FoodMarket
                     spare[i] = spare[i] with { Capacity = Math.Max(0, spare[i].Capacity - substitute[i]) };
                 }
             }
+            if (alternatives != null && terminals != null && owners != null)
+                EmergencyImports(world, month, owners, terminals, recordTerminals, routes, alternatives,
+                    flows, offers, needs, imports, exports, priorReceipts);
             var inland = CapacityAllocator.Allocate(spare, offers, restock, imports, exports);
             var overseas = sea == null ? null :
                 Allocate(sea, offers, restock, imports, exports, terminals, recordTerminals, flows);

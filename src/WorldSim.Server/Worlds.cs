@@ -686,7 +686,9 @@ internal static class WorldViews
         var territories = atlas.Territories;
         return new(data, summary, new(() => Build(runner, run, data, null, summary, regionalMetrics: true)),
             new(() => world.FoodMarket is { } market
-                ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
+                ? new FoodMarketView(market.UnitPriceUsd, market.Flows
+                    .Where(flow => flow.Capacity > 0 || flow.Shipping?.EmergencyImport != true)
+                    .Select(flow => new FoodRouteView(
                     territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered,
                     flow.Shipping is { FromPort: { } a, ToPort: { } b } passage &&
                         terminals?.TryGetValue(a, out var from) == true && terminals.TryGetValue(b, out var to)

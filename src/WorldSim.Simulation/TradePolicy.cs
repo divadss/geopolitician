@@ -15,7 +15,7 @@ internal sealed class TradePolicy
     {
         var owner = ArmyFormations.RegionOwners(scenario);
         _forum = scenario.Security?.VotingBodies?.FirstOrDefault(b => b.Id == ModeledTradeCase.Forum);
-        _food = (scenario.FoodMarket?.Links ?? []).Where(l => l.MonthlyCapacity > 0)
+        _food = (scenario.FoodMarket?.Links ?? []).Where(l => l.MonthlyCapacity > 0 && !l.EmergencyImport)
             .Select(l => (owner[l.FromRegionId], owner[l.ToRegionId])).ToHashSet();
         _energy = scenario.EnergyLinks.Where(l => l.MonthlyUnits > 0)
             .Select(l => (owner[l.FromRegionId], owner[l.ToRegionId])).ToHashSet();

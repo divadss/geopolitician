@@ -137,6 +137,28 @@ internal sealed class LandPassages
             return Math.Min(1, border * (_transit?.Contains(key) == true ? 1.15 : 1));
         }
 
+        // A pre-contracted food corridor uses its own handling capacity.
+        // The road leg from the port still needs every intervening border.
+        internal double GatewayAccess(int from, int to)
+        {
+            if (from == to) return 1;
+            var a = world.Countries[from];
+            var b = world.Countries[to];
+            var pair = BilateralDiplomacy.Key(a.Id, b.Id);
+            if (wars.Contains(pair) || _embargoes?.Contains(pair) == true) return 0;
+            if (map.Adjacent(from, to)) return Access(a, b);
+            if (!map._paths.TryGetValue((from, to), out var paths)) return 0;
+            var best = 0d;
+            foreach (var path in paths)
+            {
+                var via = world.Countries[path.Via];
+                if (via.Institutions?.HasState != true || via.Institutions.UsesMoney == false) continue;
+                var both = Math.Min(Access(a, via), Access(via, b));
+                best = Math.Max(best, both * (1 - (via.Access?.Isolation ?? 0)));
+            }
+            return best;
+        }
+
         internal TransitDelivery? Book(int from, int to, double value)
         {
             if (value <= 0 || !map._paths.TryGetValue((from, to), out var paths)) return default;
