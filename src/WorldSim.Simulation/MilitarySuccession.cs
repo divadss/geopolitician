@@ -5,6 +5,26 @@ namespace WorldSim.Simulation;
 
 internal static class MilitarySuccession
 {
+    private static int Regulars(ArmyFormation group, ForcePartition split, bool local) =>
+        group.Branch == MilitaryBranch.Navy || group.EquipmentPurchaseId.HasValue
+            ? local ? group.Personnel : 0 : split.Part(group.Personnel, true);
+
+    // Officers may be serving away from their home region. Count the portion of
+    // existing units assigned in a normal separation, without assuming defections.
+    internal static bool CanStaffCouncil(DefenseState? force, CountryDefinition parent, RegionDefinition region)
+    {
+        if (force is not { ActivePersonnel: >= 50, Composition: { } roster }) return false;
+        var split = new ForcePartition(region.Population / Math.Max(1, parent.Regions.Sum(r => (double)r.Population)), 0);
+        var regulars = 0;
+        foreach (var group in ArmyFormations.For(roster))
+        {
+            if (group.Branch == MilitaryBranch.Unallocated) continue;
+            regulars += Regulars(group, split, group.Home == region.Id);
+            if (regulars >= 50) return true;
+        }
+        return false;
+    }
+
     internal static SecurityState Divide(SecurityState security, SecurityDefinition rules, CountryDefinition parent,
         Independence state, double budgetShare, int defectors, out int joined, bool localOnly = false)
     {
@@ -25,7 +45,7 @@ internal static class MilitarySuccession
         {
             bool local = ids.Contains(group.Home);
             bool ship = group.Branch == MilitaryBranch.Navy;
-            int n = ship ? local ? group.Personnel : 0 : split.Part(group.Personnel, true);
+            int n = Regulars(group, split, local);
             if (!group.EquipmentPurchaseId.HasValue && group.Branch == MilitaryBranch.Land && left > 0 &&
                 (!localOnly || ids.Contains(group.RegionId) && group.Mission == null && group.Movement == null))
             {
@@ -33,7 +53,6 @@ internal static class MilitarySuccession
                 n += extra;
                 left -= extra;
             }
-            if (group.EquipmentPurchaseId.HasValue) n = local ? group.Personnel : 0;
             var establishment = n == group.Personnel ? group.Establishment :
                 (int)Math.Round((double)group.Establishment * n / group.Personnel);
             if (n > 0)

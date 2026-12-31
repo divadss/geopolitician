@@ -102,7 +102,7 @@ Hra rozlišuje 27 událostí. Každá dostupná forma vlády má nejméně dvě 
 | Parlamentní monarchie | Ústavodárné shromáždění nebo ústavní pakt s korunou. |
 | Absolutní nebo dynastická monarchie | Založení dynastie nebo přísaha věrnosti. |
 | Monarchie s rotací koruny | Dohoda panovnických domů nebo společný zemský sněm po zajištění partnerské monarchie. |
-| Vojenská junta | Vzpoura důstojníků nebo předání moci civilním výborem. Vojenský převrat navíc vyžaduje ochotné místní vojáky. |
+| Vojenská junta | Vzpoura důstojníků nebo předání moci civilním výborem vyžadují při běžném rozdělení jednotek alespoň 50 vojáků. Vojenský převrat navíc vyžaduje ochotné místní vojáky. |
 | Osobní diktatura | Mimořádné pravomoci nebo převzetí moci hnutím. |
 | Stát jedné strany | Slučovací sjezd nebo převzetí moci hnutím. |
 | Teokracie | Sněm duchovních nebo pakt náboženských obcí. |

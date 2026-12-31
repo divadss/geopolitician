@@ -59,6 +59,43 @@ public sealed partial class FoundingTests
     }
 
     [Theory]
+    [InlineData("CRI", "CR-A")]
+    [InlineData("AND", "AD-04")]
+    public void ARegionWithoutAnOfficerCorpsCannotCreateAMilitaryCouncil(string parent, string region)
+    {
+        var market = Market(Start.Value, region);
+        Assert.Null(market.Offer.Obstacle);
+        Assert.NotNull(market.Offer.Forms.Single(f => f.Model.Id == "junta").Obstacle);
+        foreach (var route in new[] { "officers", "militaryMandate" })
+        {
+            Assert.NotNull(market.Offer.Routes.Single(r => r.Id == route).Obstacle);
+            Assert.Throws<InvalidOperationException>(() => market.Quote(Prague with
+            {
+                Parent = parent, Region = region, Form = "junta", Route = route
+            }, 1));
+        }
+    }
+
+    [Fact]
+    public void MilitaryCouncilEligibilityIsCheckedAgainAtPayment()
+    {
+        var world = Start.Value;
+        var quote = Market(world).Quote(Prague with { Form = "junta", Route = "officers" }, 1);
+        var order = new FoundingOrder(Guid.NewGuid(), Guid.NewGuid(), quote.Draft, quote.Credits,
+            quote.Version, quote.Effective, quote.Settlement);
+        var security = world.Security!;
+        var demobilized = world with
+        {
+            Security = security with
+            {
+                Defense = [.. security.Defense.Where(f => f.CountryId != quote.Draft.Parent)]
+            }
+        };
+        Assert.Throws<InvalidOperationException>(() => Market(demobilized).Reserve(order, "PS-NEW"));
+        Assert.NotNull(Market(world).Reserve(order, "PS-NEW").PlayerStates!.Find("PS-NEW"));
+    }
+
+    [Theory]
     [InlineData("parliament", "coup")]
     [InlineData("president", "officers")]
     [InlineData("personal", "vote")]

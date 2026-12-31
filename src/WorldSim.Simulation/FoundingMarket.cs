@@ -83,6 +83,9 @@ public sealed partial class FoundingMarket
         var turnout = vote != null ? 100d * vote.Cast / Math.Max(1, vote.Electorate) :
             Math.Clamp(local is { Turnout: > 0 } ? local.Turnout : 48 + .18 * axes.Competition + .10 * axes.CivilLiberties, 0, 100);
         var garrison = LocalTroops(security, _parent.Id, price.Id);
+        var council = MilitarySuccession.CanStaffCouncil(security.Defense.FirstOrDefault(d => d.CountryId == _parent.Id),
+            _parent, _region);
+        const string noOfficers = "Pro vojenskou radu chybí dostatek vojáků v jednotkách připadávajících regionu.";
         var loyalty = institutions.Government?.ArmyLoyalty ?? axes.CivilianControl;
         var ambition = institutions.Government?.OfficerAmbition ?? 100 - loyalty;
         var readiness = .42 * (100 - loyalty) + .24 * ambition + .24 * support + .10 * (100 - _country.GovernmentSupport);
@@ -129,6 +132,7 @@ public sealed partial class FoundingMarket
             "guarantee" when sponsor == null || support < 50 => "Žádná dostupná mocnost nepřijala podmínky ochrany.",
             "peace" when !peace => "Chybí ratifikovaná mírová dohoda o nezávislosti.",
             "coup" when _volunteers < 50 => "V místě není dost vojáků ochotných podpořit převrat.",
+            "officers" or "militaryMandate" when !council => noOfficers,
             "uprising" when movement is not { Control: >= 50, Phase: "Insurgency" } || support < 50 =>
                 "Povstalci neovládají správní centrum s podporou místní většiny.",
             "collapse" when !fragmentation || _local.Community?.LocalReceipts is not > 0 =>
@@ -152,9 +156,14 @@ public sealed partial class FoundingMarket
                 var risk = route.Risk;
                 paths.Add(new(id, distance >= 55 && risk > 0 ? Math.Min(4, risk + 1) : risk));
             }
+            var obstacle = model.Id switch
+            {
+                "rotating" when !CanRotate() => "Rotace koruny vyžaduje dohodu s další monarchií.",
+                "junta" when !council => noOfficers,
+                _ => null
+            };
             return new CharterOffer(model, defaults, model.Premium(price.Credits, _current),
-                distance, model.Id == "rotating" && !CanRotate() ?
-                    "Rotace koruny vyžaduje dohodu s další monarchií." : null, Articles(model, defaults),
+                distance, obstacle, Articles(model, defaults),
                 transition.Appointment, paths.DrainToImmutable());
         }).ToImmutableArray();
         var stamp = FormattableString.Invariant($"{FoundingCatalog.Version}/{_parent.Id}/{_current.Id}/{_rules.Executive}/{_rules.Head}/{_current.Crown}/{_rules.HeadPower}/{capital}/{isolated}");

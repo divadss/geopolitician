@@ -135,6 +135,7 @@ const english: Record<string, string> = {
   'Povstalci neovládají správní centrum s podporou místní většiny.': 'Rebels need local majority support and control of the seat of government.',
   'Ústřední moc stále funguje nebo místní úřady nevybírají daně.': 'Requires failed central authority and a local tax administration.',
   'Rotace koruny vyžaduje dohodu s další monarchií.': 'A rotating crown requires agreement with another monarchy.',
+  'Pro vojenskou radu chybí dostatek vojáků v jednotkách připadávajících regionu.': 'The region would inherit too few troops to form a military council.',
   'Sídlo vlády musí ležet ve vybraném regionu.': 'Choose a seat of government within this region.',
   'Název musí mít 3 až 32 viditelných znaků.': 'Use between 3 and 32 visible characters.',
   'Název musí obsahovat alespoň tři písmena a končit písmenem.': 'Use at least three letters and end with a letter.',
