@@ -2480,7 +2480,10 @@ function focusStrategic(target: StrategicLocation) {
   closeUp.value = undefined
   pendingLocation.value = target
 }
-defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJourney, focusFront, focusStrategic })
+function focusCanvas() {
+  map?.getCanvas().focus({ preventScroll:true })
+}
+defineExpose({ zoomToSites, place, focus, frame, home, focusArmyMarker, focusJourney, focusFront, focusStrategic, focusCanvas })
 
 const useTiles = tiled && props.scenario.map === 'earth'
 const vectorLayer = useTiles ? { 'source-layer': 'atlas' } : {}

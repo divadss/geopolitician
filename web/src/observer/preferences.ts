@@ -15,7 +15,7 @@ const constrained = slowConnection() || (device.deviceMemory ?? Infinity) <= 2 |
 export const defaults = {
   language: 'en', theme: 'light', density: 'comfortable', scale: 100, currency: 'USD',
   saver: constrained, reduced: false, contrast: false, panel: 40, collapsed: false, ticker: true, alerts: true,
-  quick:true, retract:false, scaleBar:true, readout:true, stars: [] as string[], tourDone: false, briefOverview: false,
+  singleKeys:true, quick:true, retract:false, scaleBar:true, readout:true, stars: [] as string[], tourDone: false, briefOverview: false,
 }
 export const prefs = reactive({ ...defaults })
 try {

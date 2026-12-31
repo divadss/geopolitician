@@ -7,7 +7,7 @@ import { t } from './locale'
 import Glyph from './AtlasGlyph.vue'
 
 const props = defineProps<{ world:World; clock:boolean }>()
-const emit = defineEmits<{ guide:[] }>()
+const emit = defineEmits<{ guide:[]; shortcuts:[] }>()
 const pauseAt = defineModel<number>('pauseAt', { required:true })
 const available = computed(() => new Set(props.world.countries.map(country => country.currency)))
 const appearance = () => ({theme:prefs.theme, density:prefs.density, scale:prefs.scale, contrast:prefs.contrast})
@@ -70,6 +70,7 @@ function restore() {
     </div>
     <footer>
       <button @click="emit('guide')"><Glyph name="help" />Quick tour</button>
+      <button @click="emit('shortcuts')">{{ copy('Keyboard shortcuts','Klávesové zkratky') }}<kbd v-if="prefs.singleKeys" aria-hidden="true">?</kbd></button>
       <details>
         <summary>Glossary</summary>
         <p>GDP measures output. Annualized GDP multiplies the last monthly figure by twelve. Real growth adjusts for prices.</p>

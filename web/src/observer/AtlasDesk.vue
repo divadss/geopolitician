@@ -2,11 +2,13 @@
 import { defineAsyncComponent, computed, inject, ref, watch, nextTick, onUnmounted } from 'vue'
 import type { World, WorldEvent, AtlasCountry, Scenario, HistoricalTransportSite } from '../api'
 import type { RankedCountry, RankingTarget } from '../rankings'
+import type { AtlasTarget } from './AtlasShortcuts.vue'
 import type { Metric } from '../map-metrics'
 import { prefs, concerns, importance, priority, displayCountry } from './preferences'
 import { rankingKey, type AtlasSummary } from './atlas'
 import { copy } from '../folio'
 import { t } from './locale'
+const Shortcuts = defineAsyncComponent(() => import('./AtlasShortcuts.vue'))
 const Settings = defineAsyncComponent(() => import('./AtlasSettings.vue'))
 const Archive = defineAsyncComponent(() => import('./AtlasArchive.vue'))
 const Finder = defineAsyncComponent(() => import('./AtlasFinder.vue'))
@@ -14,11 +16,13 @@ const Dashboard = defineAsyncComponent(() => import('./AtlasDashboard.vue'))
 import Glyph from './AtlasGlyph.vue'
 const Watchlist = defineAsyncComponent(() => import('./AtlasWatchlist.vue'))
 
-const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; recent:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; quiet?:boolean }>()
-const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[target:RankingTarget]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[] }>()
+const props = defineProps<{ world:World; summary?:AtlasSummary; rows:RankedCountry[]; subscribed:string[]; recent:string[]; scenario:Scenario; atlas:AtlasCountry[]; dates:string[]; snapshot:string; admin:boolean; failed:boolean; immersive:boolean; blocked:boolean; panel:boolean; quiet?:boolean }>()
+const emit = defineEmits<{ inspect:[id:string, politics?:boolean]; story:[e:WorldEvent]; layers:[]; events:[watched:boolean]; metric:[key:Metric]; ranks:[target:RankingTarget]; journal:[tab:'news'|'chronicle']; trace:[id:string]; site:[s:HistoricalTransportSite, all:HistoricalTransportSite[]]; place:[x:number,y:number]; archive:[date:string]; pause:[]; retry:[]; expand:[]; jump:[target:AtlasTarget] }>()
 const pages = { search:'Search atlas', dashboard:'World overview', modes:'Map layers', watch:'Watchlist', news:'Events', timeline:'Time machine', settings:'Preferences', help:'Quick tour' }
-type Page = keyof typeof pages
+type Page = keyof typeof pages | 'shortcuts'
 const page = ref<Page>('search')
+const keyboardTitle = computed(() => copy('Keyboard shortcuts','Klávesové zkratky'))
+const liveControls = computed(() => props.admin && !props.snapshot && !props.world.historical)
 const dialog = ref<HTMLDialogElement>()
 const shown = ref(false)
 const { deskOpen } = inject(rankingKey)!
@@ -165,13 +169,13 @@ defineExpose({ open, pauseLevel })
     </Teleport>
   </div>
   <Teleport to="body">
-    <dialog ref="dialog" class="desk" :class="{ narrow: page==='help', 'time-desk': page==='timeline', 'finder-desk': page==='search', 'watch-desk':page==='watch' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
+    <dialog ref="dialog" class="desk" :class="{ narrow: page==='help' || page==='shortcuts', 'key-desk':page==='shortcuts', 'time-desk': page==='timeline', 'finder-desk': page==='search', 'watch-desk':page==='watch' }" aria-labelledby="desk-title" @close="shown=!!dialog?.open">
       <header role="none">
-        <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ t(pages[page]) }}</h2></div>
+        <div><small>Geopolitician<template v-if="snapshot"> · {{ world.date }}</template></small><h2 id="desk-title">{{ page==='shortcuts' ? keyboardTitle : t(pages[page]) }}</h2></div>
         <button aria-label="Close tools" @click="close">×</button>
       </header>
       <div v-if="shown" class="desk-content">
-        <button v-if="trying" class="resume-tour" @click="continueTour"><Glyph name="help" />Continue tour</button>
+        <button v-if="trying && page!=='shortcuts'" class="resume-tour" @click="continueTour"><Glyph name="help" />Continue tour</button>
         <Finder
           v-if="page==='search'"
           :key="scenario.id" :scenario="scenario" :world="world" :atlas="atlas" :recent="recent" :directory="summary?.directory" :news="news" :world-id="scenario.id" :earth="scenario.map==='earth'" :infrastructure="scenario.hasHistoricalInfrastructure"
@@ -209,7 +213,11 @@ defineExpose({ open, pauseLevel })
             <button v-else @click="tour=0; close()">Finish</button>
           </div>
         </div>
-        <Settings v-else v-model:pause-at="pauseAt" :clock="admin && !snapshot && !world.historical" :world="world" @guide="open('help')" />
+        <Shortcuts
+          v-else-if="page==='shortcuts'" :panel="panel" :clock="liveControls" :shortcut="searchShortcut"
+          @jump="close(); emit('jump',$event)" @search="open('search')"
+        />
+        <Settings v-else v-model:pause-at="pauseAt" :clock="liveControls" :world="world" @guide="open('help')" @shortcuts="open('shortcuts')" />
       </div>
     </dialog>
   </Teleport>

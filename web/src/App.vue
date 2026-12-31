@@ -15,6 +15,7 @@ import { computed, defineAsyncComponent, provide, nextTick, onMounted, onUnmount
 import { HubConnectionBuilder, HubConnectionState } from '@microsoft/signalr'
 import { MessagePackHubProtocol } from '@microsoft/signalr-protocol-msgpack'
 import AtlasDesk from './observer/AtlasDesk.vue'
+import type { AtlasTarget } from './observer/AtlasShortcuts.vue'
 import AtlasGlyph from './observer/AtlasGlyph.vue'
 import SelectSearch from './SelectSearch.vue'
 import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
@@ -1698,14 +1699,31 @@ watch(desk, tools => {
   cancelPendingSearch()
   if (!modalInspector.value && !observer.value && !document.querySelector('dialog:modal')) tools.open('search')
 }, { flush: 'post' })
+function jumpToArea(target:AtlasTarget) {
+  if (target !== 'map') immersive.value = false
+  void nextTick(() => {
+    if (modalInspector.value) return
+    const field = target === 'country' ? countryPicker.value :
+      target === 'panel' ? panelClose.value : target === 'timeline' ? dispatchButton.value : undefined
+    if (field && field.getClientRects().length) field.focus({ preventScroll:true })
+    else map.value?.focusCanvas()
+  })
+}
 function keyboard(event: KeyboardEvent) {
+  if (event.isComposing || event.defaultPrevented) return
   if (pendingSearch && !event.repeat) cancelPendingSearch()
   // A refresh of a quote can remove the focused input while the modal stays open.
   if (document.querySelector('dialog:modal') || (event.target instanceof Element && event.target.closest('dialog'))) return
   if (event.key==='Escape' && context.value){context.value=undefined;return}
-  if(!event.ctrlKey&&!event.altKey&&!event.metaKey&&!(event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]'))){
-    if(event.code==='KeyH')hidePins.value=true
-    if(event.code==='KeyV'&&!event.repeat&&prior.value&&!observer.value)recall(prior.value)
+  if (prefs.singleKeys && !modalInspector.value && !event.ctrlKey && !event.altKey && !event.metaKey &&
+      !(event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest('input,textarea,select,[role=textbox]')))) {
+    if (event.key === '?' && !event.repeat && !observer.value && desk.value) {
+      event.preventDefault()
+      desk.value.open('shortcuts')
+      return
+    }
+    if (event.code === 'KeyH') hidePins.value = true
+    if (event.code === 'KeyV' && !event.repeat && prior.value && !observer.value) recall(prior.value)
   }
   if (event.key === 'Escape' && frontReview.value) { exitFrontReview(); return }
   if (event.key === 'Escape' && observer.value) { closePerspective(); return }
@@ -1919,6 +1937,10 @@ onUnmounted(() => {
 
 <template>
   <div class="shell" :style="!compactInspector && panelOpen ? { '--inspector-width': maximized ? 'calc(100vw - 24px)' : prefs.panel+'vw' } : {}" :class="{ 'no-scale':!prefs.scaleBar,'no-pins':hidePins, immersive, 'inspector-open': panelOpen, 'inspector-modal': modalInspector, archived: !!date }">
+    <button
+      v-if="world && !observer && !modalInspector" type="button" class="atlas-skip" aria-haspopup="dialog"
+      @click="desk?.open('shortcuts')"
+    >{{ copy('Jump to a section or keyboard shortcuts','Přejít na část stránky nebo klávesové zkratky') }}</button>
     <div ref="controls" class="top-controls">
       <header class="masthead" :inert="modalInspector || undefined">
         <div class="identity">
@@ -1982,7 +2004,7 @@ onUnmounted(() => {
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <AtlasDesk
             v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario" :quiet="!!observer"
-            :rows="rows" :subscribed="followedIds" :recent="finderRecent" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector"
+            :rows="rows" :subscribed="followedIds" :recent="finderRecent" :summary="summary" :atlas="atlasCountries" :dates="savedDates" :snapshot="date" :admin="canControl" :failed="failed" :immersive="immersive" :blocked="modalInspector" :panel="panelOpen" @jump="jumpToArea"
             @inspect="inspect" @story="openNews" @events="openEvents" @layers="openLayers" @metric="chooseIndicator" @pause="command('pause')" @archive="date=$event" @retry="retry++"
             @ranks="journal?.ranks($event)" @journal="journal?.show($event)" @trace="journal?.chainOf($event)" @expand="toggleFocus"
             @place="locateCity"
@@ -2087,8 +2109,8 @@ onUnmounted(() => {
                   <div class="saved-maps">
                     <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" :aria-pressed="activeMap===mode" @click="preset(mode);closeLayers()"><i class="map-preview" :style="sample(mode)" />{{ modes[mode] }}</button>
                     <button v-if="scenario?.map==='earth'" @click="cleanView">{{ copy('Clean atlas','Čistý atlas') }}</button>
-                    <button v-if="prior" @click="recall(prior)">⇄ {{ copy('Previous view','Předchozí pohled') }} · V</button>
-                    <small class="layer-shortcut">{{ copy('Hold H to hide markers','Podržením H skryjete značky') }}</small>
+                    <button v-if="prior" @click="recall(prior)">⇄ {{ copy('Previous view','Předchozí pohled') }}<template v-if="prefs.singleKeys"> · V</template></button>
+                    <small v-if="prefs.singleKeys" class="layer-shortcut">{{ copy('Hold H to hide markers','Podržením H skryjete značky') }}</small>
                   </div>
                   <label class="layer-picker layer-preset">Map preset
                     <select :value="''" @change="preset(($event.target as HTMLSelectElement).value as Mode); ($event.target as HTMLSelectElement).value = ''">
@@ -2336,7 +2358,7 @@ onUnmounted(() => {
             </details>
             <nav v-if="prefs.quick" class="quick-maps" :class="{retract:prefs.retract}" :aria-label="t('Map preset')">
               <button v-for="mode in fastModes.filter(modeAvailable)" :key="mode" :aria-pressed="activeMap===mode" @click="preset(mode)"><AtlasGlyph :name="mode" />{{ modes[mode] }}</button>
-              <button v-if="prior" :title="copy('Previous view','Předchozí pohled')+' · V'" @click="recall(prior)">⇄</button>
+              <button v-if="prior" :aria-label="copy('Previous view','Předchozí pohled')" :title="copy('Previous view','Předchozí pohled')+(prefs.singleKeys ? ' · V' : '')" @click="recall(prior)">⇄</button>
             </nav>
           </div>
           <div class="map-tools">
