@@ -111,17 +111,50 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
-    public void HiringDoesNotReplicateOilWellsAndNewProductionRestoresCapacity()
+    public void ExtractionUsesComparableMonthlyVolumesAndOnlyExistingDeposits()
     {
-        var share = ExporterProfile.For("KWT")!.MiningShare;
+        var energy = new EnergyOrigin("test", false, [], 0, [12, 0, 0], []);
+        var field = new FuelBook(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1);
+        var mine = new MineralAccount("Ore", 100, 4, 0, 1, 0, 0, 0, 0, 0, true, true)
+        {
+            Deposit = new(24, 100),
+            WorldPrice = 1_000_000
+        };
+        var fuel = DevelopmentModel.Extraction(100, 1, energy, [field], []);
+        var ore = DevelopmentModel.Extraction(100, 1, null, null, [mine]);
+        Assert.True(fuel.Share > 0 && ore.Share > 0);
+        Assert.Equal(1, fuel.Volume);
+        Assert.Equal(2, ore.Volume);
+        var rescaled = DevelopmentModel.Extraction(1000, 10, null, null, [mine]);
+        Assert.Equal(ore.Share, rescaled.Share, 12);
+        Assert.Equal(ore.Volume, rescaled.Volume);
+        var both = DevelopmentModel.Extraction(100, 1, energy, [field], [mine]);
+        Assert.Equal(fuel.Share + ore.Share, both.Share, 12);
+        Assert.True(both.Volume > 1 && both.Volume < 2);
+        Assert.Equal(1, DevelopmentModel.Extraction(100, 1, null, null,
+            [mine with { Extracted = 2, WorldPrice = 2_000_000 }]).Volume);
+        Assert.Equal(0, DevelopmentModel.Extraction(100, 1, null, null, [mine with { Deposit = null }]).Share);
+        Assert.Equal(0, DevelopmentModel.Extraction(0, 1, energy, [field], [mine]).Share);
+    }
+
+    [Theory]
+    [InlineData("KWT")]
+    [InlineData("BHR")]
+    public void HiringDoesNotReplicateOilWellsAndNewProductionRestoresCapacity(string id)
+    {
+        var share = ExporterProfile.For(id)!.MiningShare;
         double Factor(double production, double workforce) =>
-            DevelopmentModel.OilLabourFactor(share, production, workforce);
+            DevelopmentModel.ExtractionLabourFactor(share, production, workforce);
         Assert.Equal(1, Factor(1, 1));
         Assert.Equal(1, Factor(0, 1));
+        Assert.Equal(1, Factor(1, .9));
+        Assert.Equal(1 - share / 6, Factor(1, 1.2), 12);
+        Assert.Equal(Factor(1, 1.2), Factor(.7, 1.2));
+        Assert.Equal(1, Factor(1.2, 1.2));
         Assert.True(Factor(1, 3) < Factor(1, 2));
         Assert.True(Factor(1.5, 3) > Factor(1, 3));
         Assert.Equal(1, Factor(3, 3));
-        Assert.Equal(1, DevelopmentModel.OilLabourFactor(0, 1, 3));
+        Assert.Equal(1, DevelopmentModel.ExtractionLabourFactor(0, 1, 3));
         Assert.True(Factor(0, 100) >= .5);
     }
 }

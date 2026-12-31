@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { chooseAdditionalSection, expandSection } from './territory-fixture.mjs'
 import { mercatorY, projectWorldPoint, useBasemapOnly } from './map-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -40,14 +41,8 @@ async function expectNoDataSources(panel) {
   expect(copy).not.toMatch(/https?:\/\/|world bank|eurostat|český statistický úřad|world population prospects|\b(WDI|BGS|USGS)\b|regional source|opening sources|výchozí zdroje|regionální zdroj|contemporary UN report|the NBS reports?\b/i)
 }
 
-async function chooseAdditionalSection(scope, name) {
-  if (name === 'Profile') name = 'Land and population'
-  if (name === 'Tax') name = 'Public finances and taxes'
-  if (name === 'Services') name = 'Education and healthcare'
-  const navigation = scope.getByRole('group', { name: 'Territory view' })
-  const section = navigation.getByRole('button', { name, exact: true })
-  if (!await section.isVisible()) await navigation.getByLabel('More sections').click()
-  await section.click()
+function openMandates(scope) {
+  return expandSection(scope.locator('details').filter({ hasText: 'Elections and mandates' }))
 }
 
 test('finds both directions of opening diplomacy for every country', async ({ page, request }) => {
@@ -659,7 +654,7 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
 
   await countries.selectOption('CUB')
   await expect(page.locator('.map-layer-options')).toBeHidden()
-  await page.getByRole('group', {name:'Territory view'}).getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  await chooseAdditionalSection(page, 'Diplomacy')
   const international = page.getByRole('region', { name: 'International status' })
   const oas = international.getByRole('row').filter({ hasText: 'Organization of American States' })
   await expect(oas.getByRole('cell')).toHaveText(['Government excluded from participation', '1962-01-31'])
@@ -914,7 +909,7 @@ test('finds settlements by alternate name and opens the right region after chang
       return page.locator('.territory-title h2').textContent({ timeout: 1000 }).catch(() => '')
     }, { timeout: 15_000 }).toBe(region)
     const list = page.locator('.region-settlements')
-    await list.locator('summary').click()
+    await expandSection(list)
     await list.getByRole('button', { name: city, exact: true }).click()
     await expect(list).not.toBeVisible()
   }
@@ -1556,7 +1551,7 @@ test('explores a Czech region, checks autonomous energy deliveries and reads a s
   await page.getByRole('button', { name: '← Czechia', exact: true }).click()
   await expect(page.getByLabel('Energy balance')).toBeVisible()
   await page.getByRole('button', { name: 'Overview', exact: true }).click()
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(page.getByText('Chamber of Deputies term', { exact: true })).toBeVisible()
   const borders = page.getByLabel('Statehood and borders')
   await borders.getByText(/Czechoslovakia ·/).click()
@@ -2120,7 +2115,7 @@ test('opens territorial governments and live accounts from the territory list', 
   await territories.selectOption('TWN')
   await expect(details.getByRole('heading', { name: 'Taiwan', exact: true })).toBeVisible()
   const mandates = details.locator('details').filter({ hasText: 'Elections and mandates' })
-  await mandates.getByText('Elections and mandates', { exact: true }).click()
+  await expandSection(mandates)
   await expect(mandates.getByText('Kuomintang', { exact: true }).first()).toBeVisible()
 })
 
@@ -2194,11 +2189,12 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.locator('.ledger-strip').getByRole('button', { name:/^Population .+ #/ })).toBeVisible()
   const details = page.getByRole('complementary', { name: 'Territory details' })
   const indicators = details.getByRole('region', { name: 'Key indicators' })
+  await expect(indicators.locator('[data-indicator="population"] dd')).toHaveText(/\d/)
   await expect(indicators.getByText('Nominal GDP per capita', { exact: true })).toBeVisible()
   await expect(indicators.getByText('Population', { exact: true })).toBeVisible()
   await expect(details.getByRole('region', { name: 'Government', exact: true })).toBeVisible()
   await expect(details.getByText(/Annualized|2000 USD/)).toHaveCount(0)
-  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await chooseAdditionalSection(page, 'Economy')
   const budget = page.getByRole('region', { name: 'National budget accounts' })
   await expect(budget).toBeVisible()
   await expect(budget.getByText('Average interest rate on outstanding debt', { exact: true })).toBeVisible()
@@ -2211,20 +2207,17 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByRole('link')).toHaveCount(0)
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('region')
   await subdivisions
-  const divisions = (await (await page.request.get('/maps/regions.geojson')).json()).features
-  const tokyo = divisions.find(feature => feature.properties.id === 'JP-13')
-  expect(tokyo.properties.countryId).toBe('JPN')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('JP-13')
   await expect(page.getByRole('heading', { name: /Tokyo/ })).toBeVisible()
   await expect(page.getByLabel('Current taxes')).toBeVisible()
-  await page.getByRole('button', { name: 'Overview', exact: true }).click()
+  await chooseAdditionalSection(page, 'Overview')
   await expect(indicators.getByText('Population', { exact: true })).toBeVisible()
   await expect(details.getByRole('region', { name: 'Government', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await chooseAdditionalSection(page, 'Economy')
   await expect(page.getByRole('region', { name: 'Regional economic accounts' })).toBeVisible()
   await countries.selectOption('KEN')
   await expect(page.getByRole('heading', { name: 'Kenya', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await chooseAdditionalSection(page, 'Economy')
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible({ timeout: 15_000 })
 
   const world = await (await request.get('/api/v1/worlds/world-2000')).json()
@@ -2237,6 +2230,18 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   expect(unitedStates.satisfaction).not.toBeCloseTo(kenya.satisfaction, 1)
   expect((await request.get('/api/v1/worlds/world-2000/tax-projection?rate=.4&referenceRate=.3')).status()).toBe(404)
 
+  await expect(page.getByRole('button', { name: 'Political', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Reset world view' }).click()
+  await expect(countries).toHaveValue('KEN')
+  await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close details' }).click()
+  await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
+})
+
+test('atlas features retain country colours, Tokyo ownership and the Czech regional outline', async ({ request }) => {
+  const divisions = (await (await request.get('/maps/regions.geojson')).json()).features
+  const tokyo = divisions.find(feature => feature.properties.id === 'JP-13')
+  expect(tokyo.properties.countryId).toBe('JPN')
   const { features } = await (await request.get('/maps/countries.geojson', { timeout: 20_000 })).json()
   expect(features).toHaveLength(198)
   expect(new Set(features.map(feature => feature.properties.color)).size).toBe(features.length)
@@ -2249,12 +2254,6 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   }
   const exterior = [...edges].filter(([, count]) => count === 1).map(([edge]) => edge).sort()
   expect(polygonEdges(czechia.geometry).sort()).toEqual(exterior)
-  await expect(page.getByRole('button', { name: 'Political', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Reset world view' }).click()
-  await expect(countries).toHaveValue('KEN')
-  await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
-  await page.getByRole('button', { name: 'Close details' }).click()
-  await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
 })
 
 test('diplomacy distinguishes a deferred decision, a mandate and a combined first contact', async ({ page }) => {
@@ -2732,16 +2731,19 @@ test('opens the historical conflict and defense accounts without leaking later b
   expect(sierraLeone.relations.flatMap(item => item.battles)).toContainEqual(expect.objectContaining({
     regionId: 'SL-E', status: 'Ceasefire',
   }))
-  const marker = page.getByRole('button', { name: /Battle in Tigray/ })
-  await expect(marker).toBeVisible({ timeout: 30_000 })
-  await expect(marker.locator('img')).toHaveJSProperty('naturalWidth', 72)
-  expect((await marker.locator('img').boundingBox()).width).toBeLessThan(18)
-  expect((await marker.boundingBox()).width).toBeGreaterThanOrEqual(24)
+  await page.getByRole('navigation', { name: 'Map preset' }).getByRole('button', { name: 'Conflicts' }).click()
   const grouped = page.locator('.battle-group').filter({ hasText: 'Huambo' }).first()
   await grouped.locator('summary').click()
   await expect(grouped.getByRole('button', { name: /Huambo/ })).toBeVisible()
   await expect(grouped.getByRole('button', { name: /Bié/ })).toBeVisible()
   await grouped.locator('summary').click()
+  // The world view clusters nearby battles. Zoom in to inspect one front.
+  await page.locator('.maplibregl-ctrl-zoom-in').click()
+  const marker = page.getByRole('button', { name: /Battle in Tigray/ })
+  await expect(marker).toBeVisible({ timeout: 30_000 })
+  await expect(marker.locator('img')).toHaveJSProperty('naturalWidth', 72)
+  expect((await marker.locator('img').boundingBox()).width).toBeLessThan(18)
+  expect((await marker.boundingBox()).width).toBeGreaterThanOrEqual(24)
   await marker.click()
   const battle = page.getByRole('region', { name: 'Battle detail' })
   await expect(battle.getByRole('heading', { name: 'Tigray · Active' })).toBeVisible()
@@ -2753,7 +2755,7 @@ test('opens the historical conflict and defense accounts without leaking later b
   await expect(page.getByLabel('Saved snapshot')).toHaveValue('2000-01-01')
   await expect(battle.getByRole('heading', { name: 'Tigray · Active' })).toBeVisible()
   await battle.getByRole('button', { name: 'Ethiopia', exact: true }).click()
-  await page.getByRole('group', { name: 'Territory view' }).getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  await chooseAdditionalSection(page, 'Diplomacy')
   await page.getByRole('searchbox', { name: 'Find a country' }).fill('ERI')
   await page.getByRole('region', { name: 'Diplomacy' }).getByRole('button', { name: /^Tigray · Active/ }).press('Enter')
   await expect(page.getByRole('heading', { name: 'Tigray', exact: true })).toBeVisible()
@@ -3126,7 +3128,7 @@ test('shows independent legislative and presidential schedules in country profil
   const field = name => page.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
 
   await country.selectOption('USA')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('President')).toHaveText('Democratic Party')
   await expect(field('House of Representatives term')).toHaveText('2 years')
   await expect(field('Presidential term')).toHaveText('4 years')
@@ -3134,32 +3136,32 @@ test('shows independent legislative and presidential schedules in country profil
   await expect(field('Next presidential election')).toHaveText('7 November 2000')
 
   await country.selectOption('MEX')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('President')).toHaveText('Institutional Revolutionary Party')
   await expect(field('Presidential term')).toHaveText('6 years')
   await expect(field('Term started')).toHaveText('1 December 1994')
   await expect(field('Next presidential election')).toHaveText('2 July 2000')
 
   await country.selectOption('BRA')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('President')).toHaveText('Brazilian Social Democratic Party')
   await expect(field('Next presidential election')).toHaveText('6 October 2002')
 
   await country.selectOption('FRA')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('President')).toHaveText('Rally for the Republic')
   await expect(field('Presidential term')).toHaveText('7 years')
   await expect(field('Next presidential election')).toHaveText('21 April 2002')
   await expect(field('Next presidential term')).toHaveCount(0)
 
   await country.selectOption('ROU')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('President')).toHaveText('Democratic Convention of Romania')
   await expect(field('Presidential term')).toHaveText('4 years')
   await expect(field('Next presidential election')).toHaveText('26 November 2000')
 
   await country.selectOption('RUS')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('Political regime')).toHaveText('Electoral autocracy')
   await expect(field('Acting president')).toHaveText('Independent (national-conservative)')
   await expect(field('Next presidential election')).toHaveText('26 March 2000')
@@ -3196,21 +3198,20 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   await expect(field('Federal President')).toContainText('Social Democratic Party of Germany')
   await expect(field('Governing parties')).toHaveText('Social Democratic Party of Germany, Alliance 90/Greens')
   const bundestag = page.locator('details').filter({ has: page.locator('summary').getByText('Bundestag seats', { exact: true }) })
-  await expect(bundestag).toBeVisible()
-  if (await bundestag.getAttribute('open') === null) await bundestag.locator('summary').click()
+  await expandSection(bundestag)
   await expect(seats.getByRole('row', { name: /Social Democratic Party of Germany Government 298/ })).toBeVisible()
   await expect(seats.getByRole('row', { name: /Alliance 90\/Greens Government 47/ })).toBeVisible()
   await expect(bundestag.getByText('Extra seats for this term 13', { exact: true })).toBeVisible()
 
   await country.selectOption('GBR')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('Prime Minister')).toContainText('Labour Party')
   await expect(field('Monarch')).toContainText('Independent (nonpartisan)')
   await expect(field('House of Commons term')).toHaveText('Up to 5 years')
   await expect(field('Regular legislative election')).toHaveText('2 May 2002')
 
   await country.selectOption('SWE')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('Prime Minister')).toContainText('Social Democratic Party')
   await expect(field('Monarch')).toContainText('Independent (nonpartisan)')
   await expect(field('Riksdag term')).toHaveText('4 years')
@@ -3357,7 +3358,7 @@ test('distinguishes an open runoff, an incoming mandate and a confirmation vote'
   const panel = page.locator('.government-overview')
   const field = name => panel.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
   await country.selectOption('CHL')
-  await panel.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(panel)
   await expect(field('Presidential runoff')).toHaveText('16 January 2000')
   await expect(field('President-elect')).toHaveCount(0)
   await panel.getByText('Presidential ballot', { exact: true }).click()
@@ -3365,7 +3366,7 @@ test('distinguishes an open runoff, an incoming mandate and a confirmation vote'
   await expect(panel.getByText('Coalition of Parties for Democracy', { exact: true }).last().locator('..')).toContainText('47.95%')
   await expect(panel.locator('li').filter({ hasText: 'Alliance for Chile' }).last()).toContainText('47.51%')
   await country.selectOption('GTM')
-  await panel.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(panel)
   await expect(field('President-elect')).toHaveText('Guatemalan Republican Front')
   await expect(field('Upcoming inauguration')).toHaveText('14 January 2000')
   await expect(field('Presidential runoff')).toHaveCount(0)
@@ -3375,11 +3376,11 @@ test('distinguishes an open runoff, an incoming mandate and a confirmation vote'
   expect(executive.presidentElect).toEqual({ affiliation: 'Guatemalan Republican Front' })
   expect(JSON.stringify(executive)).not.toMatch(/mandate\/|office\/|Portillo|Arzú/)
   await country.selectOption('EGY')
-  await panel.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(panel)
   await expect(field('Next confirmation vote')).toBeVisible()
   await expect(field('Presidential voting system')).toHaveText('Nomination confirmed by referendum')
   await country.selectOption('ARG')
-  await panel.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(panel)
   await expect(field('First-round requirement')).toContainText('> 45 % or ≥ 40 % with a lead over 10 pp')
 })
 
@@ -3390,7 +3391,7 @@ test('shows ballot affiliations for the selected year without personal names', a
   const field = name => page.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
 
   await country.selectOption('CAN')
-  await page.getByText('Elections and mandates', { exact: true }).click()
+  await openMandates(page)
   await expect(field('House of Commons term')).toHaveText('Up to 5 years')
   await expect(field('Regular legislative election')).toHaveText('27 May 2002')
 
@@ -3906,18 +3907,19 @@ test('distinguishes restricted competition from appointed councils', async ({ pa
   if ((await (await request.get(path)).json()).date === '2000-01-01') {
     expect((await postCommand(request, path, { id: randomUUID(), kind: 'month' })).ok()).toBe(true)
   }
+  await useBasemapOnly(page)
   await page.goto('/')
   const chooser = page.getByRole('combobox', { name: 'Explore country' })
   await chooser.selectOption('CHN')
-  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  await chooseAdditionalSection(page, 'Politics')
   const panel = page.getByRole('region', { name: 'Political life' })
   await expect(panel.getByRole('heading', { name: 'Single-party state' })).toBeVisible()
   await panel.getByText('Representation and opinion blocs').press('Enter')
   await expect(panel.getByText('Outside ballot')).toHaveCount(1)
   await chooser.selectOption('PRK')
-  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  await chooseAdditionalSection(page, 'Politics')
   await expect(panel.getByRole('heading', { name: 'Dynastic personalism' })).toBeVisible()
-  await panel.getByText('Representation and opinion blocs').press('Enter')
+  await expandSection(panel.locator('details.assembly').filter({ hasText: 'Representation and opinion blocs' }))
   await expect(panel.getByText('Non-competitive selection')).toBeVisible()
   await expect(panel.getByRole('columnheader', { name: 'Poll', exact: true })).toHaveCount(0)
   const controls = page.locator('details.access-profile')
@@ -3927,10 +3929,11 @@ test('distinguishes restricted competition from appointed councils', async ({ pa
   await expect(controls.getByText('Parallel market rate')).toBeVisible()
   await expectNoDataSources(controls)
   await chooser.selectOption('SAU')
-  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  await chooseAdditionalSection(page, 'Politics')
   await expect(panel.getByRole('heading', { name: 'Absolute monarchy' })).toBeVisible()
-  await panel.getByText('Power and influence').press('Enter')
-  await expect(panel.getByRole('heading', { name: 'Royal court' })).toBeVisible()
+  const influence = panel.locator('details').filter({ hasText: 'Power and influence' })
+  await expandSection(influence)
+  await expect(influence.getByRole('heading', { name: 'Royal court' })).toBeVisible()
   const { countries } = await (await request.get(path + '?territory=SAU')).json()
   const { power, parties } = countries.find(item => item.id === 'SAU').politics
   expect(power.declared).toBeGreaterThan(power.approval)
@@ -4026,8 +4029,8 @@ test('keeps Czech regional indicators and rates without displaying data sources'
   await page.getByLabel('Vybrat stát', { exact: true }).selectOption('CZE')
   const overview = page.locator('.territory-overview')
   const rates = overview.getByRole('table', { name: 'Za rok na 1 000 obyvatel' })
-  const toggle = overview.getByText('Porodnost a úmrtnost na začátku hry', { exact: true })
-  await toggle.click()
+  const vitalRates = overview.locator('details').filter({ hasText: 'Porodnost a úmrtnost na začátku hry' })
+  await expandSection(vitalRates)
   await expect(rates.getByRole('rowheader')).toHaveCount(14)
   await expect(rates.getByRole('row', { name: /Středočeský kraj/ }).getByRole('cell')).toHaveText(['8,9 ‰', '11,5 ‰'])
   await expect(rates.getByRole('rowheader', { name: 'Ostravský kraj' })).toBeVisible()
@@ -4036,7 +4039,7 @@ test('keeps Czech regional indicators and rates without displaying data sources'
   await expect(overview.getByText('Index kupní síly', { exact: true })).toBeVisible()
   await page.getByLabel('Vybrat region', { exact: true }).selectOption('CZ-10')
   await expect(overview.getByText('Pokrytí poptávky po vzdělávání', { exact: true })).toBeVisible()
-  await toggle.click()
+  await expandSection(vitalRates)
   await expect(rates.getByRole('rowheader')).toHaveCount(1)
   await expect(rates.getByRole('row', { name: /Praha/ }).getByRole('cell')).toHaveText(['8,0 ‰', '11,3 ‰'])
   await expect(overview).not.toContainText(/odhad|≈/i)

@@ -157,7 +157,7 @@ internal static partial class EconomicLinksModel
         var structure = Structure(country);
         // Existing chains need fewer additional crossings than newly linked producers.
         var room = structure.Weight * (1.9 * structure.CatchUp - .53 * structure.Established);
-        var specialization = (integration * (1 + Math.Min(0, room)) + Math.Max(0, room) *
+        var specialization = .8 * (integration * (1 + Math.Min(0, room)) + Math.Max(0, room) *
             (.3 + .7 * r.External.Openness) * (1 - fx.Shortage)) * (1 - .7 * exposure);
         var substitution = Ratio(plants.Sum(p => p.Substitution * p.Orders), plants.Sum(p => p.Orders));
         var elasticity = Ratio(plants.Sum(p => p.ImportShare * p.Orders), plants.Sum(p => p.Orders));

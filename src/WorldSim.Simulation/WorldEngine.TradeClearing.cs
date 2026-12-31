@@ -39,24 +39,28 @@ public sealed partial class WorldEngine
                 row[j] = weights[i * n + j];
             }
             Array.Sort(row);
-            cutoff[i] = row[Math.Max(0, n - 22)];
+            cutoff[i] = row[Math.Max(0, n - 24)];
         }
         for (int j = 0; j < n; j++)
         {
             for (int i = 0; i < n; i++) row[i] = weights[i * n + j];
             Array.Sort(row);
-            var bid = row[Math.Max(0, n - 8)];
+            var bid = row[Math.Max(0, n - 12)];
             var kept = 0d;
+            var shortlisted = false;
             for (int i = 0; i < n; i++)
             {
                 var k = i * n + j;
-                if (weights[k] < bid && weights[k] < cutoff[i] && (j + i + month) % 53 != 0)
+                if (weights[k] > 0 && weights[k] >= cutoff[i]) shortlisted = true;
+                else if (weights[k] < bid && (j + i + month) % 53 != 0)
                     weights[k] = 0;
                 kept += weights[k];
             }
-            // Start the proportional fit from the seller's offer on the retained
-            // routes. Pruning the matrix must not erase a small country's supply.
-            if (kept <= 0) continue;
+            // Capacity is a ceiling, not a purchase order. Leave buyers' funded
+            // bids intact. Reoffer stranded supply only if nobody shortlisted
+            // it and the retained bids together cover less than a single equal
+            // share of the offer. MatchOrders still caps every buyer and seller.
+            if (shortlisted || kept <= 0 || kept * n >= supply[j]) continue;
             var scale = supply[j] / kept;
             for (int i = 0; i < n; i++) weights[i * n + j] *= scale;
         }
@@ -105,7 +109,7 @@ public sealed partial class WorldEngine
                 var threatened = TrialDuty(buyer.Id, seller.Id) > 0 || b.Policy?.Mode == "protect" && unfair;
                 q.Retaliation = negotiation ? 0 : threatened ? Math.Min(.28, (q.Prior?.Retaliation ?? 0) + .045)
                     : Math.Max(0, (q.Prior?.Retaliation ?? 0) - .035);
-                q.Rates = customs?.Quote(i, j).Rates ?? default;
+                q.Rates = customs?.MerchandiseRates(i, j, buyer.PublicAccounts?.Law.Taxes.ImportLevy ?? 0) ?? default;
                 q.ExtraDuty = tariff + q.Retaliation;
                 q.Control = unfair ? .08 : 0;
                 q.PaymentRisk = _countryCurrencies[i] == _countryCurrencies[j] ? 0 : .16 * b.FxRisk + .08 * a.FxRisk;
@@ -281,7 +285,7 @@ public sealed partial class WorldEngine
             var reexport = !service && s.Origin != null && s.Origin != buyer && s.Foreign > 0 &&
                 a.Hub >= .96 && s.Foreign > .18 * s.Opening;
             var rates = reexport && customs != null && _countryIndex.TryGetValue(s.Origin!, out var origin)
-                ? customs.Quote(q.Buyer, origin).Rates : q.Rates;
+                ? customs.MerchandiseRates(q.Buyer, origin, b.Country.PublicAccounts?.Law.Taxes.ImportLevy ?? 0) : q.Rates;
             var baseDuty = k switch { 5 or 6 => rates.Metals, 9 or 10 => rates.Electronics, 11 or 12 => rates.Vehicles, _ => rates.Machinery };
             var tariff = service ? 0 : Math.Clamp(baseDuty + q.ExtraDuty +
                 (k == a.Focus ? q.Control : 0) + (b.Policy?.Mode == "protect" ? .065 : b.Policy?.Mode == "open" ? -.04 : 0), 0, .85);

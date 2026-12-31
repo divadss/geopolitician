@@ -167,18 +167,21 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         if (authority != null && ExporterProfile.For(authority.Id) is { } exporter &&
             demandCalibration is { OpeningGasTwh: > 0, OpeningOilTwh: > 0 } startFlow && fuels is { Length: >= 2 })
         {
-            // Real volume, not sales or reserves. Non-extractive activity still
-            // responds to investment, labour, trade and local operating costs.
-            var oilChange = progress?.Industry?.Sector == "Oil" ? 0 : fuels[0].Production / startFlow.OpeningOilTwh - 1;
-            var gasChange = fuels[1].Production / startFlow.OpeningGasTwh - 1;
+            var oilVolume = fuels[0].Production / startFlow.OpeningOilTwh;
+            var gasVolume = fuels[1].Production / startFlow.OpeningGasTwh;
+            // Where industry already books oil output, only gas adds a direct
+            // volume shock. Both fuels can support an expanding workforce.
+            var oilChange = progress?.Industry?.Sector == "Oil" ? 0 : oilVolume - 1;
             var gasWeight = Math.Clamp(startFlow.OpeningGasTwh / (startFlow.OpeningGasTwh + startFlow.OpeningOilTwh), .12, .75);
-            var exposure = exporter.MiningShare * (RegionalProfile.Specialization(region.Id) == "Energy" ? .62 : .34);
-            potential *= 1 + exposure * Math.Clamp(oilChange * (1 - gasWeight) + gasChange * gasWeight, -.85, 1.5);
-            // New jobs can serve downstream activity, but an expanding
-            // workforce cannot replicate a fixed volume of oil production.
-            if (authority.Id == "KWT" && residents > 0)
-                potential *= DevelopmentModel.OilLabourFactor(exporter.MiningShare, 1 + oilChange,
-                    (region.Population + populationChange) / (double)region.Population);
+            var energyRegion = RegionalProfile.Specialization(region.Id) == "Energy";
+            var exposure = exporter.MiningShare * (energyRegion ? .62 : .34);
+            potential *= 1 + exposure * Math.Clamp(oilChange * (1 - gasWeight) + (gasVolume - 1) * gasWeight, -.85, 1.5);
+            if (populationChange > 0 && region.Population > 0)
+            {
+                var volume = oilVolume * (1 - gasWeight) + gasVolume * gasWeight;
+                var labour = (region.Population + populationChange) / (double)region.Population;
+                potential *= DevelopmentModel.ExtractionLabourFactor(exporter.MiningShare * (energyRegion ? 1 : .55), volume, labour);
+            }
         }
         else if (progress?.Industry?.Sector != "Oil" &&
             demandCalibration is { OilExpansion: > 0, OpeningOilTwh: > 0 } oil && fuels is { Length: > 0 })
@@ -355,8 +358,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Retain cash up to the next investment budget. Distribute the remainder once.
         var adjustment = authority?.EconomyReport?.BalanceSheet;
         var precautionary = adjustment?.Deleveraging ?? 0;
-        var retained = demandCalibration is null ? 0 : Math.Min(earnings * (.52 + .15 * precautionary),
-            Math.Max(0, targetInvestment * potential * nominalBase * (1 + .6 * precautionary) - openingCash));
+        var retained = demandCalibration is null ? 0 : RetainedEarnings(earnings, openingCash,
+            targetInvestment * potential * nominalBase, precautionary, authority?.EconomyReport?.Links?.Integration ?? 0);
         var businessFunds = demandCalibration is null ? 0 : openingCash + retained;
         var dividends = demandCalibration is not null ? earnings - retained :
             past is null ? resources * 0.20 : Math.Max(0, past.Production.Industry.ValueAdded + past.Production.Services.ValueAdded
@@ -1039,6 +1042,17 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private double FoodPrice(RegionState old, double exchangeRate, FoodSupply? staple) =>
         staple is { } supplied ? supplied.UnitPriceUsd * exchangeRate * (old.Community?.Autonomy?.CostIndex ?? 1)
             : region.MonthlyOutputMillions * HarvestPrice * (old.Accounts?.NextPrices.Food ?? old.PriceIndex);
+
+    // Firms that are integrated into supply chains pre-finance more of their
+    // investment before declaring dividends. Cash already on hand counts
+    // towards the same budget, so a fully funded firm pays out the surplus.
+    internal static double RetainedEarnings(double profit, double cash, double investment,
+        double deleveraging, double integration)
+    {
+        var share = Math.Clamp(.52 + .15 * deleveraging + .35 * integration, 0, 1);
+        var gap = Math.Max(0, investment * (1 + .6 * deleveraging) - cash);
+        return Math.Min(profit * share, gap);
+    }
 
     internal static double CommittedCapacity(double available, double orders, double share, double renewal) =>
         Math.Min(Math.Max(0, orders), Math.Max(0, available) * Math.Clamp(share, 0, .35) * renewal);

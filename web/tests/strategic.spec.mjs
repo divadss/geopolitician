@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { chooseAdditionalSection } from './territory-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -343,7 +344,16 @@ test.describe('strategic atlas', () => {
     await expect(report).toBeHidden()
     await expect(india).toBeFocused()
     await india.click()
-    await report.getByRole('button', { name: /Diplomacy.*India/ }).click()
+    // The map selects the country before its diplomatic profile arrives.
+    const [profile] = await Promise.all([
+      page.waitForResponse(response => {
+        const url = new URL(response.url())
+        return url.pathname === world + '/security' && url.searchParams.get('territory') === 'IND' &&
+          url.searchParams.get('view') === 'diplomacy'
+      }),
+      report.getByRole('button', { name: /Diplomacy.*India/ }).click(),
+    ])
+    expect(profile.ok()).toBe(true)
     await expect(page.locator('.nuclear-affairs .doctrine')).toContainText('Pledge credibility')
     await page.getByRole('button', { name: 'Military', exact: true }).click()
     await expect(page.locator('.doctrine')).toContainText('Available reserve')
@@ -371,7 +381,7 @@ test.describe('strategic atlas', () => {
     await expect(page.locator('.strategic-marker')).toHaveCount(0)
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CHN')
-    await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+    await chooseAdditionalSection(page, 'Diplomacy')
     await page.getByRole('button', { name: /Show nuclear situation on the map/ }).click()
     await expect(report.getByRole('heading', { name: 'China' })).toBeVisible()
   })

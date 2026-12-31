@@ -269,6 +269,19 @@ internal sealed class CustomsMonth
         return (Assess(report, deal, penalty, remedy, assessed), deal.Name);
     }
 
+    // Opening customs receipts can include other border charges beyond the
+    // industrial tariff. Keep only the residual on these goods. A preference
+    // applies to both components and the invoice is settled exactly once.
+    internal IndustrialDuties MerchandiseRates(int buyer, int seller, double levy)
+    {
+        var rates = Quote(buyer, seller).Rates;
+        var schedule = Reports[buyer].Manufactures;
+        if (levy <= schedule || rates.Average <= 0) return rates;
+        var residual = (levy - schedule) * (1 - _agreements[buyer, seller].IndustrialReduction);
+        return new(rates.Machinery + residual, rates.Electronics + residual,
+            rates.Metals + residual, rates.Vehicles + residual);
+    }
+
     private static IndustrialDuties Assess(CustomsReport report, CustomsUnion.Preference deal,
         (string? Sector, double Rate) penalty, double remedy, IndustrialDuties? assessed)
     {

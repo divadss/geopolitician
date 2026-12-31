@@ -187,6 +187,11 @@ public sealed partial class FoundingTests
             Assert.Null(book.BeforeTransfer);
             Assert.Equal(country.Budget!.Cash, month.Cash);
             Assert.Equal(country.Budget.PublicInvestment, month.Charges.Amount(BudgetChapter.Construction));
+            Assert.True(month.MatchesBalance(country.Budget.Balance));
+            Assert.Equal(month.Cash, book.ToDate!.Cash, 8);
+            var capital = world.Regions.Single(r => r.Id == bidder.Regions[0].Id).Accounts!;
+            Assert.Equal(.0001, capital.DirectInvestment, 8);
+            Assert.True(capital.DirectCapital > 0);
             var finished = Assert.Single(affairs.Archive);
             Assert.Equal("completed", finished.Status);
             Assert.Equal(.0024, finished.Paid, 7);

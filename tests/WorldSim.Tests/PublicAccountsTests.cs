@@ -756,6 +756,26 @@ public sealed partial class WorldIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("JPN")]
+    public void ImportAllowanceUsesRecentInvoicesOnlyForTheRegularBasket(string id)
+    {
+        var previous = February.Value.Countries.Single(c => c.Id == id).EconomyReport!.Merchandise!;
+        var shipment = previous.Products[0] with { Imports = 100, Freight = 6, Duty = 4 };
+        var book = previous with { Products = [shipment] };
+        var estimated = WorldEngine.ImportAllowance(100, 100, .07, .03);
+        var adjusted = WorldEngine.ImportAllowance(100, 100, .07, .03, book);
+        Assert.InRange(adjusted, estimated + .01, 9.99);
+        Assert.Equal(adjusted, WorldEngine.ImportAllowance(100, 150, .07, .03, book), 10);
+        Assert.Equal(adjusted / 2, WorldEngine.ImportAllowance(100, 50, .07, .03, book), 10);
+        Assert.Equal(0, WorldEngine.ImportAllowance(0, 100, .07, .03, book));
+        Assert.Equal(estimated, WorldEngine.ImportAllowance(100, 100, .07, .03, book with { Products = [] }));
+        var spike = book with { Products = [shipment with { Freight = 99 }] };
+        Assert.Equal(WorldEngine.ImportAllowance(100, 100, .07, .03, spike),
+            WorldEngine.ImportAllowance(100, 100, .07, .03, book with { Products = [shipment with { Freight = 31 }] }));
+    }
+
     [Fact]
     public void AdditionalBuyersReserveCashForCustomsWithoutRepricingTheOpeningBasket()
     {
@@ -1002,6 +1022,30 @@ public sealed partial class WorldIntegrationTests
         var boom = report with { Months = 12, Charges = report.Charges with { Revenue = report.Charges.Revenue.Scale(2) }, Cash = 100000 };
         Assert.InRange(BudgetProcess.Adjustment(boom, false), .001, .04);
         Assert.Equal(0, BudgetProcess.Adjustment(boom with { Cash = 0 }, false));
+    }
+
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("TUR")]
+    public void NearBalancedStatementAllowsOnlyRoundingOfTheGrossFlows(string id)
+    {
+        var country = February.Value.Countries.Single(c => c.Id == id);
+        var month = country.PublicAccounts!.Months[^1];
+        Assert.True(month.MatchesBalance(country.Budget!.Balance));
+
+        // Reproduce cancellation between the two gross flows in the audit.
+        var rows = new Ministry[Appropriation.Count];
+        rows[(int)Construction] = new(0, 0, 7_477_330_664.317806, 0);
+        var large = month with { Charges = new(new PublicReceipts { Income = 7_477_330_578.74154 }, [.. rows]) };
+        Assert.True(large.MatchesBalance(-85.57626390457153));
+        Assert.False(large.MatchesBalance(large.Balance + .001));
+        Assert.False(large.MatchesBalance(double.NaN));
+        Assert.False(large.MatchesBalance(double.PositiveInfinity));
+
+        rows[(int)Construction] = new(0, 0, 110, 0);
+        var small = month with { Charges = new(new PublicReceipts { Income = 110 }, [.. rows]) };
+        Assert.True(small.MatchesBalance(0));
+        Assert.False(small.MatchesBalance(.000001));
     }
 
     [Fact]

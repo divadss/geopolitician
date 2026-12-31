@@ -288,7 +288,10 @@ internal static class PublicRevenue
         var mines = ResourceFinance.Mining(c);
         var sales = (c.EconomyReport?.External.Other?.Sales ?? 0) - mines.ExportSales;
         var rent = LicenceIncome.ResortRent(c, sales);
-        var margin = sales > 0 && weight > 0 ? (sales - rent) * exchangeRate * MarginShare / weight : 0;
+        // A re-export draws on foreign inventory. Its full invoice is a sale
+        // but cannot also generate the margin of a domestic producer.
+        var domestic = Math.Max(0, sales - rent - (c.EconomyReport?.Merchandise?.Reexports ?? 0));
+        var margin = weight > 0 ? domestic * exchangeRate * MarginShare / weight : 0;
         return new(due * s.TaxablePay, relief * s.TaxablePay, collection,
             standard * (1 - s.ConcessionShare - s.ExemptShare) * collection,
             reduced * s.ConcessionShare * collection, s.Excise * collection,

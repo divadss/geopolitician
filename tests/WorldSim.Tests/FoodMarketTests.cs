@@ -18,6 +18,29 @@ public sealed class FoodMarketTests : IDisposable
         Assert.Equal(0, FoodMarket.StorageLoss(16, 0, 0));
     }
 
+    [Fact]
+    public void MoreIntensivePlantingCannotReplaceLostFields()
+    {
+        Assert.Equal(1, FoodMarket.SownArea(1, 1));
+        Assert.Equal(0, FoodMarket.SownArea(0, 1.5));
+        Assert.Equal(.5 * FoodMarket.SownArea(1, 1.2), FoodMarket.SownArea(.5, 1.2));
+        Assert.True(FoodMarket.SownArea(1, 1.2) > 1);
+        Assert.True(FoodMarket.SownArea(1, .95) < 1);
+        Assert.Equal(1.55, FoodMarket.SownArea(1.5, 1.5));
+    }
+
+    [Fact]
+    public void FreshFoodCanSpoilOnlyWhenTheWarehouseOverflows()
+    {
+        static double Loss(double remaining, double pantry, double quality) =>
+            FoodMarket.WarehouseLoss(4, 10, 4, remaining, 10, quality, pantry);
+        Assert.Equal(0, Loss(10, 0, 0));
+        Assert.Equal(.09, Loss(20, 0, 1), 9);
+        Assert.Equal(.09, Loss(20, 0, 0), 9);
+        Assert.Equal(0, Loss(13, 3, 0));
+        Assert.Equal(Loss(20, 3.5, 0), Loss(20, 10, 0));
+    }
+
     private static readonly DateOnly SettlementDate = new(2000, 9, 1);
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("worldsim-food-");
 

@@ -1,3 +1,4 @@
+import { selectCountryOverview } from './territory-fixture.mjs'
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { dateFormat, fiscalPercent, language, numberFormat } from '../src/format.ts'
@@ -35,6 +36,7 @@ test('shares formatters across panels and updates existing callbacks on language
 test('switches indicators without reloading borders or changing the basemap', async ({ page }) => {
   test.setTimeout(60_000)
   await page.addInitScript(() => {
+    localStorage.setItem('geo.atlas.v1', JSON.stringify({ reduced: true, tourDone: true }))
     const send = Worker.prototype.postMessage
     window.countryTiles = 0
     Worker.prototype.postMessage = function (message, ...options) {
@@ -56,8 +58,7 @@ test('switches indicators without reloading borders or changing the basemap', as
   }
   await expect(page.getByRole('button', { name: 'Political', exact: true })).toHaveAttribute('aria-pressed', 'true')
   for (const id of ['CZE', 'USA', 'CHN']) {
-    await page.locator('.country-picker').selectOption(id)
-    await expect(page.locator('.overview-indicators')).toBeVisible()
+    await selectCountryOverview(page, id)
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   }
   expect(relief).toEqual([])
@@ -560,9 +561,11 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
       await expect.poll(regionalTiles).not.toHaveLength(0)
   }
   await menu.click()
-  const comparison = page.waitForResponse(r => r.ok() && new URL(r.url()).pathname === path + '/pulse')
-  await page.locator('.country-picker').selectOption('CZE')
-  const pulse = await (await comparison).json()
+  const [comparison] = await Promise.all([
+    page.waitForResponse(r => r.ok() && new URL(r.url()).pathname === path + '/pulse'),
+    selectCountryOverview(page, 'CZE'),
+  ])
+  const pulse = await comparison.json()
   const trends = page.getByText('Trends and global ranks', { exact: true })
   await expect(trends).toBeVisible()
   const tiles = page.locator('.pulse .data-tile')
@@ -583,21 +586,21 @@ test('loads only visible atlas assets and shares an edition with the ranking tab
 })
 
 test('a confirmed country view updates army counts in place and refreshes transferred regions', async ({ page }) => {
-  const { promise: waiting, resolve: requested } = Promise.withResolvers()
+  const { promise: ready, resolve: prepared } = Promise.withResolvers()
   const { promise: blocked, resolve: release } = Promise.withResolvers()
   await page.route(url => url.pathname === path, async route => {
     const url = new URL(route.request().url())
     const id = url.searchParams.get('territory')
     if (id !== 'SVK' && id !== 'CZE') return route.continue()
-    if (id === 'SVK') {
-      requested()
-      await blocked
-    }
     url.searchParams.delete('fromView')
     url.searchParams.delete('since')
     const response = await route.fetch({ url: url.href })
     const snapshot = await response.json()
     if (id === 'SVK') {
+      // Hold the complete response so the preview and confirmed state
+      // can be observed independently of the server's response time.
+      prepared()
+      await blocked
       snapshot.administration = [{ regionId: 'CZ-10', sovereign: 'SVK', administrator: 'SVK', recognizedTerritory: 'CZE' }]
       const army = snapshot.militaryMarkers.find(m => m.countryId === 'USA' && m.service === 'Summary')
       army.personnel = 1_512_345
@@ -611,21 +614,21 @@ test('a confirmed country view updates army counts in place and refreshes transf
   const original = await badge.elementHandle()
   try {
     await picker.selectOption('SVK')
-    await waiting
+    await ready
     await expect(page.locator('.territory-header h2')).toHaveText('Slovakia')
     await expect(page.locator('.overview-indicators')).toHaveCount(0)
     await badge.focus()
   } finally {
     release()
   }
+  // The preview has no indicators. Wait for the full selection before inspecting its markers.
+  await expect(page.locator('.overview-indicators')).toBeVisible()
   await expect(badge).toHaveAccessibleName(/1,512,345 personnel$/)
   await expect(badge).toBeFocused()
   expect(await original.evaluate(element => element.isConnected)).toBe(true)
   const prague = page.locator('.territory-picker option[value="CZ-10"]')
   await expect(prague).toHaveText('Prague')
-  await expect(page.locator('.overview-indicators')).toBeVisible()
-  await picker.selectOption('CZE')
-  await expect(page.locator('.overview-indicators')).toBeVisible()
+  await selectCountryOverview(page, 'CZE')
   await expect(prague).toHaveText('Prague')
   await expect(badge).not.toHaveAccessibleName(/1,512,345 personnel$/)
 })

@@ -458,6 +458,9 @@ internal static class EconomicFinance
     internal static double FundedCover(double target, double committed, double exportCover) =>
         target - Math.Max(0, target - committed) * (1 - Math.Clamp(exportCover, 0, 1));
 
+    internal static double ClearedShare(double netted, double turnover) =>
+        turnover > 0 ? Math.Clamp(netted / turnover, 0, 1) : 0;
+
     public static ExternalAccounts External(CountryState country, double output, double exports, double imports, double income,
         double transfers, double inward, double outward, double? inflation, double openingInflation, bool peg, double energy, double developmentFinance = 0,
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
@@ -589,7 +592,13 @@ internal static class EconomicFinance
             monthsOfCover += 5 * (1 - decline);
             fundedCover += 5 * (1 - decline);
         }
-        var reserveGoal = procurement * fundedCover + drawingRights;
+        // Opposite invoices clear in both directions. They still count in gross
+        // trade, but only the outstanding balance needs spot currency. Keep a
+        // buffer against the loss of a counterparty or non-renewal next month.
+        var netted = country.EconomyReport?.Merchandise?.Netted ?? 0;
+        var matchedImports = ClearedShare(netted, previous?.ImportsUsd ?? 0);
+        var matchedExports = ClearedShare(netted, previous?.ExportsUsd ?? 0);
+        var reserveGoal = procurement * fundedCover * (1 - .55 * matchedImports) + drawingRights;
         var gap = Math.Max(0, reserveGoal - stock);
         var shortage = Math.Clamp(gap / Math.Max(.001, reserveGoal), 0, 1);
         // Before financial integration, trade credit needs collateral above
@@ -775,7 +784,8 @@ internal static class EconomicFinance
             var structure = EconomicLinksModel.Structure(country);
             var precautionary = structure.Weight * structure.CatchUp;
             targetCover += 1.5 * precautionary;
-            var shortfall = Math.Max(0, procurement * targetCover - stock);
+            // Count the purchase already planned out of this month's inflows.
+            var shortfall = Math.Max(0, procurement * targetCover - stock - Math.Max(0, flow * interventionShare));
             var participation = account.Integration * (1 - structure.Weight * structure.Established);
             participation += (1 - participation) * precautionary;
             var purchase = Math.Min(remainingCapacity, Math.Min(.085 * (exports + inward), shortfall / 24) *
@@ -797,6 +807,10 @@ internal static class EconomicFinance
         if (flow < 0 && !euroMember && !commonCurrency && !currencyBoard && country.Directives is { } order &&
             order.Term == country.GovernmentTerm && order.Safeguards?.Exchange > calibratedMonth)
             interventionShare = Math.Min(1, interventionShare + .35 * (1 - independence));
+        // The bank can buy a smaller share of receipts when exporters settle
+        // directly. Do not restrict FX sales needed to defend a parity.
+        if (flow > 0 && !currencyBoard) interventionShare *= 1 - .55 * matchedExports;
+        if (flow < 0 && !peg && !band) interventionShare *= 1 - .25 * matchedImports;
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention;

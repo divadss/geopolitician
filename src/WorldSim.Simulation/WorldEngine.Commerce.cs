@@ -190,8 +190,24 @@ public sealed partial class WorldEngine
     // The opening trade survey records invoice value, excluding freight and
     // local duties. Allow for normal costs on that basket only. Extra orders,
     // new tariffs, shortages and detours still compete for the same cash.
-    internal static double ImportAllowance(double regular, double ordered, double levy, double freight) =>
-        Math.Max(0, Math.Min(regular, ordered)) * (1 - ServiceShare) * (levy + freight);
+    internal static double ImportAllowance(double regular, double ordered, double levy, double freight, MerchandiseAccount? previous = null)
+    {
+        var basket = Math.Max(0, Math.Min(regular, ordered));
+        var allowance = basket * (1 - ServiceShare) * (levy + freight);
+        if (basket <= 0 || previous == null) return allowance;
+
+        // The last paid rate already includes the actual mix of services and
+        // goods, treaty preferences and routes. Limit how far one costly
+        // shipment can carry over into the next regular order.
+        double imports = 0, charges = 0;
+        foreach (var item in previous.Products)
+        {
+            imports += item.Imports;
+            charges += item.Freight + item.Duty;
+        }
+        if (imports > 0) allowance += .6 * (basket * Math.Min(.35, charges / imports) - allowance);
+        return allowance;
+    }
 
     // Only physical orders can build on industrial supply contracts.
     // The .18 service share of ordinary orders has its own suppliers.
@@ -254,6 +270,12 @@ public sealed partial class WorldEngine
         return Math.Clamp(allowance - contracted, 0, orders);
     }
 
+    // Opening contracts turn over throughout a year. When production chains
+    // are still shallow, some expiring credit and orders cannot be renewed.
+    // Use observed trading months so that a new economy starts on equal terms.
+    internal static double RenewalCapacity(int tradingMonths, double integration) =>
+        1 - .065 * Math.Clamp(tradingMonths / 12d, 0, 1) * Math.Clamp(1 - integration / .32, 0, 1);
+
     // A rapid recovery in local incomes does not immediately create export
     // processing capacity. The wedge is largest when a small non-farm labour
     // pool services a large gross export industry with many imported inputs.
@@ -301,6 +323,7 @@ public sealed partial class WorldEngine
         var parameters = Parameters(month);
         var supply = new double[count];
         var demand = new double[count];
+        var quotedShare = new double[count];
         var components = new double[count];
         var substitutes = new double[count];
         var requiredParts = new double[count];
@@ -356,8 +379,10 @@ public sealed partial class WorldEngine
             var smallMarket = Math.Clamp(1 - output[i] / 10000, 0, 1);
             // Existing suppliers can expand immediately.
             // New entrants require both access and commissioned capacity.
-            var installed = integration * (.60 + .40 * Math.Min(1, integration));
-            var network = installed * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
+            // Only part of installed capacity can serve new cross-border
+            // orders. It also needs a connected supplier or customer.
+            var installed = integration * (.60 + .40 * Math.Min(1, integration)) * .5;
+            var network = installed * Math.Min(1, integration) * Math.Clamp(.06 + .18 * (share.Imports + share.Exports) +
                 .08 * smallMarket + .035 * NationalPlanning.Weight(plan, "Industry"), 0, .32);
             // Once the first round of integration is over, recurring orders allow firms
             // to enter supply chains. Gross trade can grow faster than value added.
@@ -439,17 +464,21 @@ public sealed partial class WorldEngine
             orders += contingency;
             machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
-            var requestedValue = Math.Max(0, orders + machinery[i]);
+            var quoted = Math.Max(0, orders + machinery[i]);
+            var requestedValue = quoted;
             if (customs != null)
                 requestedValue += ImportAllowance(output[i] * share.Imports, orders - substitutes[i],
-                    levy, geography.NormalFreight[i]);
+                    Math.Max(levy, customs.Reports[i].Manufactures), geography.NormalFreight[i], prior?.Merchandise);
+            // The allowance pays border charges, not additional units.
+            quotedShare[i] = quoted > 0 ? quoted / requestedValue : 1;
             if (prior?.Links is { } ledger)
             {
                 var unpaid = Math.Max(0, ledger.Trade.DueUsd - ledger.Trade.InsuredUsd - ledger.Trade.CreditUsd);
                 var exposure = unpaid / Math.Max(.001, prior.External.ImportsUsd);
                 funding *= 1 - .18 * exposure * ledger.Fx.Shortage - .06 * ledger.Bonds.Crowding;
             }
-            var funded = requestedValue * Math.Clamp(funding, 0, 1);
+            var renewal = RenewalCapacity(prior?.Merchandise?.History.Length ?? 0, prior?.Links?.Integration ?? 0);
+            var funded = requestedValue * Math.Clamp(funding * renewal, 0, 1);
             demand[i] = funded;
             if (country.Access?.FinancialAccess < .6 && prior?.External is { ImportsUsd: > 0 } fx)
             {
@@ -467,6 +496,7 @@ public sealed partial class WorldEngine
             };
             var input = prior?.External.Other?.InputCoverage ?? 1;
             capacity[i] = output[i] * share.Exports * (1 + accession + integration * (emerging?.Exports ?? 0));
+            capacity[i] *= renewal;
             capacity[i] *= (1 + network) * (1 - .18 * strain);
             if (RuralProfile.For(source) is { Farm: { } farmers } rural)
                 capacity[i] *= ProcessingCapacity(share.Exports, farmers, rural.Smallholders, integration);
@@ -512,7 +542,7 @@ public sealed partial class WorldEngine
         // of country order. An excess of offers leaves unsold capacity.
         var profiles = world.Countries.Select(c => c.EconomyReport?.Links is { } links
             ? IndustryProfiles.GetValue(links, static value => new(value)) : IndustryProfile.Empty).ToArray();
-        var books = BuildMarkets(world, demand, supply, output, machinery, components, substitutes, feeShares, moved);
+        var books = BuildMarkets(world, demand, supply, output, machinery, components, substitutes, feeShares, quotedShare, moved);
         var total = supply.Sum();
         var global = Math.Max(.001, demand.Sum());
         var legacy = Math.Exp(-Math.Max(0, month.DayNumber - _scenario.Start.DayNumber) / 4383d);
@@ -571,7 +601,7 @@ public sealed partial class WorldEngine
                 if (strategic?.Partner == seller.Id && ties > 0) preference *= 1.6;
                 if (strategic?.Mode == "secure") preference *= (1 - .7 * share) * (1 + ties);
                 if (TradeTrial?.Isolated == seller.Id || TradeTrial?.Isolated == buyer.Id) continue;
-                weights[i * count + j] = (.45 * gravity / (1 + lane.Km / 3300) + loyalty) * preference *
+                weights[i * count + j] = (.45 * gravity / (1 + lane.Km / 3300) + .6 * loyalty) * preference *
                     fraction / (friction * friction);
             }
         });

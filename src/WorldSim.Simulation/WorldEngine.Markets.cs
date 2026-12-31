@@ -777,7 +777,7 @@ public sealed partial class WorldEngine
                     flows[index].Flows, opening, world.Security, Math.Clamp(damage, 0, 1),
                     links?[index].NetBorrowingUsd ?? 0);
                 if (report.Merchandise is { Support: > 0 } commerce && country.Budget != null)
-                    country = BookInvestment(country, commerce.Support * quote);
+                    country = BookInvestment(country, commerce.Support * quote, duringSettlement: true);
                 countries[index] = country with
                 {
                     EconomyReport = settled,

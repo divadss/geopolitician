@@ -828,6 +828,12 @@ public sealed partial class WorldEngine
             var levyWeight = levy > 0 || mining.Assessed > 0 ? regionalIndexes.Sum(i => ResourceFinance.Weight(_regions[i])) : 0;
             double resourceReceipts = 0, otherDutyUsd = 0;
             var energyWeight = regionalIndexes.Sum(i => _regions[i].MonthlyOutputMillions);
+            // Detailed exporters use the measured oil and gas mix in RegionalEconomy.
+            // Aggregate other deposits once per economy, outside the regional loop.
+            var extraction = _scenario.GlobalCalibration && ExporterProfile.For(definition.Id) == null
+                ? DevelopmentModel.Extraction(energyWeight, _scenario.Currencies[_countryCurrencies[index]].UnitsPerDollar,
+                    _scenario.EnergyOrigins.GetValueOrDefault(definition.Id), powerBook?.Fuels, previous.Progress?.Minerals ?? [])
+                : default;
             var fleet = licences?[index] ?? default;
             var rent = policy.Taxes?.RentUsd ?? 0;
             var concession = previous.Institutions?.HasState == false ? 0 : previous.Primary?.Concessions ?? 0;
@@ -879,6 +885,13 @@ public sealed partial class WorldEngine
                 var pensions = pensionPerResident * pensionBasis * eligible / fiscalRate;
                 pensionPopulation += pensionBasis;
                 var constraints = RegimeCalendar.ProductionConstraints(previous, region.Id, pressure.ProductionLoss);
+                var labour = constraints.Labour;
+                if (extraction.Share > 0 && workingAgeChange > 0 && region.Population > 0)
+                {
+                    var specialized = RegionalProfile.Specialization(region.Id) is "Mining" or "Energy";
+                    labour *= DevelopmentModel.ExtractionLabourFactor(extraction.Share * (specialized ? 1 : .55),
+                        extraction.Volume, 1 + (double)workingAgeChange / region.Population);
+                }
                 var levyShare = levyWeight > 0 ? ResourceFinance.Weight(region) / levyWeight * localCurrency.UnitsPerDollar : 0;
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
@@ -889,7 +902,7 @@ public sealed partial class WorldEngine
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    constraints.Labour * Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
+                    labour * Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     powerBook, state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,

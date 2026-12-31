@@ -50,6 +50,9 @@ public sealed class EnergySystemTests
 
         Assert.Equal(.2, Credit(order, [line]), 10);
         Assert.Equal(.1, Credit(order, [line], .125), 10);
+        Assert.Equal(.16, PowerMarket.FirmCapacity(buyer, [order], [line], wars, month, 1, .125, false, .06), 10);
+        Assert.Equal(.2, PowerMarket.FirmCapacity(buyer, [order], [line], wars, month, 1, .125, false, .2), 10);
+        Assert.Equal(0, PowerMarket.FirmCapacity(buyer, [order], [], wars, month, 1, .125, false, .2));
         Assert.Equal(.2, PowerMarket.FirmCapacity(buyer, [order with { Minimum = .1 }, order], [line], wars, month, 1, 0, false), 10);
         Assert.Equal(0, Credit(order, [line], .25));
         Assert.Equal(0, Credit(order, []));

@@ -184,7 +184,7 @@
   }
   :root .state-panel.government-window .state-desk-tabs button[aria-current] { box-shadow: inset 0 -3px var(--mint) }
   .state-desk-tabs .desk-wide { display: none }
-  .state-desk-tabs .desk-short { display: inline }
+  .state-desk-tabs .desk-short { display: inline; overflow-wrap: anywhere }
   .state-desk-tabs b { position: absolute; top: 3px; left: calc(50% + 10px); font-size: .8em; min-width: 1.5em }
   .government-window .state-heading { padding-block: 8px }
   .government-window .state-heading h2 { font-size: 1.3em }

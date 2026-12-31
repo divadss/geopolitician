@@ -25,7 +25,8 @@ export function visibleNames(view: MapLibreMap, localPlace: (name: string) => st
     const { x, y } = view.project([lon + 360 * Math.round((center - lon) / 360), lat])
     if (layer.id === 'places') {
       // The city dot is fixed, but MapLibre can put the name on any side.
-      const size = zoom < 7 ? 10 + Math.max(0, zoom - 2) * .6 : Math.min(16, 13 + (zoom - 7) * .75)
+      const base = properties.rank <= 3 ? 12 : 10
+      const size = zoom < 7 ? base + Math.max(0, zoom - 2) * .6 : base + 3 + (13 - base) * Math.min(1, (zoom - 7) / 4)
       const width = size * (.54 * localPlace(properties.name).length + .65)
       add({ x, y, w: width, h: size * .65, c: 1, s: 0 })
       add({ x, y, w: width / 2, h: size * 1.65, c: 1, s: 0 })

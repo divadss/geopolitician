@@ -1,3 +1,4 @@
+import { selectCountryOverview } from './territory-fixture.mjs'
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { currencyUnits, formatMoney, shortMoney } from '../src/money.ts'
@@ -279,9 +280,8 @@ test('political atlas keeps cities clear and dispatches beside the inspector', a
   await expect(page.getByLabel('Latitude and longitude')).toBeChecked()
   await expect(page.getByLabel('Military', { exact: true })).not.toBeChecked()
   await layers.click()
-  await page.locator('.country-picker').selectOption('CZE')
+  await selectCountryOverview(page, 'CZE')
   const inspector = page.locator('.inspector')
-  await expect(inspector.locator('.overview-indicators')).toBeVisible()
   await expect(page.locator('.military-marker')).toHaveCount(0)
   const before = await inspector.boundingBox()
   await page.locator('.timeline [aria-controls="world-dispatches"]').click()

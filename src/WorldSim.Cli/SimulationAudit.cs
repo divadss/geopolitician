@@ -342,8 +342,9 @@ internal static class SimulationAudit
                     Check(Balanced(earlier.ProductiveCapital + (earlier.PendingCapital?.Total ?? 0) + delivered + accounts.DirectCapital,
                         accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0) + accounts.Depreciation +
                         accounts.ConflictCapitalLoss), id, "installed and pending capital");
-                    Check(accounts.DirectCapital >= 0 && accounts.DirectCapital * Math.Max(.001, accounts.NextPrices.Industry)
-                        <= accounts.DirectInvestment + 1e-8, id, "direct capital cost");
+                    Check(accounts.DirectCapital >= 0 && double.IsFinite(accounts.DirectInvestment) &&
+                        accounts.DirectCapital * Math.Max(.001, accounts.NextPrices.Industry) <= accounts.DirectInvestment + 1e-8,
+                        id, "direct capital cost");
                 }
                 if (accounts.Food is { } food)
                 {
@@ -362,7 +363,22 @@ internal static class SimulationAudit
                     // Goods that arrive this month can spoil if they exceed warehouse space.
                     var stored = before.FoodStock + food.Harvest + food.Imports + food.AidReceived
                         - food.Exports - food.AidSent - food.Consumed;
-                    Check(food.StorageLoss >= 0 && food.StorageLoss <= stored + 1e-8 && food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
+                    // Only opening stock can age. Aid consumed on arrival uses none of it.
+                    var circulated = Math.Max(0, food.Consumed - food.AidReceived) + food.Exports + food.AidSent;
+                    var lossFloor = 0d;
+                    var lossLimit = FoodMarket.StorageLoss(before.FoodStock, food.Demand, circulated);
+                    if (before.RuralLand is { Farm: var store } && world.Date.AddMonths(-1).Year > scenario.Start.Year)
+                    {
+                        // Only the closing pantry is published, after precautionary purchases.
+                        // Bound the loss with both extremes of household protection at storage.
+                        double Loss(double pantry) => FoodMarket.WarehouseLoss(before.FoodStock, food.Demand,
+                            circulated, stored, store.Storage, store.StorageQuality, pantry);
+                        lossFloor = Loss(food.Demand);
+                        lossLimit = Loss(0);
+                    }
+                    Check(food.StorageLoss >= 0 && food.StorageLoss + 1e-8 >= lossFloor &&
+                        food.StorageLoss <= Math.Min(stored, lossLimit) + 1e-8 &&
+                        food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
                         food.FarmIncome >= 0 && double.IsFinite(food.FarmIncome), id, "farm accounts");
                     Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
@@ -718,7 +734,7 @@ internal static class SimulationAudit
                         country.Id, "treasury debt");
                     if (period != null)
                     {
-                        Check(Balanced(period.Balance, budget.Balance) && Balanced(period.Cash, budget.Cash) &&
+                        Check(period.MatchesBalance(budget.Balance) && Balanced(period.Cash, budget.Cash) &&
                             Balanced(period.Debt, country.Debt) && Reconciles(period), country.Id, "monthly statement");
                         if (country.PublicAccounts!.Archive.LastOrDefault()?.Accounts is { } year && year.Last == period.Last)
                             Check(Reconciles(year), country.Id, "annual statement");

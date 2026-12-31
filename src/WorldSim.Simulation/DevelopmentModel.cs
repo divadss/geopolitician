@@ -109,11 +109,43 @@ internal static class DevelopmentModel
         return (.026 * recovery + convergence) * adoption + diffusion - loss;
     }
 
-    internal static double OilLabourFactor(double miningShare, double volume, double labour)
+    // For producers without a dedicated extraction profile, estimate the
+    // value-added share from physical output. Value both quantities at the
+    // same price so that dearer resources never count as additional tonnes.
+    internal static (double Share, double Volume) Extraction(double output, double unitsPerDollar,
+        EnergyOrigin? origin, FuelBook[]? fuels, ImmutableArray<MineralAccount> minerals)
+    {
+        if (output <= 0 || unitsPerDollar <= 0) return default;
+        // Gross receipts include intermediate purchases. Estimate 55% as local value added.
+        const double valueAdded = .55;
+        double opening = 0, current = 0;
+        if (origin != null && fuels != null)
+        {
+            var count = Math.Min(3, Math.Min(fuels.Length, origin.Extraction.Length));
+            for (var i = 0; i < count; i++)
+            {
+                var price = PowerMarket.FuelValue(i, 1) * valueAdded;
+                opening += price * origin.Extraction[i] / 12;
+                current += price * fuels[i].Production;
+            }
+        }
+        foreach (var mine in minerals)
+        {
+            if (mine.Deposit is not { AnnualTonnes: > 0 } deposit) continue;
+            var price = valueAdded * mine.MinePrice / 1e6;
+            opening += price * deposit.AnnualTonnes / 12;
+            current += price * mine.Extracted;
+        }
+        return opening > 0 ? (Math.Min(.85, opening * unitsPerDollar / output), current / opening) : default;
+    }
+
+    internal static double ExtractionLabourFactor(double miningShare, double volume, double labour)
     {
         if (labour <= 1) return 1;
-        var supported = 1.56 * Math.Max(0, volume);
-        return 1 - miningShare * Math.Clamp(1 - Math.Max(1, supported) / labour, 0, .50);
+        // Falling output is already charged in the production account. Only
+        // remove the share of new hiring unsupported by additional extraction.
+        var supported = Math.Max(1, volume);
+        return 1 - Math.Clamp(miningShare * (1 - supported / labour), 0, .50);
     }
 
     internal static double ExporterProductivity(ExporterProfile profile, double openingPerWorker,

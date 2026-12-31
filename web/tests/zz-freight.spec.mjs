@@ -188,6 +188,33 @@ test('supply chains separate shipments, detours, pipelines and inland routes', a
   expect(errors).toEqual([])
 })
 
+test('a paid overland delivery is an export for the seller and an import for the buyer', async ({ request }) => {
+  const view = async country => {
+    const response = await request.get(path + '?layers=32' + (country ? '&territory=' + encodeURIComponent(country) : ''))
+    expect(response.ok()).toBe(true)
+    return (await response.json()).freight
+  }
+  // The shared world can be in a different harvest month on each run.
+  // Inspect the largest actual crossing, which both endpoints keep in their lists.
+  const world = await view()
+  const crossing = world.foodLand.deliveries.find(row => row.seller !== row.buyer)
+  expect(crossing).toBeDefined()
+  const { from, to, seller, buyer, units } = crossing
+  expect(units).toBeGreaterThan(0)
+  const [outbound, inbound] = await Promise.all([view(seller), view(buyer)])
+  expect(outbound.foodLand.exports).toBeGreaterThanOrEqual(units)
+  expect(inbound.foodLand.imports).toBeGreaterThanOrEqual(units)
+  const route = row => row.from === from && row.to === to
+  const sent = outbound.foodLand.deliveries.find(route)
+  const received = inbound.foodLand.deliveries.find(route)
+  expect(sent).toMatchObject({ seller, buyer, units })
+  expect(received).toMatchObject({ seller, buyer, units })
+  expect(sent.destinationDays).toBeGreaterThanOrEqual(0)
+  expect(outbound.foodDays[to]).toBeUndefined()
+  expect(sent.destinationDays).toBe(inbound.foodDays[to])
+  expect(received.destinationDays).toBeUndefined()
+})
+
 test('supply chains separate trade directions and keep stock and port controls usable on mobile', async ({ page, request }) => {
   test.setTimeout(150000)
   const regional = await (await request.get(path + '?layers=40&territory=CZ-10')).json()
@@ -212,17 +239,6 @@ test('supply chains separate trade directions and keep stock and port controls u
     expect(foodLand[direction]).toBeGreaterThanOrEqual(0)
     expect(foodLand.deliveries.some(row => row[end] !== 'CZE')).toBe(foodLand[direction] > 0)
   }
-  // Trade partners change with the monthly settlement. Always exercise an
-  // actual export and its receiving stocks, even in a month of domestic-only Czech deliveries.
-  const network = await (await request.get(path + '?layers=32')).json()
-  const crossBorder = network.freight.foodLand.deliveries.find(row => row.seller !== row.buyer)
-  expect(crossBorder.units).toBeGreaterThan(0)
-  const exporter = await (await request.get(path + '?layers=32&territory=' + encodeURIComponent(crossBorder.seller))).json()
-  const shipments = exporter.freight.foodLand
-  expect(shipments.exports).toBeGreaterThanOrEqual(crossBorder.units)
-  const example = shipments.deliveries.find(row => row.seller === crossBorder.seller && row.buyer !== row.seller)
-  expect(example.destinationDays).toBeGreaterThanOrEqual(0)
-  expect(exporter.freight.foodDays[example.to]).toBeUndefined()
   const books = regional.freight.movements
   expect(Object.keys(books).sort()).toEqual(['coal', 'food', 'lng', 'oil', 'products'])
   for (const m of Object.values(books)) {

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { expect, test } from '@playwright/test'
+import { chooseAdditionalSection, expandSection } from './territory-fixture.mjs'
 import { useBasemapOnly } from './map-fixture.mjs'
 import { fixtureSignIn } from './identity-fixture.mjs'
 
@@ -207,7 +208,7 @@ test('country shortcuts preserve the territory and partner and preview during pa
   await countries.selectOption('TUV')
   await expect(actions.locator('[data-metric="population"]')).toHaveCount(1)
   await expect(page.locator('[data-metric="interest"]')).toHaveCount(0)
-  await actions.locator('summary').click()
+  await expandSection(actions)
   await actions.locator('[data-metric="population"]').click()
   await expect(panel.getByLabel('Indicator').locator('option[value="population"]')).toHaveCount(1)
   await expect(panel.getByLabel('Indicator').locator('option[value="interest"]')).toHaveCount(0)
@@ -226,7 +227,7 @@ test('country shortcuts preserve the territory and partner and preview during pa
     expect(result.ok()).toBe(true)
     return (await result.json()).order
   }
-  if (!await actions.locator('button').first().isVisible()) await actions.locator('summary').click()
+  await expandSection(actions)
   expect(await preview(() => actions.locator('[data-metric="interest"]').click()))
     .toMatchObject({ country: 'CZE', metric: 'interest', credits: 100 })
   await expect(panel.getByText(/issuing central bank/)).toBeVisible()
@@ -243,7 +244,8 @@ test('country shortcuts preserve the territory and partner and preview during pa
   })).toMatchObject({ metric: 'admissions', credits: 2000, direction: 1 })
   await page.keyboard.press('Escape')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-10')
-  if (!await actions.locator('button').first().isVisible()) await actions.locator('summary').click()
+  await expect(page.getByRole('heading', { name: 'Prague', exact: true })).toBeVisible()
+  await expandSection(actions)
   expect(await preview(() => actions.locator('[data-metric="fertility"]').click()))
     .toMatchObject({ country: 'CZE', region: 'CZ-10', metric: 'fertility' })
   await page.keyboard.press('Escape')
@@ -252,7 +254,7 @@ test('country shortcuts preserve the territory and partner and preview during pa
   expect(national.region ?? null).toBeNull()
   await page.keyboard.press('Escape')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('')
-  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  await chooseAdditionalSection(page, 'Diplomacy')
   const relations = page.getByRole('region', { name: 'Bilateral relations' })
   await relations.getByRole('searchbox').fill('SVK')
   await relations.locator('[data-metric="trust"]').click()
@@ -369,7 +371,7 @@ test('inline statistics use signed 100-credit steps, typed targets and one expli
     expect(typed.changes.find(c => c.metric === 'satisfaction').after).toBeCloseTo(target, 8)
     await cancel.click()
     await region.selectOption('')
-    await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+    await chooseAdditionalSection(page, 'Diplomacy')
     const relations = page.getByRole('region', { name: 'Bilateral relations' })
     await relations.getByRole('searchbox').fill('SVK')
     await relations.getByRole('button', { name: 'Change opinion of Slovakia' }).click()

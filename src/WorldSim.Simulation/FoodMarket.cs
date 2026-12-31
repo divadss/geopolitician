@@ -261,9 +261,16 @@ internal sealed class FoodMarket
             var yield = (region.Community?.HarvestFactor ?? 1) * crops;
             if (owners != null && world.Countries[owners[index]].Progress is { } progress)
             {
-                yield *= 1 - .58 * progress.FarmDisruption;
-                var fertiliser = progress.Chains.FirstOrDefault(s => s.Sector == "Fertiliser");
-                if (fertiliser != null) yield *= 1 - .19 * (1 - fertiliser.MaterialCoverage);
+                // The detailed crop account already charges nitrogen shortages,
+                // lost labour and farm failures. Retain the residual disruption
+                // to land tenure, and use the full proxy only without a farm.
+                if (region.RuralLand != null) yield *= 1 - .29 * progress.FarmDisruption;
+                else
+                {
+                    yield *= 1 - .58 * progress.FarmDisruption;
+                    var fertiliser = progress.Chains.FirstOrDefault(s => s.Sector == "Fertiliser");
+                    if (fertiliser != null) yield *= 1 - .19 * (1 - fertiliser.MaterialCoverage);
+                }
             }
             if (_openingPopulation == null || month.Year <= _openingYear + 5 || region.Accounts?.Food is not { Demand: > 0 } food)
                 return yield;
@@ -294,6 +301,7 @@ internal sealed class FoodMarket
             var prior = region.Accounts?.Food;
             var fraction = profile.Fraction(month.Month);
             var harvesting = fraction > 0;
+            var localYield = harvesting ? LocalYield(index) : 1;
             cultivation[index] = prior?.Cultivation ?? 1;
             if (harvesting && (profile.ContinuousShare == 0 || month.Month == profile.HarvestMonth) && _openingPopulation is not null && month.Year > _openingYear &&
                 profile.AnnualHarvest > 0 && prior is { Demand: > 0 })
@@ -302,7 +310,7 @@ internal sealed class FoodMarket
                 // Respond to actual lost consumption as well as today's inventory.
                 // A chronically undersupplied season needs planting before the last bag is gone.
                 var stockMonths = region.FoodStock / prior.Demand;
-                var expectedYield = LocalYield(index) * (1 - .5 * prior.LastHarvestLoss);
+                var expectedYield = localYield * (1 - .5 * prior.LastHarvestLoss);
                 var pressure = Math.Clamp(1 - coverage * expectedYield, 0, .12);
                 var response = pressure * Math.Clamp(1 - stockMonths / 3, 0, 1);
                 var proposed = Math.Min(1.50, NextCultivation(prior.Cultivation, stockMonths, coverage)
@@ -327,7 +335,7 @@ internal sealed class FoodMarket
                 resilience *= 1 - .22 * nutrition.Wasting - .09 * nutrition.Unrest;
             var potential = harvesting ? fraction * profile.AnnualHarvest : 0;
             var lost = harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0;
-            var expectedHarvest = potential * resilience * aggregateGrowth * cultivation[index] * LocalYield(index);
+            var expectedHarvest = potential * resilience * aggregateGrowth * cultivation[index] * localYield;
             var harvest = expectedHarvest * (1 - lost);
             if (region.RuralLand is { } district)
             {
@@ -341,8 +349,8 @@ internal sealed class FoodMarket
                     animalOutput[index] = profile.AnnualHarvest / 12 * herd * farm.Animals;
                     fishOutput[index] = profile.AnnualHarvest / 12 * fish * farm.Fish;
                     var acreage = district.Land.BaseFields > 0 ? district.Land.Fields / district.Land.BaseFields : 1;
-                    var fields = potential * (1 - herd - fish) * farm.Crops * resilience * LocalYield(index) *
-                        Math.Min(1.55, .7 * acreage + .3 * cultivation[index]);
+                    var fields = potential * (1 - herd - fish) * farm.Crops * resilience * localYield *
+                        SownArea(acreage, cultivation[index]);
                     var other = animalOutput[index] + fishOutput[index];
                     expectedHarvest = fields + other;
                     harvest = fields * (1 - lost) + other;
@@ -633,6 +641,11 @@ internal sealed class FoodMarket
         }
         return peak;
     }
+
+    // Cultivation adjusts the intensity on remaining fields. A small permanent
+    // crop share does not follow the annual planting decision.
+    internal static double SownArea(double acreage, double cultivation) =>
+        Math.Clamp(acreage * (.15 + .85 * cultivation), 0, 1.55);
 
     // One adjustment per harvest. Last season's sparse reserves encourage planting,
     // while repeated unsold surpluses reduce cultivation. Weather affects yield separately.

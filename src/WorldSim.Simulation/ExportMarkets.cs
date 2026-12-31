@@ -8,6 +8,15 @@ internal static class ExportMarkets
     internal static double Exposure(string id) => MerchandiseData.Profile(id).Exposure;
     internal static double Elasticity(string id) => .14 + .66 * Exposure(id);
 
+    // Exposure describes the product mix. Scale its effect on capital flows
+    // by the cash receipts at risk, with room for a reversal of prior offsets.
+    internal static double CashExposure(double output, double exports, double imports, double netted)
+    {
+        if (exports <= 0) return 0;
+        var offset = Math.Clamp(netted, 0, .65 * exports);
+        return (exports - offset) / Math.Max(.001, output + exports + imports);
+    }
+
     internal static ExportCycle Close(CountryState country, EconomicReport report, WorldState world,
         CommodityExchange prices, double quote, double openingRate, double output, DateOnly start)
     {
@@ -54,13 +63,14 @@ internal static class ExportMarkets
         var income = Math.Clamp((report.AnnualGrowth ?? .025) - .025, -.15, .12);
         var projects = Math.Clamp((1 - windfall * (1 - Math.Exp(-years / 1.55))) *
             (1 + .8 * income + .45 * commodity * exposure - .53 * external), .10, 1.42);
-        var flight = Math.Min(.07, exposure * (.008 * external + .065 * external * external + .022 * instability));
+        var traded = CashExposure(output, bank.ExportsUsd, bank.ImportsUsd, country.EconomyReport?.Merchandise?.Netted ?? 0);
+        var flight = Math.Min(.07, .75 * traded * exposure * (.008 * external + .065 * external * external + .022 * instability));
         // A risk shock reprices the real exchange rate. Once the premium has been
         // absorbed, the same spread cannot cause perpetual monthly depreciation.
-        var premium = exposure * (1.25 * external + .20 * debt - .17 * commodity);
+        var premium = .75 * traded * exposure * (1.25 * external + .20 * debt - .17 * commodity);
         // Do not force currencies in a low-exposure economy back to the
         // opening real rate. The domestic monetary model still clears the FX market.
-        var sensitivity = .045 + .63 * exposure * exposure;
+        var sensitivity = .045 + traded * .63 * exposure * exposure;
         var adjustment = Math.Clamp(.092 * sensitivity * (1 + premium - real), -.017, .032);
         return new(exposure, external, spread, competitiveness, demand, commodity, projects, flight, adjustment);
     }

@@ -71,7 +71,8 @@ internal sealed partial class PowerMarket
     // Spot deals, interrupted service and the uncontracted share of
     // a line cannot provide the same assurance as a paid reservation.
     internal static double FirmCapacity(string buyer, IReadOnlyList<EnergyContract> deals, EnergyLine[]? lines,
-        IReadOnlySet<string> wars, DateOnly month, double target, double outageRisk, bool opening)
+        IReadOnlySet<string> wars, DateOnly month, double target, double outageRisk, bool opening,
+        double outageAllowance = 0)
     {
         double reserved = 0;
         for (var i = 0; i < deals.Count; i++)
@@ -96,7 +97,11 @@ internal sealed partial class PowerMarket
             if (available <= 0) continue;
             reserved += Math.Min(c.Minimum, available) * TradeAccess.Fraction(c.Supplier, buyer, month, TradeSector.Energy);
         }
-        return Math.Min(.48 * target, reserved) * Math.Clamp(1 - 4 * outageRisk, 0, 1);
+        // A supply interruption already raises the local reserve margin. Only
+        // the uncovered part of the same risk should call for additional plant.
+        var firm = Math.Min(.48 * target, reserved);
+        var exposed = firm * Math.Clamp(4 * outageRisk, 0, 1);
+        return firm - Math.Max(0, exposed - outageAllowance);
     }
 
     private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world,
@@ -107,7 +112,8 @@ internal sealed partial class PowerMarket
         var normal = old is { History.Length: > 0 } ? old.History.TakeLast(12).Average(h => h.Demand) /
             (.895 + .06 * b.Wealth) : b.Origin.Demand / 12;
         var outageRisk = old is { Demand: > 0 } ? Math.Min(.2, old.Unserved / old.Demand) : 0;
-        var target = (.8 * normal + .2 * b.Need[4]) * (1.055 + outageRisk);
+        var load = .8 * normal + .2 * b.Need[4];
+        var target = load * (1.055 + outageRisk);
         // Winter CHP and cross-border sales need spare Danish thermal capacity.
         if (b.Id == "ZAF") target *= 1.11;
         if (b.Id == "DNK") target *= 1.16;
@@ -120,7 +126,8 @@ internal sealed partial class PowerMarket
             fastGrid |= DemandForecast(old.History, 24) > 1.065 || outageRisk > .065;
         if (fastGrid) target *= 1.16;
         IReadOnlyList<EnergyContract> deals = old?.Contracts is { } prior ? prior : b.Contracts;
-        var reserved = FirmCapacity(b.Id, deals, old?.Lines, wars, month, target, outageRisk, old == null);
+        var reserved = FirmCapacity(b.Id, deals, old?.Lines, wars, month, target, outageRisk, old == null,
+            load * outageRisk);
         // Power supplied under joint ownership may already be part of a
         // firm purchase. Do not count the same import twice.
         var entitlement = Itaipu(b, world);

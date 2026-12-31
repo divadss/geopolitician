@@ -476,6 +476,74 @@ public sealed class MarketTests
     }
 
     [Fact]
+    public void SuppliersPrefundInvestmentOnlyWhileTheyNeedCash()
+    {
+        static double Retain(double cash, double integration) =>
+            RegionalEconomy.RetainedEarnings(100, cash, 120, 0, integration);
+        Close(52, Retain(0, 0));
+        Close((Retain(0, 0) + Retain(0, 1)) / 2, Retain(0, .5));
+        Assert.True(Retain(0, .5) > Retain(0, 0));
+        Close(20, Retain(100, 1));
+        Close(0, Retain(120, 1));
+        Close(0, Retain(140, 0));
+        Close(0, RegionalEconomy.RetainedEarnings(0, 0, 120, 1, 1));
+        Assert.InRange(RegionalEconomy.RetainedEarnings(10, 0, 120, 1, 1), 0, 10);
+    }
+
+    [Fact]
+    public void MatchedInvoicesReduceCurrencyExposureWithoutRepricingGrossTrade()
+    {
+        // The same bilateral settlement covers different shares on each side.
+        Close(.25, EconomicFinance.ClearedShare(25, 100));
+        Close(.50, EconomicFinance.ClearedShare(25, 50));
+        Close(1, EconomicFinance.ClearedShare(25, 20));
+        Close(0, EconomicFinance.ClearedShare(25, 0));
+        Close(0, EconomicFinance.ClearedShare(0, 100));
+
+        var open = ExportMarkets.CashExposure(200, 100, 100, 0);
+        Close(.25, open);
+        Close(0, ExportMarkets.CashExposure(200, 0, 100, 0));
+        Close(open / 2, ExportMarkets.CashExposure(200, 100, 100, 50));
+        var cleared = ExportMarkets.CashExposure(200, 100, 100, 100);
+        Assert.InRange(cleared, .01, open / 2);
+        // A prior offset cannot turn today's smaller sale into a capital inflow.
+        Close(cleared, ExportMarkets.CashExposure(2000, 1000, 1000, 2000));
+        Assert.True(ExportMarkets.CashExposure(500, 100, 100, 0) < open);
+    }
+
+    [Fact]
+    public void RenewalFollowsOutstandingContractsAndRecoversWithIntegration()
+    {
+        Close(1, WorldEngine.RenewalCapacity(0, 0));
+        var annual = WorldEngine.RenewalCapacity(12, 0);
+        Assert.InRange(annual, .5, .99);
+        Close((1 + annual) / 2, WorldEngine.RenewalCapacity(6, 0));
+        Close(annual, WorldEngine.RenewalCapacity(24, 0));
+        Close(1, WorldEngine.RenewalCapacity(24, .5));
+    }
+
+    [Fact]
+    public void SpareCapacityDoesNotRewriteBuyersFundedOrders()
+    {
+        double[] demand = [100, 0, 0];
+        double[] supply = [0, 200, 400];
+        double[] quotes = [0, 4, 1, 0, 0, 1, 0, 1, 0];
+        WorldEngine.Shortlist(quotes, demand, supply, 1);
+        WorldEngine.MatchOrders(quotes, demand, supply, new double[3], 1);
+        Close(80, quotes[1]);
+        Close(20, quotes[2]);
+        Close(100, quotes.Sum());
+
+        // Losing a supplier frees the budget for a different funded offer.
+        supply[1] = 0;
+        quotes[1] = 0;
+        WorldEngine.Shortlist(quotes, demand, supply, 2);
+        WorldEngine.MatchOrders(quotes, demand, supply, new double[3], 1);
+        Close(0, quotes[1]);
+        Close(100, quotes[2]);
+    }
+
+    [Fact]
     public void NormalImportCostsCoverOnlyPhysicalGoodsInTheRegularBasket()
     {
         Close(8.2, WorldEngine.ImportAllowance(100, 100, .07, .03));

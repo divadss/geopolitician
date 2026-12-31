@@ -375,6 +375,20 @@ public sealed record FiscalPeriod(DateOnly First, DateOnly Last, int Months, App
     [JsonIgnore]
     public double Paid => Charges.Spending + (OpeningOverdue?.Sum() ?? 0) - (Overdue?.Sum() ?? 0) - ArrearsTransferred;
 
+    // The budget and the chapter ledger group the same payments differently.
+    // Near a balanced budget, rounding is set by the gross flows, not the net.
+    internal bool MatchesBalance(double balance)
+    {
+        var receipts = Charges.Revenue.Total;
+        var spending = Charges.Spending;
+        var net = receipts - spending;
+        if (!double.IsFinite(net) || !double.IsFinite(balance)) return false;
+        var scale = Math.Max(Math.Abs(receipts), Math.Abs(spending));
+        var roundoff = 8 * (scale - Math.BitDecrement(scale));
+        return Math.Abs(net - balance) <= Math.Max(roundoff,
+            1e-8 * Math.Max(1, Math.Max(Math.Abs(net), Math.Abs(balance))));
+    }
+
     public FiscalPeriod Append(FiscalPeriod next) => this with
     {
         Last = next.Last,

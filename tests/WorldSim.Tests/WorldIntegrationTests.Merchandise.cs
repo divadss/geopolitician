@@ -79,18 +79,29 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Theory]
-    [InlineData("CZE")]
-    [InlineData("JPN")]
-    public void MerchandiseCabinetPolicyUsesBudgetAndExpiresWithOffice(string id)
+    [InlineData("CZE", "quota")]
+    [InlineData("JPN", "quota")]
+    [InlineData("CZE", "industry")]
+    [InlineData("JPN", "industry")]
+    public void MerchandiseCabinetPolicyUsesBudgetAndExpiresWithOffice(string id, string instrument)
     {
         var engine = new WorldEngine(Scenario);
         var basis = SeatExecutive(engine, February.Value, id);
+        if (instrument == "industry")
+        {
+            // Exercise a funded order even when the opening treasury used all
+            // available cash in January. An unfunded directive pays nothing.
+            var issuer = basis.Countries.Single(x => x.Id == id);
+            var treasury = issuer.Budget!;
+            var funded = treasury with { Cash = treasury.Cash + issuer.PublicAccounts!.Law.ReferenceOutput / 12 };
+            basis = basis with { Countries = basis.Countries.Replace(issuer, issuer with { Budget = funded }) };
+        }
         var player = basis.PlayerStates!.Find(id)!;
         var mandate = player.Office!.Leader.Mandate;
         var seat = player.Seats!.Value.Single(s => s.Role == "executive").Id;
         WorldState Act(WorldState input, CabinetCommand cmd) => engine.Govern(input,
             new(Guid.NewGuid(), Guid.NewGuid(), id, mandate, "standing", Confirm: true, Seat: seat) { Cabinet = cmd }).World;
-        var command = new CabinetCommand("commerce", "Chips", "quota", "secure", Threshold: 25, Priority: 9, Days: 90);
+        var command = new CabinetCommand("commerce", "Chips", instrument, "secure", Threshold: 25, Priority: 9, Days: 90);
         Assert.Throws<InvalidOperationException>(() => Act(basis, command with { Partner = id }));
         Assert.Throws<InvalidOperationException>(() => Act(basis, command with { Days = 366 }));
         Assert.Throws<InvalidOperationException>(() => Act(basis, command with { Key = "IT" }));
@@ -102,9 +113,21 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(WorldEngine.ActiveCommerce(c, world with { PlayerStates = null }));
         Assert.Throws<InvalidOperationException>(() => Act(world, command));
         while (world.Date.Month == 2) world = engine.Advance(world, true);
-        var report = world.Countries.Single(x => x.Id == id).EconomyReport!;
+        var settled = world.Countries.Single(x => x.Id == id);
+        var report = settled.EconomyReport!;
         var book = report.Merchandise!;
-        Assert.Equal(0, book.Products.Single(p => p.Id == "Chips").Imports);
+        if (instrument == "quota")
+            Assert.Equal(0, book.Products.Single(p => p.Id == "Chips").Imports);
+        else
+        {
+            Assert.True(book.Support > 0);
+            var ledger = settled.PublicAccounts!;
+            var period = ledger.Months[^1];
+            Assert.Null(ledger.BeforeTransfer);
+            Assert.Equal(settled.Budget!.PublicInvestment, period.Charges.Amount(BudgetChapter.Construction));
+            Assert.Equal(settled.Budget.Cash, period.Cash);
+            Assert.True(period.MatchesBalance(settled.Budget.Balance));
+        }
         Assert.All(book.Invoices, x => Assert.InRange(x.Amount, 0, .25 * report.External.Other!.Orders!.ApprovedUsd + .00001));
         var json = JsonSerializer.Serialize(book);
         Assert.Equal(json, JsonSerializer.Serialize(JsonSerializer.Deserialize<MerchandiseAccount>(json)));

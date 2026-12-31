@@ -20,6 +20,33 @@ Pro sledování *dalších změn* vycházejí tři pětileté srovnávací soubo
 
 Uvedených 49 odchylek popisuje nedostatky historické shody původního světa. Změna srovnávací revize je neopravuje. K posouzení věrohodnosti slouží přímo řady `world-reference.csv`, další pozorování a výstup `countries.csv`. Jediné semeno nedokládá zlepšení modelu.
 
+## Bahrajn, těžba a mezinárodní obchod
+
+Pětiletá kontrola v režimu `historical` s počáteční hodnotou generátoru 2000 porovnává změnu ročního reálného HDP mezi lety 2000 a 2004. Výsledky před úpravou pocházejí ze souboru `countries.csv` z [kontroly revize `c34dacb5`](https://github.com/divadss/geopolitician/actions/runs/53038111161). U Bahrajnu tehdy rozdíl 8,98 procentního bodu překročil mez 8,78 bodu. Celkem nevyhovělo 24 kontrol jednotlivých zemí, 10 světových mediánů a 24 kontrol jednotlivých oblastí. Po úpravě prošly všechny tři skupiny.
+
+| Země | Pozorovaný růst | Před úpravou | Po úpravě | Absolutní odchylka po úpravě |
+| --- | ---: | ---: | ---: | ---: |
+| Bahrajn | 20,45 % | 29,44 % | 24,38 % | 3,93 p. b. |
+| Kuvajt | 33,52 % | 30,11 % | 32,08 % | 1,44 p. b. |
+| Botswana | 14,26 % | 23,37 % | 20,71 % | 6,44 p. b. |
+| Gabon | 4,89 % | 13,99 % | 16,88 % | 12,00 p. b. |
+
+V roce 2004 se u 159 zemí s údaji o vývozu snížil medián absolutní odchylky z 21,67 % na 17,11 %. U růstu HDP se medián za 194 zemí zvýšil z 5,85 na 5,98 procentního bodu. Větší odchylku má například Gabon.
+
+Při počátečních hodnotách generátoru 42 a 2026 dosáhl růst v Bahrajnu 22,92 % a 24,73 %. Ve všech třech bězích model růst nadhodnotil o 2,46 až 4,28 procentního bodu.
+
+**Těžba.** Přírůstek pracovní síly dříve zvyšoval i výkon těžby při stejném objemu vytěžených surovin. V těžební části ekonomiky se teď uplatní v míře, kterou podporuje růst fyzické produkce. Když objem produkce dožene růst pracovní síly, omezení zaniká. Pokles produkce už se účtuje samostatně. U vývozců s podrobným profilem se použije podíl těžby a vážená změna objemu ropy a plynu. Jinde se výchozí měsíční objem paliv a rud s doloženým ložiskem porovná s aktuální těžbou při stejných cenách. Odhad místní přidané hodnoty činí 55 % hrubých tržeb. Váha v ostatních regionech je 55 % váhy ve specializovaném regionu.
+
+**Příjmy domácností.** Firmy si před výplatou dividend ponechávají část zisku na investice. Podle zapojení do dodavatelských řetězců mohou odložit až o 35 procentních bodů větší podíl zisku. Vlastní hotovost snižuje potřebu financování. Při plně pokrytém investičním rozpočtu se vyplatí celý zbývající zisk. Výpočet mezd se nezměnil.
+
+**Obchod a peníze.** [Výběr obchodních partnerů](../TRADE.md) zachovává objednávky odběratelů i při přebytku nabídky. Sjednaná hodnota zboží a peníze na přepravu a clo vstupují do společné žádosti o financování. Při obnově smluv záleží na počtu obchodovaných měsíců a propojení výrobců. Při výpočtu cla se zohlední obchodní preference i část zákonné sazby nad rámec průmyslového cla. Hodnota zboží přeprodaného ze zahraničních zásob se odečte od základu pro odhad marže domácího výrobce.
+
+Vzájemně započtené faktury zůstávají v hrubém dovozu a vývozu. Snižují ale potřebu deviz na úhradu dovozu i nabídku deviz z vývozu. Vliv cenového šoku na odliv kapitálu závisí také na velikosti nezapočtených příjmů ve vztahu k ekonomice. Výpadek dovozu elektřiny zvyšuje potřebnou domácí rezervu jen jednou.
+
+**Potraviny a účetnictví.** Osev reaguje na poptávku v mezích dostupné půdy. Podrobný zemědělský účet už zahrnuje nedostatek hnojiv, práci i výpadky farem. Kontrola ztrát rozlišuje stárnutí zásob a poškození čerstvých dodávek mimo sklad. Podporu průmyslu účtuje rozpočet v měsíci výplaty. Při téměř vyrovnaném rozpočtu se zohlední zaokrouhlení hrubých součtů příjmů a výdajů.
+
+Pozorování zůstávají v `world-reference.csv`. Kontrolní řady, meze a rozsah srovnání se nezměnily.
+
 ## Opakování
 
 Ve výchozí revizi po sestavení CLI spusť následující příkaz. Pro nové měření použij jinou složku. Soubory `summary.csv`, `country-errors.csv` a `coverage.csv` odpovídají postupně `world-baseline-2004.csv`, `world-country-errors-2004.csv` a `world-domains-baseline.csv`. Při ověřování změny nesmí srovnávací hodnoty vzniknout z kandidáta, který se hodnotí.

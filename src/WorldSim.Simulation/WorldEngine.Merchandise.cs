@@ -96,7 +96,7 @@ public sealed partial class WorldEngine
     }
 
     private MarketBook[] BuildMarkets(WorldState world, double[] demand, double[] supply, double[] output,
-        double[] machinery, double[] parts, double[] replacements, double[] fees, int[][]? moved)
+        double[] machinery, double[] parts, double[] replacements, double[] fees, double[] quotedShare, int[][]? moved)
     {
         var books = world.Countries.Select(c => new MarketBook(c)).ToArray();
         var sea = world.CivilTransport?.Maritime;
@@ -198,13 +198,14 @@ public sealed partial class WorldEngine
                 need[Use(k)] += item.Need;
                 offer[Use(k)] += item.Offer;
             }
+            var purchases = demand[i] * quotedShare[i];
             double[] group = [.26 * ordinary + extra, .32 * ordinary + substitute, .24 * ordinary, ServiceShare * ordinary];
             double[] supplyMix = [.26, .32, .24, ServiceShare];
             for (int k = 0; k < Count; k++)
             {
                 var p = b.Items[k];
                 var g = Use(k);
-                p.Need *= demand[i] * group[g] / need[g];
+                p.Need *= purchases * group[g] / need[g];
                 p.Offer *= supply[i] * (supplyMix[g] * (1 - service) + (g == 3 ? service : 0)) / offer[g];
                 var target = p.Need * p.Target / 30;
                 if (b.Prior(k) == null) p.Opening = target * .72;
