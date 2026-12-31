@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
+import { economicSeries } from '../src/economic-series.ts'
 import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
 import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
@@ -1439,6 +1440,22 @@ test('traces a cross-border energy shock and translates its cause in a controlle
   await expect(cause).toContainText('Contracted deliveries were reduced by')
 })
 
+test('compares matching economic months and keeps end balances separate from annual flows', () => {
+  const point = (month, value) => ({ month:month+'-01', output:value, price:value/100, reservesUsd:value*10,
+    income:value/2, exportsUsd:value+1, importsUsd:value+2 })
+  const data = [...Array.from({ length:12 },(_,i) => point('2000-'+String(i+1).padStart(2,'0'),i+1)),
+    point('2001-01',10), point('2001-02',20)]
+  const [whole,partial] = economicSeries(data,true)
+  expect(whole.value).toMatchObject({ month:'2000',output:78,reservesUsd:120,price:0.12 })
+  expect(partial).toMatchObject({ months:2,through:'2001-02',
+    value:{output:30,price:0.2,reservesUsd:200,income:15,exportsUsd:32,importsUsd:34},
+    previous:{output:3,price:0.02,reservesUsd:20,income:1.5,exportsUsd:5,importsUsd:7} })
+  expect(economicSeries(data.slice(1),true).at(-1).previous).toBeUndefined()
+  expect(economicSeries(data,false)[12].previous).toBe(data[11])
+  expect(economicSeries([data[0],data[2]],false)[1].previous).toBeUndefined()
+  expect(data[0]).toEqual(point('2000-01',1))
+})
+
 test('explores a Czech region, checks autonomous energy deliveries and reads a saved date', async ({ page, request }) => {
   test.setTimeout(120_000)
   const consoleErrors = []
@@ -1584,6 +1601,27 @@ test('explores a Czech region, checks autonomous energy deliveries and reads a s
   await dashboard.getByLabel('Economic indicator').selectOption('importsUsd')
   await expect(period).toHaveAttribute('aria-valuetext', '2000-01')
   await expect(dashboard.locator('.history .line').filter({ hasText: 'Latest report' })).toContainText('2000-02')
+  const history = dashboard.locator('.history')
+  await history.getByRole('button',{name:'Yearly',exact:true}).click()
+  await expect(history.getByRole('button',{name:'Yearly',exact:true})).toHaveAttribute('aria-pressed','true')
+  await expect(history.locator('.history-reading')).toContainText('2 / 12 months')
+  await history.getByRole('button',{name:'Monthly',exact:true}).click()
+  await expect(period).toHaveAttribute('aria-valuetext','2000-01')
+  await dashboard.getByLabel('Economic indicator').selectOption('price')
+  const price = history.locator('.history-reading strong')
+  const firstPrice = await price.innerText()
+  await history.getByRole('button',{name:'Next period'}).click()
+  await expect(period).toHaveAttribute('aria-valuetext','2000-02')
+  await expect(price).not.toHaveText(firstPrice)
+  await expect(history.locator('.history-reading')).toContainText('From previous month')
+  await history.getByRole('button',{name:'Previous period'}).click()
+  await expect(price).toHaveText(firstPrice)
+  await period.press('End')
+  await expect(period).toHaveAttribute('aria-valuetext','2000-02')
+  await history.getByRole('img').click({position:{x:1,y:8}})
+  await expect(period).toHaveAttribute('aria-valuetext','2000-01')
+  await history.getByRole('button',{name:'February 2000'}).click()
+  await expect(period).toHaveAttribute('aria-valuetext','2000-02')
   await dashboard.getByText(/Industries and businesses/).click()
   await dashboard.getByLabel('Industry breakdown').selectOption({ label: 'Electronics' })
   await expect(dashboard.getByText('Operating profit', { exact: true })).toBeVisible()

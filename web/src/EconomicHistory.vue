@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { t } from './observer/locale'
-import { numberFormat } from './format'
-import type { EconomicLinks, EconomicSample } from './api'
+import { numberFormat, periodLabel } from './format'
+import { copy } from './folio'
+import { economicSeries, type Observation } from './economic-series'
+import type { EconomicLinks } from './api'
 
 const props = defineProps<{
   links: EconomicLinks
@@ -26,47 +28,54 @@ const labels: Record<string, string> = {
 }
 const key = ref<keyof typeof measures>('output')
 const annual = ref(false)
-const index = ref<number>()
-const samples = computed(() => {
-  if (!annual.value) return props.links.series
-  const years: EconomicSample[] = []
-  for (const p of props.links.series) {
-    const year = p.month.slice(0, 4)
-    if (years.at(-1)?.month !== year) years.push({ ...p, month: year })
-    else {
-      const row = years.at(-1)!
-      row.output += p.output
-      row.income += p.income
-      row.importsUsd += p.importsUsd
-      row.exportsUsd += p.exportsUsd
-      row.reservesUsd = p.reservesUsd
-      row.price = p.price
-    }
-  }
-  return years
+// Pin a calendar month, not an array position. Toggling granularity must not
+// erase a reader's place. An unpinned chart follows newly settled periods.
+const selected = ref<string>()
+const samples = computed(() => economicSeries(props.links.series,annual.value))
+const index = computed(() => {
+  const target = selected.value
+  const i = target ? samples.value.findIndex(p => p.through === target || (annual.value && p.value.month === target.slice(0,4))) : -1
+  return i < 0 ? samples.value.length-1 : i
 })
-// Keep the selected period across indicators and live updates. At the end,
-// follow the newest close as fresh reports arrive.
-watch([annual, () => props.links.series[0]?.month], () => { index.value = undefined })
-watch(() => samples.value.length, length => {
-  if (index.value != null && index.value >= length) index.value = undefined
+const current = computed(() => samples.value[index.value])
+const latest = computed(() => samples.value.length-1)
+const priceIndex = numberFormat({maximumFractionDigits:3,minimumFractionDigits:2}).format
+const signed = numberFormat({style:'percent',signDisplay:'exceptZero',maximumFractionDigits:2}).format
+const change = computed(() => {
+  const item = current.value
+  if (!item || !item.previous) return
+  const before = item.previous[key.value]
+  return before > 0 ? signed(item.value[key.value] / before - 1) : undefined
 })
-function selectPeriod(event: Event) {
-  const position = (event.target as HTMLInputElement).valueAsNumber
-  index.value = position === samples.value.length - 1 ? undefined : position
+const selectedLabel = computed(() => current.value?.value.month.slice(0,7))
+const period = (p:Observation) => annual.value ? p.value.month : periodLabel(p.through)
+function select(position:number) {
+  const item = samples.value[position]
+  if (item) selected.value = position === latest.value ? undefined : item.through
 }
-const current = computed(() => samples.value[index.value ?? -1] ?? samples.value.at(-1))
+function selectPoint(event:MouseEvent) {
+  const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect()
+  if (!box.width) return
+  const fraction = ((event.clientX - box.left) * 400 / box.width - 6) / 388
+  select(Math.round(Math.min(1,Math.max(0,fraction)) * latest.value))
+}
 const graph = computed(() => {
-  const values = samples.value.map(p => p[key.value])
+  const values = samples.value.map(p => p.value[key.value])
   const low = Math.min(...values)
   const span = Math.max(...values) - low
+  const yearlyFlow = annual.value && key.value !== 'price' && key.value !== 'reservesUsd'
   return values.map((value, i) => ({
-    x: 4 + 392 * i / Math.max(1, values.length - 1), y: span ? 90 - 82 * (value - low) / span : 49,
+    x:6 + 388 * i / Math.max(1, values.length - 1),
+    y:span ? 90 - 82 * (value - low) / span : 49,
+    partial:yearlyFlow && samples.value[i]!.months < 12,
   }))
 })
-const cursor = computed(() => graph.value[index.value ?? -1] ?? graph.value.at(-1))
-function value(amount: number) {
-  return key.value === 'price' ? number(amount) : key.value === 'income' ? props.money(amount) : props.usd(amount)
+// Keep partial flow totals visible without drawing a false collapse in output.
+const path = computed(() => graph.value.map((p,i) =>
+  (i && !p.partial && !graph.value[i-1]?.partial ? 'L' : 'M') + p.x + ',' + p.y).join(' '))
+const cursor = computed(() => graph.value[index.value])
+function value(amount:number) {
+  return key.value === 'price' ? priceIndex(amount*100) : key.value === 'income' ? props.money(amount) : props.usd(amount)
 }
 const maxTrade = computed(() => Math.max(.001, ...props.links.partners.flatMap(p => [p.importsUsd, p.exportsUsd])))
 const events = computed(() => [...props.links.shocks].reverse())
@@ -74,24 +83,57 @@ const events = computed(() => [...props.links.shocks].reverse())
 
 <template>
   <div v-if="current" class="history">
-    <div class="controls">
+    <div class="history-controls">
       <select v-model="key" :aria-label="t('Economic indicator')">
         <option v-for="(label, name) in measures" :key="name" :value="name">{{ t(label) }}</option>
       </select>
-      <button type="button" :aria-pressed="annual" @click="annual = !annual">{{ t(annual ? 'Yearly' : 'Monthly') }}</button>
+      <div role="group" :aria-label="copy('Frequency','Četnost')">
+        <button type="button" :aria-pressed="!annual" @click="annual=false">{{ t('Monthly') }}</button>
+        <button type="button" :aria-pressed="annual" @click="annual=true">{{ t('Yearly') }}</button>
+      </div>
     </div>
-    <div class="line"><time>{{ current.month.slice(0,7) }}</time><strong>{{ value(current[key]) }}</strong></div>
-    <svg v-if="cursor" viewBox="0 0 400 98" role="img" :aria-label="t(measures[key])">
-      <path d="M4 90H396 M4 49H396 M4 8H396" stroke="currentColor" opacity=".14" />
-      <polyline :points="graph.map(p => p.x + ',' + p.y).join(' ')" fill="none" stroke="currentColor" stroke-width="2" />
-      <circle :cx="cursor.x" :cy="cursor.y" r="4" fill="currentColor" />
-    </svg>
-    <input
-      v-if="samples.length > 1" type="range" min="0" :max="samples.length - 1" :value="index ?? samples.length - 1"
-      :aria-label="t('Reporting period')" :aria-valuetext="current.month.slice(0,7)" @input="selectPeriod"
-    >
+    <div class="history-reading" aria-live="polite" aria-atomic="true">
+      <div>
+        <time :datetime="selectedLabel">{{ period(current) }}</time>
+        <span v-if="annual && current.months<12" class="incomplete">
+          {{ current.months }} / 12 {{ copy('months','měsíců') }}
+        </span>
+      </div>
+      <strong>{{ value(current.value[key]) }}</strong>
+      <small v-if="change">
+        {{ annual ? copy('Same period last year','Oproti stejnému období loni') : copy('From previous month','Oproti minulému měsíci') }}
+        <b>{{ change }}</b>
+      </small>
+    </div>
+    <template v-if="cursor && samples.length>1">
+      <svg viewBox="0 0 400 98" role="img" :aria-label="t(measures[key]) + ' · ' + period(current) + ' · ' + value(current.value[key])" @click="selectPoint">
+        <path d="M6 90H394 M6 49H394 M6 8H394" stroke="currentColor" opacity=".18" />
+        <path :d="path" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <template v-if="annual || samples.length<=24">
+          <circle
+            v-for="(point,i) in graph" :key="i" :cx="point.x" :cy="point.y" :r="point.partial?4:2.5"
+            :fill="point.partial?'var(--raised)':'currentColor'" stroke="currentColor"
+          />
+        </template>
+        <path :d="'M'+cursor.x+' 4V95'" stroke="var(--mint)" stroke-dasharray="3 3" />
+        <circle :cx="cursor.x" :cy="cursor.y" r="5" stroke="var(--mint)" stroke-width="2" :fill="cursor.partial?'var(--raised)':'var(--mint)'" />
+      </svg>
+      <div class="history-range">
+        <button type="button" :disabled="index<=0" :aria-label="copy('Previous period','Předchozí období')" @click="select(index-1)">‹</button>
+        <input
+          type="range" min="0" :max="latest" :value="index"
+          :aria-label="t('Reporting period')" :aria-valuetext="selectedLabel" @input="select(($event.target as HTMLInputElement).valueAsNumber)"
+        >
+        <button type="button" :disabled="index===latest" :aria-label="copy('Next period','Další období')" @click="select(index+1)">›</button>
+      </div>
+      <div class="history-ends">
+        <button type="button" @click="select(0)">{{ period(samples[0]!) }}</button>
+        <button type="button" @click="select(latest)">{{ period(samples[latest]!) }}</button>
+      </div>
+    </template>
     <small v-if="annual">{{ t('Flows are summed over available months. Prices and reserves show the last month.') }}</small>
-    <small v-if="key === 'output'">{{ t('Opening USD') }}</small>
+    <small v-if="key==='price'">{{ copy('Opening index = 100','Výchozí index = 100') }}</small>
+    <small v-if="key==='output'">{{ t('Opening USD') }}</small>
     <div class="line"><strong>{{ t('Latest report') }}</strong>{{ links.series.at(-1)?.month.slice(0,7) }}</div>
     <details v-if="links.growth.length">
       <summary>{{ t('Monthly GDP change by factor') }}</summary>
@@ -166,10 +208,29 @@ const events = computed(() => [...props.links.shocks].reverse())
 </template>
 
 <style scoped>
-.history { font-variant-numeric: tabular-nums; margin-block: 1rem; }
-.controls, .line { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.3rem; padding:.22rem 0 }
-.controls select { min-width:0; max-width:100% }
-.history svg, .history input { display:block; width:100%; margin:.25rem 0 }
+.history { font-variant-numeric:tabular-nums; margin-block:1rem }
+.line { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.3rem; padding:.22rem 0 }
+.history-controls { display:flex; flex-wrap:wrap; gap:5px; align-items:stretch }
+.history-controls select { flex:1 1 175px; min-width:0; max-width:100%; min-height:40px }
+.history-controls [role=group] { display:flex; flex:1 0 auto }
+.history-controls button { flex:auto; min-height:40px; font-size:14px; padding:4px 9px }
+.history-controls button+button { margin-inline-start:-1px }
+.history-controls button[aria-pressed=true] { position:relative; border-color:currentColor; color:var(--mint); font-weight:650; box-shadow:inset 0 -2px }
+.history-reading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 6px; margin-block:10px; overflow-wrap:anywhere }
+.history-reading strong { margin-inline-start:auto; text-align:right; font-size:1.04em }
+.history-reading small { flex:1 1 100%; margin:0; font-size:13px }
+.history-reading small b { color:var(--text); white-space:nowrap; margin-left:3px }
+.incomplete { display:inline-block; font-size:13px; font-weight:600; color:var(--mint); margin-left:.35em }
+.history svg { display:block; width:100%; height:auto; margin:4px 0; cursor:crosshair; color:var(--blue-ink) }
+.history-range { display:grid; grid-template-columns:42px minmax(0,1fr) 42px; gap:8px; align-items:center }
+.history-range button { font-size:22px; min-height:42px; padding:0 }
+.history-range input { width:100%; min-width:0; height:42px; margin:0; cursor:pointer; padding:0 }
+.history-ends { display:flex; justify-content:space-between; gap:5px }
+.history-ends button { border:none; background:none; padding:1px 3px; font-size:13px; min-height:30px; color:var(--blue-ink) }
+.history-ends button:hover { text-decoration:underline }
+@media (max-width:720px),(pointer:coarse),(max-height:500px) {
+  .history-ends button,.history-controls button,.history-controls select { min-height:42px }
+}
 .history details { border-top:1px solid var(--line); margin:0; padding:.6rem 0 }
 .history summary { font-weight:600; cursor:pointer }
 .history small { display:block; margin-block:.45rem; color:var(--muted) }
