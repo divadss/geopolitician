@@ -10,6 +10,7 @@ Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nas
 - Ve **Vrstvách mapy** zvolte předvolbu nebo pojmenujte vlastní sestavu a stiskněte **Uložit vrstvy**. Ukládají se vrstvy a barevný ukazatel pro daný scénář. Výřez a datum zůstávají při přepnutí zachované.
 - Klávesou **V** přepnete mezi aktuální a předchozí sestavou. Podržením **H** dočasně skryjete značky. Pravé tlačítko nad územím nabídne rychlé přechody do jeho přehledu. Pro diplomatické vztahy vyberte také zemi, jejíž pohled chcete zobrazit.
 - Najeďte na zemi pro stručný přehled. Kliknutím otevřete podrobnosti. Hvězdička přidá zemi mezi sledované.
+- Chcete se později vrátit například k ekonomice Prahy? V detailu území zvolte ikonu řetězu **Odkaz na tuto sekci** a poté **Zkopírovat odkaz**. Běžný odkaz otevře aktuální stav světa. Odkaz vytvořený v archivu vede na konkrétní uložené datum. Přenáší se jen scénář, území, sekce a případné datum.
 - V detailu země otevřete **Obsah** a zvolte kapitolu. Lupa vedle obsahu vyhledá i jednotlivé ukazatele. Při čtení delšího přehledu se vedle obsahu objeví šipka pro návrat nahoru.
 - Na počítači lze změnit šířku panelu. Na telefonu mění svislý tah v záhlaví jeho výšku, vodorovný tah přepíná karty.
 - **Režim soustředění** skryje ovládací prvky. Vrátíte je tlačítkem v rohu nebo klávesou **Esc**.

@@ -50,6 +50,8 @@ import TerritoryNavigation from './TerritoryNavigation.vue'
 import TerritoryContents from './TerritoryContents.vue'
 import { budgetTotals } from './budget'
 import TerritoryIcon from './TerritoryIcon.vue'
+import TerritoryLink from './TerritoryLink.vue'
+import { readAtlasLink, type AtlasLink } from './atlas-link'
 import { adjacentTab, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 import type { TerminalOrigin } from './terminal-movements'
@@ -998,6 +1000,48 @@ const historyFailed = ref(false)
 const retrying = ref(false)
 const loadIssue = computed(() => scenarioFailed.value ? 'scenarios' : viewFailed.value ? 'world' :
   directoryFailed.value ? 'directory' : historyFailed.value ? 'history' : '')
+const pendingLink = shallowRef<AtlasLink>()
+const missingLink = ref(false)
+const requestedDateLoaded = computed(() => world.value && (date.value
+  ? world.value.historical && world.value.date === date.value
+  : !world.value.historical))
+function openAtlasLink() {
+  if (!location.hash.startsWith('#atlas?') || !scenarios.value.length || stateWindow.value ||
+      document.querySelector('dialog:modal') || new URL(location.href).searchParams.has('cabinet')) return false
+  const link = readAtlasLink(location.hash)
+  // Consume the navigation once so a later reload cannot restore a stale selection.
+  history.replaceState(history.state,'',location.pathname + location.search)
+  if (!link || !scenarios.value.some(s => s.id === link.world)) {
+    missingLink.value = true
+    return false
+  }
+  missingLink.value = false
+  if (scenario.value?.id !== link.world) switchScenario(link.world)
+  else if (selected.value) select('', '')
+  date.value = link.date
+  pendingLink.value = link
+  return true
+}
+// Wait for both the requested snapshot and its territory index. A manual
+// selection, date or scenario change while loading takes precedence.
+watch(() => pendingLink.value && [world.value, atlas.value, scenario.value?.id, date.value, selected.value], () => {
+  const link = pendingLink.value
+  if (!link) return
+  if (link.world !== scenario.value?.id || link.date !== date.value || selected.value) {
+    pendingLink.value = undefined
+    return
+  }
+  if (!requestedDateLoaded.value || !atlas.value) return
+  pendingLink.value = undefined
+  const entry = atlasIndex.value.get(link.place)
+  if (!entry) {
+    missingLink.value = true
+    return
+  }
+  select(link.place, entry.region?.name ?? entry.country.name)
+  tab.value = link.section
+})
+
 async function openWorlds() {
   try {
     const available = await request<Scenario[]>('')
@@ -1006,7 +1050,7 @@ async function openWorlds() {
     if (!first) { scenarioFailed.value = true; return }
     scenarioFailed.value = false
     scenarios.value = available
-    switchScenario(first.id)
+    if (!openAtlasLink()) switchScenario(first.id)
     void connectLive()
   } catch {
     scenarioFailed.value = true
@@ -1415,6 +1459,7 @@ function selectInfrastructure(id: string) {
 }
 
 function select(id: string, name: string, focus = false, click?: { x: number }) {
+  if (id) missingLink.value = false
   selectedSea.value = undefined
   armyTarget.value = undefined
   battleReturn.value = undefined
@@ -1993,6 +2038,7 @@ onMounted(async () => {
   })
   hub.onreconnected(() => { void subscribe() })
   window.addEventListener('online', online)
+  window.addEventListener('hashchange',openAtlasLink)
   await openWorlds()
 })
 
@@ -2009,6 +2055,7 @@ onUnmounted(() => {
   narrowHeader.removeEventListener('change', updateClockLayout)
   cancelPendingSearch()
   document.removeEventListener('keydown', keyboard)
+  window.removeEventListener('hashchange',openAtlasLink)
   window.removeEventListener('online', online)
   window.removeEventListener('keyup',releasePins)
   window.removeEventListener('blur',releasePins)
@@ -2080,9 +2127,9 @@ onUnmounted(() => {
 
     <main>
       <AtlasLoadNotice
-        v-if="!world || loadIssue || error" :issue="loadIssue" :action="error" :retrying="retrying"
+        v-if="!world || loadIssue || error || missingLink" :issue="loadIssue" :missing-link="missingLink" :action="error" :retrying="retrying"
         :confirmed="world ? displayDate(world.date) : ''" :archive="!!date"
-        @retry="retryLoading" @live="date=''" @dismiss="error=''"
+        @retry="retryLoading" @live="date=''" @dismiss="missingLink=false; error=''"
       />
 
       <div v-show="scenario" class="workspace">
@@ -2690,6 +2737,10 @@ onUnmounted(() => {
                   v-if="country && scenario?.id === 'world-2000'" class="territory-action intervention-open" :title="interventionLabel" :aria-label="interventionLabel"
                   @pointerenter="preload(loadInterventions)" @pointerleave="cancelPreload" @click="intervene()"
                 ><TerritoryIcon :name="historyOnly ? 'history' : 'perCapita'" /></button>
+                <TerritoryLink
+                  v-if="scenario && atlasEntry && territory && country && loadedTerritory === selected && tab!=='battle' && !viewFailed && requestedDateLoaded"
+                  :world="scenario.id" :place="selected" :section="tab" :date="date" :name="dispatchLocation(selected)" :when="date ? displayDate(date) : ''"
+                />
                 <button v-if="!compactInspector" class="territory-action zoom-panel" title="Panel size" aria-label="Panel size" :aria-expanded="sizeControls" @click="sizeControls=!sizeControls">
                   <TerritoryIcon name="size" />
                 </button>

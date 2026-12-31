@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { useBasemapOnly } from './map-fixture.mjs'
 import { indicators } from '../src/rankings.ts'
+import { atlasAddress, readAtlasLink } from '../src/atlas-link.ts'
 
 async function openAtlas(page, preferences = {}) {
   await page.addInitScript(settings => {
@@ -10,6 +11,76 @@ async function openAtlas(page, preferences = {}) {
   await page.goto('/')
   await page.locator('.country-picker option[value="CZE"]').waitFor({ state: 'attached' })
 }
+
+test('shares only public atlas locations and rejects malformed dates and unknown sections', () => {
+  const view = { world:'world-2000', place:'CZ-10', section:'economy', date:'2000-02-29' }
+  const link = new URL(atlasAddress(new URL('https://example.org/game/?cabinet=1&signIn=failed#old'), view))
+  expect(link.href).toBe('https://example.org/game/#atlas?world=world-2000&place=CZ-10&section=economy&date=2000-02-29')
+  expect(readAtlasLink(link.hash)).toEqual(view)
+  expect(readAtlasLink(link.hash.replace('2000-02-29','2001-02-29'))).toBeUndefined()
+  for (const section of ['battle','constructor','__proto__','cabinet']) {
+    expect(readAtlasLink(link.hash.replace('economy',section))).toBeUndefined()
+  }
+  expect(readAtlasLink('#old')).toBeUndefined()
+})
+
+test('links to a region and section with a clipboard fallback and preserves the archive date', async ({page}) => {
+  test.setTimeout(100_000)
+  await useBasemapOnly(page)
+  let writes = 0
+  page.on('request', request => {
+    if (request.method() !== 'GET' && /\/api\/v1\/worlds\//.test(request.url())) writes++
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator,'clipboard',{value:{ writeText:async text => { window.copied = text } },configurable:true})
+  })
+  await openAtlas(page,{language:'en'})
+  await page.locator('.country-picker').selectOption('CZE')
+  await page.locator('.territory-picker select').selectOption('CZ-10')
+  const economy = page.locator('button.territory-tab').filter({hasText:'Economy'})
+  await economy.click()
+  const trigger = page.getByRole('button',{name:'Link to this section'})
+  await trigger.click()
+  const dialog = page.locator('dialog.atlas-link')
+  await expect(dialog).toContainText('Prague · Economy')
+  const url = await dialog.locator('textarea').inputValue()
+  expect(new URL(url).hash).toBe('#atlas?world=world-2000&place=CZ-10&section=economy')
+  const firstCopy = dialog.getByRole('button',{name:'Copy link'})
+  const start = await firstCopy.boundingBox()
+  await firstCopy.click()
+  await expect(dialog.getByRole('status')).toHaveText('Link copied')
+  expect(await page.evaluate(() => window.copied)).toBe(url)
+  expect((await firstCopy.boundingBox()).y).toBeCloseTo(start.y,0)
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+
+  await page.setViewportSize({width:320,height:568})
+  await page.goto('about:blank')
+  await page.goto(url+'&date=2000-01-01')
+  await expect(economy).toHaveAttribute('aria-pressed','true')
+  await expect(page.locator('.territory-picker select')).toHaveValue('CZ-10')
+  await expect(page.getByTestId('simulation-date')).toHaveAttribute('title','1 January 2000')
+  await expect(page.getByTestId('simulation-date')).toHaveText('1 Jan 2000')
+  await page.evaluate(() => Object.defineProperty(navigator,'clipboard',{value:undefined}))
+  await trigger.click()
+  await expect(dialog).toContainText('Saved date · 1 January 2000')
+  const field = dialog.locator('textarea')
+  await expect(field).toHaveValue(url+'&date=2000-01-01')
+  expect(await field.evaluate(e => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1)
+  const copy = dialog.getByRole('button',{name:'Copy link'})
+  await expect(copy).toBeInViewport({ratio:1})
+  await copy.click()
+  await expect(field).toBeFocused()
+  expect(await field.evaluate(e => e.value.slice(e.selectionStart,e.selectionEnd))).toBe(url+'&date=2000-01-01')
+  await page.keyboard.press('Escape')
+  await page.goto(url.replace('CZ-10','INVALID'))
+  await expect(page.locator('.atlas-notice')).toContainText('This atlas link is unavailable')
+  await page.locator('.atlas-notice button').click()
+  await page.goto(url.replace('CZ-10','USA').replace('economy','diplomacy'))
+  await expect(page.locator('button.territory-tab[aria-pressed=true]')).toHaveText('Diplomacy')
+  await expect(page.locator('.territory-name h2')).toHaveText('United States of America')
+  expect(writes).toBe(0)
+})
 
 const unavailable = route => route.fulfill({ status:503, contentType:'text/html', body:'Gateway unavailable' })
 

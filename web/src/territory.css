@@ -67,7 +67,7 @@
 }
 .territory-action.locate-territory { color: var(--mint); }
 .territory-tools { container-type: inline-size; }
-@container (max-width: 420px) {
+@container (max-width: 475px) {
   .territory-action.locate-territory span { display: none; }
 }
 .territory-action[aria-expanded=true] { background: var(--hover); color: var(--mint); }

@@ -5,6 +5,7 @@ import { t } from './locale'
 
 const props = defineProps<{
   issue:'scenarios'|'world'|'directory'|'history'|''
+  missingLink?:boolean
   action:string
   confirmed:string
   retrying:boolean
@@ -19,20 +20,23 @@ const title = computed(() => {
       : copy('Unable to update the world','Stav světa se nepodařilo načíst')
     case 'directory': return copy('The list of places is unavailable','Seznam míst se nepodařilo načíst')
     case 'history': return copy('Saved dates are unavailable','Seznam uložených dat není dostupný')
-    default: return copy('Action not confirmed','Akci se nepodařilo potvrdit')
+    default: return props.missingLink && !props.action
+      ? copy('This atlas link is unavailable','Tento odkaz do atlasu není dostupný')
+      : copy('Action not confirmed','Akci se nepodařilo potvrdit')
   }
 })
 </script>
 
 <template>
-  <div v-if="issue || action" class="atlas-notice" :class="{ 'notice-start':!confirmed }" role="alert">
+  <div v-if="issue || action || missingLink" class="atlas-notice" :class="{ 'notice-start':!confirmed }" role="alert">
     <strong>{{ title }}</strong>
     <p v-if="issue==='world' && confirmed">
       {{ copy('Last confirmed date','Poslední potvrzené datum') }} · {{ confirmed }}
     </p>
     <p v-else-if="issue==='scenarios' || issue==='world'">{{ copy('Check your connection and try again.','Zkontrolujte připojení a zkuste to znovu.') }}</p>
     <p v-else-if="issue==='directory' || issue==='history'">{{ copy('You can continue browsing the map.','Mapu můžete dál prohlížet.') }}</p>
-    <p v-else>{{ t(action) }}</p>
+    <p v-else-if="action">{{ t(action) }}</p>
+    <p v-else>{{ copy('Choose another place on the map.','Vyberte jiné místo na mapě.') }}</p>
     <div>
       <button v-if="issue" type="button" class="primary" :disabled="retrying" @click="$emit('retry')">
         {{ retrying ? copy('Loading…','Načítání…') : copy('Try again','Zkusit znovu') }}
