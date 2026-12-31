@@ -426,8 +426,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var foodTradePrice = staple is { } market ? market.TradePriceUsd * exchangeRate : foodPrice;
         var donatedConsumption = Math.Clamp(foodAid.Received, 0, Math.Max(0, Math.Min(foodAvailable, foodDemand)));
         var foodPurchased = Math.Max(0, Math.Min(foodAvailable, foodDemand) - donatedConsumption);
-        if (usesMoney)
-            foodPurchased = Math.Min(foodPurchased, Math.Max(0, householdResources - householdEnergyBill) / foodPrice);
+        // Tickets and travel already cleared. The same cash cannot pay for food.
+        var foodBudget = usesMoney ? Math.Max(0, householdResources - householdEnergyBill - travelSpending) / foodPrice : 0;
+        if (usesMoney) foodPurchased = Math.Min(foodPurchased, foodBudget);
         FoodAccess? foodAccess = null;
         double pantry = 0;
         if (usesMoney && calibratedMarket && staple.HasValue && authority != null && foodDemand > 0)
@@ -437,12 +438,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             // Household stores form part of domestic inventory. Release only against an
             // actual affordability gap and include the draw in non-market consumption.
             var stock = Math.Min(past?.Food?.HouseholdStock ?? 0, Math.Max(0, domestic));
-            var cash = Math.Max(0, householdResources - householdEnergyBill) / foodPrice;
-            var draw = Math.Min(stock, Math.Max(0, foodDemand * (1 - own) - donatedConsumption - cash));
+            var draw = Math.Min(stock, Math.Max(0, foodDemand * (1 - own) - donatedConsumption - foodBudget));
             pantry = Math.Max(0, stock - draw) + .08 * harvest;
             own += draw / foodDemand;
             (foodAccess, foodPurchased) = RuralEconomy.Allocate(authority, foodDemand, foodAvailable, domestic,
-                donatedConsumption, cash, own);
+                donatedConsumption, foodBudget, own);
         }
         var homeFood = foodAccess?.OwnConsumption ?? 0;
         var imputed = homeFood * foodTradePrice;
@@ -875,7 +875,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             UnpaidTax = unpaidTax,
             RecoveredTax = recoveredTax,
             EarningsRelief = taxRelief,
-            UnpaidPurchases = bills - repaid,
+            // A late wage shortfall can leave earlier commitments unpaid.
+            UnpaidPurchases = bills - repaid + (usesMoney ? Math.Max(0, householdConsumption - householdResources) : 0),
             SupplierCredit = supplierDebt - refinance,
             ContractOrders = contractOrder,
             ContractServices = fees,

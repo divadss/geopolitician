@@ -31,7 +31,7 @@ internal sealed class HouseholdBudget
             var funds = deposits * (balances > 0 ? group.Savings / balances : share);
             var pay = income * share;
             var budget = funds + pay;
-            var bills = Math.Min(budget, committed * (.45 / 5 + .55 * share));
+            var bills = Math.Min(budget, Bills(share));
             plan._committed[i] = bills;
             unpaid -= bills;
             cash[i] = budget - bills;
@@ -58,21 +58,30 @@ internal sealed class HouseholdBudget
         // Balance previously paid bills against remaining cash. Unfunded new
         // orders are dropped, never reassigned to a richer group.
         var fraction = remaining > 0 ? Math.Clamp(unpaid / remaining, 0, 1) : 0;
+        var arrears = Math.Max(0, unpaid - remaining);
         for (var i = 0; i < 5; i++)
         {
+            // Debt incurred on essentials belongs to the groups whose bills
+            // were short. It is an expense, never a new discretionary budget.
+            if (arrears > 0)
+                plan._committed[i] += arrears * Math.Max(0, Bills(groups[i].Income / earnings) - plan._committed[i]) / unpaid;
             plan._committed[i] += fraction * cash[i];
             plan._orders[i] = Math.Min(cash[i] * (1 - fraction), orders[i]);
             plan.Orders += plan._orders[i];
         }
         return plan;
+
+        double Bills(double share) => committed * (.45 / 5 + .55 * share);
     }
 
     internal ImmutableArray<double> Settle(double retail, double inKind)
     {
+        // Contract fees can still settle in a month with no retail orders.
         var filled = Orders > 0 ? retail / Orders : 0;
+        var shared = (inKind + (Orders > 0 ? 0 : retail)) / 5;
         var result = ImmutableArray.CreateBuilder<double>(5);
         for (var i = 0; i < 5; i++)
-            result.Add(_committed[i] + _orders[i] * filled + inKind / 5);
+            result.Add(_committed[i] + _orders[i] * filled + shared);
         return result.MoveToImmutable();
     }
 }

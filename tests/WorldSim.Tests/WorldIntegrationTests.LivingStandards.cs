@@ -26,6 +26,21 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void QuintileExpensesIncludeUnfundedCommitmentsWithoutCreatingPurchasingPower()
+    {
+        var plan = HouseholdBudget.Plan(Budgets(0, 0, 0, 0, 100), 100, 100, 215, 50, .95, 0, 1)!;
+        Assert.Equal(0, plan.Orders);
+        var expenses = plan.Settle(0, 10);
+        Assert.Equal(225, expenses.Sum(), 9);
+        Assert.Equal(20 + 15d / 4 + 2, expenses[0], 9);
+        Assert.Equal(120 + 2, expenses[4], 9);
+
+        var feesOnly = HouseholdBudget.Plan(Budgets(20, 20, 20, 20, 20), 100, 100, 50, 0, .95, 0, 0)!;
+        Assert.Equal(0, feesOnly.Orders);
+        Assert.All(feesOnly.Settle(5, 0), amount => Assert.Equal(11, amount, 9));
+    }
+
+    [Fact]
     public void QuintileCashBuffersRemainPrecautionaryInACrisis()
     {
         var old = Budgets(0, 0, 0, 0, 600);
