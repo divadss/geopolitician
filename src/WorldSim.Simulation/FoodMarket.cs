@@ -467,8 +467,11 @@ internal sealed class FoodMarket
                 if (profile.Island != null) islandReserve[index] = target;
                 // Keep the entire remaining season at the origin for discretionary sales.
                 var local = available - assistance.Received - (priorReceipts?[index] ?? 0);
-                offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(local,
-                    remaining - demand[index] * (profile.ContinuousShare > 0 ? target : untilHarvest + extra)));
+                // The second round may narrow an offer but cannot undo a cabinet
+                // safeguard, sell a protected farm reserve or reuse a shipment.
+                var surplus = Math.Min(local,
+                    remaining - demand[index] * (profile.ContinuousShare > 0 ? target : untilHarvest + extra));
+                offers[index] = imports[index] > 0 ? 0 : Math.Max(0, Math.Min(offers[index], surplus));
                 if (exports[index] == 0 && needs[index] <= CapacityAllocator.QuantityTolerance)
                 {
                     var seasonalGap = demand[index] * (untilHarvest + extra) - remaining;
@@ -484,12 +487,9 @@ internal sealed class FoodMarket
             var sea = terminals?.SeparateSeaRoutes(spare, flows, recordTerminals);
             // After a shipping constraint, give residual orders priority over
             // stockpiling on alternative land routes, respecting export reserves.
-            if (_reserveMonths.Count > 0 && sea != null)
+            if (sea != null && needs.Any(n => n > CapacityAllocator.QuantityTolerance))
             {
-                var fallback = new double[count];
-                foreach (var destination in _reserveMonths.Keys) fallback[destination] = needs[destination];
-                var substitute = CapacityAllocator.Allocate(spare, offers, fallback, imports, exports);
-                foreach (var destination in _reserveMonths.Keys) needs[destination] = fallback[destination];
+                var substitute = CapacityAllocator.Allocate(spare, offers, needs, imports, exports);
                 for (int i = 0; i < flows.Length; i++)
                 {
                     flows[i] += substitute[i];
@@ -691,6 +691,7 @@ internal sealed class FoodMarket
             var route = routes[index];
             imports[route.To] -= undelivered;
             exports[route.From] -= undelivered;
+            offers[route.From] += undelivered;
             needs[route.To] += undelivered;
         }
         return delivered;

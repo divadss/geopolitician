@@ -12,6 +12,8 @@ Od druhého roku mají přednost při uskladnění starší zásoby po odečten�
 
 Při poslední uzávěrce se pro krizová opatření posuzují dvě situace. První vyžaduje současně produkci pod 93 % potřeby a zásoby na méně než 1,8 měsíce. Druhá nastává při nejméně 10 % neuspokojené spotřeby, třeba když vnitrostátní překážky brání rozvozu. Kabinet s mandátem pak sníží strop vývozu na 25 % a cíl rezerv zvýší alespoň na 60 dní. Protesty zemědělců ovlivňují podporu vlády a rozhodování firem. Při nadúrodě a nízkých výkupních cenách samy o sobě vývoz neomezují.
 
+Při nedostatku se po odbavení námořních zásilek znovu rozdělí zbývající pozemní kapacita. Nevyřízená spotřeba všech regionů má přednost před doplněním skladů. Dodavatel může nedoručené zboží znovu nabídnout, ale žádná další objednávka nesmí obejít platnou vládní ochranu dvou měsíců spotřeby ani znovu využít již prodanou zásobu.
+
 ## Podklady a jednotky
 
 `python3 scripts/prepare-primary-2000.py KATALOG` vytvoří [vstupy](../data/catalogs/primary-2000.json) z místní kopie ročníku 2000. Skript používá číselník ISO 3166 v balíčku iso-codes. Obsahuje i území, která scénář sdružuje. Z 225 záznamů má 210 výměru zemědělské půdy, 206 lesy, 208 rybí produkci, 196 těžbu dřeva, 167 spotřebu dusíku a 171 energetickou hodnotu stravy. Čísla se vztahují na zdrojový katalog.

@@ -118,6 +118,73 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NutritionFailedSeaDeliveryUsesSpareRoadSpaceBeforeBuildingOtherStocks()
+    {
+        var world = February.Value;
+        var areas = world.Regions.Take(4).Select((r, i) => r with
+        {
+            FoodStock = i == 1 ? 0 : i == 3 ? 1 : 2,
+            RuralLand = null, Accounts = null
+        }).ToArray();
+        var ids = areas.Select(r => r.Id).ToArray();
+        var index = ids.Index().ToDictionary(v => v.Item, v => v.Index);
+        var food = new FoodMarketDefinition(1,
+            [.. areas.Select((r, i) => new StapleRegion(r.Id, 1, 0, i == 3 ? 12 : 2, r.FoodStock))],
+            [new(ids[0], ids[1], 1, new("port", "pier")), new(ids[2], ids[1], 1), new(ids[2], ids[3], 1)], null);
+        var terminals = new CivilTransportDefinition(
+            [new("port", "Export", "port", ids[0], 0, 0, new(0, 0, 1)),
+                new("pier", "Import", "port", ids[1], 0, 0, new(0, 0, .1))], [], null);
+        var network = new CivilTransportNetwork(Scenario with { FoodMarket = food }, terminals);
+        var market = new FoodMarket(food, index, Scenario.Start, ids.ToDictionary(id => id, _ => 100L));
+        var delivery = market.Close(world with { Regions = [.. areas] }, Scenario.Start, false,
+            network.Open(Scenario.Start, false), populationChanges: new Dictionary<string, long>());
+        // The two suppliers split the first order. Only 0.1 of the 0.5
+        // assigned to the ship can actually pass through the small pier.
+        Assert.Equal(.1, delivery.Market.Flows[0].Delivered, 8);
+        Assert.Equal(.9, delivery.Market.Flows[1].Delivered, 8);
+        Assert.Equal(.1, delivery.Market.Flows[2].Delivered, 8);
+        Assert.Equal(1, delivery.Supplies[1]!.Value.Imports, 8);
+        Assert.Equal(1, delivery.Supplies[2]!.Value.Exports, 8);
+    }
+
+    [Fact]
+    public void NutritionReserveOrdersRespectTheSameActiveSafeguardAsConsumptionOrders()
+    {
+        var index = new Dictionary<string, int> { ["store"] = 0, ["customer"] = 1 };
+        var market = new FoodMarket(new(1, [new("store", 1, 0, 2, 1.6), new("customer", 1, 0, 12, 1)],
+            [new("store", "customer", 1)], null), index, Scenario.Start, index.Keys.ToDictionary(id => id, _ => 100L));
+        var world = February.Value;
+        RegionState Area(string id, double stock) => world.Regions[0] with
+        {
+            Id = id, FoodStock = stock, RuralLand = null, Accounts = null
+        };
+        double Sale(int owner, int termOffset, int days, double stock = 1.6, double customer = 1)
+        {
+            var country = world.Countries[owner];
+            var order = new DomesticOrders(country.GovernmentTerm + termOffset)
+            {
+                Safeguards = new(Food: world.Date.AddDays(days))
+            };
+            var state = world with
+            {
+                Countries = world.Countries.SetItem(owner, country with { Directives = order, LandPolicy = null, Primary = null }),
+                Regions = [Area("store", stock), Area("customer", customer)]
+            };
+            var result = market.Close(state, Scenario.Start, false, owners: [owner, 1 - owner],
+                populationChanges: new Dictionary<string, long>());
+            return result.Market.Flows.Single().Delivered;
+        }
+        foreach (var owner in new[] { 0, 1 })
+        {
+            Assert.Equal(0, Sale(owner, 0, 1));
+            Assert.Equal(.6, Sale(owner, 0, 0), 8);
+            Assert.Equal(.6, Sale(owner, 1, 1), 8);
+            Assert.Equal(.4, Sale(owner, 0, 1, 2.4), 8);
+            Assert.Equal(.4, Sale(owner, 0, 1, 2.4, .8), 8);
+        }
+    }
+
+    [Fact]
     public void NutritionDiscretionaryDonationsPauseDuringDomesticShortagesAndResumeAfterRecovery()
     {
         var donors = February.Value.Countries.Where(c => c.Institutions?.HasState == true && c.Development != null).Take(2).ToArray();
