@@ -249,7 +249,7 @@
 :root .journal .ranking .row-tools small {margin:0 0 0 auto}
 :root .journal .ranking .row-tools select {max-width:100%}
 :root .journal .ranking :is(.context,.pinned) {display:inline-flex;gap:8px;margin:2px 15px 7px 0}
-:root .journal .ranking .grid {border-top:2px solid var(--text);max-height:max(300px,95dvh - 322px);scrollbar-color:var(--muted) var(--raised)}
+:root .journal .ranking .grid {border-top:2px solid var(--text);flex:1 1 auto;min-height:min(190px,32dvh);scrollbar-color:var(--muted) var(--raised)}
 :root .journal .ranking table thead th {background:var(--raised);border-bottom-color:var(--muted)}
 :root .journal .ranking thead button,:root .journal .ranking .country button {background:transparent}
 :root .journal .ranking thead small {margin:2px 0 0}

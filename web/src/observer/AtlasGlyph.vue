@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const paths = {
+  refresh:'M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M19 16a8 8 0 0 1-15-3',
   atlas:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
   people:'M11 20H2c0-4 2-7 6-7s6 3 6 7h-3M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4a3 3 0 0 1 0 6M16 13q6 0 6 7h-4',
   economy:'M2 21V3M2 21h20M5 16l5-7 5 3 6-9M15 3h6v6',

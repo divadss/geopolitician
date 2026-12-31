@@ -5,6 +5,7 @@ import InsetAtlas from './InsetAtlas.vue'
 import {atlasContext} from './atlas-context'
 import {copy,localList} from './folio'
 import CountryField from './CountryField.vue'
+import Glyph from './observer/AtlasGlyph.vue'
 import { reportText } from './observer/reports'
 import { t } from './observer/locale'
 import { durationLabel, numberFormat } from './format'
@@ -53,7 +54,11 @@ watch(() => active.value && tab.value === 'ranks', open => {
   if (open) refresh(true)
 })
 onUnmounted(() => { rankingsOpen.value = false })
-type Tab = 'news' | 'compare' | 'ranks' | 'chronicle' | 'society'
+const sections = {
+  news: ['Newspaper','news'], compare: ['Compare & trends','economy'], ranks: ['Rankings','rankings'],
+  society: ['Society','people'], chronicle: ['Chronicle','timeline'],
+} as const
+type Tab = keyof typeof sections
 const primary = ref('')
 const extra=ref<string[]>([])
 const annotations=ref(false)
@@ -386,26 +391,41 @@ function format(n?: number) {
       <template v-if="mounted">
         <header>
           <div class="mast"><h2 id="journal-title">World journal</h2><small>WORLD 2000 · {{ tab === 'ranks' ? 'RANKINGS' : edition?.date ?? '…' }}</small></div>
-          <button aria-label="Close journal" @click="dialog?.close()">Close</button>
+          <div class="journal-actions">
+            <template v-if="tab === 'ranks'">
+              <button
+                class="ranking-tools-toggle" :aria-expanded="rankingToolsOpen"
+                :aria-label="t(rankingToolsOpen ? 'Close tools' : 'Ranking tools')" :title="t('Ranking tools')"
+                @click="rankingToolsOpen = !rankingToolsOpen"
+              >
+                <Glyph name="settings" />
+                <span>{{ rankingToolsOpen ? 'Close tools' : 'Ranking tools' }}</span>
+              </button>
+              <button v-if="!snapshot" class="journal-reload" aria-label="Refresh" title="Refresh" @click="through = ''; refresh()">
+                <Glyph name="refresh" /><span>Refresh</span>
+              </button>
+            </template>
+            <button aria-label="Close journal" @click="dialog?.close()">Close</button>
+          </div>
         </header>
         <div class="journal-bar">
-          <nav aria-labelledby="journal-title">
-            <button :aria-pressed="tab === 'news'" @click="tab = 'news'">Newspaper</button>
-            <button :aria-pressed="tab === 'compare'" @click="tab = 'compare'">Compare &amp; trends</button>
-            <button :aria-pressed="tab === 'ranks'" @click="tab = 'ranks'">Rankings</button>
-            <button :aria-pressed="tab === 'society'" @click="tab = 'society'">Society</button>
-            <button :aria-pressed="tab === 'chronicle'" @click="tab = 'chronicle'">Chronicle</button>
+          <nav class="journal-sections" aria-labelledby="journal-title">
+            <button
+              v-for="([title, icon], key) in sections" :key="key"
+              :aria-label="t(title)" :aria-pressed="tab === key" @click="tab = key"
+            >
+              <Glyph :name="icon" />
+              <span :class="{ 'full-title':key === 'compare' }">{{ t(title) }}</span>
+              <span v-if="key==='compare'" class="short-title">{{ copy('Trends','Vývoj') }}</span>
+            </button>
           </nav>
-          <div class="journal-tools">
-            <CountryField v-if="tab !== 'ranks'">
+          <div v-if="tab !== 'ranks'" class="journal-tools">
+            <CountryField>
               <select v-model="primary" aria-label="Main country">
                 <option v-for="c in [...federations, ...sorted]" :key="c.id" :value="c.id">{{ displayCountry(c) }}</option>
               </select>
             </CountryField>
-            <button v-else class="ranking-tools-toggle" :aria-expanded="rankingToolsOpen" @click="rankingToolsOpen = !rankingToolsOpen">
-              {{ rankingToolsOpen ? 'Close tools' : 'Ranking tools' }}
-            </button>
-            <button v-if="!snapshot" @click="through = ''; tab === 'ranks' ? refresh() : revision++">Refresh</button>
+            <button v-if="!snapshot" @click="through = ''; revision++">Refresh</button>
           </div>
         </div>
         <section v-if="traceId" aria-label="Chain of events">
@@ -659,13 +679,43 @@ dialog.wide, dialog[data-section=news] { width: min(1240px, 96vw); }
 .headlines small { color: var(--mint); display: block; margin-bottom: 4px; }
 header, .journal-bar, .date-range { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 header { position: sticky; top: 0; z-index: 3; }
-header > button { flex: none; white-space: nowrap; }
+header, .journal-bar { flex:none }
+.journal-actions { display:flex; flex:none; gap:5px; align-items:center; white-space:nowrap }
+.journal-reload, .ranking-tools-toggle { display:inline-flex; align-items:center; justify-content:center; gap:5px }
+.journal-actions svg { width:17px }
+dialog.wide[open] { display:flex; flex-direction:column; height:95dvh }
+dialog.wide .journal-sections { min-width:0 }
+@media (max-width:560px) {
+  .journal-actions span { display:none }
+  .journal-actions :is(.ranking-tools-toggle,.journal-reload) { width:40px; padding:0 }
+  .journal-actions button { padding-inline:8px }
+  :root .journal.wide .mast small { display:none }
+  :root .journal.wide .mast h2 { font-size:clamp(18px,5.7vw,23px) }
+}
 .mast { display: flex; min-width: 0; align-items: baseline; flex-wrap: wrap; column-gap: 16px; }
 .journal-bar { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 nav { display: flex; overflow-x: auto; scrollbar-width: thin; }
 nav button { flex: none; min-height: 42px; }
 .journal-tools, .controls, .series-key { display: flex; align-items: center; gap: 8px; }
 .journal-tools { min-width: 0; }
+.journal-sections button { display:flex; align-items:center; gap:6px; justify-content:center }
+.journal-sections svg { width:17px; height:17px }
+.journal-sections .short-title { display:none }
+@media (min-width:861px) and (max-width:1060px) {
+  .journal-sections svg { display:none }
+}
+@media (max-width:860px) {
+  .journal-sections { flex:1 0 100%; justify-content:space-between }
+  .journal-sections button { flex:auto; padding-inline:4px }
+}
+@media (max-width:620px) {
+  :root .journal .journal-bar .journal-sections button {
+    flex-direction:column; gap:3px; flex:1 0 auto; padding:6px 2px; min-height:48px;
+    line-height:1.2; font-size:clamp(11.5px,3.35vw,14px)
+  }
+  .journal-sections .full-title { display:none }
+  .journal-sections .short-title { display:inline }
+}
 .ranking-tools-toggle { display: none; }
 .journal-tools .country-field { width: 220px; }
 .controls, .series-key { flex-wrap: wrap; }
@@ -714,7 +764,8 @@ th, td { padding: 5px; }
   .chart-controls > :is(select,.country-field) { flex: 1 1 40%; }
 }
 @media (max-width: 680px) {
-  .ranking-tools-toggle { display: block; margin-right: auto; }
+  .ranking-tools-toggle { display:inline-flex }
+  .journal-actions { gap:3px }
   .chart { padding: 8px; }
   .chart-controls > :is(select,.country-field), .controls label { flex: 1 1 auto; }
   .chart-controls > select { width: 100%; min-width: 0; }
