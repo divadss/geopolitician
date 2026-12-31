@@ -1,3 +1,7 @@
+<script lang="ts">
+export const routePageSize = 12
+</script>
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { copy } from './folio'
@@ -9,7 +13,7 @@ const props = defineProps<{
 const emit = defineEmits<{ reset:[] }>()
 const page = defineModel<number>({ required:true })
 const number = numberFormat({ maximumFractionDigits:0 })
-const pageSize = 12
+const pageSize = routePageSize
 const list = ref<HTMLElement>()
 const pages = computed(() => Math.ceil(props.count / pageSize))
 const start = computed(() => (page.value - 1) * pageSize)

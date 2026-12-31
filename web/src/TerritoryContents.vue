@@ -213,7 +213,7 @@ function keydown(event: KeyboardEvent) {
       </div>
     </template>
     <template v-else>
-      <button v-if="previous" type="button" class="text-button previous-place" :title="previous" @click="emit('back')">
+      <button v-if="previous" type="button" class="text-button previous-place" :aria-label="copy('Back to','Zpět na')+' '+previous" :title="previous" @click="emit('back')">
         <AtlasGlyph name="last" /><span>{{ previous }}</span>
       </button>
       <h3 v-if="active!=='battle' && !primary.includes(active)" class="current-topic" :title="title">{{ title }}</h3>

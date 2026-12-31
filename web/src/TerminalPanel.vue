@@ -8,6 +8,7 @@ import { fold } from './observer/preferences'
 import { terminalPosition } from './port-points'
 import RoutePages from './RoutePages.vue'
 import TerminalRoutes from './TerminalRoutes.vue'
+import type { TerminalOrigin } from './terminal-movements'
 import { computed, ref, watch } from 'vue'
 import { localPlace, localTerritory } from './observer/place-names'
 import PortDetail from './PortDetail.vue'
@@ -18,8 +19,9 @@ const props = defineProps<{
   region: Region | undefined
   transport: CivilTransport | null
   selectedTerminal: string
+  resume?: TerminalOrigin
 }>()
-const emit = defineEmits<{ cause: [id: string]; terminal: [id: string]; nearby: [id:string, region:string] }>()
+const emit = defineEmits<{ cause: [id: string]; terminal: [id: string]; nearby: [id:string, region:string]; visit:[id:string,region:string,origin:TerminalOrigin] }>()
 const numbers = numberFormat({ maximumFractionDigits: 2 })
 const scope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(region => region.id)))
 const terminals = computed(() => props.transport?.terminals.filter(item => scope.value.has(item.terminal.regionId)) ?? [])
@@ -123,7 +125,7 @@ function utilization(key: TerminalTraffic) {
       <TerminalRoutes
         v-if="routes.length" :key="terminal.terminal.id"
         :routes="routes" :by-id="locations" :categories="categories" :current="terminal.terminal.id"
-        @cause="emit('cause',$event)" @visit="(id,place) => emit('nearby',id,place)"
+        :resume="resume" @cause="emit('cause',$event)" @visit="(id,place,origin) => emit('visit',id,place,origin)"
       />
     </template>
     <p v-else-if="!transport" role="status">Loading terminals…</p>

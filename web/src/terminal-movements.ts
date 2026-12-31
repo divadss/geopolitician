@@ -1,4 +1,16 @@
-import type { TerminalMovement } from './api'
+import type { TerminalMovement, TerminalTraffic } from './api'
+
+// A return link references the current month's records by identity. No stale
+// quantities, array offsets or DOM nodes are retained across live updates.
+export interface TerminalOrigin {
+  terminal:string
+  name:string
+  connection:string
+  search:string
+  direction:'in'|'out'|''
+  activity:'busy'|'gap'|'idle'|''
+  traffic:TerminalTraffic|''
+}
 
 type Link = Pick<TerminalMovement,'fromTerminalId'|'toTerminalId'|'traffic'|'requested'|'delivered'> & {
   key:string; movements:TerminalMovement[]

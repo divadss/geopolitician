@@ -51,6 +51,7 @@ import { budgetTotals } from './budget'
 import TerritoryIcon from './TerritoryIcon.vue'
 import { adjacentTab, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
+import type { TerminalOrigin } from './terminal-movements'
 import { deploymentSource, infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
 import { metrics, nationalMetric, regionOnly } from './map-metrics'
@@ -1271,6 +1272,27 @@ function selectTerminal(id: string, regionId: string, fromSite = false) {
   tab.value = 'terminals'
 }
 
+const terminalReturn = shallowRef<{ place:string; origin:TerminalOrigin; site:typeof siteReturn.value }>()
+const resumeConnection = shallowRef<TerminalOrigin>()
+function forgetConnection() {
+  terminalReturn.value = undefined
+  resumeConnection.value = undefined
+}
+watch([tab, date, () => scenario.value?.id, () => world.value?.branchId], forgetConnection)
+function followConnection(id:string, region:string, origin:TerminalOrigin) {
+  const previous = { place:selected.value, origin, site:siteReturn.value }
+  selectTerminal(id,region)
+  if (selectedTerminal.value === id) terminalReturn.value = previous
+}
+function previousDetail() {
+  const previous = terminalReturn.value
+  if (previous && atlasIndex.value.has(previous.place)) {
+    inspect(previous.place)
+    selectedTerminal.value = previous.origin.terminal
+    resumeConnection.value = previous.origin
+    siteReturn.value = previous.site
+  } else if (priorPlace.value) inspect(priorPlace.value.id)
+}
 function returnToSite() {
   const previous = siteReturn.value
   if (!previous) return
@@ -1344,6 +1366,7 @@ function select(id: string, name: string, focus = false, click?: { x: number }) 
   sheet.value = mapFirst ? 0 : compactInspector.value && id && !detailsOpen.value ? 1 : 2
   selected.value = id
   siteReturn.value = undefined
+  forgetConnection()
   selectedTerminal.value = ''
   selectedInfrastructureId.value = ''
   selectedName.value = name
@@ -1393,7 +1416,7 @@ watch([selected,tab,loadedTerritory,()=>world.value?.settledMonth],()=>{
 const folded=new Map<string,boolean>()
 const thin=ref(false)
 function keyOf(d:HTMLDetailsElement){
-  const title=d.querySelector(':scope > summary')?.textContent?.trim().slice(0,100)
+  const title=d.dataset.sectionKey ?? d.querySelector(':scope > summary')?.textContent?.trim().slice(0,100)
   // A disclosure belongs to the selected territory just like its scroll position.
   return selected.value && title && !d.closest('dialog,form,.folio-nav')
     ? selected.value+'/'+tab.value+'/'+title : undefined
@@ -2621,8 +2644,8 @@ onUnmounted(() => {
             <div :key="selected" ref="inspectorBody" class="inspector-body territory-body" @toggle.capture="rememberSection" @scroll.passive="thin=!!compactInspector && ($event.target as HTMLElement).scrollTop>90">
               <template v-if="territory && country && loadedTerritory === selected">
                 <TerritoryContents
-                  v-if="tab!=='battle'" :key="tab" :active="tab" :available="territoryTabs" :previous="priorPlace?.name"
-                  @select="tab=$event" @back="priorPlace && inspect(priorPlace.id)"
+                  v-if="tab!=='battle'" :key="tab" :active="tab" :available="territoryTabs" :previous="terminalReturn ? localPlace(terminalReturn.origin.name) : priorPlace?.name"
+                  @select="tab=$event" @back="previousDetail"
                 />
                 <div
                   v-if="tab === 'overview' && scenario?.id === 'world-2000' &&
@@ -2784,7 +2807,8 @@ onUnmounted(() => {
                 <TerminalPanel
                   v-else-if="tab === 'terminals'" :region="region" :country="country"
                   :transport="world?.civilTransport ?? null" :selected-terminal="selectedTerminal"
-                  @nearby="selectTerminal" @terminal="selectedTerminal = $event" @cause="openCause"
+                  :resume="resumeConnection" @visit="followConnection"
+                  @nearby="selectTerminal" @terminal="resumeConnection = undefined; selectedTerminal = $event" @cause="openCause"
                 />
                 <PublicSafetyPanel
                   v-else-if="tab === 'safety' && country.safety" :report="country.safety"
