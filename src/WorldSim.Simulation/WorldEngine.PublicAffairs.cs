@@ -108,7 +108,7 @@ public sealed partial class WorldEngine
             c = c with { PublicAffairs = life, Politics = parties, Institutions = c.Institutions with { Government = government } };
             countries[i] = ConsiderHosting(c, world, regions, executive);
         }
-        return ReviewInitiatives(world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() });
+        return world with { Countries = countries.MoveToImmutable(), Events = events.ToImmutable() };
     }
 
     private static CabinetPlan Learn(CabinetPlan plan, string issue, string approach, bool success, DateOnly on)

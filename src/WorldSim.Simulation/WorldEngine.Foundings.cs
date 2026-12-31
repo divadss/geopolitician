@@ -367,10 +367,11 @@ public sealed partial class WorldEngine
         return ReplaceState(world, updated);
     }
 
-    private static CountryState TransferCash(CountryState country, double amount) => country with
+    // Only transfers between closes require a bridge from the last published cash balance.
+    private static CountryState TransferCash(CountryState country, double amount, bool duringSettlement = false) => country with
     {
         Budget = country.Budget! with { Cash = country.Budget.Cash + amount },
-        PublicAccounts = country.PublicAccounts is not { } publicAccounts ? null : publicAccounts with
+        PublicAccounts = duringSettlement || country.PublicAccounts is not { } publicAccounts ? country.PublicAccounts : publicAccounts with
         {
             BeforeTransfer = publicAccounts.BeforeTransfer ?? TreasuryOpening.Read(country)
         }

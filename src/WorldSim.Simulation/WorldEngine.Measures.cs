@@ -84,9 +84,9 @@ public sealed partial class WorldEngine
         };
     }
 
-    private static CountryState BookInvestment(CountryState country, double amount)
+    private static CountryState BookInvestment(CountryState country, double amount, bool duringSettlement = false)
     {
-        var revised = TransferCash(country, -amount);
+        var revised = TransferCash(country, -amount, duringSettlement);
         var budget = revised.Budget! with { PublicInvestment = revised.Budget.PublicInvestment + amount };
         return revised with { Budget = budget, BudgetBalance = budget.Balance };
     }

@@ -403,8 +403,13 @@ internal static partial class BudgetProcess
 
 public sealed partial class WorldEngine
 {
-    private static WorldState CloseAccounts(WorldState world, DateOnly month, TaxDecision?[] proposals)
+    private WorldState CloseAccounts(WorldState world, DateOnly month, TaxDecision?[] proposals)
     {
+        // Pay due instalments against the expiring appropriation before confirming
+        // the month's cash and closing the fiscal year. New bids follow settlement.
+        if ((_scenario.GlobalCalibration || world.PlayerStates != null) &&
+            world.Countries.Any(c => c.PublicAffairs?.Initiative?.Due <= world.Date))
+            world = ReviewInitiatives(world);
         var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince != null && d.PeaceOn == null).ToArray();
         var states = world.Countries.ToBuilder();
         var events = world.Events.ToBuilder();

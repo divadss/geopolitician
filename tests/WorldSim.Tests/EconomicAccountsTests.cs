@@ -215,6 +215,19 @@ public sealed class EconomicAccountsTests
                 // part enters the capital stock, while the budget pays the full invoice.
                 CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment + item.DirectInvestment), budget.PublicInvestment + local);
                 Assert.All(regions, a => Assert.InRange(a.DirectCapital * Math.Max(.001, a.NextPrices.Industry), 0, a.DirectInvestment + 1e-8));
+                if (country.PublicAccounts is { Months.Length: > 0 } book)
+                {
+                    var period = book.Months[^1];
+                    CloseEnough(budget.Cash, period.Cash);
+                    CloseEnough(budget.Balance, period.Balance, budget.PublicInvestment);
+                    CloseEnough(budget.PublicInvestment, period.Charges.Amount(BudgetChapter.Construction));
+                    if (book.Archive.LastOrDefault()?.Accounts is { } year && year.Last == period.Last)
+                    {
+                        CloseEnough(budget.Cash, year.Cash);
+                        CloseEnough(book.Months.TakeLast(year.Months).Sum(p => p.Charges.Amount(BudgetChapter.Construction)),
+                            year.Charges.Amount(BudgetChapter.Construction));
+                    }
+                }
                 CloseEnough(prior + budget.CompactLocal.Capital, local + held);
                 CloseEnough(local, country.PublicAccounts?.Months[^1].LocalInvestment ?? 0);
                 CloseEnough(held, country.PublicAccounts?.Months[^1].LocalGrantBalance ?? 0);

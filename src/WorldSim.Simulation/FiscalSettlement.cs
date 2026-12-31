@@ -172,6 +172,11 @@ internal struct FiscalEntries
         var b = c.Budget!;
         var last = book.Months[^1];
         var rows = last.Charges.Chapters;
+        // The project review can release a cash-funded construction payment
+        // after invoice allocation. The budget already includes this payment.
+        var construction = (int)Construction;
+        if (rows[construction].Capital != b.PublicInvestment)
+            rows = rows.SetItem(construction, rows[construction] with { Capital = b.PublicInvestment });
         var i = (int)International;
         if (b.ExternalGrantsPaid > 0)
             rows = rows.SetItem(i, rows[i] with { Other = rows[i].Other + b.ExternalGrantsPaid });

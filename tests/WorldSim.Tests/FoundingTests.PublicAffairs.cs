@@ -180,7 +180,13 @@ public sealed partial class FoundingTests
         while (world.Date < due) world = engine.Advance(world, true);
         foreach (var bidder in applicants.Take(2))
         {
-            var affairs = world.Countries.Single(c => c.Id == bidder.Id).PublicAffairs!;
+            var country = world.Countries.Single(c => c.Id == bidder.Id);
+            var affairs = country.PublicAffairs!;
+            var book = Assert.IsType<PublicAccounts>(country.PublicAccounts);
+            var month = book.Months[^1];
+            Assert.Null(book.BeforeTransfer);
+            Assert.Equal(country.Budget!.Cash, month.Cash);
+            Assert.Equal(country.Budget.PublicInvestment, month.Charges.Amount(BudgetChapter.Construction));
             var finished = Assert.Single(affairs.Archive);
             Assert.Equal("completed", finished.Status);
             Assert.Equal(.0024, finished.Paid, 7);

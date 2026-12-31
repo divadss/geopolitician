@@ -52,7 +52,7 @@ public sealed partial class WorldEngine
     {
         var life = c.PublicAffairs!;
         var on = world.Date;
-        if (executive || life.Initiative != null || on.Month % 3 != 1 || on.Year >= 9990 ||
+        if (executive || life.Initiative != null || on.Month % 3 != 1 || on.Year >= 9990 || life.Archive.LastOrDefault()?.Closed == on ||
             c.PublicAccounts?.Law.Status == "Shutdown" || c.Budget is not { PaymentArrears: <= 0 } budget ||
             budget.GrantCapacity < .008 * OutputOf(c) || c.Politics!.Power.Stability < 45 ||
             RandomEventCalendar.Sample(_scenario.EventSeed, on, "host", c.Id) > .035) return c;
@@ -124,7 +124,7 @@ public sealed partial class WorldEngine
                 var quality = Math.Clamp(.34 + .03 * funding + .004 * (c.Society?.Administration ?? 50) + .002 * place.Satisfaction -
                     .003 * life.Resistance - .3 * (place.Infrastructure?.Transport ?? 0) -
                     .002 * (c.Politics?.Power.Corruption ?? 50), 0, 1);
-                c = BookInvestment(c, item.Instalment);
+                c = BookInvestment(c, item.Instalment, duringSettlement: true);
                 world = CapitalGrant(world, r, item.Instalment * quality * (science ? .80 : .40), item.Instalment);
                 item = item with
                 {

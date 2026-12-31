@@ -339,9 +339,11 @@ internal static class SimulationAudit
                     var delivered = (spending.PrivateInvestment - spending.PrivateInvestmentServices +
                         accounts.CapitalRenewal) / earlier.NextPrices.Industry
                         + spending.PrivateInvestmentServices / earlier.NextPrices.Services;
-                    Check(Balanced(earlier.ProductiveCapital + (earlier.PendingCapital?.Total ?? 0) + delivered,
+                    Check(Balanced(earlier.ProductiveCapital + (earlier.PendingCapital?.Total ?? 0) + delivered + accounts.DirectCapital,
                         accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0) + accounts.Depreciation +
                         accounts.ConflictCapitalLoss), id, "installed and pending capital");
+                    Check(accounts.DirectCapital >= 0 && accounts.DirectCapital * Math.Max(.001, accounts.NextPrices.Industry)
+                        <= accounts.DirectInvestment + 1e-8, id, "direct capital cost");
                 }
                 if (accounts.Food is { } food)
                 {
@@ -357,7 +359,10 @@ internal static class SimulationAudit
                     foodOut += food.Exports;
                     aidIn += food.AidReceived;
                     aidOut += food.AidSent;
-                    Check(food.StorageLoss >= 0 && food.StorageLoss <= before.FoodStock + 1e-8 && food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
+                    // Goods that arrive this month can spoil if they exceed warehouse space.
+                    var stored = before.FoodStock + food.Harvest + food.Imports + food.AidReceived
+                        - food.Exports - food.AidSent - food.Consumed;
+                    Check(food.StorageLoss >= 0 && food.StorageLoss <= stored + 1e-8 && food.ImportedStock >= 0 && food.ImportedStock <= food.ClosingStock + 1e-8 &&
                         food.FarmIncome >= 0 && double.IsFinite(food.FarmIncome), id, "farm accounts");
                     Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
