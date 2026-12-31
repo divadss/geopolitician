@@ -15,6 +15,7 @@ const trigger = ref<HTMLButtonElement>()
 const open = ref(false)
 const query = ref('')
 const cursor = ref(0)
+const canReturn = ref(false)
 const maxHeight = ref(0)
 
 type Chapter = { node: HTMLElement; title: string }
@@ -72,8 +73,22 @@ const height = new ResizeObserver(([entry]) => {
   bar.value.parentElement?.style.setProperty('--contents-height', bar.value.offsetHeight + 'px')
   if (open.value) fit()
 })
-onMounted(() => { if (bar.value) height.observe(bar.value) })
+function readPosition() {
+  const panel = bar.value?.parentElement
+  canReturn.value = !!panel && panel.scrollTop > Math.min(280, panel.clientHeight * 0.65)
+}
+function top() {
+  bar.value?.parentElement?.scrollTo(0,0)
+  trigger.value?.focus({ preventScroll:true })
+}
+onMounted(() => {
+  if (!bar.value) return
+  height.observe(bar.value)
+  bar.value.parentElement?.addEventListener('scroll', readPosition, { passive:true })
+  readPosition()
+})
 onBeforeUnmount(() => {
+  bar.value?.parentElement?.removeEventListener('scroll', readPosition)
   height.disconnect()
   bar.value?.parentElement?.style.removeProperty('--contents-height')
 })
@@ -164,11 +179,11 @@ function keydown(event: KeyboardEvent) {
     choose(results.value[cursor.value])
     return
   }
-  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+  if (!['ArrowUp','ArrowDown','PageDown','PageUp'].includes(event.key)) return
   event.preventDefault()
-  const next = cursor.value + (event.key === 'ArrowDown' ? 1 : -1)
-  if (next < 0 || next >= results.value.length) return
-  cursor.value = next
+  const step = event.key.startsWith('Page') ? Math.max(1, Math.floor(maxHeight.value / 44) - 1) : 1
+  const next = cursor.value + (event.key.endsWith('Down') ? step : -step)
+  cursor.value = Math.max(0, Math.min(next, results.value.length - 1))
   void nextTick(() => list.value?.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'}))
 }
 </script>
@@ -179,11 +194,12 @@ function keydown(event: KeyboardEvent) {
       <div class="section-search">
         <AtlasGlyph name="search" />
         <input
-          ref="input" v-model="query" type="search" class="chapter-query" autocomplete="off"
+          ref="input" v-model="query" type="search" class="chapter-query" autocomplete="off" role="combobox" aria-expanded="true"
           :aria-label="copy('Indicator or chapter','Ukazatel nebo kapitola')" :placeholder="copy('Indicator or chapter','Ukazatel nebo kapitola')"
           aria-controls="section-matches" aria-autocomplete="list" :aria-activedescendant="results.length ? 'match-'+cursor : undefined"
           @keydown="keydown"
         >
+        <span class="match-position" role="status">{{ results.length ? cursor+1 : 0 }} / {{ results.length }}</span>
         <button type="button" class="close-search" :aria-label="copy('Close search','Zavřít hledání')" @click="dismiss(true)">{{ t('Close') }}</button>
       </div>
       <div ref="list" class="section-hits" :style="{maxHeight: maxHeight+'px'}">
@@ -209,7 +225,11 @@ function keydown(event: KeyboardEvent) {
         <option>{{ copy('Contents','Obsah') }}</option>
         <option v-for="(ch,i) of chapters" :key="i">{{ ch.title }}</option>
       </select>
-      <button v-if="active==='development' && available.includes('food')" class="text-button go-food" @click="emit('select','food')">{{ t('Food') }}<span aria-hidden="true">→</span></button>
+      <button
+        v-if="canReturn" class="section-top" type="button"
+        :aria-label="copy('Back to top','Zpět nahoru')" :title="copy('Back to top','Zpět nahoru')" @click="top"
+      ><AtlasGlyph name="last" /></button>
+      <button v-else-if="active==='development' && available.includes('food')" class="text-button go-food" @click="emit('select','food')">{{ t('Food') }}<span aria-hidden="true">→</span></button>
     </template>
   </div>
 </template>
@@ -236,6 +256,16 @@ function keydown(event: KeyboardEvent) {
 :root .inspector .folio-nav > button:hover { background:var(--hover) }
 .folio-nav > button span { min-width:0; overflow:hidden; text-overflow:ellipsis }
 .folio-nav .previous-place { max-width:32% }
+:root .folio-nav > button.section-top { flex:none; border:1px solid var(--ruling); background:var(--raised) }
+.folio-nav .section-top svg { transform:rotate(90deg) }
+.match-position { font-size:12px; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap; flex:none }
+@supports (animation-timeline:scroll()) {
+  .folio-nav::after {
+    content:''; pointer-events:none; position:absolute; inset:auto 0 -1px; height:2px; background:var(--mint);
+    transform-origin:left; transform:scaleX(0); animation:reader-progress linear both; animation-timeline:scroll(nearest y)
+  }
+  @keyframes reader-progress { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+}
 :root .territory-body .folio-nav h3.current-topic {
   font:700 var(--copy)/1.25 var(--body); margin:0; letter-spacing:0; min-width:0;
   color:var(--mint); overflow-wrap:anywhere; text-wrap:pretty
@@ -279,6 +309,9 @@ function keydown(event: KeyboardEvent) {
   :root .folio-nav > button, :root .folio-nav select { font-size:calc(13px * var(--reading-scale)) }
   :root .folio-nav .go-food { flex-shrink:0; padding-inline:1px }
   .folio-nav .go-food span { display:none }
-  .folio-nav .chapter-query::placeholder { font-size:14px }
+  .folio-nav .chapter-query::placeholder { font-size:13px }
+  :root .folio-nav:has(.section-top) select { width:82px; padding-inline:4px }
+  .folio-nav .match-position { font-size:11px }
+  .folio-nav .section-search { gap:3px }
 }
 </style>
