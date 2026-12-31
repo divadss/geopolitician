@@ -2132,7 +2132,9 @@ onUnmounted(() => {
         @retry="retryLoading" @live="date=''" @dismiss="missingLink=false; error=''"
       />
 
-      <div v-show="scenario" class="workspace">
+      <!-- Keep the viewport measurable while the directory loads. MapLibre
+           frames the world as soon as the scenario mounts. -->
+      <div class="workspace" :style="scenario ? undefined : { visibility:'hidden' }" :inert="!scenario || undefined">
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <AtlasDesk
             v-if="world && scenario" ref="desk" :key="scenario.id" :world="world" :scenario="scenario" :quiet="!!observer"

@@ -2807,6 +2807,8 @@ onMounted(() => {
     map.on('load', () => {
       ready = true
       frontMap.value = map
+      // The pointer can be stationary when delayed vector tiles first arrive.
+      if (hoverPoint && !hoverFrame) hoverFrame = requestAnimationFrame(updateHover)
       if (map) addControlPatterns(map)
       locateTerrain()
       zoom.value = map?.getZoom() ?? 2
@@ -3005,9 +3007,9 @@ onMounted(() => {
     })
     map.on('mouseout', clearHover)
     map.on('mousemove', event => {
-      if (!map || !ready || map.isMoving()) return
+      if (!map || map.isMoving()) return
       hoverPoint = event.point
-      if (!hoverFrame) hoverFrame = requestAnimationFrame(updateHover)
+      if (ready && !hoverFrame) hoverFrame = requestAnimationFrame(updateHover)
     })
     map.on('error', event => {
       if (!ready) error.value = event.error.message
@@ -3118,7 +3120,7 @@ onBeforeUnmount(() => {
 
 <template>
   <CountryMap ref="countryMap" :hovered="hoveredCountry" :error="error" @home="home()" @resize="resizeForPick">
-    <div ref="container" class="map-canvas" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+    <div ref="container" class="map-canvas" :aria-busy="!frontMap && !error" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
   </CountryMap>
   <FreightMap
     v-if="frontMap && freight !== undefined" ref="freightMap" v-model="freightFilter"

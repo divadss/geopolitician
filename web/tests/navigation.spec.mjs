@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { useBasemapOnly } from './map-fixture.mjs'
+import { projectWorldPoint, useBasemapOnly } from './map-fixture.mjs'
 import { indicators } from '../src/rankings.ts'
 import { atlasAddress, readAtlasLink } from '../src/atlas-link.ts'
 
@@ -83,6 +83,33 @@ test('links to a region and section with a clipboard fallback and preserves the 
 })
 
 const unavailable = route => route.fulfill({ status:503, contentType:'text/html', body:'Gateway unavailable' })
+
+test('frames the first world correctly and shows a stationary pointer after delayed borders arrive', async ({page}) => {
+  test.setTimeout(75_000)
+  await page.setViewportSize({width:1440,height:900})
+  await useBasemapOnly(page)
+  let release, blocked = false
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route(/\/maps\/(tiles\/countries\/|countries\.geojson)/,async route => {
+    blocked = true
+    await gate
+    await route.continue()
+  })
+  const atlas = page.getByLabel('Interactive political map')
+  try {
+    await openAtlas(page,{ language:'en' })
+    await expect.poll(() => blocked).toBe(true)
+    await expect(atlas).toHaveAttribute('aria-busy','true')
+    const bounds = await atlas.locator('canvas.maplibregl-canvas').boundingBox()
+    const {x,y} = projectWorldPoint([-64,-35], bounds)
+    await page.mouse.move(x,y)
+    await expect(page.locator('.country-peek')).toHaveCount(0)
+  } finally { release() }
+  await expect(atlas).toHaveAttribute('aria-busy','false',{timeout:35_000})
+  await expect(page.locator('.country-peek')).toContainText('Argentina')
+  await page.mouse.move(8,8)
+  await expect(page.locator('.country-peek')).toHaveCount(0)
+})
 
 test('recovers the initial scenario list without reloading or sending commands', async ({page}) => {
   await page.setViewportSize({width:320,height:568})
