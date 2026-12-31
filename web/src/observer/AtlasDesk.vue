@@ -4,7 +4,7 @@ import type { World, WorldEvent, AtlasCountry, Scenario, HistoricalTransportSite
 import type { RankedCountry, RankingTarget } from '../rankings'
 import type { AtlasTarget } from './AtlasShortcuts.vue'
 import type { Metric } from '../map-metrics'
-import { prefs, concerns, importance, priority, displayCountry } from './preferences'
+import { prefs, concerns, importance, priority, displayCountry, motionLimited } from './preferences'
 import { rankingKey, type AtlasSummary } from './atlas'
 import { copy } from '../folio'
 import { t } from './locale'
@@ -127,7 +127,7 @@ const headlineText = computed(() => {
 })
 watch(()=>headlines.value[0]?.id,()=>{ cursor.value=0 })
 const rotate = window.setInterval(()=>{
-  if (prefs.reduced || prefs.saver || document.hidden || !ticker.value || ticker.value.matches(':hover,:focus') || shown.value || props.snapshot || !headlines.value.length) return
+  if (motionLimited.value || document.hidden || !ticker.value || ticker.value.matches(':hover,:focus') || shown.value || props.snapshot || !headlines.value.length) return
   cursor.value=(cursor.value+1)%headlines.value.length
 },10000)
 onUnmounted(()=>window.clearInterval(rotate))

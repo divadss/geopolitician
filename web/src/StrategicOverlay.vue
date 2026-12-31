@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch 
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { AtlasCountry, AtlasRegion, DepotReport, StrategicSituation } from './api'
 import { t } from './observer/locale'
-import { compact, displayCountry, prefs } from './observer/preferences'
+import { compact, displayCountry, prefs, motionLimited } from './observer/preferences'
 import { localRegion } from './observer/place-names'
 import { numberFormat } from './format'
 import { alertLabel, ammunitionTotal, ammunitionTypes, credibilityScore, delivery, lossBreakdown, outcome, scope, severity, tons } from './strategic'
@@ -263,7 +263,7 @@ function focusLocation(p: SituationPoint, tripId: string | undefined, duration: 
   }
 }
 function reduced() {
-  return prefs.reduced || prefs.saver || matchMedia('(prefers-reduced-motion: reduce)').matches
+  return motionLimited.value
 }
 
 function pair() {

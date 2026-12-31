@@ -6,7 +6,7 @@ import { durationLabel, numberFormat, periodLabel } from './format'
 import { shortMoney } from './money'
 import { t } from './observer/locale'
 import { localPlace, localTerritory } from './observer/place-names'
-import { displayCountry, prefs } from './observer/preferences'
+import { displayCountry, prefs, motionLimited } from './observer/preferences'
 import { portPoint } from './port-points'
 import FreightPortRow from './FreightPortRow.vue'
 import { borderLink, passages, type Point, type Sailing } from './freight-course'
@@ -311,7 +311,7 @@ function focus(id: string) {
   const room = frame.width - beside - right > 180 && size(beside, below) > size(leftEdge, above)
   const left = room ? beside : leftEdge, bottom = room ? below : above
   props.map.fitBounds([[west, south], [east, north]], { maxZoom: 7.5,
-    padding: { left, right, top, bottom }, duration: prefs.reduced ? 0 : 400 })
+    padding: { left, right, top, bottom }, duration: motionLimited.value ? 0 : 400 })
 }
 function hit(at: MapMouseEvent['point']) {
   if (!mounted || (!visible.value.length && !restrictions.value.length && !portFocus.value && !warehouseFocus.value)) return
@@ -370,7 +370,7 @@ function locate(at: Point | undefined, minZoom = 4) {
   const left = width - docked > 750 ? panel.value?.getBoundingClientRect().right ?? 340 : 0
   props.map.easeTo({ center: at, zoom: Math.max(minZoom, Math.min(7, props.map.getZoom())),
     offset: [(left - docked) / 2, left ? 0 : -Math.min(180, props.map.getCanvas().clientHeight * .18)],
-    duration: prefs.reduced ? 0 : 360 })
+    duration: motionLimited.value ? 0 : 360 })
 }
 function select(lane: DisplayLane) {
   selected.value = laneId(lane)

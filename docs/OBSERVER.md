@@ -1,6 +1,8 @@
 # Průvodce atlasem World 2000
 
-Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nastavení a sledované země se ukládají do tohoto prohlížeče. Přepnutí jazyka změní i názvy zemí, popisky mapy a překlady zpráv včetně starších záznamů. U zpráv bez českého překladu se zobrazí původní znění. Země lze hledat i podle původního názvu nebo kódu.
+Při první návštěvě vybere atlas první podporovaný jazyk ze seznamu v prohlížeči. Máte-li rozhraní v angličtině, pro češtinu otevřete **Preferences → Language → Čeština**. Místní nastavení a sledované země se ukládají do tohoto prohlížeče. Přepnutí jazyka změní i názvy zemí, popisky mapy a překlady zpráv včetně starších záznamů. U zpráv bez českého překladu se zobrazí původní znění. Země lze hledat i podle původního názvu nebo kódu.
+
+V **Nastavení → Motiv** můžete vybrat **Systém**. Mapa i panely se pak při změně světlého a tmavého režimu přepnou společně. Ruční volbu si atlas zapamatuje. Pokud máte v zařízení zapnuté omezení pohybu, mapa omezuje animace a titulky zpráv se automaticky nestřídají.
 
 ## Kde začít
 

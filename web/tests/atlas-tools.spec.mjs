@@ -181,6 +181,63 @@ test('watchlist adds by code or local spelling, undoes removal and compares a su
   await expect(heading.nth(2)).toHaveText('Slovensko')
 })
 
+test('first visit uses browser language, device theme and reduced motion while manual choices survive reload',async ({browser,baseURL})=>{
+  test.setTimeout(110_000)
+  const context=await browser.newContext({baseURL,locale:'cs-CZ',colorScheme:'dark',reducedMotion:'reduce'})
+  try {
+    const page=await context.newPage()
+    const html=page.locator('html')
+    await page.goto('/')
+    await expect(html).toHaveAttribute('lang','cs')
+    await expect(html).toHaveAttribute('data-theme','dark')
+    await page.getByRole('button',{name:'Nastavení',exact:true}).click()
+    const settings=page.locator('dialog.desk[open]')
+    const theme=settings.getByRole('combobox',{name:'Motiv',exact:true})
+    const motion=settings.getByRole('checkbox',{name:'Omezit pohyb'})
+    await expect(theme).toHaveValue('system')
+    await expect(motion).toBeChecked()
+    await expect(motion).toBeDisabled()
+    await page.emulateMedia({colorScheme:'light',reducedMotion:'no-preference'})
+    await expect(html).toHaveAttribute('data-theme','light')
+    await expect(motion).toBeEnabled()
+    await expect(motion).not.toBeChecked()
+    await theme.selectOption('dark')
+    await page.emulateMedia({colorScheme:'dark'})
+    await page.emulateMedia({colorScheme:'light'})
+    await settings.getByLabel('Jazyk').selectOption('en')
+    await expect(html).toHaveAttribute('lang','en')
+    await page.reload()
+    await page.getByRole('button',{name:'Preferences',exact:true}).click()
+    await expect(html).toHaveAttribute('data-theme','dark')
+    await settings.getByRole('combobox',{name:'Theme',exact:true}).selectOption('system')
+    await expect(html).toHaveAttribute('data-theme','light')
+    await page.emulateMedia({colorScheme:'dark'})
+    await expect(html).toHaveAttribute('data-theme','dark')
+  } finally { await context.close() }
+})
+
+test('old preferences keep the selected palette and recover usable controls and saved countries',async ({page})=>{
+  await page.emulateMedia({colorScheme:'light'})
+  await page.addInitScript(()=>localStorage.setItem('geo.atlas.v1',JSON.stringify({
+    language:'bad locale',theme:'dark',density:'tiny',currency:'?',scale:0,panel:500,
+    stars:['CZE',null,42,'CZE','SVK'],tourDone:true,
+  })))
+  await page.goto('/')
+  const html=page.locator('html')
+  await expect(html).toHaveAttribute('lang','en')
+  await expect(html).toHaveAttribute('data-theme','dark')
+  await expect(html).toHaveAttribute('data-density','comfortable')
+  await page.getByRole('button',{name:'Preferences',exact:true}).click()
+  const settings=page.locator('dialog.desk[open]')
+  await expect(settings.getByRole('combobox',{name:'Theme',exact:true})).toHaveValue('dark')
+  await expect(settings.getByLabel('Overview currency')).toHaveValue('USD')
+  await expect(settings.locator('#reading-scale')).toHaveValue('95')
+  await settings.getByRole('button',{name:'Larger text'}).click()
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('geo.atlas.v1')))).toMatchObject({
+    stars:['CZE','SVK'],language:'en',currency:'USD',theme:'dark',automaticTheme:false,scale:100,panel:60,
+  })
+})
+
 test('mobile settings resize, undo appearance only and step through the tour', async ({page}) => {
   await page.setViewportSize({width:320,height:568})
   await page.addInitScript(()=>localStorage.setItem('geo.atlas.v1', JSON.stringify({

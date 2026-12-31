@@ -19,7 +19,7 @@ import AtlasDesk from './observer/AtlasDesk.vue'
 import type { AtlasTarget } from './observer/AtlasShortcuts.vue'
 import AtlasGlyph from './observer/AtlasGlyph.vue'
 import SelectSearch from './SelectSearch.vue'
-import { prefs, star, displayCountry, slowConnection } from './observer/preferences'
+import { prefs, star, displayCountry, slowConnection, motionLimited } from './observer/preferences'
 import { t } from './observer/locale'
 import { denominations } from './faith'
 import { useAtlas, rankingKey, presets, themes, modes, type Mode, type Lens } from './observer/atlas'
@@ -2164,7 +2164,7 @@ onUnmounted(() => {
             :infrastructure-sites="focusLayer ? emptyLayer : infrastructureSites" :focused-infrastructure="focusLayer ? undefined : selectedInfrastructure"
             :rivers="rivers" :graticule="graticule" :lakes="lakes" :landscape-names="landscapeNames" :show-places="!focusLayer && showPlaces"
             :political-borders="!!countryPick || focusLayer || politicalBorders" :political-names="!!countryPick || focusLayer || politicalNames"
-            :animate-traffic="!focusLayer && !prefs.saver && !prefs.reduced && isLive && !!world && !world.paused"
+            :animate-traffic="!focusLayer && !motionLimited && isLive && !!world && !world.paused"
             :civic-markers="focusLayer ? emptyLayer : civicOnMap" :show-civic="!focusLayer && showCivic"
             :front-layer="frontLayer" :battle-markers="focusLayer || !battleLayer ? emptyLayer : battlesOnMap" :show-battles="!focusLayer && battleLayer && !frontReview" :impacts="isolatedWar || focusLayer || !battleLayer ? emptyLayer : impactStars ?? emptyLayer"
             :show-front-units="!focusLayer && showFrontUnits" :show-front-control="!focusLayer && showFrontControl" :front-source="focusLayer ? undefined : frontSource"

@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import type { World } from '../api'
 import { copy } from '../folio'
-import { defaults, importance, prefs } from './preferences'
+import { defaults, deviceReducedMotion, importance, overviewCurrencies, prefs, themeChoice } from './preferences'
 import { t } from './locale'
 import Glyph from './AtlasGlyph.vue'
 
@@ -10,17 +10,21 @@ const props = defineProps<{ world:World; clock:boolean }>()
 const emit = defineEmits<{ guide:[]; shortcuts:[] }>()
 const pauseAt = defineModel<number>('pauseAt', { required:true })
 const available = computed(() => new Set(props.world.countries.map(country => country.currency)))
-const appearance = () => ({theme:prefs.theme, density:prefs.density, scale:prefs.scale, contrast:prefs.contrast})
+const appearance = () => ({theme:themeChoice.value, density:prefs.density, scale:prefs.scale, contrast:prefs.contrast})
 const previous = ref<ReturnType<typeof appearance>>()
-const modified = computed(() => prefs.theme !== defaults.theme || prefs.density !== defaults.density ||
+const modified = computed(() => themeChoice.value !== 'system' || prefs.density !== defaults.density ||
   prefs.scale !== defaults.scale || prefs.contrast !== defaults.contrast)
 function reset() {
   previous.value = appearance()
-  const { theme, density, scale, contrast } = defaults
-  Object.assign(prefs, { theme, density, scale, contrast })
+  const { density, scale, contrast } = defaults
+  themeChoice.value = 'system'
+  Object.assign(prefs, { density, scale, contrast })
 }
 function restore() {
-  Object.assign(prefs, previous.value)
+  if (!previous.value) return
+  const { theme, ...settings } = previous.value
+  themeChoice.value = theme
+  Object.assign(prefs, settings)
   previous.value = undefined
 }
 </script>
@@ -30,7 +34,7 @@ function restore() {
       <section>
         <h3><Glyph name="settings" />Appearance</h3>
         <label>Language<select v-model="prefs.language"><option value="en">English</option><option value="cs">Čeština</option></select></label>
-        <label>Theme<select v-model="prefs.theme"><option value="dark">Dark</option><option value="light">Light</option></select></label>
+        <label>Theme<select v-model="themeChoice"><option value="system">{{ copy('System','Systém') }}</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
         <label>Layout<select v-model="prefs.density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
         <div class="type-size">
           <label for="reading-scale">{{ copy('Text size','Velikost textu') }} <output for="reading-scale">{{ prefs.scale }} %</output></label>
@@ -48,14 +52,18 @@ function restore() {
       </section>
       <section>
         <h3><Glyph name="dashboard" />{{ t('World overview') }}</h3>
-        <label>Overview currency<select v-model="prefs.currency"><option v-for="code of ['USD','EUR','CZK','GBP','JPY']" :key="code" :disabled="code!=='USD' && !available.has(code)">{{ code }}</option></select></label>
+        <label>Overview currency<select v-model="prefs.currency"><option v-for="code of overviewCurrencies" :key="code" :disabled="code!=='USD' && !available.has(code)">{{ code }}</option></select></label>
       </section>
     </div>
     <div>
       <section>
         <h3><Glyph name="atlas" />{{ copy('Map and motion','Mapa a pohyb') }}</h3>
         <label><span>Power saving mode<small>{{ copy('Loads less data in advance and limits map animation.','Méně dat načítá předem a omezí animace mapy.') }}</small></span><input v-model="prefs.saver" type="checkbox" :aria-label="t('Power saving mode')"></label>
-        <label><span>Reduce motion<small>{{ copy('Stops moving traffic and automatic headline rotation.','Zastaví pohyb dopravy i střídání titulků.') }}</small></span><input v-model="prefs.reduced" type="checkbox" :aria-label="t('Reduce motion')"></label>
+        <label>
+          <span>Reduce motion<small>{{ deviceReducedMotion ? copy('Motion is reduced in your device settings.','Omezení pohybu je zapnuté v nastavení zařízení.') :
+            copy('Stops moving traffic and automatic headline rotation.','Zastaví pohyb dopravy i střídání titulků.') }}</small></span>
+          <input type="checkbox" :aria-label="t('Reduce motion')" :checked="deviceReducedMotion || prefs.reduced" :disabled="deviceReducedMotion" @change="prefs.reduced=($event.target as HTMLInputElement).checked">
+        </label>
       </section>
       <section>
         <h3><Glyph name="news" />Notifications</h3>
@@ -88,7 +96,7 @@ section+section {margin-top:18px}
 label,.type-size>div,footer,footer button {display:flex;align-items:center;justify-content:space-between;gap:10px}
 section>label {min-height:44px;padding:5px 0;cursor:pointer}
 section>label:has(input):not(.inactive):hover {color:var(--mint)}
-select {width:48%;flex-shrink:0;min-width:0;font:inherit;text-overflow:ellipsis}
+select {width:max(48%,8.6em);max-width:60%;flex-shrink:0;min-width:0;font:inherit;text-overflow:ellipsis}
 input {accent-color:var(--mint);cursor:pointer}
 input[type=checkbox] {flex:none;margin:0 6px}
 small {display:block;max-width:38ch;line-height:1.35;color:var(--muted);margin:2px 0 3px}

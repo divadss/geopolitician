@@ -19,7 +19,7 @@ import { groupMarkers, ScreenIndex } from './screen-index'
 import { RouteSource, routePosition, supplyRoutes } from './map-routes'
 import { numberFormat } from './format'
 import { czechPlaces, localPlace } from './observer/place-names'
-import { prefs, currency, compact, displayCountry } from './observer/preferences'
+import { prefs, currency, compact, displayCountry, deviceReducedMotion, motionLimited } from './observer/preferences'
 import type { MapRow, Theme } from './observer/atlas'
 import { t } from './observer/locale'
 import { formatValue } from './rankings'
@@ -2258,7 +2258,7 @@ function markFocusedSite() {
 }
 
 function reducedMotion() {
-  return prefs.reduced || prefs.saver || motionPreference?.matches
+  return motionLimited.value
 }
 
 let mapVisible = true
@@ -2426,7 +2426,7 @@ function focusJourney(item: Journey, width: number) {
   if (!map || !point) return
   const next = journeyLayout.value.find(row => row.item.id === item.id)?.next ?? item.path[item.legIndex + 1] ?? point
   map.easeTo({ center: routePosition(point, next, item.legProgress), offset: [-width / 2, 0],
-    duration: motionPreference?.matches ? 0 : 350 })
+    duration: reducedMotion() ? 0 : 350 })
 }
 
 let focusRequest = 0
@@ -2583,7 +2583,7 @@ function atlasLayers(layers: LayerSpecification[]) {
   }
   return result
 }
-let motionPreference: MediaQueryList | undefined
+watch(deviceReducedMotion, visibilityChanged)
 
 function resizeSymbols(level: number) {
   const style = container.value?.style
@@ -2592,8 +2592,6 @@ function resizeSymbols(level: number) {
 }
 
 onMounted(() => {
-  motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
-  motionPreference.addEventListener('change', visibilityChanged)
   document.addEventListener('visibilitychange', visibilityChanged)
   if (!container.value) return
   visibilityObserver = new IntersectionObserver(([entry]) => {
@@ -3112,7 +3110,6 @@ onBeforeUnmount(() => {
   for (const marker of reserveMarkers.values()) marker.remove()
   for (const marker of terminalMarkers.values()) marker.remove()
   cancelAnimationFrame(tradeFrame)
-  motionPreference?.removeEventListener('change', visibilityChanged)
   document.removeEventListener('visibilitychange', visibilityChanged)
   focusedSite?.remove()
   map?.remove()
@@ -3122,7 +3119,7 @@ onBeforeUnmount(() => {
 
 <template>
   <CountryMap ref="countryMap" :hovered="hoveredCountry" :error="error" @home="home()" @resize="resizeForPick">
-    <div ref="container" class="map-canvas" :aria-busy="!frontMap && !error" :class="{ 'combat-motion': animateTraffic && !prefs.saver && !prefs.reduced }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
+    <div ref="container" class="map-canvas" :aria-busy="!frontMap && !error" :class="{ 'combat-motion': animateTraffic && !motionLimited }" :aria-label="t(basemap==='physical' ? 'Interactive physical map' : basemap==='combined' ? 'Interactive combined map' : 'Interactive political map')" />
   </CountryMap>
   <FreightMap
     v-if="frontMap && freight !== undefined" ref="freightMap" v-model="freightFilter"

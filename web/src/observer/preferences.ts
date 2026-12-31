@@ -1,7 +1,7 @@
 import { language, numberFormat } from '../format'
 import { czechName, regionCodes } from './region-codes'
 export { czechName } from './region-codes'
-import { reactive, watch, watchEffect } from 'vue'
+import { computed, reactive, ref, watch, watchEffect } from 'vue'
 import type { WorldEvent } from '../api'
 
 const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } }
@@ -12,9 +12,17 @@ export function slowConnection() {
 // Use device hints only as the initial setting. A saved manual choice always wins.
 const constrained = slowConnection() || (device.deviceMemory ?? Infinity) <= 2 ||
   (device.hardwareConcurrency > 0 && device.hardwareConcurrency <= 2)
+const preferred = (device.languages?.length ? device.languages : [device.language])
+  .map(tag => tag?.split('-')[0]?.toLowerCase()).find(code => code === 'cs' || code === 'en')
+const dark = globalThis.matchMedia?.('(prefers-color-scheme: dark)')
+const deviceTheme = () => dark?.matches ? 'dark' : 'light'
+const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
+export const deviceReducedMotion = ref(!!motion?.matches)
+motion?.addEventListener('change', event => { deviceReducedMotion.value = event.matches })
+export const overviewCurrencies = ['USD','EUR','CZK','GBP','JPY']
 export const defaults = {
-  language: 'en', theme: 'light', density: 'comfortable', scale: 100, currency: 'USD',
-  saver: constrained, reduced: false, contrast: false, panel: 40, collapsed: false, ticker: true, alerts: true,
+  language: preferred ?? 'en', theme: deviceTheme(), automaticTheme: true, density: 'comfortable', scale: 100, currency: 'USD',
+  saver: constrained, reduced: false, contrast: !!globalThis.matchMedia?.('(prefers-contrast: more)')?.matches, panel: 40, collapsed: false, ticker: true, alerts: true,
   singleKeys:true, quick:true, retract:false, scaleBar:true, readout:true, stars: [] as string[], tourDone: false, briefOverview: false,
 }
 export const prefs = reactive({ ...defaults })
@@ -23,7 +31,30 @@ try {
   for (const [k,v] of Object.entries(defaults))
     if (typeof saved[k] === typeof v && (!Array.isArray(v) || Array.isArray(saved[k])))
       Object.assign(prefs, { [k]: saved[k] })
+  // Older versions saved the chosen palette without a separate mode.
+  if (!['light','dark'].includes(prefs.theme)) prefs.automaticTheme = true
+  else if (typeof saved.automaticTheme !== 'boolean' && ['dark','light'].includes(saved.theme)) prefs.automaticTheme = false
 } catch { /* The atlas also works without storage. */ }
+
+// Do not let an obsolete setting make the picker, text or map unreachable.
+if (!['cs','en'].includes(prefs.language)) prefs.language = defaults.language
+if (!['compact','comfortable'].includes(prefs.density)) prefs.density = defaults.density
+if (!overviewCurrencies.includes(prefs.currency)) prefs.currency = defaults.currency
+prefs.scale = Math.min(125, Math.max(95, Math.round(prefs.scale / 5) * 5))
+prefs.panel = Math.min(60, Math.max(34, Math.round(prefs.panel)))
+prefs.stars = [...new Set(prefs.stars.filter(id => typeof id === 'string' && id.trim()))]
+export const motionLimited = computed(() => deviceReducedMotion.value || prefs.reduced || prefs.saver)
+export const themeChoice = computed({
+  get: () => prefs.automaticTheme ? 'system' : prefs.theme,
+  set(value:string) {
+    prefs.automaticTheme = value === 'system'
+    prefs.theme = prefs.automaticTheme ? deviceTheme() : value
+  },
+})
+if (prefs.automaticTheme) prefs.theme = deviceTheme()
+dark?.addEventListener('change', () => {
+  if (prefs.automaticTheme) prefs.theme = deviceTheme()
+})
 watch(prefs, () => {
   try { localStorage.setItem('geo.atlas.v1', JSON.stringify(prefs)) } catch { /* private browsing */ }
 })
@@ -34,7 +65,7 @@ watchEffect(() => {
   root.lang = prefs.language
   root.dataset.theme = prefs.theme
   root.dataset.density = prefs.density
-  root.classList.toggle('still', prefs.reduced || prefs.saver)
+  root.classList.toggle('still', motionLimited.value)
   root.style.setProperty('--reading-scale', String(prefs.scale / 100))
 })
 export function star(id: string) {
