@@ -24,25 +24,29 @@ Open **Account → My state** in World 2000 to compare regions, design a flag an
 
 ## Explore the atlas
 
-Press **Ctrl+K** or **⌘K** to find a place, indicator or report. Open **Map layers** for presets and saved layer configurations. Hold **H** to hide markers temporarily or press **V** to restore the previous layer configuration. The left toolbar contains the world dashboard, favorites, history and preferences. [Observer guide in Czech](docs/OBSERVER.md)
+Press **Ctrl+K** or **⌘K** to find a place, indicator or report. Try a country code or part of a name. On a phone, tap the magnifying glass. When reading a country report, use **Contents** to jump to a chapter or the nearby search button to look up an indicator.
+
+Press **?** or open **Preferences → Keyboard shortcuts** to jump between the map, the country picker, an open detail and the bottom bar. The guide also lets you disable single-key shortcuts. Hold **H** to hide markers temporarily or press **V** to restore the previous layer configuration. Save your own configurations under **Map layers**.
+
+Use **Watchlist** to select two to five countries for comparison. In **Rankings**, filter the indicators and export your selection as CSV. [Observer guide in Czech](docs/OBSERVER.md)
 
 Only an administrator can pause the shared clock. In a live view an administrator can also opt into **Preferences → Pause on new reports**. This option is off by default and only applies while that live tab receives updates. Opening an archived date never pauses the simulation.
 
 ## Read the world journal
 
-Open **Journal** next to **Dispatches** in World 2000. The newspaper groups confirmed reports into daily, weekly or 31-day editions. Change the end date to browse earlier reports, filter by country, or open a headline to inspect its location and cause.
+Open **Journal** next to **Events** in World 2000. The newspaper groups confirmed reports into daily, weekly or 31-day editions. Change the end date to browse earlier reports, filter by country or section, sort by date or importance, or open a headline to inspect its location and cause.
 
-Use **Compare & trends** to follow two countries. For one country, overlay a second indicator to compare both series relative to their starting values when both are positive. The journal loads up to 600 published months by default. Choose **All history** to retrieve older published months as well. The profile below the chart shows the latest cabinet decision, age estimates, diplomatic priority, industrial supplies and technology milestones for the selected snapshot. In an existing save the graph starts with the first monthly close after the upgrade. [Model assumptions](docs/M5.md#vývoj-zemí-a-deník)
+Use **Compare & trends** to follow up to five countries. Enlarge the chart and move the date slider to read exact monthly values and changes from the start of the period. For one country, overlay a second indicator to compare both series relative to their starting values when both are positive. The journal loads up to 600 published months by default. Choose **All history** to retrieve older published months as well. The profile below the chart shows the latest cabinet decision, age estimates, diplomatic priority, industrial supplies and technology milestones for the selected snapshot. In an existing save the graph starts with the first monthly close after the upgrade. [Model assumptions](docs/M5.md#vývoj-zemí-a-deník)
 
 ## Follow an event
 
-1. In **Find a country**, choose **Czechia**. Select **Central Bohemia** in the region menu or on the map.
-2. While paused, advance to **1 March 2000** with two **Next month** steps. The live view shows February’s completed accounts.
-3. Open **Why did these indicators change?** and **Trace the cause** to follow the shortage back to Norway. Return to Czechia to see government support and the related government dispatch.
+1. Choose **Czechia** in the country picker at the top of the atlas. Select **Central Bohemia** in the region menu or on the map.
+2. Use a view with at least two completed months. For a fresh local game, an administrator can press **Next month** twice while paused to reach **1 March 2000** and view February’s accounts.
+3. Where available, open **Why did these indicators change?** and choose **Trace the cause** to follow an earlier event. Return to Czechia to check government support and related reports.
 4. Open **Energy** to see coverage, stocks and deliveries under regional contracts. After the first monthly close, **Energy trade and routes** lets you select a fuel, electricity or network utilisation to show schematic routes for the country. Choose **List only** to hide them.
-5. Use **Saved snapshot** to inspect the state recorded on 1 January of an archived year. Return to the live view to control time again. **Tax** shows current rates and collections.
+5. Use **Saved snapshot** to inspect the state recorded on 1 January of an archived year. Return to the live view for current figures. **Public finances and taxes** shows rates and collections.
 
-The simulation evaluates 500 seeded event types at the monthly close. Confirmed events and their effects appear in **Dispatches**. [Event rules](docs/M5.md#pseudonáhodné-události)
+The simulation evaluates 500 seeded event types at the monthly close. Confirmed events and their effects appear in **Events**. [Event rules](docs/M5.md#pseudonáhodné-události)
 
 The world starts from year-2000 national statistics and uses estimates for gaps in coverage. **Overview → Population change** groups births, ordinary deaths, migration and displacement. Monthly totals appear after the first settlement. **Economy** shows regional jobs, hours, two measures of GDP and currency information. At country level it also shows public-service purchases, transfers, interest, debt financing and treasury cash.
 

@@ -4,12 +4,23 @@ Pro češtinu otevřete **Preferences → Language → Čeština**. Místní nas
 
 ## Mapa a vyhledávání
 
-- **Ctrl+K** nebo **⌘K** otevře vyhledávání. Zkuste třeba `Cesko`, `CZE`, město, politika nebo název ukazatele.
+- **Ctrl+K** nebo **⌘K** otevře vyhledávání. Na telefonu klepněte na lupu. Zkuste třeba `Cesko`, `CZE` nebo název města. Výsledky můžete omezit na jednu kategorii. Šipkami vyberete položku a klávesou **Enter** ji otevřete.
+- Stiskněte **?** nebo otevřete **Nastavení → Klávesové zkratky**. Odtud přejdete přímo na mapu, výběr země, otevřený detail nebo spodní lištu. Na začátku stránky nabídku zpřístupní také první stisk **Tab** a potom **Enter**. V nápovědě můžete vypnout zkratky **H**, **V** a **?**.
+- Když je vybraná mapa, šipkami ji posouváte a klávesami **+** a **−** měníte přiblížení.
 - Ve **Vrstvách mapy** zvolte předvolbu nebo pojmenujte vlastní sestavu a stiskněte **Uložit vrstvy**. Ukládají se vrstvy a barevný ukazatel pro daný scénář. Výřez a datum zůstávají při přepnutí zachované.
 - Klávesou **V** přepnete mezi aktuální a předchozí sestavou. Podržením **H** dočasně skryjete značky. Pravé tlačítko nad územím nabídne rychlé přechody do jeho přehledu. Pro diplomatické vztahy vyberte také zemi, jejíž pohled chcete zobrazit.
 - Najeďte na zemi pro stručný přehled. Kliknutím otevřete podrobnosti. Hvězdička přidá zemi mezi sledované.
+- V detailu země otevřete **Obsah** a zvolte kapitolu. Lupa vedle obsahu vyhledá i jednotlivé ukazatele. Při čtení delšího přehledu se vedle obsahu objeví šipka pro návrat nahoru.
 - Na počítači lze změnit šířku panelu. Na telefonu mění svislý tah v záhlaví jeho výšku, vodorovný tah přepíná karty.
 - **Režim soustředění** skryje ovládací prvky. Vrátíte je tlačítkem v rohu nebo klávesou **Esc**.
+
+## Jak sledovat spojení mezi regiony
+
+V detailu země otevřete **Další → Turismus**. U delších seznamů můžete hledat i podle místa přestupu. Vyberte směr nebo druh dopravy a seřaďte trasy například podle počtu cest či obsazenosti.
+
+V **Další → Terminály** vyberte letiště nebo přístav. Když v regionu žádný není, panel nabídne terminály téže země podle vzdálenosti od středu regionu. Jde o vzdálenost vzdušnou čarou.
+
+Pod nadpisem **Navazující trasy** otevřete název druhého terminálu. Po návratu šipkou vlevo u obsahu najdete původní spojení i filtry. Pokud stejnou trasu využívá více zásilek stejného druhu ve stejném směru, tabulka sečte jejich množství. Rozbalením **Záznamů** uvidíte omezení a zpoždění jednotlivých zásilek.
 
 ## Členství v mezinárodních organizacích
 
@@ -21,9 +32,11 @@ Váha společného členství se používá pouze při odhadu výchozích vztah�
 
 ## Porovnání zemí a vývoje
 
+Otevřete **Sledované země** a vyberte dva až pět států. V **Žebříčcích** můžete zúžit seznam ukazatelů a vybrané srovnání uložit jako CSV. Filtrování zemí zachová jejich světové pořadí.
+
 V přehledu země otevřete **Porovnat státy a regiony**. Můžete zvolit druhý stát nebo průměr zemí světa či kontinentu. Každý stát s dostupnou hodnotou má v průměru stejnou váhu. Uvnitř země uvidíte také regiony s nejnižší a nejvyšší hodnotou. Hvězdičkou u ukazatele ho připnete k přehledu i pro další země.
 
-Klepnutím na řádek se světovým pořadím otevřete graf v deníku. Pro jeden stát lze do grafu přidat druhý ukazatel. Základem 100 je první dostupná hodnota každé řady v daném období. Je-li nulová nebo záporná, přepočet pro tuto řadu chybí. Ve zvětšeném grafu se klávesou **Esc** nejdřív vrátíte k ovládání porovnání.
+Klepnutím na řádek se světovým pořadím otevřete graf v deníku. Pro jeden stát lze do grafu přidat druhý ukazatel. Základem 100 je první dostupná hodnota každé řady v daném období. Je-li nulová nebo záporná, přepočet pro tuto řadu chybí. Ve zvětšeném grafu posuňte datum na požadovaný měsíc. U každé řady uvidíte její hodnotu a změnu od začátku období. Klávesou **Esc** se vrátíte k ovládání porovnání.
 
 ## Co znamenají čísla
 
@@ -100,7 +113,7 @@ Hromadné vstupy do jedné války mají společnou zprávu. Rozbalením zobrazí
 
 **Zpravodajství** třídí poslední dostupné zprávy do pěti stupňů podle typu a územního dosahu. Ve starších zprávách lze listovat v deníku. U událostí s doloženou příčinou se dá projít řetězec předchozích událostí.
 
-V **Deníku** vyfiltrujete celé vydání podle státu, sledovaných zemí, významu nebo sledovaného konfliktu. Hvězdičkou si uložíte zprávu pro danou větev hry v tomto prohlížeči. V archivu se zobrazují pouze uložené zprávy do zvoleného data.
+V **Deníku** vyfiltrujete celé vydání podle rubriky, státu, sledovaných zemí, významu nebo sledovaného konfliktu. Zprávy můžete řadit podle důležitosti nebo od nejnovějších. Číslo stránky lze zadat přímo mezi šipkami. Hvězdičkou si uložíte zprávu pro danou větev hry v tomto prohlížeči. V archivu se zobrazují pouze uložené zprávy do zvoleného data.
 
 **Časová osa** přepíná mezi uloženými stavy. U změn území tlačítka před a po události vyhledají nejbližší dostupné uložené datum na příslušné straně. Tlačítko ▷ přehraje postupně uložené stavy a po načtení posledního se zastaví. Na telefonu nejdřív zvolte datum v archivu. Prohlížení archivu nemění společný čas.
 
