@@ -237,12 +237,20 @@ test('founding, exclusive territory, office and public recognition share a singl
     for (const viewport of [{ width: 320, height: 640 }, { width: 740, height: 360 }]) {
       await page.setViewportSize(viewport)
       await expect(panel.locator('[data-section=history]')).toBeInViewport({ ratio: 1 })
+      await expect(panel.getByRole('button', { name: 'Nové rozhodnutí', exact: true })).toBeInViewport({ ratio: 1 })
       expect(await panel.locator('.state-desk-tabs').evaluate(nav =>
         nav.scrollWidth <= nav.clientWidth && nav.scrollHeight <= nav.clientHeight)).toBe(true)
     }
     await panel.evaluate(el => el.style.removeProperty('--reading-scale'))
     await page.setViewportSize({ width: 390, height: 844 })
     expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const reports = panel.locator('.office-reports')
+    const visitSummary = reports.locator('.return > details').first()
+    await expect(visitSummary).not.toHaveAttribute('open', '')
+    await visitSummary.locator('summary').press('Enter')
+    await expect(visitSummary).toHaveAttribute('open', '')
+    await visitSummary.locator('summary').press('Space')
+    await expect(visitSummary).not.toHaveAttribute('open', '')
     await panel.locator('.state-file button.primary:enabled').first().click()
     await expect(panel.locator('.state-note[role=status]')).toBeVisible()
     await panel.locator('[data-section=actions]').click()

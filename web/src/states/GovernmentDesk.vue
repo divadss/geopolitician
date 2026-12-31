@@ -263,13 +263,16 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
         <button v-if="tab==='desk' && active && risks.length" type="button" class="state-text state-negative" @click="navigate('programme')">
           {{ tx('Critical material supplies','Ohrožené dodávky surovin') }} · {{ risks.length }} →
         </button>
-        <ReturnBrief v-if="tab==='desk' && active" :cabinet="cabinet" :last="last" @decide="decide" @jump="jump" />
-        <CabinetTimeline v-if="tab === 'desk' && active" ref="timeline" :cabinet="cabinet" :since="last?.on ?? cabinet.office.checkpoint.on" :settings="preferences" @toggle="(toggle,status)=>briefing({toggle,status})" @jump="jump" @locate="emit('locate',$event)" />
         <GovernmentOverview
           v-if="tab === 'desk'" :last="last" :cabinet="cabinet" :inbox="inbox" :commitments="commitments" :active="active"
           :dissolved="dissolved" :busy="busy" :currency="currency" @submit="emit('submit', $event)"
           @locate="emit('locate', $event)" @navigate="navigate" @decide="decide"
-        />
+        >
+          <template v-if="active" #reports>
+            <ReturnBrief :cabinet="cabinet" :last="last" @decide="decide" @jump="jump" />
+            <CabinetTimeline ref="timeline" :cabinet="cabinet" :since="last?.on ?? cabinet.office.checkpoint.on" :settings="preferences" @toggle="(toggle,status)=>briefing({toggle,status})" @jump="jump" @locate="emit('locate',$event)" />
+          </template>
+        </GovernmentOverview>
         <StandingOrders
           v-else-if="tab === 'standing'" :focus="focus" :cabinet="cabinet" :busy="busy" :active="active"
           @submit="emit('submit', $event)" @locate="emit('locate', $event)" @decide="decide"

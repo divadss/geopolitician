@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import StaffBrief from './StaffBrief.vue'
 import MandateLedger from './MandateLedger.vue'
-import {computed,ref} from 'vue'
+import {computed} from 'vue'
 import {dated,decimal,place,tx} from './catalog'
 import {label,timeLeft} from './standing'
 import {topic} from './actions'
@@ -56,13 +56,17 @@ function line(values:number[]){
 const pct=(v?:number)=>v==null?'—':decimal(100*v)+' %'
 const automatic=computed(()=>p.value?.log.filter(e=>e.on>(props.last?.on??c.value.office.checkpoint.on)&&!e.motion&&e.result==='implemented')??[])
 const missed=computed(()=>recent.value.filter(r=>['skipped','failed','rejected','expired','unfunded','breached'].includes(r.result)))
-const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemmas?.some(i=>!i.choice&&!i.result)||top.value.some(e=>Math.abs(e.amount)>=5)))
+const highlights = computed(() => recent.value.length + automatic.value.length)
+const showChanges = computed(() => highlights.value > 0 || p.value?.dilemmas?.some(i => !i.choice && !i.result) ||
+  top.value.some(e => Math.abs(e.amount) >= 5))
 </script>
 <template>
   <section v-if="cabinet.briefing" class="return">
-    <button class="state-text quick" type="button" @click="compact=!compact">{{ compact?tx('Quick review','Rychlé vyřízení'):tx('Close','Zavřít') }}</button>
-    <details :open="!compact">
-      <summary>{{ tx('Since last visit','Od poslední návštěvy') }} · {{ dated(last?.on??cabinet.office.leader.since) }} · {{ tx('Entries','Záznamy') }} {{ recent.length+automatic.length }}</summary>
+    <details :open="showChanges">
+      <summary>
+        {{ tx('Since last visit', 'Od poslední návštěvy') }} · {{ dated(from) }}
+        <span v-if="highlights">({{ highlights }})</span>
+      </summary>
       <div v-if="missed.length" class="decline">
         <strong>{{ tx('Not carried out','Neprovedeno') }} · {{ missed.length }}</strong>
         <p v-for="(r,i) in missed.slice(0,4)" :key="i">{{ dated(r.on) }} · {{ label(r.key) }} · {{ label(r.reason) }} · {{ label(r.result) }}</p>
@@ -120,5 +124,15 @@ const compact=ref(!(recent.value.length||automatic.value.length||p.value?.dilemm
   </section>
 </template>
 <style scoped>
-.return{border-block-end:1px solid var(--line);padding:.25rem 0 .4rem}.return summary{font-weight:600;cursor:pointer;color:var(--office-blue);padding:.3rem 0}.return .charts,.return .changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.5rem}.return button{font-size:.875rem;text-align:left;overflow-wrap:anywhere}.return .quick{float:right}.return strong{display:block;color:var(--text);font-variant-numeric:tabular-nums}.return .table-wrap{overflow:auto}.return td,.return th{padding:.35rem;text-align:right;white-space:nowrap}.return svg{display:block;max-height:70px;width:100%}.return p{font-size:.86rem}.return details{clear:both}@media (min-width:720px){.return .quick{display:none}}@media(max-width:719px){.return .quick{float:none;min-height:44px}.return button{min-height:42px}}
+.return summary { font-weight:600; cursor:pointer; color:var(--office-blue); padding:.55rem 0 }
+.return .charts, .return .changes {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:.5rem
+}
+.return button { font-size:.95em; text-align:left; overflow-wrap:anywhere }
+.return strong { display:block; color:var(--text); font-variant-numeric:tabular-nums }
+.return .table-wrap { overflow:auto }
+.return td, .return th { padding:.35rem; text-align:right; white-space:nowrap }
+.return svg { display:block; max-height:70px; width:100% }
+.return p { font-size:.94em }
+@media (max-width:719px) { .return button { min-height:42px } }
 </style>

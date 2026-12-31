@@ -238,7 +238,8 @@
   }
   .government-window .state-heading time { grid-area: 2/1 }
   .government-window .state-heading > span { grid-area: 3/1; justify-self: start; padding-inline: 0 }
-  .government-window .state-heading .career-tools, .government-window .state-heading:has(.state-queue) .career-tools { grid-area: 2/2/4/3 }
+  .government-window .state-heading:has(.career-tools) h2 { grid-column:1; font-size:min(1.16em,5.3vw) }
+  .government-window .state-heading .career-tools, .government-window .state-heading:has(.state-queue) .career-tools { grid-area: 1/2/4/3 }
   .government-window .state-heading :is(.state-close, .state-queue, .state-reload) { grid-row: 1/4 }
   .government-window .state-heading :is(time,span) { font-size: .83em }
   .government-window .state-heading :is(time,span) .office-icon { display: none }
@@ -259,6 +260,8 @@
   .government-window .state-heading { padding-block: 6px }
   .office-country > svg { width: 36px; height: 27px }
   .office-holder { font-size: .96em }
+  .office-stat { display:grid; gap:3px; justify-content:stretch; align-self:stretch }
+  .office-stat meter { align-self:end }
 }
 @media (max-width: 359px) {
   .government-window .state-heading h2 .office-icon { display: none }
@@ -481,7 +484,13 @@
 .office-shortcuts button{display:inline-block;margin:2px 6px 2px 0;text-align:start}
 .decision-review:not(:empty){display:flex;flex-wrap:wrap;gap:12px;padding:12px;border-left:3px solid var(--mint);background:var(--raised)}
 :root .office-page .return>details:first-of-type[open]{background:var(--raised);border-inline-start:3px solid var(--mint);padding:10px}
-:root .office-page .return>details:first-of-type summary{font-family:var(--serif);font-size:var(--heading);color:var(--text)}
+.office-reports { margin-block:1.55em; border-bottom:1px solid var(--line) }
+.office-reports > h3 { font-size:1.25em; font-weight:600 }
+.office-reports :is(.return > details, .cabinet-timeline) { margin:0; font-size:1em }
+.office-reports :is(.return > details, .cabinet-timeline) > summary {
+  font-size:.94em; padding-block:10px; line-height:1.4; color:var(--office-blue)
+}
+.office-reports .return > details:first-child > summary { color:var(--text) }
 @media(max-width:940px){
   .government-window .scrolled .office-holder,.government-window .scrolled .office-stat{display:none}
   .government-window .scrolled .state-office-banner{display:flex;padding-block:4px}

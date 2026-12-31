@@ -122,6 +122,10 @@ const queues = computed(() => [
           </div>
         </template>
       </template>
+      <section v-if="$slots.reports" class="office-reports">
+        <h3>{{ tx('Cabinet reports', 'Podklady vlády') }}</h3>
+        <slot name="reports" />
+      </section>
       <div v-if="dissolved" class="state-file" data-testid="dissolved-state">
         <h4>State records</h4>
         <p>Diplomacy retains the last review, the charter and the handover record.</p>
