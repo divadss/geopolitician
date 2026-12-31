@@ -13,6 +13,9 @@ export function indexCountryNames(countries: Place[], atlas: ReadonlyMap<string,
   countryIds.value = new Map(countries.map(country => [country.name, country.id]))
   places.value = atlas
 }
+export function countryOfPlace(id: string) {
+  return places.value?.get(id)?.country
+}
 export function localTerritory(id: string) {
   const place = places.value?.get(id)
   return place ? place.region ? localRegion(place.region) : displayCountry(place.country) : id

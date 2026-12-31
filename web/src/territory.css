@@ -1,5 +1,7 @@
 .inspector:has(> .territory-inspector) {
   --inspector-padding: clamp(12px, 1.1vw, 20px);
+  /* A jump inside the reader must not also scroll the frame and its header. */
+  overflow: clip;
 }
 .territory-inspector {
   position: relative;

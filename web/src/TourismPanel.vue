@@ -4,7 +4,7 @@ import { numberFormat, periodLabel } from './format'
 import { computed } from 'vue'
 import type { Country, PassengerRoute, Region } from './api'
 import { formatMoney } from './money'
-import { itinerary, legLabel, passengerLegs } from './passenger-legs'
+import PassengerRoutes from './PassengerRoutes.vue'
 
 const props = defineProps<{
   country: Country
@@ -53,24 +53,6 @@ function amount(value: number) {
     </dl>
     <button v-if="accounts?.causeId" class="cause-link" @click="emit('cause', accounts.causeId)">Why did passenger traffic change? →</button>
     <p v-if="!indicators" class="comparison-note">Tourism accounts appear after a month closes for participating territories.</p>
-    <template v-if="routes.length">
-      <h3>Passenger routes</h3>
-      <table aria-label="Passenger routes">
-        <thead><tr><th scope="col">Route</th><th scope="col">Trips / seats</th></tr></thead>
-        <tbody>
-          <tr v-for="route in routes" :key="route.routeId ?? route.from.id + '/' + route.to.id">
-            <th scope="row">
-              {{ itinerary(route) }}
-              <span class="comparison-note"><br>{{ passengerLegs(route).map(legLabel).join(' → ') }} <template v-if="route.flow.purpose">· {{ route.flow.purpose }}</template> · {{ route.flow.crossBorder ? 'cross-border' : 'domestic' }}</span>
-              <span v-if="route.operator" class="comparison-note"><br>Operator in {{ route.operator.name }} ·
-                {{ numbers.format(route.flow.fareRevenueUsd * 1_000_000) }} USD in fares</span>
-            </th>
-            <td>{{ numbers.format(route.flow.overnightTrips + route.flow.dayTrips) }} / {{ numbers.format(route.flow.passengerCapacity) }}
-              <CreditButton v-if="route.routeId && scope.has(route.from.id)" metric="seats" :target="route.routeId" :subject="itinerary(route)" />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </template>
+    <PassengerRoutes v-if="routes.length" :key="region?.id ?? country.id" :routes="routes" :scope="scope" />
   </section>
 </template>
