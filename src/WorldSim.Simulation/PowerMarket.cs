@@ -104,7 +104,10 @@ internal sealed partial class PowerMarket
             }).ToArray(),
             Fuels = b.Fuels.Select(f => new FuelBook(f.Opening * share, f.Production * share, f.Imports * share,
                 f.Exports * share, f.Demand * share, f.Used * share, f.Closing * share, f.ReserveDays,
-                f.Deposit * share, f.Discovery * share, f.Capacity * share, f.TargetStock * share, f.Released * share, f.InTransit * share)).ToArray(),
+                f.Deposit * share, f.Discovery * share, f.Capacity * share, f.TargetStock * share, f.Released * share, f.InTransit * share)
+            {
+                Wells = f.Wells is { } wells && share > 0 ? wells with { Capacity = wells.Capacity * share } : null
+            }).ToArray(),
             Storage = b.Storage.Select(s => new StorageBook(s.Capacity * share, s.Opening * share,
                 s.Charge * share, s.Discharge * share, s.Closing * share, s.Efficiency)).ToArray(),
             Purchases = b.Purchases.Select(f => f with
@@ -252,7 +255,10 @@ internal sealed partial class PowerMarket
                 b.Fuels[k] = new(b.Opening[k], b.Output[k], b.Imports[k], b.Exports[k], b.Need[k], used, stock,
                     b.Need[k] > 0 ? stock * DateTime.DaysInMonth(month.Year, month.Month) / b.Need[k] : 0,
                     b.Deposit[k], b.Discovery[k], b.Capacity[k], b.Target[k],
-                    Math.Max(0, Math.Min(b.Opening[k], b.Target[k]) - stock), b.Afloat[k]);
+                    Math.Max(0, Math.Min(b.Opening[k], b.Target[k]) - stock), b.Afloat[k])
+                {
+                    Wells = b.Old?.Fuels[k].Wells
+                };
                 if (k == 0) b.Output[3] = used * .92;
                 if (k == 3) Dispatch(b, month);
             }
@@ -574,8 +580,13 @@ internal sealed partial class PowerMarket
             // The profile of a mature field already includes its decline.
             // Avoid applying a second generic five-year decline to the same wells.
             var depletionMonths = k == 0 && project == null && exporter is { OilGrowth: < 0 } ? 12 : 60;
-            b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + fields.Capacity + (old?.Fuels[k].Capacity ?? baseline * 1.12) *
-                (Math.Clamp(1 + .003 * (effort - .87) - (reserves < baseline * depletionMonths ? .01 : 0), .985, 1.004) + expansion - fields.Decline));
+            var wellCapacity = old?.Fuels[k].Capacity ?? baseline * 1.12;
+            // Size depletion pressure against today's wells after a field has
+            // contracted. The original, larger flow would keep penalising it.
+            var rate = k < 2 ? Math.Min(baseline, wellCapacity) : baseline;
+            var depletion = reserves < rate * depletionMonths ? .01 : 0;
+            b.Capacity[k] = Math.Min(reserves, (project?.AddedCapacity ?? 0) + fields.Capacity + wellCapacity *
+                (Math.Clamp(1 + .003 * (effort - .87) - depletion, .985, 1.004) + expansion - fields.Decline));
             if (k == 0 && petroleum != null)
                 b.Capacity[k] *= 1 - .007 * (1 - petroleum.Maintenance);
             var extraction = b.Capacity[k] * Math.Clamp(.92 + parameters.ExtractionPriceResponse * (prices[k] - 1), .65, 1);
@@ -595,6 +606,12 @@ internal sealed partial class PowerMarket
             b.Output[k] = Math.Min(extraction * (b.Accident is null ? 1 : .8),
                 Math.Max(0, b.Need[k] + b.Target[k] + b.Capacity[k] * 1.5 - b.Opening[k]));
             b.Deposit[k] = reserves - b.Output[k];
+            if (k is 0 or 1 && old != null && project == null && fields.Capacity == 0 &&
+                (k != 1 || !b.Construction.GasAdditions.ContainsKey(b.Id)))
+            {
+                b.Investment += b.Construction.ScheduleWells(b.Id, k, old.Fuels[k], baseline, b.Capacity[k],
+                    b.Deposit[k], prices[k], b.Gdp, state.Development?.InputCoverage ?? 1);
+            }
         }
     }
 }

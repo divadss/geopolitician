@@ -238,6 +238,10 @@ internal static class SimulationAudit
                         (book.Lines ?? []).All(l => l.Used >= 0 && l.Used <= l.Capacity + 1e-8) &&
                         book.Purchases.All(f => f.Volume > 0 && f.Volume <= f.Capacity + 1e-8 && f.InvoiceUsd > 0 &&
                             f.Supplier != id && f.TransitUsd >= 0 && f.TransitUsd < f.InvoiceUsd), id, "energy capacity");
+                    Check(book.Fuels.Take(3).All(f => f.Deposit >= 0 && f.Capacity >= 0 &&
+                        f.Production <= f.Capacity + 1e-8 && (f.Wells is not { } wells ||
+                            wells.Capacity > 0 && wells.FundedMonths > 0 && wells.FundedMonths < wells.Duration)),
+                        id, "extraction and development");
                     Check(book.Fuels.All(f => f.Closing >= 0 && Balanced(f.Opening + f.Production + f.Imports,
                         f.Used + f.Exports + f.Closing)) && Balanced(book.Generation + book.Imports + book.Storage.Sum(s => s.Discharge),
                         book.Used + book.Lost + book.Spill + book.Exports + book.Storage.Sum(s => s.Charge)), id, "energy stocks");

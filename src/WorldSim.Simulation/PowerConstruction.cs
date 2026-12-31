@@ -11,6 +11,7 @@ internal sealed class PowerConstruction
     internal const int ProgrammeMonths = 4 * TrainMonths;
     internal readonly Dictionary<string, double> GasAdditions = [];
     private readonly List<(string Country, int Index, int Duration, double Work)> Plants = [];
+    private readonly List<(string Country, int Fuel, WellDevelopment Project, double Work)> Wells = [];
     internal readonly List<(string Country, int Index, double Addition)> Grids = [];
     internal readonly List<(string A, string B, int Carrier, double Cost, double Expansion)> Lines = [];
 
@@ -28,6 +29,31 @@ internal sealed class PowerConstruction
         if (work <= 0) return 0;
         Plants.Add((country, index, duration, work));
         return monthlyCost * work;
+    }
+
+    // Replacement wells in a previously producing basin. Discovery adds to
+    // the deposit only. Development competes with the grid and generators.
+    internal double ScheduleWells(string country, int fuel, FuelBook prior, double baseline, double capacity,
+        double reserve, double price, double outputUsd, double inputs)
+    {
+        if (fuel is not (0 or 1) || reserve <= 0 || price < .65 || inputs <= 0) return 0;
+        var unitCost = fuel == 0 ? 300d : 90d;
+        var project = prior.Wells;
+        if (project == null)
+        {
+            if (baseline <= 0 || reserve < 3 * baseline || outputUsd <= 0) return 0;
+            // Do not plan for more than eight years' sustainable monthly
+            // extraction or the capacity of the original industry.
+            var target = Math.Min(baseline, reserve / 96);
+            if (capacity >= .65 * target) return 0;
+            var duration = fuel == 0 ? 24 : 18;
+            var addition = Math.Min(target - capacity, .01 * outputUsd * duration / unitCost);
+            project = new(addition, 0, duration);
+        }
+        var work = Math.Min(Math.Clamp(inputs, 0, 1), project.Duration - project.FundedMonths);
+        if (work <= 0 || project.Capacity <= 0) return 0;
+        Wells.Add((country, fuel, project, work));
+        return unitCost * project.Capacity * work / project.Duration;
     }
 
     internal void Settle(PowerSystem power, Func<PowerGrid, double>? investmentUsd = null)
@@ -72,6 +98,20 @@ internal sealed class PowerConstruction
                 Jobs = capacity * (index is 5 or 6 ? 265 : 510)
             };
         }
+        foreach (var (country, fuel, project, work) in Wells)
+        {
+            if (shares[country] <= 0) continue;
+            var book = power.Countries[country].Fuels;
+            var line = book[fuel];
+            var progress = project.FundedMonths + work * shares[country];
+            book[fuel] = progress < project.Duration - 1e-9
+                ? line with { Wells = project with { FundedMonths = progress } }
+                : line with
+                {
+                    Capacity = line.Capacity + Math.Min(project.Capacity, Math.Max(0, line.Deposit - line.Capacity)),
+                    Wells = null
+                };
+        }
         foreach (var (country, index, addition) in Grids)
         {
             var grid = power.Countries[country].Regions;
@@ -107,7 +147,7 @@ internal sealed class PowerConstruction
                 {
                     next = Math.Max(next, Math.Round(next));
                     var gas = book.Fuels[1];
-                    book.Fuels[1] = gas with { Capacity = Math.Min(gas.Deposit, gas.Capacity + addition) };
+                    book.Fuels[1] = gas with { Capacity = gas.Capacity + Math.Min(addition, Math.Max(0, gas.Deposit - gas.Capacity)) };
                 }
                 book = book with { GasBuildMonths = next };
             }

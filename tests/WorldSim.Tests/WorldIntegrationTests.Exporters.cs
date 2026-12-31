@@ -101,6 +101,104 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void IdleFieldsResumeProductionOnlyAfterTheLastFundedMonth()
+    {
+        var world = February.Value;
+        var market = new PowerMarket(Scenario);
+        var flows = Scenario.EnergyLinks.Select(l => l.MonthlyUnits).ToArray();
+        var events = System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>();
+        var power = world.Power!;
+        var book = power.Countries["CAN"];
+        var idle = book.Fuels[1] with { Deposit = 4000, Capacity = 0, Production = 0, Wells = new(25, 17, 18) };
+        var fuels = (FuelBook[])book.Fuels.Clone();
+        fuels[1] = idle;
+        var starting = power with { Countries = new(power.Countries) { ["CAN"] = book with { Fuels = fuels } } };
+        world = world with
+        {
+            Power = starting,
+            Countries = [.. world.Countries.Select(c => c.Id == "CAN"
+                ? c with { Development = c.Development! with { InputCoverage = 1 } } : c)]
+        };
+        var order = new PowerConstruction();
+        var first = market.Close(world, world.Date, flows, null, events, pending: order);
+        Assert.Equal(0, first.Countries["CAN"].Fuels[1].Capacity);
+        order.Settle(first);
+        var paid = first.Countries["CAN"].Fuels[1];
+        Assert.Equal(0, paid.Production);
+        Assert.Equal(25, paid.Capacity, 6);
+        Assert.Null(paid.Wells);
+        Assert.Equal(idle.Deposit + paid.Discovery, paid.Deposit, 6);
+        world = world with { Power = first, Date = world.Date.AddMonths(1) };
+        var second = market.Close(world, world.Date, flows, null, events);
+        var active = second.Countries["CAN"].Fuels[1];
+        Assert.InRange(active.Production, 1, active.Capacity);
+        Assert.Equal(paid.Deposit + active.Discovery, active.Deposit + active.Production, 6);
+    }
+
+    [Theory]
+    [InlineData(0, 24, 300)]
+    [InlineData(1, 18, 90)]
+    public void ReopeningWellsRequiresReservesEquipmentAndSettledInvestment(int fuel, int duration, double unitCost)
+    {
+        var world = February.Value.Power!;
+        var source = world.Countries["CAN"];
+        var idle = source.Fuels[fuel] with { Deposit = 960, Production = 0, Capacity = 0 };
+        var order = new PowerConstruction();
+        double Quote(int carrier, double baseline, double reserve, double price, double inputs) =>
+            order.ScheduleWells("CAN", carrier, idle, baseline, 0, reserve, price, 100000, inputs);
+        Assert.Equal(0, Quote(2, 20, 960, 1, 1));
+        Assert.Equal(0, Quote(fuel, 20, 0, 1, 1));
+        Assert.Equal(0, Quote(fuel, 20, 960, 1, 0));
+        Assert.Equal(0, Quote(fuel, 20, 960, .5, 1));
+        Assert.Equal(0, Quote(fuel, 0, 960, 1, 1));
+        Assert.Equal(0, order.ScheduleWells("CAN", fuel, idle, 20, 8, 960, 1, 100000, 1));
+
+        var total = 0d;
+        PowerAccount Advance(FuelBook line, double share, double inputs = 1)
+        {
+            var work = new PowerConstruction();
+            var invoice = work.ScheduleWells("CAN", fuel, line, 20, line.Capacity, line.Deposit, 1, 100000, inputs);
+            var book = source with { InvestmentUsd = invoice, Fuels = (FuelBook[])source.Fuels.Clone() };
+            book.Fuels[fuel] = line;
+            var power = world with { Countries = new() { ["CAN"] = book } };
+            var regions = source.Regions.Sum(r => r.Demand);
+            work.Settle(power, grid => share * invoice * grid.Demand / regions / PowerConstruction.InvestmentLimit);
+            var paid = power.Countries["CAN"];
+            Assert.Equal(share * invoice, paid.InvestmentUsd, 7);
+            total += paid.InvestmentUsd;
+            return paid;
+        }
+
+        Assert.Null(Advance(idle, 0).Fuels[fuel].Wells);
+        var started = Advance(idle, .5, .5);
+        var first = started.Fuels[fuel];
+        Assert.Equal(.25, first.Wells!.FundedMonths, 8);
+        Assert.Equal(10, first.Wells.Capacity, 8);
+        Assert.Equal(duration, first.Wells.Duration);
+        Assert.Equal(0, first.Capacity);
+        var part = new HashSet<string> { started.Regions[0].Region };
+        var child = PowerMarket.Partition(started, part, true, .14).Fuels[fuel];
+        var parent = PowerMarket.Partition(started, part, false, .86).Fuels[fuel];
+        Assert.Equal(first.Wells.Capacity, child.Wells!.Capacity + parent.Wells!.Capacity, 9);
+        Assert.Equal(first.Wells.FundedMonths, child.Wells.FundedMonths);
+        var line = JsonSerializer.Deserialize<FuelBook>(JsonSerializer.Serialize(first))!;
+        Assert.Equal(line, Advance(line, 0).Fuels[fuel]);
+        for (var month = 1; month < duration; month++)
+        {
+            line = Advance(line, 1).Fuels[fuel];
+            Assert.Equal(0, line.Capacity);
+            Assert.Equal(idle.Deposit, line.Deposit);
+        }
+        var final = Advance(line, 1).Fuels[fuel];
+        Assert.Null(final.Wells);
+        Assert.Equal(10, final.Capacity, 7);
+        Assert.Equal(idle.Deposit, final.Deposit);
+        Assert.Equal(0, final.Production);
+        Assert.Equal(10 * unitCost, total, 6);
+        Assert.Equal(.5, Advance(line with { Deposit = .5 }, 1).Fuels[fuel].Capacity, 7);
+    }
+
+    [Fact]
     public void ExporterGasExpansionRequiresPaidStages()
     {
         var power = February.Value.Power!;

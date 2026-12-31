@@ -1634,7 +1634,8 @@ export interface PowerAccount {
   wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
   restrictions?: { stage:number; industry:number; households:number; essential:number }
   plants:{maintenanceBacklog?:number;region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
-  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;inTransit?:number;deposit:number;discovery:number;capacity:number}[]
+  fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;inTransit?:number;deposit:number;discovery:number;capacity:number
+    wells?:{capacity:number;fundedMonths:number;duration:number}}[]
   purchases:PowerFlow[]
   sectors:number[]
   storage:{capacity:number;opening:number;charge:number;discharge:number;closing:number;efficiency:number}[]

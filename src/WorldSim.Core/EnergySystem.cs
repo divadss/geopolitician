@@ -16,7 +16,14 @@ public sealed record FuelBook(double Opening, double Production, double Imports,
     double Used, double Closing, double ReserveDays, double Deposit, double Discovery, double Capacity,
     double TargetStock = 0, double Released = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    double InTransit = 0);
+    double InTransit = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public WellDevelopment? Wells { get; init; }
+}
+
+public sealed record WellDevelopment(double Capacity, double FundedMonths, int Duration);
+
 public sealed record PowerFlow(string Supplier, int Carrier, string Mode, double Volume, double Capacity,
     double Price, double Fee, string? Transit, int ContractMonths, string[]? Via = null,
     double InvoiceUsd = 0, double TransitUsd = 0, double Minimum = 0);
