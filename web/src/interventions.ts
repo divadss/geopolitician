@@ -1,6 +1,11 @@
 import { defineAsyncComponent, type ComputedRef, type InjectionKey } from 'vue'
 import type { MetricId } from './metricNames'
 
+export type Change = { metric: string; before: number; after: number; unit: string }
+export function changeScale(change: Change) {
+  return change.unit === 'share' || change.metric === 'rent' || change.metric === 'housePrice' ? 100 : 1
+}
+
 export type Shortcut = { metric: MetricId; party?: string; partner?: string; target?: string; national?: boolean }
 export const creditEditor: InjectionKey<{
   available: ComputedRef<boolean>

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import CountryField from './CountryField.vue'
 import InterventionOutcome from './InterventionOutcome.vue'
+import InterventionChanges from './InterventionChanges.vue'
+import { copy } from './folio'
+import { changeScale as scale, type Change } from './interventions'
 import { localRegion } from './observer/place-names'
 import { prefs, displayCountry } from './observer/preferences'
 import { t, creditUnit } from './observer/locale'
@@ -19,7 +22,6 @@ type Order = {
   id: string; branch: string; version: number; direction: number; credits: number; country: string
   metric: string; region?: string; partner?: string; party?: string; target?: string; confirmWar: boolean
 }
-type Change = { metric: string; before: number; after: number; unit: string }
 type Receipt = { eventId: string; date: string; order: Order; declaresWar: boolean; changes: Change[]; targetName?: string; partyName?: string }
 type News = { id: string; title: string; date: string; explanation: string; regionId?: string }
 type Tab = 'edit' | 'mine' | 'history' | 'admin'
@@ -29,6 +31,7 @@ const emit = defineEmits<{ applied: []; close: [] }>()
 const base = '/' + encodeURIComponent(props.world) + '/interventions'
 const dialog = ref<HTMLDialogElement>()
 const visible = ref(false)
+const body = ref<HTMLElement>()
 const tab = ref<Tab>('edit')
 const catalog = ref<Catalog>()
 const metric = ref('perCapita')
@@ -37,6 +40,26 @@ const partner = ref('')
 const party = ref('')
 const target = ref('')
 const amount = ref(100)
+const presets = computed(() => [10, 25, 50, 100, 1000, 10000, 100000].filter(n => n <= (props.balance ?? 0)))
+const adjustment = ref<HTMLInputElement>()
+const editingDelta = computed(() => adjustment.value?.classList.contains('delta'))
+const adjustmentError = ref('')
+function clearAdjustment() {
+  if (adjustment.value) adjustment.value.value = ''
+  adjustment.value = undefined
+  adjustmentError.value = ''
+}
+function editing(event: Event) {
+  const field = event.target as HTMLInputElement
+  if (field !== adjustment.value) clearAdjustment()
+  adjustment.value = field
+  adjustmentError.value = ''
+  confirmed.value = false
+}
+function pickAmount(value: number) {
+  clearAdjustment()
+  amount.value = value
+}
 const direction = ref(1)
 const confirmed = ref(false)
 const preview = ref<Receipt>()
@@ -76,6 +99,7 @@ const busy = ref(false)
 const price = ref(0)
 const enabled = ref(false)
 const fmt = numberFormat({ maximumSignificantDigits: 12 })
+const hintNumber = numberFormat({ maximumSignificantDigits: 12, useGrouping: false })
 const credits = (value:number) => fmt.format(value)+' '+creditUnit(value)
 const selected = computed(() => catalog.value?.metrics.find(x => x.id === metric.value))
 const available = computed(() => (catalog.value?.metrics ?? []).filter(m =>
@@ -107,17 +131,6 @@ const cost = computed(() => (rate.value ?? 0) * (selected.value?.mode === 'facto
 const groupNames: Record<string,string> = {
   Ekonomika:'Economy', Obyvatelstvo:'Population', Politika:'Politics', Společnost:'Society',
   Diplomacie:'Diplomacy', Obchod:'Trade', Zdroje:'Resources', Doprava:'Transport', Bydlení:'Housing',
-}
-const units: Record<string, string> = {
-  'os.':'people', 'os./km²':'people/km²', 'mil. USD/rok':'million USD/year', 'míst':'places', 'TWh/měs.':'TWh/month', 'b.':'points',
-  'bytů':'dwellings', 'aut/1 000':'cars/1,000', 'j.':'units',
-  'mil.':'million', 'mil. USD':'million USD', 'USD/rok':'USD/year', 'bodů':'points',
-}
-const percent = numberFormat({ style:'percent', maximumSignificantDigits:12 })
-function number(n: number, unit: string) {
-  if (unit === 'share' || unit === '%') return percent.format(unit === 'share' ? n : n/100)
-  const suffix = prefs.language === 'en' ? units[unit] ?? unit.replace(/^mil\. /, 'million ') : unit
-  return fmt.format(n) + (suffix ? ' ' + suffix : '')
 }
 function post<T>(path: string, value: unknown) {
   return request<T>(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) },
@@ -153,7 +166,10 @@ watch(draft, (order, _, cleanup) => {
   cleanup(() => { stale = true; clearTimeout(timer) })
 })
 watch([metric, unitPrice], () => { price.value = unitPrice.value })
-watch([metric, direction, amount, partner, party, target, local], () => { rejected.value = ''; error.value = '' })
+watch([metric, direction, amount, partner, party, target, local], () => {
+  clearAdjustment()
+  rejected.value = error.value = ''
+})
 watch([metric, local], () => {
   if (!catalog.value) return
   if (!targets.value.some(t => t.id === target.value)) target.value = targets.value[0]?.id ?? ''
@@ -163,6 +179,8 @@ watch(local, active => { if (active && selected.value && !selected.value.regiona
 let serial = 0
 async function show(section: Tab, start = 0, shortcut?: Shortcut) {
   const seq = ++serial
+  body.value?.scrollTo(0, 0)
+  clearAdjustment()
   tab.value = section
   offset.value = start
   loading.value = true
@@ -214,7 +232,8 @@ async function apply() {
   const quote = preview.value
   const order = retry.value ?? (quote && { ...quote.order, confirmWar: confirmed.value })
   const scope = catalog.value
-  if (!order || !scope || busy.value || props.paused || !canEdit.value) return
+  if (!order || !scope || busy.value || props.paused || !canEdit.value || adjustment.value) return
+  if (!retry.value && (!quote || order.credits > (props.balance ?? 0) || (quote.declaresWar && !confirmed.value))) return
   // Write before the POST. A navigation or lost reply must not create another payment ID.
   try {
     const outstanding = pending(scope)
@@ -252,47 +271,55 @@ async function save() {
   } catch (e) { error.value = problem(e) }
   finally { busy.value = false }
 }
+const receipt = computed(() => paid.value ?? preview.value)
 const mainChange = computed(() => preview.value?.changes.find(c => c.metric === metric.value))
-function scale(change: Change) {
-  return change.unit === 'share' || change.metric === 'rent' || change.metric === 'housePrice' ? 100 : 1
-}
-function display(change: Change, value: number) {
-  return change.metric === 'rent' || change.metric === 'housePrice' ? fmt.format(value * 100) : number(value, change.unit)
-}
-function desiredValue(event: Event) {
-  const input = event.target as HTMLInputElement
-  const change = mainChange.value
-  if (!change || !Number.isFinite(input.valueAsNumber)) return
+// A quote is payable only after the current field is priced. Never fall back
+// to the previous amount when the user types an incomplete or invalid number.
+function desired(event: Event, targetValue: boolean) {
+  const field = event.target as HTMLInputElement
+  if (field !== adjustment.value) return
+  const value = field.valueAsNumber
   const factor = selected.value?.mode === 'factor'
-  const goal = input.valueAsNumber / scale(change)
-  input.value = ''
-  if (goal === change.before || (factor && goal <= 0)) {
-    amount.value = 0
+  const change = mainChange.value
+  let payment: number
+  let sign = direction.value
+  if (!Number.isFinite(value)) {
+    adjustmentError.value = copy('Enter a number.', 'Zadejte číslo.')
     return
   }
-  const distance = factor ? 10 * Math.log(goal / change.before) / Math.log(1.1) : (goal - change.before) * scale(change)
-  if (!Number.isFinite(distance) || distance === 0) {
-    amount.value = 0
+  if (targetValue) {
+    if (!change) return
+    const goal = value / scale(change)
+    if (factor && goal <= 0) {
+      adjustmentError.value = copy('The target must be positive.', 'Cílová hodnota musí být kladná.')
+      return
+    }
+    const distance = factor ? 10 * Math.log(goal / change.before) / Math.log(1.1) : (goal - change.before) * scale(change)
+    if (!Number.isFinite(distance) || distance === 0) {
+      adjustmentError.value = copy('Choose a different target.', 'Zvolte jinou cílovou hodnotu.')
+      return
+    }
+    sign = Math.sign(distance)
+    const price = Math.abs(distance) * (rate.value ?? 0)
+    payment = metric.value === 'opinion' && Math.abs(goal) === 100 ? Math.ceil(price - 1e-8) : Math.round(price)
+  } else {
+    if (value <= 0) {
+      adjustmentError.value = copy('Enter a change greater than zero.', 'Zadejte změnu větší než nula.')
+      return
+    }
+    const multiplier = 1 + direction.value * value / 100
+    if (factor && multiplier <= 0) {
+      adjustmentError.value = t('The decrease must be less than 100%.')
+      return
+    }
+    payment = Math.round(cost.value * (factor ? Math.abs(Math.log(multiplier) / Math.log(1.1)) : value))
+  }
+  if (!Number.isSafeInteger(payment)) {
+    adjustmentError.value = copy('The change is too large.', 'Změna je příliš velká.')
     return
   }
-  const payment = Math.abs(distance) * (rate.value ?? 0)
-  direction.value = Math.sign(distance)
-  amount.value = Math.max(1, metric.value === 'opinion' && Math.abs(goal) === 100
-    ? Math.ceil(payment - 1e-8) : Math.round(payment))
-}
-function desired(event: Event) {
-  const input = event.target as HTMLInputElement
-  const value = input.valueAsNumber
-  if (!Number.isFinite(value) || value <= 0) return
-  const factor = 1 + direction.value * value / 100
-  if (selected.value?.mode === 'factor' && factor <= 0) {
-    amount.value = 0
-    error.value = 'The decrease must be less than 100%.'
-    return
-  }
-  amount.value = Math.max(1, Math.round(cost.value * (selected.value?.mode === 'factor'
-    ? Math.abs(Math.log(factor) / Math.log(1.1)) : value)))
-  input.value = ''
+  direction.value = sign
+  pickAmount(Math.max(1, payment))
 }
 
 // Keep the signed credit total separate from the displayed value. Rounding a
@@ -316,9 +343,8 @@ const invalid = ref('')
 const rate = computed(() => local.value ? catalog.value?.regionalPrices?.[metric.value] : unitPrice.value)
 const result = computed(() => {
   const stat = props.inline
-  const receipt = paid.value ?? preview.value
-  if (!stat || !receipt || receipt.order.metric !== stat.metric) return
-  const change = receipt.changes.find(c => c.metric === stat.metric)
+  if (!stat || !receipt.value || receipt.value.order.metric !== stat.metric) return
+  const change = receipt.value.changes.find(c => c.metric === stat.metric)
   if (!change) return
   // The card uses real output in the selected display currency. The nominal
   // and real per-capita figures have the same multiplier.
@@ -425,16 +451,16 @@ function typeValue(event: Event) {
         <small>Player interventions · {{ date || 'Live world' }}</small>
         <h2 id="influence-title">{{ accountTool==='mine' ? 'My spending' : accountTool==='admin' ? 'Intervention rules' : name }}</h2>
       </div>
-      <strong v-if="canEdit && balance != null">{{ credits(balance) }}</strong>
+      <strong v-if="canEdit && balance != null" :title="t('Credit balance')">{{ credits(balance) }}</strong>
       <button aria-label="Close" @click="dialog?.close()">×</button>
     </div>
-    <nav v-if="!accountTool">
+    <nav v-if="!accountTool" :class="{ 'has-admin': admin && !date && canEdit }" :aria-label="copy('Player interventions', 'Zásahy hráčů')">
       <button v-if="canEdit" :aria-pressed="tab === 'edit'" :disabled="busy" @click="show('edit')">Change</button>
       <button :aria-pressed="tab === 'history'" :disabled="busy" @click="show('history')">Country history</button>
       <button v-if="canEdit" :aria-pressed="tab === 'mine'" :disabled="busy" @click="show('mine')">My spending</button>
       <button v-if="admin && !date" :aria-pressed="tab === 'admin'" :disabled="busy" @click="show('admin')">Administration</button>
     </nav>
-    <div class="body">
+    <div ref="body" class="body">
       <p v-if="restricted && tab==='history'" class="scope-note">This territory is protected from credit interventions.</p>
       <p v-if="paused && canEdit && tab==='history'" class="scope-note">Changes are available when the world is running.</p>
       <p v-if="loading" role="status">Loading…</p>
@@ -452,7 +478,7 @@ function typeValue(event: Event) {
             <small>{{ r.date }} · {{ r.order.country }} {{ r.order.region }} {{ r.order.partner }} {{ r.partyName ?? r.order.party }} {{ r.targetName }}</small>
             <h3>{{ label(r.order.metric) }} · −{{ credits(r.order.credits) }}</h3>
             <details v-if="r.changes.length"><summary>Result of change</summary>
-              <p v-for="c in r.changes" :key="c.metric">{{ label(c.metric) }} · {{ display(c,c.before) }} → {{ display(c,c.after) }}</p>
+              <InterventionChanges :metric="r.order.metric" :changes="r.changes" />
             </details>
             <InterventionOutcome v-if="!['foundState', 'governmentOffice'].includes(r.order.metric)" :key="r.eventId + date" :base="base" :event-id="r.eventId" :date="date" />
           </article>
@@ -462,7 +488,7 @@ function typeValue(event: Event) {
         <button v-if="(tab === 'history' ? history : mine).length === 50" @click="show(tab, offset + 50)">Older</button>
       </template>
       <template v-else-if="catalog">
-        <small>Rule version {{ catalog.policy.version }} · {{ catalog.policy.enabled ? 'Interventions enabled' : 'Interventions disabled' }}</small>
+        <small v-if="tab === 'admin'">Rule version {{ catalog.policy.version }} · {{ catalog.policy.enabled ? 'Interventions enabled' : 'Interventions disabled' }}</small>
         <div v-if="tab === 'edit' && retry">
           <p>Payment confirmation pending for {{ label(retry.metric) }} for the amount of {{ credits(retry.credits) }}</p>
           <p>{{ retry.country }} {{ retry.region }} {{ retry.partner }} {{ retry.party }} {{ retry.target }} · {{ retry.direction > 0 ? 'Increase' : 'Decrease' }}</p>
@@ -472,7 +498,7 @@ function typeValue(event: Event) {
         <p v-else-if="tab === 'edit' && !paid && !catalog.policy.enabled">Interventions have been disabled by the administrator.</p>
         <template v-else>
           <fieldset v-if="!paid" :disabled="busy">
-            <p v-if="tab === 'edit' && paused" role="status">Simulation paused. You can preview changes and confirm them when play resumes.</p>
+            <p v-if="tab === 'edit' && paused" class="scope-note" role="status">Simulation paused. You can preview changes and confirm them when play resumes.</p>
             <label v-if="tab === 'admin'" class="line"><input v-model="enabled" type="checkbox"> Enable interventions in this world</label>
             <label v-if="region && tab === 'edit'">Territory
               <select v-model="local"><option :value="true">{{ localRegion(region) }}</option><option :value="false">{{ name }} · whole country</option></select>
@@ -489,7 +515,7 @@ function typeValue(event: Event) {
               <label>{{ selected?.mode === 'factor' ? 'Base price (one tenth of the price for +10%)' : t('Price for')+' '+t(unit) }} Countrywide (credits)
                 <input v-model.number="price" type="number" min="1" step="1">
               </label>
-              <button :disabled="!Number.isSafeInteger(price) || price < 1" @click="save">Save rules</button>
+              <button class="primary" :disabled="!Number.isSafeInteger(price) || price < 1" @click="save">Save rules</button>
             </template>
             <template v-else>
               <label v-if="bilateral">Target country
@@ -515,34 +541,45 @@ function typeValue(event: Event) {
               <small v-if="metric === 'vacancies'">The change affects hiring within the available workforce. Its effect halves each month.</small>
               <small v-if="metric === 'perCapita'">GDP and GDP per capita change by the same percentage. Population stays the same.</small>
               <small v-if="local">Regional cost is based on the opening share of GDP or population. At default prices, 100 credits change a value by up to 1% or one point.</small>
-              <small v-if="cost">{{ unit }} for {{ credits(cost) }}</small>
-              <div class="line">
+              <small v-if="cost" class="tariff">{{ unit }} for {{ credits(cost) }}</small>
+              <div class="direction" role="group" :aria-label="copy('Direction', 'Směr změny')">
                 <button :aria-pressed="direction === -1" @click="direction = -1">− Decrease</button>
                 <button :aria-pressed="direction === 1" @click="direction = 1">+ Increase</button>
               </div>
-              <div class="line">
-                <label>Credits<input v-model.number="amount" type="number" min="1" step="1"></label>
+              <div class="amounts">
+                <label>Credits<input v-model.number="amount" type="number" inputmode="numeric" min="1" step="1" @input="clearAdjustment"></label>
                 <label v-if="cost">Or change ({{ selected?.mode === 'factor' ? '%' : selected?.mode === 'pp' ? 'pp' : 'points' }})
-                  <input type="number" min="0" step="any" placeholder="Recalculate cost" @change="desired">
+                  <input
+                    type="number" inputmode="decimal" min="0" step="any" placeholder="Recalculate cost" class="delta"
+                    @input="editing" @change="desired($event, false)" @keydown.enter.prevent="desired($event, false)"
+                  >
                 </label>
               </div>
-              <div class="line">
-                <button v-for="n in [10, 25, 50, 100, 1000, 10000, 100000]" :key="n" :aria-pressed="amount === n" :disabled="n>(balance ?? 0)" @click="amount = n">{{ fmt.format(n) }}</button>
-                <button :disabled="!balance" @click="amount = balance ?? 0">MAX</button>
+              <div v-if="balance" class="presets">
+                <button v-for="n in presets" :key="n" :aria-pressed="amount === n" @click="pickAmount(n)">{{ fmt.format(n) }}</button>
+                <button v-if="!presets.includes(balance)" :aria-pressed="amount === balance" @click="pickAmount(balance)">MAX</button>
+              </div>
+              <div v-if="editingDelta" class="correct">
+                <small v-if="adjustmentError" class="warn" role="alert">{{ adjustmentError }}</small>
+                <button @pointerdown.prevent @click="clearAdjustment">{{ copy('Cancel edit', 'Zrušit úpravu') }}</button>
               </div>
             </template>
           </fieldset>
-          <section v-if="preview || paid" aria-live="polite">
+          <section v-if="receipt" aria-live="polite">
             <small v-if="paid">{{ paid.date }} · {{ paid.order.country }} {{ paid.order.region }} · {{ label(paid.order.metric) }} {{ paid.order.partner }} {{ paid.partyName ?? paid.order.party }} {{ paid.targetName }}</small>
             <h3>{{ paid ? t('Completed') + ' · −' + credits(paid.order.credits) : 'Immediate effect' }}</h3>
-            <div v-for="c in (paid ?? preview)?.changes" :key="c.metric" class="change">
-              <span>{{ label(c.metric) }}</span>
-              <span>{{ display(c,c.before) }} → <b>{{ display(c,c.after) }}</b></span>
-            </div>
+            <InterventionChanges :changes="receipt.changes" :metric="receipt.order.metric" />
             <label v-if="!paid && mainChange && cost" class="target-value">
               {{ t('Target value') }} · {{ label(metric) }} {{ mainChange.unit === 'share' || mainChange.unit === '%' ? '%' : '' }}
-              <input :key="preview?.order.id" type="number" step="any" :placeholder="precision(mainChange.before * scale(mainChange))" @change="desiredValue" @keydown.enter.prevent="desiredValue">
+              <input
+                :key="preview?.order.id" type="number" inputmode="decimal" step="any" :placeholder="hintNumber.format(mainChange.before * scale(mainChange))"
+                @input="editing" @change="desired($event, true)" @keydown.enter.prevent="desired($event, true)"
+              >
             </label>
+            <div v-if="adjustment && !editingDelta" class="correct">
+              <small v-if="adjustmentError" class="warn" role="alert">{{ adjustmentError }}</small>
+              <button @pointerdown.prevent @click="clearAdjustment">{{ copy('Cancel edit', 'Zrušit úpravu') }}</button>
+            </div>
           </section>
           <template v-if="tab === 'edit' && balance != null">
             <button v-if="paid" class="primary" @click="show('edit')">Another change</button>
@@ -550,10 +587,10 @@ function typeValue(event: Event) {
               <label v-if="preview?.declaresWar" class="warn line"><input v-model="confirmed" type="checkbox">
                 {{ crisisNotice }}
               </label>
-              <small v-if="!Number.isSafeInteger(amount) || amount <= 0">Enter a positive whole number of credits.</small>
-              <small v-else-if="amount > balance">Short by {{ credits(amount - balance) }}</small>
-              <small v-else-if="preview">{{ t('Credit balance') }} · {{ fmt.format(balance) }} → {{ credits(balance - amount) }}</small>
-              <button v-if="!paused" class="primary" :disabled="!preview || amount > balance || busy || (preview.declaresWar && !confirmed)" @click="apply">
+              <small v-if="!Number.isSafeInteger(amount) || amount <= 0" class="warn" role="alert">Enter a positive whole number of credits.</small>
+              <small v-else-if="amount > balance" class="warn" role="status">Short by {{ credits(amount - balance) }}</small>
+              <small v-else-if="preview" class="bill">{{ t('Credit balance') }} · {{ fmt.format(balance) }} → {{ credits(balance - amount) }}</small>
+              <button v-if="!paused" class="primary" :disabled="!!adjustment || !preview || amount > balance || busy || (preview.declaresWar && !confirmed)" @click="apply">
                 {{ busy ? 'Saving…' : t('Confirm for') + ' ' + credits(amount || 0) }}
               </button>
             </template>
@@ -572,47 +609,78 @@ function typeValue(event: Event) {
 .stat-editor { display:grid; gap:7px; min-width:0; color:var(--text); font-size:13px; font-weight:400; line-height:1.4; letter-spacing:normal; text-align:left; overflow-wrap:anywhere; white-space:normal }
 .stat-value { display:flex; gap:6px; align-items:center; min-width:0 }
 .stat-value span { color:var(--muted); white-space:nowrap }
-.stat-editor :is(input,button) { font:inherit; color:inherit; border:1px solid var(--line); background:var(--raised); border-radius:6px; padding:6px 9px; min-height:34px }
-.stat-value input { flex:1; width:0; min-width:0; font-size:16px; font-variant-numeric:tabular-nums; text-align:center; background:#101c25 }
+.stat-editor :is(input,button) { font:inherit; color:inherit; border:1px solid var(--line); background:var(--raised); border-radius:6px; padding:6px 9px; min-height:38px }
+.stat-value input { flex:1; width:0; min-width:0; font-size:16px; font-variant-numeric:tabular-nums; text-align:center; background:var(--panel) }
 .stat-editor button { cursor:pointer }
-.stat-value button { flex:none; width:34px; padding:0; color:var(--gold); font-size:20px; font-weight:600 }
+.stat-value button { flex:none; width:38px; padding:0; color:var(--gold); font-size:20px; font-weight:600 }
 .stat-editor button:disabled { opacity:.55; cursor:default }
 .stat-editor button:hover:not(:disabled) { border-color:var(--mint) }
 .stat-editor b { color:var(--mint) }
-.stat-editor .primary { background:var(--mint); color:#102322; font-weight:700 }
-.influence { width:min(520px,96vw); max-height:90dvh; margin:auto; padding:0; border:1px solid var(--line); border-radius:15px; background:var(--panel); color:var(--text); font-size:14px; line-height:1.45; box-shadow:0 12px 64px #0008; }
+.stat-editor .primary { background:var(--mint); color:var(--panel); font-weight:700 }
+.influence { width:min(600px,96vw); max-height:92dvh; margin:auto; padding:0; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:14px; line-height:1.45; box-shadow:0 12px 64px #0008 }
+.influence[open] { display:flex; flex-direction:column; overflow:hidden }
 .influence::backdrop { background:#060f18ad }
-.influence .top, .line, nav { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
-.top { padding:16px 18px 10px }
-.top div { flex:1 }
-.top strong { color:var(--gold); margin-right:6px }
+.line,.presets,.correct { display:flex; flex-wrap:wrap; gap:7px; align-items:center }
+.top { display:grid; grid-template-columns:minmax(0,1fr) max-content auto; align-items:center; gap:10px; padding:14px 18px }
+.top div { overflow-wrap:anywhere; line-height:1.2 }
+.top strong { color:var(--gold); font-variant-numeric:tabular-nums }
 h2,h3,p { margin:4px 0 }
-h2 { font-size:19px }
-h3 { font-size:14px; margin-bottom:8px }
-nav { padding:0 14px 12px; border-bottom:1px solid var(--line) }
-.body { display:grid; gap:14px; padding:18px; overflow-wrap:anywhere }
-fieldset { padding:0; margin:0; border:0; min-width:0; display:grid; gap:12px }
-label { display:grid; gap:5px; font-size:13px }
-small { color:var(--muted); font-size:12px }
-.influence :is(button,input,select) { border:1px solid var(--line); background:var(--raised); border-radius:8px; padding:8px; color:inherit; font:inherit; min-width:0 }
-.influence :is(input[type=number],select) { width:100%; min-height:40px }
-.influence input[type=checkbox] { width:18px; height:18px }
-.influence button { cursor:pointer; font-size:13px }
-.influence :is(.line,nav) > :is(button,label) { flex:1 1 auto }
-.line > label { flex:1; min-width:120px }
-.influence button:disabled { opacity:.48; cursor:default }
+h2 { font:600 23px/1.1 var(--serif) }
+h3 { font:600 17px/1.2 var(--serif); margin-bottom:8px }
+.influence nav { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; padding:0 18px 10px; border-bottom:1px solid var(--line) }
+.body { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:12px; padding:15px 18px; min-height:0; overflow:auto; overflow-wrap:anywhere; overscroll-behavior:contain; scroll-padding-block:10px }
+fieldset { padding:0; margin:0; border:0; min-width:0; display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
+label { display:grid; gap:5px; font-size:13px; font-weight:600; min-width:0 }
+small { color:var(--muted); font-size:13px }
+.influence :is(button,input,select) { border:1px solid var(--line); background:var(--raised); padding:7px 9px; color:inherit; font:inherit; min-width:0 }
+.influence :is(input[type=number],select) { width:100%; min-height:40px; font-size:15px; font-weight:400 }
+.influence input[type=checkbox] { width:18px; height:18px; margin:0; accent-color:var(--mint) }
+.influence button { cursor:pointer; font-size:13px; min-height:36px }
+.influence .top button { width:38px; min-height:38px; font:18px/1 sans-serif }
+.top button:last-child { grid-column:3 }
+.influence nav button { padding:5px; line-height:1.25; background:transparent; border-color:transparent }
+.influence button:disabled { opacity:.53; cursor:default }
 .influence button:is([aria-pressed=true],:hover:not(:disabled)) { border-color:var(--mint); color:var(--mint) }
-.influence button.primary { background:var(--mint); color:#102322; font-weight:700; padding:12px }
-.influence button.primary:hover:not(:disabled) { color:#102322; filter:brightness(1.08) }
-section, article { background:#0b141d69; padding:12px; border-radius:10px }
-.change { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 12px; padding:5px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; font-size:13px }
-.change b { color:var(--mint) }
-.target-value { margin-top: 8px; color: var(--muted) }
-.warn { color:#ffb5a7 }
-@media (max-width: 540px) {
-  .influence { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 15px 15px 0 0 }
-  .body { padding: 12px 14px max(16px, env(safe-area-inset-bottom)); gap: 10px; grid-template-columns: minmax(0, 1fr) }
-  .influence label { min-width: 0 }
-  .influence .line > label { flex: 1 1 125px }
+.influence button[aria-pressed=true] { background:var(--hover); box-shadow:inset 0 -2px var(--mint); font-weight:600 }
+.influence button.primary { background:var(--mint); color:var(--panel); border-color:var(--mint); font-weight:700; font-size:15px; padding:11px }
+.influence button.primary:hover:not(:disabled) { color:var(--panel); filter:brightness(1.08) }
+.direction,.amounts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end }
+.amounts input { font-variant-numeric:tabular-nums }
+.influence input::placeholder { color:var(--muted); opacity:1 }
+.presets button { flex:auto; font-variant-numeric:tabular-nums }
+.tariff { color:var(--text); font-variant-numeric:tabular-nums }
+section, article { background:var(--raised); padding:12px; border:1px solid var(--line) }
+article summary { color:var(--mint); cursor:pointer }
+.target-value { margin-top:10px }
+.influence .target-value input { background:var(--panel) }
+.correct { margin-top:6px; justify-content:space-between }
+.bill { color:var(--text); font-weight:600; text-align:center }
+.warn { color:var(--bad) }
+label.line { display:grid; grid-template-columns:auto 1fr; align-items:start; padding-block:6px }
+.scope-note { padding-inline-start:10px; margin:0; border-left:3px solid var(--gold); font-size:13px; color:var(--muted) }
+@media (max-width: 540px), (max-height: 500px) {
+  .influence { width:100%; max-width:100%; max-height:96dvh; margin:auto 0 0 }
+  .influence .top { padding:8px 12px; gap:6px }
+  .top small { font-size:12px }
+  .top h2 { font-size:19px; margin:1px 0 }
+  .influence nav { padding:0 12px 6px }
+  .body { padding:12px 12px max(16px, env(safe-area-inset-bottom)); gap:10px }
+  .influence :is(input[type=number],select) { font-size:16px }
+  .amounts input::placeholder { font-size:13px }
+  .influence .presets { gap:4px }
+  .influence .presets button { padding:5px }
+  section, article { padding:9px }
+}
+@media (max-width: 440px) {
+  .influence nav.has-admin { grid-template-columns:repeat(2,1fr); grid-auto-flow:row }
+  .influence nav button { font-size:12px; padding:4px 2px }
+  .top > div small { display:none }
+  .top strong { max-width:34vw; overflow-wrap:anywhere; text-align:right }
+}
+@media (max-height: 500px) {
+  .influence { max-height:100dvh }
+  .influence .top { padding-block:4px }
+  .top small { display:none }
+  .influence nav button { min-height:32px; padding:4px }
 }
 </style>
