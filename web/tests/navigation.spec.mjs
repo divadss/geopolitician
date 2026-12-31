@@ -436,6 +436,8 @@ test('keyboard help jumps past all map markers and lets readers disable single k
   const picker = page.getByLabel('Explore country',{exact:true})
   const jump = name => guide.getByRole('button',{name,exact:true})
   await expect(map).toBeVisible()
+  // The canvas can render before the first world frame mounts the skip button.
+  await expect(skip).toBeAttached()
   await page.keyboard.press('Tab')
   await expect(skip).toBeFocused()
   await expect(skip).toBeInViewport()
