@@ -10,7 +10,7 @@ import { computed, ref } from 'vue'
 import { numberFormat, periodLabel, dateFormat } from '../format'
 import { type Country, type World, type WorldEvent } from '../api'
 import type { Pulse } from './atlas'
-import { indicators, rankCountries, formatValue, type Indicator, type RankedCountry } from '../rankings'
+import { indicators, formatValue, type Indicator, type RankedCountry } from '../rankings'
 import TerritoryIcon from '../TerritoryIcon.vue'
 import Spark from './AtlasSpark.vue'
 import { displayCountry, currency, priority, concerns } from './preferences'
@@ -40,8 +40,10 @@ const cards = computed(()=>{
   const r=row.value
   if (!r) return []
   const keys:Indicator[]=['gdp','population','perCapita','employment','debt','support']
+  const dates = r.history.map(h => h.published)
   return keys.flatMap(k=>{
-    if(r[k]==null) return []
+    const current = r[k]
+    if(current==null) return []
     const series = r.history.map(h=>{
       switch(k) {
         case 'gdp': return h.nominalOutputUsd*12
@@ -54,14 +56,23 @@ const cards = computed(()=>{
     })
     const line = series.filter((v):v is number=>v!=null)
     const comparison = props.comparisons?.[k]
-    const rank = comparison ? comparison.higher + 1 : rankCountries(props.rows,k,false).find(a=>a.row===r)?.rank
-    const dates = r.history.map(h => h.published)
+    // Match the server's competition ranks (ties share a place) without
+    // sorting the whole table for each of the six indicators.
+    let rank = (comparison?.higher ?? 0) + 1
+    let count = comparison?.count ?? 0
+    if (!comparison) for (const other of props.rows) {
+      const value = other[k]
+      if (value == null) continue
+      count++
+      if (value > current) rank++
+    }
     const monthly = relativeChange(series, dates, 1)
     const yearly = relativeChange(series, dates, 12)
-    return [{ k,line,rank,monthly,yearly,label:indicators[k][0],value: k==='gdp'||k==='debt'||k==='perCapita'
-      ?currency(r[k]!*(k==='perCapita'?1:1e6),props.world.countries):formatValue(r,k) }]
+    return [{ k,line,rank,count,monthly,yearly,label:indicators[k][0],value: k==='gdp'||k==='debt'||k==='perCapita'
+      ?currency(current*(k==='perCapita'?1:1e6),props.world.countries):formatValue(r,k) }]
   })
 })
+const hasMonth = computed(() => cards.value.some(c => c.monthly != null))
 watch(cards,list=>{
   if(!list.length||props.world.historical)return
   const key=props.world.branchId+'/'+props.country.id
@@ -164,8 +175,11 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
     <div class="country-id">
       <InsetAtlas :ids="[country.id]" :label="displayCountry(country)" />
       <div>
-        <b v-if="capital">{{ capital }}</b>
-        <small>{{ t(country.regime) }}</small>
+        <template v-if="capital">
+          <small>{{ copy('Seat of government','Sídlo vlády') }}</small>
+          <b>{{ capital }}</b>
+        </template>
+        <small v-else>{{ t(country.regime) }}</small>
         <details @toggle.self="($event.target as HTMLDetailsElement).open && $emit('memberships')">
           <summary>{{ copy('Memberships','Členství') }}</summary>
           <p v-if="membershipError">{{ copy('Memberships unavailable','Členství nelze načíst') }}</p>
@@ -173,12 +187,26 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
         </details>
       </div>
     </div>
-    <div class="folio ledger-strip">
-      <div class="cap">{{ copy('World rank · monthly change','Světové pořadí · změna za měsíc') }}</div>
-      <button v-for="c in cards" :key="c.k" @click="$emit('trend',c.k)">
-        <span>{{ t(c.label) }}</span><b>{{ c.rank==null?'—':'#'+c.rank }}</b>
-        <span><Spark v-if="c.line.length>1" :values="c.line.slice(-12)" :label="t(c.label)" /></span>
-        <span :class="direction(c.k,c.monthly)">{{ c.monthly!=null?delta.format(c.monthly):'—' }}</span>
+    <div v-if="cards.length" class="folio ledger-strip" :class="{ 'with-month': hasMonth }">
+      <div class="ledger-head">
+        <span>{{ copy('Indicator','Ukazatel') }}</span>
+        <span>{{ copy('Value','Hodnota') }}</span>
+        <span>{{ copy('World rank','Ve světě') }}</span>
+        <span v-if="hasMonth">{{ copy('Month','Za měsíc') }}</span>
+      </div>
+      <button
+        v-for="c in cards" :key="c.k" :data-chapter="t(c.label)" :title="copy('View history','Zobrazit vývoj')+' · '+t(c.label)"
+        @click="$emit('trend',c.k)"
+      >
+        <span class="ledger-name">{{ t(c.label) }}</span>
+        <b class="ledger-value">{{ c.value }}</b>
+        <span class="ledger-rank">#{{ c.rank }} <small>/ {{ c.count }}</small></span>
+        <span v-if="hasMonth" class="ledger-change" :class="direction(c.k,c.monthly)">
+          <Spark v-if="c.line.length>1" :values="c.line.slice(-12)" :label="t(c.label)" />
+          <span v-if="c.monthly!=null"><span class="ledger-period">{{ copy('Month','Měs.') }}</span>{{ delta.format(c.monthly) }}</span>
+          <span v-else>—</span>
+        </span>
+        <span aria-hidden="true" class="ledger-open">›</span>
       </button>
       <p v-if="strengths[0]?.length"><b class="bad">{{ t('Relative pressures') }}</b> · {{ strengths[0].map(s=>t(indicators[s.k][0])).join(' · ') }}</p>
       <p v-if="improved.length"><b class="good">{{ copy('Improved','Zlepšení') }}</b> · {{ improved.map(c=>t(c.label)).join(' · ') }}</p>
@@ -198,7 +226,7 @@ const suppliers = computed(()=>[...props.country.economyReport?.suppliers ?? []]
         <p v-if="cards.some(c=>c.line.length>1)" class="note">Select a chart for its history. Changes compare the last published month with the previous month and the same month last year.</p>
         <div class="tile-grid">
           <button v-for="c in cards" :key="c.k" class="data-tile" @click="$emit('trend',c.k)">
-            <small>{{ t(c.label) }}<template v-if="c.rank!=null"> · #{{ c.rank }}</template></small>
+            <small>{{ t(c.label) }} · #{{ c.rank }} / {{ c.count }}</small>
             <strong>{{ c.value }}</strong>
             <Spark :values="c.line" :label="t(c.label)" />
             <span v-if="c.monthly != null" class="movement">Monthly change · {{ delta.format(c.monthly) }}</span>

@@ -52,16 +52,45 @@
 .atlas-context{position:fixed;z-index:28;width:min(228px,96vw);padding:10px;display:grid;gap:3px;margin:0;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:var(--shadow)}
 .atlas-context button{text-align:start}
 .atlas-context strong{padding:6px;font: bold 16px var(--serif)}
-.ledger-strip .cap{padding-block-end:6px;border-bottom:1px solid var(--text)}
-.ledger-strip button{display:grid;grid-template-columns: minmax(0,1.9fr) 42px minmax(40px,1fr) 70px;align-items:center;text-align:right;width:100%;border:0;border-bottom:1px solid var(--ruling);background:none;padding:6px 0}
-.ledger-strip button span:first-child{text-align:left}
-.ledger-strip button b{font-weight:500;color:var(--muted)}
-.ledger-strip .spark{width:85%;height:22px;display:block;margin:auto;color:var(--mint)}
+.ledger-strip {
+  --columns:minmax(0,1.35fr) minmax(0,1fr) 10ch 12px;
+  font-variant-numeric:tabular-nums;
+}
+.ledger-strip.with-month { --columns:minmax(0,1.35fr) minmax(0,1fr) 10ch minmax(9ch,1fr) 12px }
+.ledger-strip :is(.ledger-head,button) {
+  display:grid; grid-template-columns:var(--columns); align-items:center;
+  gap:4px 8px; width:100%; padding:7px 0; text-align:end; font-size:var(--copy); line-height:1.35
+}
+.ledger-strip .ledger-head { border-bottom:1px solid var(--text); color:var(--muted) }
+.ledger-head > span { font-size:var(--caption); font-weight:600 }
+.ledger-strip button { background:none; border:0; border-radius:0; border-bottom:1px solid var(--ruling); min-height:38px; white-space:normal }
+.ledger-strip .ledger-name,.ledger-strip .ledger-head span:first-child { text-align:start; overflow-wrap:anywhere }
+.ledger-strip .ledger-value { min-width:0; overflow-wrap:anywhere; font-weight:600 }
+.ledger-rank small { color:var(--muted) }
+.ledger-strip .ledger-period { display:none }
+.ledger-change { display:flex; align-items:center; justify-content:flex-end; gap:5px; flex-wrap:wrap; overflow-wrap:anywhere }
+.ledger-strip .spark { width:42px; height:18px; color:var(--blue-ink) }
+.ledger-strip .ledger-open { font-size:20px; color:var(--blue-ink); line-height:1 }
+.ledger-strip button:hover .ledger-name { text-decoration:underline }
+@container (max-width:620px) {
+  .ledger-strip.with-month { --columns:minmax(0,1fr) minmax(0,1fr) 9.5ch minmax(0,.8fr) 10px }
+  .ledger-strip .spark { display:none }
+}
+@container (max-width:480px) {
+  .ledger-strip, .ledger-strip.with-month { --columns:minmax(0,1fr) 10ch 12px }
+  .ledger-strip .ledger-head span:nth-child(even) { display:none }
+  .ledger-strip .ledger-value { grid-row:2; text-align:start }
+  .ledger-strip .ledger-rank { grid-column:2; grid-row:1 }
+  .ledger-strip .ledger-change { grid-column:2; grid-row:2; font-size:var(--caption) }
+  .ledger-strip .ledger-open { grid-column:3; grid-row:1 / span 2 }
+  .ledger-strip button { row-gap:1px }
+  .ledger-strip .ledger-period { display:inline; color:var(--muted); margin-right:.25em }
+}
 .ledger-strip p{font-size:var(--caption);margin-block:8px}
-.folio-nav{display:flex;align-items:center;gap:8px;justify-content:flex-end;position:sticky;top:0;background:var(--panel);padding:3px 0;z-index:2}
-.folio-nav button{max-width:49%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-:root .folio-nav select{width:96px;font-size:var(--caption);padding:4px 8px;min-height:28px;border:none;background-color:var(--raised);color:var(--muted)}
-:root .inspector .territory-body:has(> .folio-nav){scroll-padding-block-start:46px}
+:root .inspector .territory-body:has(> .folio-nav) {
+  padding-block-start:0;
+  scroll-padding-block-start:calc(var(--contents-height,44px) + 5px)
+}
 :root .inspector .territory-body :is(h3,h4,.budget-accounts){scroll-margin-top:6px}
 :root .inspector .territory-title .flag{box-shadow:0 0 0 1px var(--ruling),0 2px 3px #0001}
 .inbox-count{background:var(--ink);padding:2px 5px;color:white;font-size:12px}

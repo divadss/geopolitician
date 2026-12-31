@@ -43,9 +43,10 @@ import JournalPanel from './JournalLauncher.vue'
 import type { DeploymentSource, FrontFrame, FrontReview, Journey, MilitaryMarker } from './api'
 import type { SecurityFilters } from './SecurityPanel.vue'
 import TerritoryNavigation from './TerritoryNavigation.vue'
+import TerritoryContents from './TerritoryContents.vue'
 import { budgetTotals } from './budget'
 import TerritoryIcon from './TerritoryIcon.vue'
-import { adjacentTab, primary, territoryTabLabels } from './territory-tabs'
+import { adjacentTab, territoryTabLabels } from './territory-tabs'
 import type { TerritoryTab } from './territory-tabs'
 import { deploymentSource, infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
@@ -1342,8 +1343,6 @@ observeClose(world,selected)
 watch([selected,tab,loadedTerritory,()=>world.value?.settledMonth],()=>{
   if(inspectorBody.value) alignColumns(inspectorBody.value)
 },{flush:'post'})
-const lookup=ref('')
-const finding=ref(false)
 const folded=new Map<string,boolean>()
 const thin=ref(false)
 function keyOf(d:HTMLDetailsElement){
@@ -1363,60 +1362,24 @@ function rememberSection(e:Event){
   if(d.open)void nextTick(()=>{if(inspectorBody.value)alignColumns(inspectorBody.value)})
 }
 watch([tab,loadedTerritory],()=>{
-  thin.value=finding.value=false
-  lookup.value=''
+  thin.value=false
   for(const d of inspectorBody.value?.querySelectorAll('details')??[]){
     const key=keyOf(d)
     if(key && folded.has(key))d.open=folded.get(key)!
   }
 },{flush:'post'})
-const normalizeText=(s:string)=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
-const sectionsFound=computed(()=>{
-  const q=normalizeText(lookup.value.trim())
-  return territoryTabs.value.filter(k=>k!==tab.value && k!=='battle'&&normalizeText(t(territoryTabLabels[k])).includes(q))
+const priorPlace = computed(() => {
+  const id = recentPlaces.value[0]
+  if (!id || id === selected.value) return undefined
+  const place = atlasIndex.value.get(id)
+  return place ? { id, name: place.region ? localRegion(place.region) : displayCountry(place.country) } : undefined
 })
-function jumpResult(){
-  if(hits.value[0])navigateSection(hits.value[0].h)
-  else if(sectionsFound.value[0])tab.value=sectionsFound.value[0]
-}
-const hits=computed(()=>{
-  const q=normalizeText(lookup.value.trim())
-  return chapters.value.filter(ch=>normalizeText(ch.title).includes(q)).slice(0,30)
-})
-function searchSections(){
-  finding.value=!finding.value
-  if(!finding.value)return
-  collectChapters()
-  for(const h of inspectorBody.value?.querySelectorAll<HTMLElement>('dt, tbody th, .ledger-strip button, .data-tile small, h5')??[]){
-    const title=h.textContent?.trim().slice(0,80)
-    if(title&&!chapters.value.some(v=>v.title===title))chapters.value.push({h,title})
-  }
-  void nextTick(()=>inspectorBody.value?.querySelector<HTMLInputElement>('.chapter-query')?.focus())
-}
-function collectChapters(){
-  chapters.value=Array.from(inspectorBody.value?.querySelectorAll<HTMLElement>('h3,h4,details>summary')??[])
-    .filter(h=>h.textContent?.trim()&&!h.closest('dialog,.folio-nav')).map(h=>({h,title:h.textContent!.trim().slice(0,80)}))
-}
-const chapters=shallowRef<{h:HTMLElement;title:string}[]>([])
-function chapter(select:HTMLSelectElement){
-  const node=chapters.value[select.selectedIndex-1]?.h
-  select.selectedIndex=0
-  navigateSection(node)
-}
-function navigateSection(node?:HTMLElement){
-  if(!node)return
-  finding.value=false
-  let parent=node.closest('details')
-  while(parent){parent.open=true;parent=parent.parentElement?.closest('details')??null}
-  void nextTick(()=>node.scrollIntoView({block:'start'}))
-}
 watch(scenario,()=>{lastDetail.value='';folded.clear();recentPlaces.value=[];scrollPositions.clear()})
 watch(selected,(id,old)=>{
   if(id && old && old!==id && atlasIndex.value.has(old)){
     recentPlaces.value=[old,...recentPlaces.value.filter(v=>v!==id&&v!==old)].slice(0,10)
     if(inspectorBody.value)scrollPositions.set(old+'/'+tab.value,inspectorBody.value.scrollTop)
   }
-  chapters.value=[]
 })
 watch(loadedTerritory,id=>{
   if(id!==selected.value)return
@@ -2541,24 +2504,10 @@ onUnmounted(() => {
             />
             <div :key="selected" ref="inspectorBody" class="inspector-body territory-body" @toggle.capture="rememberSection" @scroll.passive="thin=!!compactInspector && ($event.target as HTMLElement).scrollTop>90">
               <template v-if="territory && country && loadedTerritory === selected">
-                <div v-if="tab!=='battle'" class="folio-nav">
-                  <button v-if="recentPlaces[0]" class="text-button" @click="inspect(recentPlaces[0])">← {{ localPlace(atlasIndex.get(recentPlaces[0])?.region?.name??atlasIndex.get(recentPlaces[0])?.country.name??'') }}</button>
-                  <button class="text-button find-section" :aria-label="copy('Search this territory','Hledat na území')" :aria-expanded="finding" @click="searchSections"><AtlasGlyph name="search" /></button>
-                  <div v-if="finding" class="section-hits" @keydown.esc.stop="finding=false">
-                    <input v-model="lookup" class="chapter-query" type="search" :placeholder="copy('Indicator or chapter','Ukazatel nebo kapitola')" @keydown.enter="jumpResult">
-                    <button v-for="(ch,i) of hits" :key="i" @click="navigateSection(ch.h)">{{ ch.title }}</button>
-                    <button v-for="k of sectionsFound" :key="k" @click="tab=k">→ {{ t(territoryTabLabels[k]) }}</button>
-                    <small v-if="!hits.length && !sectionsFound.length">{{ copy('No matches','Žádná shoda') }}</small>
-                  </div>
-                  <select :aria-label="copy('Jump to section','Přejít na část')" @pointerdown="collectChapters" @focus="collectChapters" @change="chapter($event.target as HTMLSelectElement)">
-                    <option>{{ copy('Contents','Obsah') }}</option>
-                    <option v-for="(ch,i) of chapters" :key="i">{{ ch.title }}</option>
-                  </select>
-                  <button v-if="tab==='development' && territoryTabs.includes('food')" class="text-button" @click="tab='food'">{{ t('Food') }} →</button>
-                </div>
-                <h3 v-if="tab !== 'battle' && !primary.includes(tab)" class="territory-topic-title">
-                  <TerritoryIcon :name="tab" />{{ territoryTabLabels[tab] }}
-                </h3>
+                <TerritoryContents
+                  v-if="tab!=='battle'" :key="tab" :active="tab" :available="territoryTabs" :previous="priorPlace?.name"
+                  @select="tab=$event" @back="priorPlace && inspect(priorPlace.id)"
+                />
                 <div
                   v-if="tab === 'overview' && scenario?.id === 'world-2000' &&
                     (selectedAuthority?.profile || selectedAuthority?.predecessor || (!date && region && balance != null && playerRegion))"

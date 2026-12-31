@@ -26,7 +26,28 @@ function closeMenu(restoreFocus: boolean) {
 function warm(tab: TerritoryTab) {
   if (tab !== 'tax') preload(panels[tab])
 }
-onBeforeUnmount(cancelPreload)
+function outside(event: Event) {
+  if (event.target instanceof Node && !menu.value?.contains(event.target)) closeMenu(false)
+}
+function stopListening() {
+  document.removeEventListener('pointerdown', outside, true)
+  document.removeEventListener('focusin', outside)
+}
+function toggle() {
+  if (!menu.value?.open) return stopListening()
+  document.addEventListener('pointerdown', outside, true)
+  document.addEventListener('focusin', outside)
+  const panel = menu.value.querySelector<HTMLElement>('.territory-menu-panel')
+  if (panel) {
+    if (panel.contains(document.activeElement)) return
+    panel.scrollTop = 0
+    panel.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
+  }
+}
+onBeforeUnmount(() => {
+  stopListening()
+  cancelPreload()
+})
 
 function choose(tab: TerritoryTab) {
   cancelPreload()
@@ -35,18 +56,29 @@ function choose(tab: TerritoryTab) {
 }
 
 function move(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  const { key } = event
+  if (!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End'].includes(key)) return
   const target = event.target as HTMLElement
-  const row = target.closest('.territory-menu-panel') ?? target.closest('.territory-navigation')
+  const panel = target.closest('.territory-menu-panel')
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown'
+  if (vertical && target.matches('summary') && menu.value) {
+    event.preventDefault()
+    menu.value.open = true
+    const entries = menu.value.querySelectorAll('button')
+    entries[key === 'ArrowDown' ? 0 : entries.length - 1]?.focus()
+    return
+  }
+  if (vertical && !panel) return
+  const row = panel ?? target.closest('.territory-navigation')
   if (!row) return
   const buttons = Array.from(row.querySelectorAll<HTMLElement>(':scope > button, :scope > details > summary, :scope > section > button'))
   const index = buttons.indexOf(target)
   if (index < 0) return
-  const next = buttons[index + (event.key === 'ArrowRight' ? 1 : -1)]
-  if (next) { event.preventDefault(); next.focus() }
-}
-
-function blurMenu(event: FocusEvent) {
-  if (!(event.relatedTarget instanceof Node) || !menu.value?.contains(event.relatedTarget)) closeMenu(false)
+  event.preventDefault()
+  const next = key === 'Home' ? 0 : key === 'End' ? buttons.length - 1 :
+    index + (key === 'ArrowRight' || key === 'ArrowDown' ? 1 : -1)
+  buttons[next]?.focus()
 }
 
 function escape(event: KeyboardEvent) {
@@ -57,12 +89,12 @@ function escape(event: KeyboardEvent) {
 </script>
 
 <template>
-  <div class="territory-navigation" role="group" aria-label="Territory view" @keydown.esc="escape" @keydown.left="move" @keydown.right="move">
+  <div class="territory-navigation" role="group" aria-label="Territory view" @keydown.esc="escape" @keydown="move">
     <button
       v-for="tab in visiblePrimary" :key="tab" type="button" class="territory-tab"
       :aria-pressed="activeView === tab" @pointerenter="warm(tab)" @focus="warm(tab)" @pointerleave="cancelPreload" @blur="cancelPreload" @click="choose(tab)"
     ><span>{{ territoryTabLabels[tab] }}</span></button>
-    <details v-if="visibleGroups.length" ref="menu" class="territory-menu" @focusout="blurMenu">
+    <details v-if="visibleGroups.length" ref="menu" class="territory-menu" @toggle="toggle">
       <summary aria-label="More sections" class="territory-tab" :class="{ 'has-active-view': moreActive }">
         <span>More</span>
       </summary>

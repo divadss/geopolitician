@@ -75,11 +75,8 @@
 :root .quick-maps.retract:not(:focus-within,:hover) button{font-size:0}
 .tool-prefs{font-size:var(--caption);padding-block:5px}
 .tool-prefs button{padding:5px}
-.folio-nav .section-hits{position:absolute;inset:100% 0 auto;background:var(--panel);padding:10px;overflow:auto;max-height:36dvh;box-shadow:var(--shadow)}
-:root .section-hits :is(button,input){display:block;width:100%;max-width:none;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:9px}
-:root .section-hits button:hover{background:var(--raised)}
 @media(max-width:1260px){.world-status{display:none}.month-progress span{display:none}}
-@media(max-width:960px){.shell .maplibregl-ctrl-bottom-left{left:0}.shell .timeline .recent-places{display:none}.shell .territory-header.thin:not(:focus-within){padding-block:2px}.shell .territory-header.thin small{display:none}}
+@media(max-width:960px){.shell .maplibregl-ctrl-bottom-left{left:0}.shell .timeline .recent-places{display:none}.shell .territory-header.thin small{display:none}}
 
 
 :root .country-id svg.inset-atlas{max-width:100%;margin:0;float:none;width:100%;align-self:start}

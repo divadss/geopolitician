@@ -358,6 +358,7 @@
 }
 @media(max-height:500px){
   :root .shell .territory-header {gap:2px;padding-block:4px}
+  :root .shell .territory-header:has(.sheet-pull) {padding-top:20px}
   :root .territory-navigation .territory-tab {min-height:32px}
 }
 
