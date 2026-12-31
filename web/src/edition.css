@@ -67,9 +67,35 @@
 :root .shell .clock :is(.clock-secondary,.eyebrow,.pause-level) {color:#ced9d7}
 :root .shell .clock-date strong {font:600 18px/1.1 var(--serif)}
 :root .shell .clock-actions :is(select,button) {font-size:12px;padding-inline:6px}
-.masthead .rail-search {display:flex;align-items:center;gap:6px;padding:3px 6px}
-.masthead .rail-search kbd {font-family:inherit;font-size:12px;white-space:nowrap;color:#dce6e5}
+.shell .top-controls .masthead {container:mast / inline-size}
+:root .shell .top-controls .masthead .country-field {
+  gap:0;border:1px solid #536a71;border-radius:var(--round);background:#ffffff08;max-width:280px
+}
+:root .shell .top-controls .masthead .country-field select {border-left:0}
+:root .shell .top-controls .masthead .country-field .country-pin {border-left-color:#536a71;border-radius:0}
+:root .shell .top-controls .masthead .country-field:focus-within {border-color:var(--brass)}
+.masthead .rail-search {display:flex;align-items:center;gap:8px;padding:4px 6px;min-height:36px;font-size:13px;white-space:nowrap}
+.masthead .rail-search kbd {font-family:inherit;font-size:12px;white-space:nowrap;color:#e3eae9;border:1px solid #698187;padding:2px 5px;border-radius:3px}
 .masthead .rail-search svg {width:17px}
+@container mast (min-width:505px) and (max-width:615px) {
+  .masthead .rail-search kbd {display:none}
+}
+@container mast (max-width:504px) {
+  .masthead .rail-search span {display:none}
+}
+@container mast (max-width:510px) {
+  .masthead .identity h1 {position:absolute;clip-path:inset(50%)}
+}
+@media(min-width:1101px) {
+  .shell .top-controls .masthead {flex:1 1 650px;max-width:760px}
+}
+@media(max-width:960px) {
+  :root .shell .top-controls .masthead .country-field {max-width:none}
+}
+@media(min-width:791px) and (max-width:860px) {
+  .shell .clock .account-trigger {font-size:0;width:38px;min-height:40px;padding:0}
+  .shell .clock .account-trigger svg {width:20px;height:20px;margin:0}
+}
 :root .shell .lower {left:0;bottom:0;width:100%;max-width:100%;gap:0;pointer-events:none}
 :root .shell .lower > * {pointer-events:auto}
 :root .shell .timeline {width:100%;padding:5px 14px;min-height:44px;gap:6px}
@@ -328,9 +354,9 @@
   .shell .map-toolbar.options-open > select {max-width:100%;width:100%}
   .shell .map-toolbar .map-layers {grid-area:1/2}
   .shell .map-toolbar .map-options,.shell .map-toolbar .map-layers summary {font-size:12px;justify-content:center;padding:4px 6px}
-  .shell .rail.collapsed {top:var(--toolbar-top);padding:0;gap:0}
-  .shell .rail.collapsed button {min-height:40px}
-  .shell .rail:not(.collapsed) {top:calc(var(--toolbar-top) + 46px);background:var(--panel)}
+  .shell .rail {top:var(--toolbar-top);padding:0;gap:0}
+  .shell .rail > button {min-height:40px}
+  .rail-pages {max-height:calc(100dvh - var(--toolbar-top) - var(--lower-height,54px) - 64px)}
   :root .shell.inspector-modal .inspector[data-sheet] {border-radius:0;transition:none}
   :root .inspector .territory-title h2 {font-size:24px}
   :root .territory-header .flag {width:36px;height:27px}
@@ -399,10 +425,17 @@
   .shell .map-layers summary svg {display:none}
   /* The globe is the scenario picker. Keep the native menu and accessible label. */
   .shell .top-controls .masthead {position:relative;gap:4px}
-  .shell .masthead .identity {flex:0 0 42px;justify-content:center}
-  .shell .masthead .scenario-picker {position:absolute;inset:0 auto 0 0;width:42px}
-  .shell .masthead .scenario-picker select {opacity:0;height:100%;cursor:pointer}
-  .shell .masthead:has(.scenario-picker select:focus-visible) .identity {outline:2px solid var(--brass)}
+  .shell .masthead:has(.scenario-picker) .identity {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .shell .masthead .scenario-picker {
+    position:relative;flex:0 0 40px;height:42px;
+    background:url('/meridian.svg') 2px center / 24px no-repeat
+  }
+  .shell .masthead .scenario-picker::after {
+    content:'';position:absolute;right:4px;top:18px;width:5px;height:5px;pointer-events:none;
+    border:solid var(--brass);border-width:0 1px 1px 0;transform:rotate(45deg)
+  }
+  .shell .masthead .scenario-picker select {opacity:0;height:100%;cursor:pointer;flex:1}
+  .shell .masthead .scenario-picker:has(:focus-visible) {outline:2px solid var(--brass);outline-offset:-2px}
   .shell .masthead .scenario-picker span {display:none}
   .shell .masthead .country-picker {flex:1}
 }

@@ -19,6 +19,7 @@ const paths = {
   timeline:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2',
   settings:'M3 6h4m4 0h10M3 12h11m4 0h3M3 18h6m4 0h8M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M13 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+  close:'M5 5l14 14M19 5L5 19',
   menu:'M3 6h18M3 12h18M3 18h18',
   help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01',
 }

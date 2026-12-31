@@ -319,6 +319,9 @@ const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureK
 const detailsOpen = ref(false)
 const compactViewport = matchMedia('(max-width: 790px), (max-width: 1100px) and (max-height: 480px), (max-width: 980px) and (hover: none) and (pointer: coarse)')
 const compactInspector = ref(compactViewport.matches)
+const narrowHeader = matchMedia('(max-width: 380px)')
+const compactClock = ref(narrowHeader.matches)
+function updateClockLayout() { compactClock.value = narrowHeader.matches }
 const minimized = computed(() => compactInspector.value && sheet.value === 0 && !!selected.value && !armyTarget.value && !selectedInfrastructureId.value)
 const panelOpen = computed(() => !!armyTarget.value || detailsOpen.value && !minimized.value)
 const modalInspector = computed(() => compactInspector.value && panelOpen.value)
@@ -372,6 +375,7 @@ const hub = new HubConnectionBuilder().withUrl('/live?fields=2').withHubProtocol
 const numbers = numberFormat({ maximumFractionDigits: 1 })
 const portUnits = numberFormat({ maximumFractionDigits: 3 })
 const dates = dateFormat({ dateStyle: 'long', timeZone: 'UTC' })
+const shortDates = dateFormat({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const speeds = [[-4, '¼ year / day'], [1, '1 day / min'], [6, '1 day / 10 s'], [60, '1 day / s'], [420, '7 days / s'],
   [1800, '30 days / s'], [5400, '90 days / s']] as const
 
@@ -971,7 +975,7 @@ const territoryRoutes = computed(() => world.value?.energyRoutes.filter(route =>
     (item.id === route.from.id || item.id === route.to.id))) ?? [])
 
 const percent = percentLabel
-function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
+function displayDate(value: string, format = dates) { return format.format(new Date(value + 'T00:00:00Z')) }
 function dispatchLocation(id: string) {
   const entry = atlasIndex.value.get(id)
   return entry?.region ? localRegion(entry.region) : (entry ? displayCountry(entry.country) : id)
@@ -1845,6 +1849,7 @@ onMounted(async () => {
   if (timelineBar.value) controlsObserver.observe(timelineBar.value)
   if (optionsButton.value) controlsObserver.observe(optionsButton.value)
   compactViewport.addEventListener('change', updateInspectorLayout)
+  narrowHeader.addEventListener('change', updateClockLayout)
   document.addEventListener('keydown', keyboard)
   window.addEventListener('keyup',releasePins)
   window.addEventListener('blur',releasePins)
@@ -1882,6 +1887,7 @@ onUnmounted(() => {
   clearTimeout(trailing)
   activeRequest?.abort()
   compactViewport.removeEventListener('change', updateInspectorLayout)
+  narrowHeader.removeEventListener('change', updateClockLayout)
   document.removeEventListener('keydown', keyboard)
   window.removeEventListener('keyup',releasePins)
   window.removeEventListener('blur',releasePins)
@@ -1899,7 +1905,7 @@ onUnmounted(() => {
         </div>
         <label v-if="scenarios.length > 1" class="scenario-picker">
           <span>Scenario</span>
-          <select aria-label="Scenario" :value="scenario?.id" @change="switchScenario(($event.target as HTMLSelectElement).value)">
+          <select aria-label="Scenario" :title="t('Scenario')+' · '+t(scenario?.name ?? '')" :value="scenario?.id" @change="switchScenario(($event.target as HTMLSelectElement).value)">
             <option v-for="item in scenarios" :key="item.id" :value="item.id">{{ item.name }}</option>
           </select>
         </label>
@@ -1908,7 +1914,7 @@ onUnmounted(() => {
             ref="countryPicker" class="country-picker" aria-label="Explore country" :value="observer ? subject : atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
             @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
           >
-            <option value="">Find a territory</option>
+            <option value="">{{ t(compactInspector ? 'Country' : 'Find a territory') }}</option>
             <optgroup v-if="world?.constitution?.federations.length" :label="t('Federations')">
               <option v-for="f in world.constitution.federations" :key="f.id" :value="f.id">{{ displayCountry(f) }} · Presidency</option>
             </optgroup>
@@ -1923,7 +1929,7 @@ onUnmounted(() => {
       <section class="clock" aria-label="Simulation clock" :inert="modalInspector || undefined">
         <div class="clock-date">
           <span class="eyebrow">{{ date ? 'Archived snapshot' : world?.paused ? 'World paused' : 'Simulation date' }}</span>
-          <strong data-testid="simulation-date">{{ world ? displayDate(world.date) : 'Loading world…' }}</strong>
+          <strong data-testid="simulation-date" :title="world && compactClock ? displayDate(world.date) : undefined">{{ world ? displayDate(world.date, compactClock ? shortDates : dates) : 'Loading world…' }}</strong>
           <button v-if="desk?.pauseLevel" class="pause-level" @click="desk?.open('settings')">Pause on new reports · {{ desk.pauseLevel }} +</button>
         </div>
         <div v-if="canControl && isLive" class="clock-actions">

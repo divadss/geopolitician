@@ -139,7 +139,6 @@
 }
 @media(max-width:355px){
   :root .shell .clock-date strong{font-size:14px}
-  :root .shell .masthead .identity{display:none}
   :root .shell .masthead .country-field{flex:1}
 }
 @media(min-width:741px) and (max-width:900px){

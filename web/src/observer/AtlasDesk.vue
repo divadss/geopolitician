@@ -26,6 +26,7 @@ const trying = ref(false)
 const compactViewport = matchMedia('(max-width:960px),(max-height:680px)')
 const compactGuide = ref(compactViewport.matches)
 const compactExpanded = ref(false)
+const rail = ref<HTMLElement>()
 const toolButton = ref<HTMLButtonElement>()
 const collapsed = computed(() => compactGuide.value ? !compactExpanded.value : prefs.collapsed)
 const searchShortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
@@ -37,6 +38,18 @@ function toggleTools() {
   if (compactGuide.value) compactExpanded.value = !compactExpanded.value
   else prefs.collapsed = !prefs.collapsed
 }
+watch(compactExpanded, (open, _, cleanup) => {
+  if (!open) return
+  const closeOutside = (event: Event) => {
+    if (event.target instanceof Node && !rail.value?.contains(event.target)) compactExpanded.value = false
+  }
+  document.addEventListener('pointerdown', closeOutside)
+  document.addEventListener('focusin', closeOutside)
+  cleanup(() => {
+    document.removeEventListener('pointerdown', closeOutside)
+    document.removeEventListener('focusin', closeOutside)
+  })
+})
 function dismissTools(event: KeyboardEvent) {
   if (!compactExpanded.value) return
   event.stopPropagation()
@@ -122,23 +135,30 @@ defineExpose({ open, pauseLevel })
 </script>
 <template>
   <div v-if="!quiet" class="atlas-tools" :inert="blocked || undefined">
-    <nav v-if="!immersive" class="rail" :class="{ collapsed }" aria-label="Atlas tools" @keydown.esc="dismissTools">
-      <button ref="toolButton" class="rail-trigger" aria-label="Toggle tools" :aria-expanded="!collapsed" @click="toggleTools"><Glyph name="menu" /></button>
-      <button v-if="trying" class="rail-continue" aria-label="Continue tour" @click="continueTour"><Glyph name="help" /><span>Continue tour</span></button>
+    <nav v-if="!immersive" ref="rail" class="rail" :class="{ collapsed }" aria-label="Atlas tools" @keydown.esc="dismissTools">
+      <button
+        ref="toolButton" class="rail-trigger" aria-label="Toggle tools" aria-controls="atlas-tools-list"
+        :aria-expanded="!collapsed" :title="t('Toggle tools')" @click="toggleTools"
+      ><Glyph :name="compactExpanded ? 'close' : 'menu'" /></button>
       <Teleport to="#atlas-search" :disabled="compactGuide">
         <button
           class="rail-search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
           :aria-label="t('Search atlas')" :title="t('Search atlas') + ' · ' + searchShortcut" @click="open('search')"
         >
-          <Glyph name="search" /><span v-if="compactGuide">Search atlas</span><kbd v-else>{{ searchShortcut }}</kbd>
+          <Glyph name="search" />
+          <span>Search atlas</span>
+          <kbd v-if="!compactGuide">{{ searchShortcut }}</kbd>
         </button>
       </Teleport>
-      <template v-for="(label,key) of pages" :key="key">
-        <button v-if="key!=='news' && key!=='modes' && key!=='search' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
-          <Glyph :name="key" /><span>{{ t(label) }}</span>
-        </button>
-      </template>
-      <button aria-label="Focus mode" @click="emit('expand')"><Glyph name="expand" /><span>Focus mode</span></button>
+      <div id="atlas-tools-list" class="rail-pages">
+        <button v-if="trying" class="rail-continue" aria-label="Continue tour" @click="continueTour"><Glyph name="help" /><span>Continue tour</span></button>
+        <template v-for="(label,key) of pages" :key="key">
+          <button v-if="key!=='news' && key!=='modes' && key!=='search' && !(key==='help' && trying) && (world2000 || !['dashboard','watch'].includes(key))" :class="{ invitation:key==='help' && !prefs.tourDone }" :aria-label="t(label)" :title="t(label)" @click="open(key)">
+            <Glyph :name="key" /><span>{{ t(label) }}</span>
+          </button>
+        </template>
+        <button aria-label="Focus mode" @click="compactExpanded=false;emit('expand')"><Glyph name="expand" /><span>Focus mode</span></button>
+      </div>
     </nav>
     <small v-if="immersive && snapshot" class="focus-date">{{ t('Snapshot') }} · {{ snapshot }}</small>
     <button v-if="immersive" class="leave-focus" aria-label="Exit focus mode" @click="emit('expand')"><Glyph name="expand" /></button>
