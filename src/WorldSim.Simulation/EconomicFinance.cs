@@ -466,7 +466,7 @@ internal static class EconomicFinance
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
         bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false,
         double fundPurchaseUsd = 0, DateOnly? calibratedMonth = null, double reserveDeposit = 0,
-        CalibrationParameters? parameters = null, double fieldIncomeUsd = 0)
+        CalibrationParameters? parameters = null, double fieldIncomeUsd = 0, DateOnly? settlementMonth = null)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -805,7 +805,7 @@ internal static class EconomicFinance
         // The mandate changes the fraction of a deficit covered by the bank.
         // Market depth, pledged reserves and common currency rules still bind.
         if (flow < 0 && !euroMember && !commonCurrency && !currencyBoard && country.Directives is { } order &&
-            order.Term == country.GovernmentTerm && order.Safeguards?.Exchange > calibratedMonth)
+            order.Term == country.GovernmentTerm && order.Safeguards?.Exchange > (settlementMonth ?? calibratedMonth))
             interventionShare = Math.Min(1, interventionShare + .35 * (1 - independence));
         // The bank can buy a smaller share of receipts when exporters settle
         // directly. Do not restrict FX sales needed to defend a parity.

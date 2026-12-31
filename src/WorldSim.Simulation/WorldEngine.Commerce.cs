@@ -129,7 +129,7 @@ public sealed partial class WorldEngine
                 (1 - .85 * (target.Progress?.FarmDisruption ?? 0)) * (1 - risk) * (.66 + Appeal(target)) * (1 - .55 * recovery(buyer));
             // Opening Bolivian investment includes the construction of
             // export pipelines. Operating fields need less external capital.
-            if (_scenario.GlobalCalibration && target.Id == "BOL")
+            if (_scenario.ReferenceExperiment && _scenario.GlobalCalibration && target.Id == "BOL")
                 projects[buyer] *= month.Year switch
                 {
                     <= 2002 => 1,

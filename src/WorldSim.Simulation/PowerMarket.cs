@@ -471,7 +471,7 @@ internal sealed partial class PowerMarket
             }
             // The Brazil-Bolivia pipeline opened access to gas for new
             // industrial customers. Supply still competes through the network.
-            if (_scenario.GlobalCalibration && k == 1 && b.Id == "BRA")
+            if (_scenario.ReferenceExperiment && _scenario.GlobalCalibration && k == 1 && b.Id == "BRA")
                 direct *= 1 + .85 * Math.Clamp((elapsed - 60) / 96d, 0, 1);
             // Recovered district heat displaces boiler gas, without a second
             // electricity credit. Missing fuel reduces the next month's recovery.
@@ -553,7 +553,7 @@ internal sealed partial class PowerMarket
             var effort = b.Finance * Math.Min(2, prices[k]);
             b.Discovery[k] = Draw("exploration-" + k) < .024 * effort ? baseline * 18 * Draw("field-" + k) : 0;
             var project = k == 0 && state.Progress?.Industry is { Sector: "Oil" } field ? field : null;
-            var fields = _scenario.GlobalCalibration && project == null
+            var fields = _scenario.GlobalCalibration && _scenario.ReferenceExperiment && project == null
                 ? FieldDevelopment.For(b.Id, k, month, baseline, effort) : default;
             b.Discovery[k] += (project?.NewDepositTwh ?? 0) + fields.Deposit;
             if (parameters.FieldAppraisal > 0 && k is 0 or 1 && _scenario.GlobalCalibration &&

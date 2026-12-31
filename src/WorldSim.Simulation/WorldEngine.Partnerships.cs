@@ -207,7 +207,9 @@ public sealed partial class WorldEngine
             _countryIndex.TryGetValue(ReserveFacility.Recipient, out var recipientIndex))
         {
             var borrower = countries[recipientIndex];
-            var request = ReserveFacility.Request(month, borrower);
+            // The dated disbursement belongs to the historical comparison.
+            // Loans already on the books still have to be serviced in old saves.
+            var request = _scenario.ReferenceExperiment ? ReserveFacility.Request(month, borrower) : 0;
             var shares = new List<(int Index, DevelopmentProgram? Prior, bool Paused, double Capacity)>();
             foreach (var id in ReserveFacility.FundingMembers)
             {

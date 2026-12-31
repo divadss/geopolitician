@@ -74,7 +74,10 @@ public sealed partial class WorldIntegrationTests
                 EconomyReport = report with { External = report.External with { ImportsUsd = 500, ReservesUsd = 10 } }
             })
         };
-        var world = new WorldEngine(Scenario).Advance(start, true);
+        var free = new WorldEngine(Scenario).Advance(start, true);
+        Assert.DoesNotContain(free.Countries.SelectMany(c => c.Progress!.Finance.Programs),
+            p => p.Organization == ReserveFacility.Lender);
+        var world = new WorldEngine(WorldTestData.Reference).Advance(start, true);
         var flows = world.Countries.Select(c => c.Progress!.Finance).ToArray();
         var programs = flows.SelectMany(f => f.Programs).ToArray();
         var loans = programs.Where(p => p.Organization == ReserveFacility.Lender).ToArray();
@@ -91,6 +94,19 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(programs.Where(p => p.Recipient == "BOL").Sum(p => p.OutstandingUsd), finance.LoanBalanceUsd, 7);
         Assert.Equal(0, finance.ProjectFundingUsd);
         Assert.Equal(0, flows.Sum(f => f.NetBorrowingUsd), 6);
+
+        // A free save made before the split can still carry outstanding loans.
+        var saved = world with { Date = world.Date.AddMonths(1).AddDays(-1) };
+        var next = new WorldEngine(Scenario).Advance(saved, true);
+        var carried = next.Countries.SelectMany(c => c.Progress!.Finance.Programs)
+            .Where(p => p.Organization == ReserveFacility.Lender).ToArray();
+        Assert.Equal(loans.Length, carried.Length);
+        Assert.Equal(loans.Sum(p => p.OutstandingUsd), carried.Sum(p => p.OutstandingUsd), 7);
+        Assert.All(carried, loan =>
+        {
+            Assert.Equal(0, loan.DisbursedUsd);
+            Assert.Equal(1, loan.Months + loan.Arrears);
+        });
     }
 
     [Fact]

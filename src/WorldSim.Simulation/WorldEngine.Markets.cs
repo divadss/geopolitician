@@ -563,8 +563,9 @@ public sealed partial class WorldEngine
                 _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
                 links?[index].BookedProfitUsd ?? 0,
                 pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board",
-                (country.Budget?.ForeignFundPurchase ?? 0) / quote, _scenario.GlobalCalibration ? month : null, flow.ReserveDeposit,
-                _scenario.Id == "world-2000" ? Parameters(month) : null, flow.FieldIncome);
+                (country.Budget?.ForeignFundPurchase ?? 0) / quote,
+                _scenario.GlobalCalibration && _scenario.ReferenceExperiment ? month : null, flow.ReserveDeposit,
+                _scenario.Id == "world-2000" ? Parameters(month) : null, flow.FieldIncome, settlementMonth: month);
             if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
                 external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with

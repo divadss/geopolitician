@@ -4,6 +4,12 @@ Navazujeme na [kalibraci zemědělských ekonomik a vývozců surovin](world-agr
 
 Na toto měření navazuje [další kalibrace dovozu, obnovy bolivijských rezerv a produktivity Kuvajtu](world-imports-liquidity.md).
 
+## Rozdíl mezi hrou a měřením
+
+Datované etapy bolivijských a kazašských ložisek, pokles výkonu kuvajtských polí, brazilský odběr plynu a změny podílu zahraničních investic při stavbě bolivijských plynovodů se používají pouze při historickém srovnání. V běžné hře vychází průzkum z podmínek v ložisku a financování. Získané zásoby potřebují [provozuschopné vrty](../ENERGY.md). Datum ve skutečné historii žádný vrt neotevře.
+
+Stejnou podmínku mají zvláštní nákupy a prodeje deviz pro Bolívii, čerpání úvěru v prosinci 2025 a mimořádné příděly práv čerpání pro Zimbabwe v letech 2009 a 2021. Dříve přijaté závazky a zůstatky z uložené hry se dále vypořádávají. Pro dobu platnosti vládních devizových opatření rozhoduje skutečný měsíc hry.
+
 ## Měření
 
 [Roční srovnání](world-fields-trade-comparison.csv) uvádí u každé jednotlivé země referenci a oba výsledky. U skupin jsou místo jednotlivých hodnot mediány podepsaných a absolutních procentních chyb. Počty zlepšení a zhoršení vycházejí ze změny absolutní chyby nad 10⁻⁸ procentního bodu. Záporná chyba znamená podhodnocení. Vždy párujeme stejné země, roky, jednotky a reference. Chybějící údaje nevstupují do výsledku.

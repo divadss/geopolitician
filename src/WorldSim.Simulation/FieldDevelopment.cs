@@ -16,6 +16,7 @@ internal readonly record struct FieldDevelopment(double Deposit, double Capacity
         return baseline * yieldFactor * scarcity * funding * Math.Clamp(Math.Sqrt(technology), .6, 1.3) * rollout;
     }
 
+    // Recorded development programmes are an input to historical experiments only.
     internal static FieldDevelopment For(string id, int fuel, DateOnly month, double baseline, double effort)
     {
         if (baseline <= 0) return default;

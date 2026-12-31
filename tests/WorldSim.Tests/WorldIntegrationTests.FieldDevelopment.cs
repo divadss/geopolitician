@@ -26,11 +26,35 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void BolivianGasReconcilesUndergroundAndSurfaceAccountsInTheWorld()
     {
-        var fuel = February.Value.Power!.Countries["BOL"].Fuels[1];
+        var world = new WorldEngine(Scenario).Create();
+        PowerSystem Settle(bool reference, DateOnly month)
+        {
+            var scenario = Scenario with { ReferenceExperiment = reference };
+            var market = new PowerMarket(scenario);
+            return market.Close(world, month, scenario.EnergyLinks.Select(l => l.MonthlyUnits).ToArray(),
+                null, System.Collections.Immutable.ImmutableArray.CreateBuilder<WorldEvent>());
+        }
+
+        var free = Settle(false, Scenario.Start);
+        var historical = Settle(true, Scenario.Start);
+        var fuel = historical.Countries["BOL"].Fuels[1];
         var start = Scenario.EnergyOrigins["BOL"].GasReserves!.Value;
-        Assert.True(fuel.Discovery > 0);
-        Assert.Equal(start + fuel.Discovery, fuel.Deposit + fuel.Production, 8);
-        Assert.Equal(fuel.Opening + fuel.Production + fuel.Imports, fuel.Used + fuel.Closing + fuel.Exports, 8);
+        Assert.True(fuel.Discovery > free.Countries["BOL"].Fuels[1].Discovery);
+        foreach (var book in new[] { fuel, free.Countries["BOL"].Fuels[1], February.Value.Power!.Countries["BOL"].Fuels[1] })
+        {
+            Assert.Equal(start + book.Discovery, book.Deposit + book.Production, 8);
+            Assert.Equal(book.Opening + book.Production + book.Imports, book.Used + book.Closing + book.Exports, 8);
+        }
+
+        // Two independent basins, with identical funding and prices between modes.
+        var month = new DateOnly(2017, 1, 1);
+        var active = Settle(false, month);
+        var recorded = Settle(true, month);
+        Assert.True(recorded.Countries["KAZ"].Fuels[0].Discovery > active.Countries["KAZ"].Fuels[0].Discovery);
+        Assert.True(recorded.Countries["KWT"].Fuels[0].Capacity < active.Countries["KWT"].Fuels[0].Capacity);
+        Assert.True(recorded.Countries["BRA"].Fuels[1].Demand > active.Countries["BRA"].Fuels[1].Demand);
+        Assert.Equal(active.Countries["KAZ"].Fuels[1].Discovery, recorded.Countries["KAZ"].Fuels[1].Discovery);
+
         var mature = FieldDevelopment.For("BOL", 1, new(2016, 1, 1), 2.6, 1);
         Assert.Equal(0, mature.Deposit);
         Assert.Equal(0, mature.Capacity);
@@ -132,20 +156,23 @@ public sealed partial class WorldIntegrationTests
         var country = PoolMember("ZWE", 100, 100, 100);
         var old = country.EconomyReport!;
         var crisis = new FinancialCrisis(0, 0, 0, 1, 0, false, 0, 0, 0, 10000, 0);
-        ExternalAccounts Close(int month, ExternalAccounts? previous = null, bool collapse = true) =>
+        ExternalAccounts Close(int month, ExternalAccounts? previous = null, bool collapse = true, bool reference = true) =>
             EconomicFinance.External(country with
             {
                 EconomyReport = old with { Crisis = collapse ? crisis : null, External = previous ?? old.External }
-            }, 500, 100, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: 1, calibratedMonth: new(year, month, 1));
+            }, 500, 100, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: 1,
+                calibratedMonth: reference ? new(year, month, 1) : null, settlementMonth: new(year, month, 1));
         var regular = Close(7);
         Assert.Equal(0, regular.DrawingRightsUsd);
         Assert.Equal(0, Close(8, collapse: false).DrawingRightsUsd);
+        Assert.Equal(0, Close(8, reference: false).DrawingRightsUsd);
         var allocation = Close(8);
         Assert.Equal(credit, allocation.DrawingRightsUsd, 8);
         Assert.Equal(regular.ReservesUsd + credit, allocation.ReservesUsd, 8);
         Assert.Equal(regular.PortfolioUsd + credit, allocation.PortfolioUsd, 8);
         Assert.Equal(regular.ExchangePressure, allocation.ExchangePressure);
         var next = Close(9, allocation);
+        Assert.InRange(Close(9, allocation, reference: false).DrawingRightsUsd, 0, credit - 1);
         Assert.InRange(next.DrawingRightsUsd, 0, credit - 1);
         Assert.True(next.DrawingRightsUsd <= next.ReservesUsd);
         Assert.Equal(allocation.ReservesUsd, next.ReservesUsd + next.InterventionUsd, 8);
