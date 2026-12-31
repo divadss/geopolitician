@@ -4230,6 +4230,7 @@ test('shows settled migration and reconciles arrival and departure totals', asyn
   const arv = snapshot.countries.find(item => item.id === 'ARV')
   const vesper = snapshot.countries.find(item => item.id === 'VES')
   expect(snapshot.migrationRoutes).toHaveLength(1)
+  expect(snapshot.migrationRoutes[0]).toMatchObject({ fromId:'ARV-01', from:'North Coast', toId:'VES-01', to:'West Bay' })
   expect(arv.migration.departures).toBe(vesper.migration.arrivals)
   expect(vesper.regions.find(item => item.id === 'VES-01').migration.arrivals).toBe(vesper.migration.arrivals)
   if (snapshot.migrationRoutes[0].moved > 0) {

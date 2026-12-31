@@ -1712,11 +1712,11 @@ export interface World {
   records?: WorldRecord[] | null
   constitution?: Constitution | null
   populationBalance?: PopulationBalance | null
-  displacementRoutes?: { id: string; from: string; to: string; away: number; displaced: number; returned: number }[]
+  displacementRoutes?: { id: string; from: string; to: string; fromId?: string; toId?: string; away: number; displaced: number; returned: number }[]
   civicMarkers: CivicMarker[]
   impacts: { territoryId: string; on: string; kind: 'air' | 'sea' | 'missile' | 'nuclear' }[]
   battleMarkers: BattleMarker[]
-  migrationRoutes: { id: string; from: string; to: string; requested: number; moved: number; causeId: string | null }[]
+  migrationRoutes: { id: string; from: string; to: string; fromId?: string; toId?: string; requested: number; moved: number; causeId: string | null }[]
   militaryMarkers: MilitaryMarker[]
   journeys: Journey[]
   administration: RegionalAdministration[]

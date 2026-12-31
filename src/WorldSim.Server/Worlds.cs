@@ -166,8 +166,10 @@ internal sealed record PublicMaintenanceView(string Name, PublicMaintenanceAccou
 internal sealed record AuthorityFacilityView(string Currency, double UnitsPerDollar, MonetaryFacilityAccounts Accounts);
 
 internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departures, double NetPerThousand, long? AdmissionLimit = null);
-internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId);
-internal sealed record DisplacementRouteView(string Id, string From, string To, int Away, long Displaced, long Returned);
+internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId,
+    string FromId, string ToId);
+internal sealed record DisplacementRouteView(string Id, string From, string To, int Away, long Displaced, long Returned,
+    string FromId, string ToId);
 
 internal sealed record AccountingTerritoryView(long Population, double NominalOutput, double FoodStock,
     double RealOutputUsd, double Employed, double Workforce, double SatisfactionTotal);
@@ -1274,13 +1276,14 @@ internal static class WorldViews
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||
                 item.FromCountryId == territoryId || item.ToCountryId == territoryId)
                 .Select(item => new MigrationRouteView(item.Id, territories[item.FromRegionId].Name, territories[item.ToRegionId].Name,
-                    item.Requested, item.Moved, item.CauseId)).ToArray(),
+                    item.Requested, item.Moved, item.CauseId, item.FromRegionId, item.ToRegionId)).ToArray(),
             inspectedCountry is null ? null : SecurityViews.PopulationBalance(scenario, world, territoryId!, inspectedCountry),
             territoryId is null || inspectedCountry is null ? [] : SecurityViews.DisplacementFor(world.Security, territoryId,
                     territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
                 .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
                     territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
-                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray(), common?.Constitution ?? TerritorialViews.PublicOrder(world), world.Records,
+                    item.LastMonthDisplaced, item.LastMonthReturned, item.OriginRegionId, item.HostRegionId)).ToArray(),
+            common?.Constitution ?? TerritorialViews.PublicOrder(world), world.Records,
             Strategic: common == null ? StrategicSituation.Read(world.Security, world.Date, scenario.Security) : common.Strategic,
             SettledMonth: currentMonth > scenario.Start ? currentMonth.AddMonths(-1) : null,
             FormerSovereignty: common?.FormerSovereignty ?? world.Security?.FormerSovereignty,
