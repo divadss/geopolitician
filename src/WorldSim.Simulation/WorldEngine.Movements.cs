@@ -31,8 +31,9 @@ public sealed partial class WorldEngine
         var events = world.Events.ToBuilder();
         var candidates = Initiatives().Where(p => !p.Union).SelectMany(p => p.Regions.Select(r => (r, p)))
             .ToLookup(x => x.r, x => x.p);
-        var fighters = (security.CivilConflicts ?? []).Where(c => c.ResolvedOn == null)
-            .SelectMany(c => c.Regions).ToLookup(r => r.RegionId);
+        // The winners of a national power struggle can oppose secession themselves.
+        // Credit a territorial movement only with control held by its own branch.
+        var factions = (world.International?.Factions ?? []).ToLookup(f => f.Region);
         var links = (_scenario.Security?.FormationNetwork?.Links ?? []).Where(l => !l.SeaCrossing)
             .SelectMany(l => new[] { (l.From, l.To), (l.To, l.From) }).ToLookup(p => p.Item1, p => p.Item2);
         // Skip transfers made in this review. A region can take part again under
@@ -79,12 +80,13 @@ public sealed partial class WorldEngine
                 }
                 var row = world.Regions[_regionIndex[r.Id]];
                 var existing = candidates[r.Id].FirstOrDefault(p => p.Members.Contains(id));
-                var opposition = fighters[r.Id].FirstOrDefault();
                 var party = localParties[r.Id].Sum(p => p.Support);
                 bool enclaved = r.Id is "SOL" or "GE-AB" or "CYN";
                 var dissent = Math.Max(0, 55 - row.Satisfaction);
-                var faction = world.International?.Factions.FirstOrDefault(f => f.Region == r.Id && f.Host == id);
-                var rebel = Math.Max(opposition?.Opposition ?? 0, 100 * (faction?.Control ?? 0));
+                var rebel = 0d;
+                foreach (var faction in factions[r.Id])
+                    if (faction.Host == id && (faction.Network == former?.Id || faction.Network == "local-" + r.Id))
+                        rebel = Math.Max(rebel, 100 * faction.Control);
                 var pressure = pressures[r.Id].Where(x => x.Target == id).MaxBy(x => x.MinorityGrievance);
                 var rights = row.Communities?.Grievance ?? 0;
                 var localPetition = rights > 28 && dissent > 5 && Draw(r.Id, "access-petition") < .005 * rights ||
@@ -178,11 +180,16 @@ public sealed partial class WorldEngine
                         income * control / 100 * resources * .12
                 };
                 bool due = ballot > 0 && date.Year >= ballot && !uprising && support >= 50;
-                bool unilateral = control >= 78 && support >= 65 && (phase == "Frozen" ? Draw(r.Id, "declaration") < .002 :
+                // A collapse may leave several administrations in place. A single
+                // military gain does not create one, nor can it replace a ratified ballot.
+                bool established = former is { Years: >= 2, Phase: "Insurgency" or "Frozen", Control: >= 50, Support: >= 50 }
+                    && phase is "Insurgency" or "Frozen" && support >= 50 &&
+                    (former.LocalRevenueUsd > 0 || former.FundingUsd > 0 || former.Defectors > 0 || former.Autonomy >= .5);
+                bool unilateral = established && control >= 78 && support >= 65 && (phase == "Frozen" ? Draw(r.Id, "declaration") < .002 :
                     crisis && uprising && next.Years >= 4);
                 bool petition = !freeze && !enclaved && existing == null && support >= 58 && !uprising && quiet >= 3 &&
                     politics.Power.Competition > 45 && Draw(r.Id, "referendum") < .065;
-                bool breakup = crisis && stability < 18 && politics.Power.Legitimacy < 20 && control >= 60;
+                bool breakup = established && stability < 18 && politics.Power.Legitimacy < 20 && control >= 60;
                 var free = (!busy.Contains(id) || breakup && remaining < country.Regions.Length) &&
                     remaining > 1 && !world.Countries.Any(a => a.Id == code) &&
                     !constitution.Federations.Any(f => f.Members.Contains(id)) &&

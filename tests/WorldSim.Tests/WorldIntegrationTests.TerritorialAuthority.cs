@@ -10,6 +10,51 @@ namespace WorldSim.Tests;
 public sealed partial class WorldIntegrationTests
 {
     [Theory]
+    [InlineData("CZE", "CZ-10")]
+    [InlineData("SVK", "SK-NI")]
+    public void NationalOppositionCannotCreateAStateForAnUnrelatedLocalMovement(string country, string area)
+    {
+        var engine = new WorldEngine(Scenario);
+        var opening = February.Value;
+        var date = opening.Date.AddDays(1);
+        var parent = opening.Countries.Single(c => c.Id == country);
+        var politics = parent.Politics!;
+        var troubled = parent with { Politics = politics with { Power = politics.Power with { Stability = 12, Legitimacy = 15 } } };
+        var national = new CivilConflict(country, "domestic", country, opening.Date, opening.Date, "Challenger",
+            CivilTransition.Change, 15, 70, CivilTransition.CivilWar,
+            [new(area, 82, 0, 60, 75, 35, 40, 35)], 2, 0);
+        var government = new RegionalMovement("REG-" + area, country, area, area, .4, .4, .2, .2, .6,
+            78, .05, 79, 6, "Insurgency", null, 0, 180, 0, LocalRevenueUsd: 5);
+        var month = opening.International ?? new(opening.Date, null, [], [], [], [], [], [], []);
+        WorldState Review(string network, RegionalMovement? prior) => engine.ReviewConstitution(opening with
+        {
+            Date = date,
+            Countries = opening.Countries.Replace(parent, troubled),
+            Security = opening.Security! with { CivilConflicts = [national] },
+            International = month with { Factions = [new(network, country, area, .82, 0, null, false)] },
+            Constitution = new([], [], []) { Order = TerritorialOrder.Empty with { Movements = prior == null ? [] : [prior] } }
+        });
+
+        var first = Review("civil-" + country, null);
+        Assert.DoesNotContain(first.Constitution!.States, s => s.Parent == country);
+        Assert.DoesNotContain(first.Constitution.Order!.Movements, m => m.Region == area && m.Control > 0);
+        Assert.Contains(first.International!.Factions, f => f.Region == area && f.Control == .82);
+
+        var local = "local-" + area;
+        var recent = Review(local, null);
+        Assert.DoesNotContain(recent.Constitution!.States, s => s.Parent == country);
+        Assert.Contains(recent.Constitution.Order!.Movements, m => m.Region == area && m.Control >= 82);
+        foreach (var unqualified in new[]
+        {
+            government with { Support = 20 }, government with { Years = 1 }, government with { Control = 49 },
+            government with { Autonomy = .1, LocalRevenueUsd = 0, Defectors = 0 }
+        })
+            Assert.DoesNotContain(Review(local, unqualified).Constitution!.States, s => s.Parent == country);
+        var successor = Assert.Single(Review(local, government).Constitution!.States, s => s.Parent == country);
+        Assert.Equal(area, Assert.Single(successor.Regions));
+    }
+
+    [Theory]
     [InlineData("A")]
     [InlineData("B")]
     public void DefectionsAffectTheGarrisonInReachOfEachMovement(string country)
