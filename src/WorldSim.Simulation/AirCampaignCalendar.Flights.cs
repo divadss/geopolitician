@@ -121,15 +121,19 @@ internal sealed partial class AirCampaignCalendar
         if (weather <= 0 || funding < 1) return null;
         var targetRange = targets.At(task);
         double Distance(string site) => targetRange.Distance(site);
-        var site = !naval ? null : task.Position is { } target && wing.Screens.Count >= 8
+        var landStrike = !naval && !drone && !expendable && task.Target is (StrikeTarget.Port or StrikeTarget.Airfield) &&
+            wing.Surface > 0 && force.Conventional?[MissileKind.Cruise].Quantity > 0 && Roll("ship-support") < .22;
+        var site = !naval && !landStrike ? null : task.Position is { } target && wing.Screens.Count >= 8
             ? (wing.ScreenGrid ??= new(_routes, wing.Screens.Keys)).Nearest(target,
                 Math.Max(350, AirCapabilities.Range(StrikePlatform.AntiShip, (int)(100 * wing.Fleet.Ships.Weapons), false)), wing.Screens, Distance)
             : wing.Screens.Keys.Where(r => wing.Screens[r] > 0).MinBy(Distance);
         var coastal = site != null && wing.Fleet.Shore > 0 && _owners.GetValueOrDefault(site) == wing.Id && Distance(site) <= 350;
-        if (naval) level = (int)(100 * wing.Fleet.Ships.Weapons);
-        var missile = site != null && tempo.AntiShip >= 1 && wing.Surface > 0 &&
+        var cruise = landStrike && site != null && Distance(site) <= 650 && StrikeOperations.CrewedCombatants(force, date) > 0;
+        if (naval || cruise) level = (int)(100 * wing.Fleet.Ships.Weapons);
+        var missile = cruise || naval && site != null && tempo.AntiShip >= 1 && wing.Surface > 0 &&
             Distance(site) <= AirCapabilities.Range(StrikePlatform.AntiShip, level, false) && Roll("missile") < (coastal ? .61 : .44);
-        var platform = missile ? StrikePlatform.AntiShip : drone ? StrikePlatform.ArmedDrone : StrikePlatform.Loitering;
+        if (missile) level = MissileLogistics.Power(force, cruise ? MissileKind.Cruise : MissileKind.AntiShip, level);
+        var platform = cruise ? StrikePlatform.Cruise : missile ? StrikePlatform.AntiShip : drone ? StrikePlatform.ArmedDrone : StrikePlatform.Loitering;
         var origin = site;
         var crewed = !(drone || expendable || missile);
         var readiness = crewed ? (1 - .5 * tempo.CrewFatigue) * (1 - .6 * tempo.Maintenance) *
@@ -142,7 +146,9 @@ internal sealed partial class AirCampaignCalendar
         {
             // Dedicated anti-ship magazines are separate from both aircraft
             // rotations and the land-attack missiles in StrikeReserve.
-            maximum = (int)Math.Min(tempo.AntiShip, Math.Min(funding, Math.Ceiling(wing.Surface * readiness)));
+            var available = cruise ? wing.Stock(date).Missiles : tempo.AntiShip;
+            maximum = (int)Math.Min(available, Math.Min(funding, Math.Ceiling(wing.Surface * readiness)));
+            if (cruise) maximum = Math.Min(maximum, wing.Screens[site!]);
         }
         else if (!crewed)
         {
@@ -207,6 +213,17 @@ internal sealed partial class AirCampaignCalendar
         if (warning) wing.Warning--;
         if (electronic) wing.Jammers--;
         var guided = missile || expendable ? count : Math.Min(count, (int)(tempo.Precision ?? 0));
+        if (cruise)
+        {
+            wing.Spend(date, count, sea: true);
+            wing.Screens[origin] -= count;
+        }
+        else if (missile) wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AntiShip, count);
+        else if (crewed || drone)
+        {
+            if (guided > 0) level = MissileLogistics.Power(wing.Force, MissileKind.AirToGround, level);
+            wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AirToGround, guided);
+        }
         var stealth = crewed && level >= 80 && Roll("stealth") < (platform == StrikePlatform.Bomber && wing.Support.Strategic
             ? Math.Max(.12 * wing.Support.Equipment.Training, wing.Support.Stealth) : wing.Support.Stealth);
         var generation = crewed && platform != StrikePlatform.Bomber ?
@@ -232,6 +249,7 @@ internal sealed partial class AirCampaignCalendar
         response = (int)Math.Ceiling(response * (defender.Force.Sustainment?.Pilots ?? 1) *
             (1 - .5 * (local?.Interference ?? 0)) * (defender.Force.Sustainment?.FuelCoverage ?? 1) *
             (defender.Force.Sustainment?.AirCoverage ?? 1));
+        response = Math.Min(response, MissileLogistics.Available(defender.Force, MissileKind.AirToAir));
         if (response > 0 && cover != null)
         {
             cover.Free -= response;
@@ -254,21 +272,36 @@ internal sealed partial class AirCampaignCalendar
         var defence = naval ? Escort(defender.Screens, count, Distance) : Math.Min(count, ground?.Systems ?? 0);
         var engagements = ImmutableArray.CreateBuilder<InterceptionEngagement>();
         var lost = 0;
+        var fired = 0;
+        var armedEscort = escort;
         void Engage(int attempts, int power, InterceptionSource source)
         {
             if (source == InterceptionSource.AirDefense && !naval)
                 attempts = (int)Math.Floor(attempts * (1 - (local?.Suppressed ?? 0)) + Roll("suppression"));
             attempts = Math.Min(count - lost, attempts);
             if (attempts <= 0) return;
+            var kind = source == InterceptionSource.Fighters ? MissileKind.AirToAir : MissileKind.AirDefense;
+            var used = Math.Min(attempts, MissileLogistics.Available(defender.Force, kind));
+            power = MissileLogistics.Power(defender.Force, kind, power);
+            defender.Force = MissileLogistics.Spend(defender.Force, kind, attempts);
+            attempts = used;
+            if (attempts == 0) return;
+            fired += attempts;
             // Aggregate risk over the entire mission. Regional systems cover
             // only part of the airspace and a failed attack can still return.
             var chance = Math.Clamp((crewed ? .008 : .22) * (1 + (power - level) / 130d) *
                 (1 - .35 * wing.Tech.Electronic) * (electronic ? .8 : 1) * (alerted ? 1.16 : 1) *
-                (stealth ? .46 : 1) / (1 + escort * .25), 0, .8);
+                (stealth ? .46 : 1) / (1 + armedEscort * .25), 0, .8);
             var hits = (int)Math.Floor(attempts * chance + Roll(source.ToString() + engagements.Count));
             lost += hits;
             engagements.Add(new(task.Region, source, power, level, chance, attempts, hits)
             { Shipborne = naval && source != InterceptionSource.Fighters });
+        }
+        if (response > 0 && escort > 0 && wing.Force.Conventional != null)
+        {
+            var shots = Math.Min(response, escort);
+            armedEscort = Math.Min(shots, MissileLogistics.Available(wing.Force, MissileKind.AirToAir));
+            wing.Force = MissileLogistics.Spend(wing.Force, MissileKind.AirToAir, shots);
         }
         Engage(response, cover?.Group.TechPower ?? 0, InterceptionSource.Fighters);
         var shield = naval ? (int)(defender.Fleet.Ships.Sensors * 100) : ground?.Level ?? 0;
@@ -276,7 +309,7 @@ internal sealed partial class AirCampaignCalendar
         var proficiency = naval ? crews?.FleetTraining : crews?.AirTraining;
         shield = (int)(shield * (.75 + .25 * (proficiency ?? 1)) *
             (1 - .15 * wing.Tech.Electronic * (electronic ? 1 : .3)));
-        var dedicated = missile ? Math.Min(defence, (int)Math.Ceiling(defender.Fleet.Defence / 4)) : 0;
+        var dedicated = missile && naval ? Math.Min(defence, (int)Math.Ceiling(defender.Fleet.Defence / 4)) : 0;
         Engage(dedicated, AirSupport.MissileDefence(defender.Id, date.Year, shield, false),
             InterceptionSource.MissileDefense);
         var outer = shield >= 55 ? (defence - dedicated) / 2 : 0;
@@ -287,14 +320,14 @@ internal sealed partial class AirCampaignCalendar
             Launch(wing, pool!, count, task.Region, date);
             Lose(wing, pool!, lost, date, key);
         }
-        var interceptorsLost = (int)Math.Floor(Math.Min(response, escort) * .008 + Roll("escort"));
+        var interceptorsLost = (int)Math.Floor(Math.Min(response, armedEscort) * .008 + Roll("escort"));
         if (interceptorsLost > 0) Lose(defender, cover!, interceptorsLost, date, key);
         var quality = Math.Clamp(AirCapabilities.Freshness(task, date) * (1 + .15 * (airspace?.Control ?? 0) -
             .25 * (airspace?.Interference ?? 0)), 0, 1);
         var accuracy = quality * readiness * (.55 + .004 * level) *
             (.85 + .34 * guided / count) * (warning ? 1.09 : 1) * (1 + .025 * (generation - 3)) *
             (1 + .1 * wing.Support.Satellites) * (night ? .58 + .42 * wing.Tech.Electronic : 1) *
-            (1 - jam * (crewed ? .22 : .5)) * (1 - .38 * (response + defence) / (2d * count + escort));
+            (1 - jam * (crewed ? .22 : .5)) * (1 - .38 * (defender.Force.Conventional == null ? response + defence : fired) / (2d * count + armedEscort));
         var hits = accurate ? (int)Math.Floor((count - lost) * Math.Clamp(accuracy, 0, 1) + Roll("effects")) : 0;
         wing.Missions++;
         if (crewed)
@@ -309,7 +342,7 @@ internal sealed partial class AirCampaignCalendar
             if (wing.Force.Armaments is { } works)
                 wing.Force = wing.Force with { Armaments = works with { Drones = Math.Max(0, works.Drones - (drone ? lost : count)) } };
         }
-        wing.Account = missile ? tempo with { AntiShip = tempo.AntiShip - count } :
+        wing.Account = cruise ? tempo : missile ? tempo with { AntiShip = tempo.AntiShip - count } :
             tempo with
             {
                 Stores = Math.Max(0, tempo.Stores - count - escort),
@@ -319,6 +352,8 @@ internal sealed partial class AirCampaignCalendar
         var incident = new StrategicIncident(key, date, war.Id, wing.Id, task.Region, StrategicIncidentKind.Bombardment);
         return new(incident, key, missile ? null : outcome, missile ? outcome : null)
         {
+            ConventionalStrike = cruise ? MissileKind.Cruise : missile ? MissileKind.AntiShip : null,
+            NavalLaunch = cruise,
             Mission = new(task, platform, staging ?? origin, escort, night, refuel, quality, hits)
             {
                 Assessed = Roll("assessment") < quality + .18 * wing.Tech.Recon,

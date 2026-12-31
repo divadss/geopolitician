@@ -10,7 +10,7 @@ public enum StrikeTarget
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<StrikePlatform>))]
-public enum StrikePlatform { Bomber, Fighter, Multirole, Carrier, AntiShip, ArmedDrone, Loitering }
+public enum StrikePlatform { Bomber, Fighter, Multirole, Carrier, AntiShip, ArmedDrone, Loitering, Cruise }
 
 public sealed record AirContact(string War, string Enemy, StrikeTarget Target, string Region,
     string? Formation, DateOnly Seen, double Quality, string Source, bool FalseReport = false)

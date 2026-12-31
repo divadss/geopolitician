@@ -112,6 +112,11 @@ internal sealed partial class ArmamentFactory
         public readonly List<MaterielReceipt> Receipts = [];
         public readonly Dictionary<(EquipmentType Type, int Grade), EquipmentChange> Changes =
             (force.Armaments?.Changes ?? []).ToDictionary(x => (x.Type, x.Grade));
+        public MissileMagazine[] Magazines = force.Conventional?.Stocks.ToArray() ?? [];
+        public readonly Dictionary<string, double> MissileFunds = new(StringComparer.Ordinal);
+        public EquipmentTechnology Technology;
+        public OpeningMissiles? Programmes;
+        public bool AtWar;
         public int Built, Exported, Imported, Retired, Missiles, Drones, Held, WrittenOff;
         public double Yard = (force.Navy?.YardOrdersUsd ?? 0) * .55;
         public double Value;
@@ -131,7 +136,7 @@ internal sealed partial class ArmamentFactory
             {
                 "Air" => m.Mineral is "Titanium minerals" or "Bauxite" or "High-purity silicon",
                 "Naval" => m.Mineral is "Nickel" or "Copper" or "Iron ore",
-                "Systems" => m.Mineral is "High-purity silicon" or "Rare earths" or "Copper",
+                "Systems" or "AirMissiles" or "NavalMissiles" or "LandMissiles" => m.Mineral is "High-purity silicon" or "Rare earths" or "Copper",
                 "Guns" => m.Mineral is "Tungsten" or "Chromite" or "Iron ore",
                 _ => m.Mineral is "Iron ore" or "Manganese" or "Chromite"
             };
@@ -180,10 +185,14 @@ internal sealed partial class ArmamentFactory
                 ("Land", technology.LandIndustry * (i % 3 == 0 ? 4 : 1)),
                 ("Guns", technology.LandIndustry * (i % 3 == 2 ? 3 : .7)),
                 ("Air", technology.AirIndustry >= .24 || force.Refits?.Air >= 4 ? technology.AirIndustry * (i % 3 == 1 ? 4 : 1) : 0),
-                ("Systems", .6 + technology.AirIndustry)
+                ("Systems", .12 + .10 * technology.AirIndustry),
+                ("AirMissiles", (.14 + .26 * technology.AirIndustry) * (i % 3 == 1 ? 1.6 : 1)),
+                ("NavalMissiles", technology.NavalIndustry * (i % 3 == 2 ? .53 : .31)),
+                ("LandMissiles", (.12 + technology.LandIndustry * .27) * (i % 3 == 0 ? 1.45 : 1))
             };
+            var totalWeight = shares.Sum(p => p.Weight);
             foreach (var (name, weight) in shares)
-                if (weight > 0) Add(f.RegionId, name, capacity * weight / shares.Sum(p => p.Weight));
+                if (weight > 0) Add(f.RegionId, name, capacity * weight / totalWeight);
         }
         var yards = force.Navy?.Yards ?? [];
         var total = yards.Sum(y => y.OutputUsd);
@@ -206,8 +215,16 @@ internal sealed partial class ArmamentFactory
         foreach (var f in forces)
         {
             if (f.Industry == null || f.Armaments?.On >= on) continue;
-            var b = new Work(f, Lines(f));
+            var estimate = scenario.Security!.EquipmentEstimates?.GetValueOrDefault(f.CountryId);
+            var b = new Work(f, Lines(f))
+            {
+                Technology = EquipmentTechnology.Opening(f.CountryId, estimate?.TechBaseline ?? 40),
+                Programmes = estimate?.Missiles,
+                AtWar = state.Disputes.Any(w => w.WarSince <= on && w.PeaceOn == null && w.Involves(f.CountryId))
+            };
             b.Money[b.Id] = f.Industry.Domestic * (.35 + .2 * (f.Sustainment?.Conversion ?? 0));
+            foreach (var (seller, funds) in b.Money)
+                b.MissileFunds[seller] = funds * (b.AtWar ? .50 : .26);
             books.Add(b.Id, b);
         }
         foreach (var b in books.Values)
@@ -221,13 +238,14 @@ internal sealed partial class ArmamentFactory
                     factory.Built += r.Quantity;
                     if (b != factory) factory.Exported += r.Quantity;
                 }
-            Supplies(b, on);
+            Drones(b, on);
             Retire(b, on);
         }
         // Existing contracts have first claim. Rotation avoids a fixed priority by country code.
         var order = books.Values.OrderBy(b => RandomEventCalendar.Sample(scenario.EventSeed, on, "factory", b.Id)).ToArray();
         foreach (var b in order)
             foreach (var lot in b.Force.Armaments?.Orders ?? []) Advance(b, lot, on);
+        foreach (var b in order) Missiles(b, on);
         foreach (var b in order) Plan(b, on);
         return [.. forces.Select(f => books.TryGetValue(f.CountryId, out var b) ? Finish(b, on) : f)];
     }
@@ -237,7 +255,8 @@ internal sealed partial class ArmamentFactory
         var w = b.Force.Armaments!;
         var month = new OutputMonth(on, b.Built, b.Receipts.Sum(r => r.Quantity), b.Exported, b.Imported, b.Retired,
             b.Missiles, b.Drones, b.Value, b.Held, b.WrittenOff);
-        return b.Force with { Armaments = w with
+        var result = CloseMissiles(b, on);
+        return result with { Armaments = w with
         {
             On = on, Lines = [.. b.Lines], Orders = [.. b.Orders], Changes = [.. b.Changes.Values.OrderBy(x => x.Type).ThenBy(x => x.Grade)],
             Receipts = [.. w.Receipts.Concat(b.Receipts).TakeLast(60)], History = [.. w.History.TakeLast(23), month],

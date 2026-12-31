@@ -12,16 +12,17 @@ internal readonly record struct InterceptionLayer(string Region, InterceptionSou
 internal static class InterceptionModel
 {
     public static (AirRaidOutcome Outcome, bool[] Lost) Resolve(string incident, IReadOnlyList<int> targets,
-        IEnumerable<InterceptionLayer> layers)
+        IEnumerable<InterceptionLayer> layers, Func<InterceptionLayer, int, InterceptionLayer>? supply = null)
     {
         var lost = new bool[targets.Count];
         var engagements = ImmutableArray.CreateBuilder<InterceptionEngagement>();
         var defenseLevel = 0;
         var intercepted = 0;
         var layerNumber = 0;
-        foreach (var layer in layers)
+        foreach (var original in layers)
         {
             if (intercepted == targets.Count) break;
+            var layer = supply?.Invoke(original, targets.Count - intercepted) ?? original;
             var results = new Dictionary<int, (int Attempts, int Hits)>();
             var capacity = layer.Capacity;
             for (var index = 0; index < targets.Count && capacity > 0; index++)

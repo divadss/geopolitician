@@ -13,7 +13,7 @@ V **Kanceláři vlády** výběr techniky, počtu kusů a technologické úrovn�
 3. Vládní zakázky, rozpracované série a nové autonomní objednávky čerpají kapacitu téže sítě. Státy vyhodnocují ztráty, dřívější dodávky, vyřazování, personál, politiku vlády a vedené války. Zakázky mohou vzniknout i za míru. Velikost série ovlivňuje dobu potřebnou k zaplacení a dokončení.
 4. Domácí výroba spotřebuje vlastní kapacitu. Licenční výroba zaměstná domácí provoz a část hodnoty připadne zahraničnímu partnerovi. Přímý dovoz využije linku vývozce. U autonomních objednávek je hotová zásilka do další uzávěrky na cestě. U objednávky vlády je přeprava zahrnuta do splátkového kalendáře. Embargo může převzetí zablokovat.
 5. Náhrada ztráty stejného typu sníží počet chybějících kusů. Zbytek posílí stav techniky. Jednotlivé technologické úrovně se uchovávají zvlášť. Opravy poškozených kusů dál provádějí dílny. Začátkem roku se podle stáří a dostupných počtů vyřazuje část výchozí výzbroje.
-6. Zvlášť se sledují konvenční střely pro lodní údery a zásoba bezpilotních prostředků. Obnova závisí na financované výrobě. Spotřeba rozlišuje ztracené opakovaně použitelné stroje a jednorázové prostředky. Dostupnost vychází z rozvoje schopností dané země.
+6. [Sedm kategorií konvenčních střel](CONVENTIONAL-MISSILES.md) má vlastní sklady. Zásoba bezpilotních prostředků se účtuje samostatně. Obnova závisí na financované výrobě a převzatých dodávkách. Spotřeba rozlišuje ztracené opakovaně použitelné stroje a jednorázové prostředky. Dostupnost vychází z rozvoje schopností dané země.
 
 Model pracuje s typy a počty kusů. Stát má pro každou kategorii nejvýše jednu rozpracovanou autonomní sérii. Přeprava využívá čas a obchodní omezení, jednotlivé zásilky nemají vlastní trasu na mapě. Firmy a jejich specializace vycházejí z regionálních hospodářských dat a herních průmyslových ukazatelů.
 
@@ -34,7 +34,9 @@ dotnet run --file scripts/armament-calibration.cs -c Release -- 2047 120 > /tmp/
 
 Skript postupuje po dnech v plném světě od 1. ledna 2000 včetně běžných událostí. Nepředepisuje konkrétní války ani zásahy hráčů. Každý měsíc kontroluje bilanci zahraničních plateb, objem výroby a zásilek na cestě, soulad příjemek, limity podniků, nezáporné stavy a účet jaderných zásob. Úspěšný běh potvrzuje vnitřní konzistenci. Přesná historická produkce jednotlivých továren z těchto kontrol nevyplývá.
 
-## Výsledky za roky 2000 až 2009
+## Původní kalibrace zbrojní výroby za roky 2000 až 2009
+
+Tento běh předcházel rozdělení střel do sedmi kategorií. Tehdejší počítadlo zachycovalo pouze výrobu pro doplnění zásoby lodních úderů. [Nové výsledky a válečné zkoušky](CONVENTIONAL-MISSILES.md) zahrnují i obměnu stárnoucích zásob, obchod a soutěž o výrobní kapacitu.
 
 Obě simulace začaly se 198 zeměmi. Poslední uzávěrka připadá na 1. ledna 2010. Počet států se během běhu mění podle vývoje světa. Výroba v tabulce počítá kusy pozemní, letecké a námořní techniky dohromady. Střely a drony se sledují zvlášť.
 
@@ -49,7 +51,7 @@ Obě simulace začaly se 198 zeměmi. Poslední uzávěrka připadá na 1. ledna
 | Odepsáno během přepravy | 2 | 14 |
 | Vyřazeno pro stáří | 74 900 | 75 087 |
 | Vyrobené drony | 1 308 | 1 411 |
-| Vyrobené konvenční střely | 391 | 500 |
+| Střely pro lodní údery ve starém modelu | 391 | 500 |
 | Další závody otevřené z reinvestic | 271 | 277 |
 | Zadané série na konci období | 446 | 434 |
 | Z toho pozastavené | 49 | 94 |

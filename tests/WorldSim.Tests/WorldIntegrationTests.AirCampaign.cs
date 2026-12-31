@@ -505,7 +505,7 @@ public sealed partial class WorldIntegrationTests
             Assert.InRange(mission.Killed, 0, mission.Personnel);
             var shotDown = state.Defense.First(f => f.CountryId == r.Incident.CountryId).AircraftLosses ?? [];
             var lost = shotDown.Where(a => a.IncidentId == r.EventId).Sum(a => a.Count);
-            var crewed = mission.Platform is not (StrikePlatform.AntiShip or StrikePlatform.ArmedDrone or StrikePlatform.Loitering);
+            var crewed = mission.Platform is not (StrikePlatform.AntiShip or StrikePlatform.Cruise or StrikePlatform.ArmedDrone or StrikePlatform.Loitering);
             Assert.Equal(crewed ? outcome.Intercepted : 0, lost);
             Assert.NotEqual(StrikePlatform.ArmedDrone, mission.Platform);
             if (mission.Contact.FalseReport) Assert.Equal(0, mission.Hits);

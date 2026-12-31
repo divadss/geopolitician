@@ -133,6 +133,24 @@ internal sealed partial class DefenseIndustryMarket
             var old = buyer.Force.Industry;
             var prior = (old?.Deals ?? []).Where(d => d.Buyer == buyer.Id).ToDictionary(d => d.Seller);
             var partners = _partners[buyer.Id];
+            // Prefer a partner able to replenish an exhausted class. Existing
+            // access checks and the financial import ceiling still apply.
+            MissileKind? shortage = null;
+            if (buyer.Force.Conventional is { } reserve)
+            {
+                var equipment = _scenario.Security!.EquipmentEstimates?.GetValueOrDefault(buyer.Id);
+                var mix = EquipmentTechnology.Opening(buyer.Id, equipment?.TechBaseline ?? 40);
+                var needs = MissileLogistics.Needs(buyer.Force, equipment, month);
+                var ratio = .45;
+                foreach (var bin in reserve.Stocks)
+                {
+                    var target = needs.For(bin.Kind);
+                    if (target <= 0 || bin.Quantity >= target * ratio ||
+                        ArmamentFactory.Specialist(buyer.Force, mix, bin.Kind, equipment?.Missiles)) continue;
+                    ratio = bin.Quantity / (double)target;
+                    shortage = bin.Kind;
+                }
+            }
             var offers = new List<(Book Seller, double Score, double Relation)>();
             foreach (var (id, partner) in partners) Consider(id, partner);
             // A saved contract can outlive the scenario's original set of partners.
@@ -162,6 +180,12 @@ internal sealed partial class DefenseIndustryMarket
                 if (seller.Room <= 0 || seller.Budget <= 0) return;
                 var affinity = Math.Min(relation.FromFirst, relation.FromSecond);
                 var score = affinity + seller.Open * 15 - 22 * (seller.Cost - 1) + (prior.ContainsKey(id) ? 12 : 0);
+                if (shortage is { } missing && seller.Force.Governance?.CanAuthorize != false)
+                {
+                    var estimate = _scenario.Security!.EquipmentEstimates?.GetValueOrDefault(id);
+                    if (ArmamentFactory.Specialist(seller.Force, EquipmentTechnology.Opening(id,
+                        estimate?.TechBaseline ?? 40), missing, estimate?.Missiles)) score += 32;
+                }
                 offers.Add((seller, score, affinity));
             }
             foreach (var (seller, _, affinity) in offers.OrderByDescending(o => o.Score).ThenBy(o => o.Seller.Id, StringComparer.Ordinal))

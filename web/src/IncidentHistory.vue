@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { request, type SecurityProfile } from './api'
+import { copy } from './folio'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
 import { lossBreakdown, tons } from './strategic'
@@ -67,7 +68,8 @@ function newer() {
     <p v-if="failed" role="alert">Could not load older incidents.</p>
     <ul>
       <li v-for="item in items" :key="item.id">
-        {{ item.on }} · {{ item.navalMissile ? (item.missileFlight?.reached === 0 ? 'Naval missile intercepted' : 'Conventional naval strike') :
+        {{ item.on }} · {{ item.ballistic ? copy('Conventional ballistic missiles', 'Konvenční balistické střely') :
+          item.navalMissile ? (item.missileFlight?.reached === 0 ? 'Naval missile intercepted' : 'Conventional naval strike') :
           item.missileFlight?.intercepted ? 'Intercontinental missile intercepted' :
           item.kind === 'NuclearUse' ? 'Nuclear use' : item.airRaid ? 'Air raid' : 'Bombardment' }} ·
         {{ localCountry(item.country) }}<template v-if="item.targetCountryId"> → {{ localCountry(item.targetCountryId) }}</template>
@@ -81,7 +83,10 @@ function newer() {
           <strong>{{ t('Destroyed ammunition') }} · {{ tons(item.suppliesLost.ammunition) }}</strong>
           <div v-if="item.suppliesLost.rounds">{{ lossBreakdown(item.suppliesLost.rounds) }}</div>
         </div>
-        <template v-if="!item.navalMissile && item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
+        <template v-if="(item.navalMissile || item.ballistic) && item.missileFlight">
+          · {{ copy('Intercepted', 'Zachyceno') }} {{ item.missileFlight.intercepted }} / {{ item.missileFlight.committed }}
+        </template>
+        <template v-else-if="item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
         <details v-if="(item.airRaid?.engagements ?? item.missileFlight?.engagements)?.length">
           <summary>Interception results</summary>
           <ul>

@@ -711,7 +711,9 @@ internal static class FrontAudit
                     })
                 },
                 airRaids = raids.Count(r => r.AirRaid != null),
-                navalMissiles = raids.Count(r => r.MissileFlight != null && r.Incident.Flight == null),
+                navalMissiles = raids.Count(r => r.MissileFlight != null && r.Incident.Flight == null &&
+                    r.ConventionalStrike != MissileKind.Ballistic),
+                ballisticMissiles = raids.Count(r => r.ConventionalStrike == MissileKind.Ballistic),
                 combatDays = result.Chronicle?.Days,
                 result.Chronicle?.Agreement,
                 regions = result.Battles.Select(x => new { x.Id, x.RegionId, x.LocalParties, x.OpenedOn, x.ClosedOn, x.ActiveDays, x.Outcome, x.Line?.Axes, x.Line?.WidthKm }),

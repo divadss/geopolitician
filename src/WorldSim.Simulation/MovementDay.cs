@@ -8,6 +8,7 @@ internal sealed class MovementDay(Scenario scenario, SecurityState state, IReadO
     DateOnly date, CivilTransportState? civil, IReadOnlyDictionary<string, double>? losses)
 {
     internal SecurityState Security => state;
+    internal Dictionary<string, int>? AntiTankRequests { get; set; }
     internal IReadOnlyDictionary<string, double>? EvacuationDemand { get; init; }
     internal Scenario Scenario => scenario;
     internal EquipmentEstimate? Equipment(string country) => scenario.Security?.EquipmentEstimates?.GetValueOrDefault(country);

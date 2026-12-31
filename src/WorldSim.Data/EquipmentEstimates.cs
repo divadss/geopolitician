@@ -62,6 +62,10 @@ internal static class EquipmentEstimates
         if (nationalCounts.Count == 0)
             throw new InvalidDataException("An equipment estimates catalog must contain country estimates.");
 
+        if (security.OpeningMissiles?.Any(m => !nationalCounts.ContainsKey(m.Key) ||
+            m.Value is null or { Ballistic: < 0 } or { Cruise: < 0 }) == true)
+            throw new InvalidDataException("Invalid opening missile register.");
+
         var estimates = nationalCounts.ToFrozenDictionary(row => row.Key, row =>
         {
             var counts = row.Value;
@@ -75,7 +79,8 @@ internal static class EquipmentEstimates
                     counts[26], counts[27], counts[28]) : null,
                 header == HardwareHeader ? new FleetMix(counts[29], counts[30], counts[31], counts[32], counts[33],
                     counts[34], counts[35], counts[36], counts[37], counts[38], counts[39], counts[40], counts[41],
-                    counts[42], counts[43]) : null);
+                    counts[42], counts[43]) : null,
+                security.OpeningMissiles?.GetValueOrDefault(row.Key, new OpeningMissiles()));
         }, StringComparer.Ordinal);
         return security with { EquipmentEstimates = estimates };
     }

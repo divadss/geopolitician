@@ -92,6 +92,8 @@ internal static class MilitarySuccession
                 ServiceSystem: force.ServiceSystem, CommitmentMonths: force.CommitmentMonths) : force;
             return result with
             {
+                Conventional = force.Conventional == null ? null :
+                    MissileLogistics.Portion(force.Conventional, budgetShare, child),
                 ActivePersonnel = active,
                 Reserves = branches.Sum(s => s.Plan.Reserves ?? 0),
                 ApprovedMonthlyBudget = force.ApprovedMonthlyBudget * f,

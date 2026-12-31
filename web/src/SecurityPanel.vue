@@ -41,6 +41,7 @@ import DefenseOverview from './DefenseOverview.vue'
 import NuclearAffairsPanel from './NuclearAffairsPanel.vue'
 import NuclearDoctrinePanel from './NuclearDoctrinePanel.vue'
 import WarheadStocks from './WarheadStocks.vue'
+import MissileStocks from './MissileStocks.vue'
 import AmmunitionPanel from './AmmunitionPanel.vue'
 import CivilConflictPanel from './CivilConflictPanel.vue'
 
@@ -630,7 +631,7 @@ async function loadDay(date: string, continuous = false) {
         </button>
       </template>
       <details v-if="national && profile.ammunition?.estimated">
-        <summary>{{ t('Ammunition stocks') }} · {{ t('Peacetime estimate') }}</summary>
+        <summary>{{ t('Ammunition stocks') }}</summary>
         <AmmunitionPanel
           :balance="profile.ammunition" :country-id="profile.countryId" :reports="strategic?.depotReports"
           :depots="strategic?.logistics?.depots"
@@ -641,6 +642,10 @@ async function loadDay(date: string, continuous = false) {
         v-else-if="national && profile.ammunition" :balance="profile.ammunition" :can-locate="canLocateLoss"
         :depots="strategic?.logistics?.depots"
         :country-id="profile.countryId" :reports="strategic?.depotReports" @locate="emit('locateStrategic', $event)"
+      />
+      <MissileStocks
+        v-if="national && profile.conventionalMissiles" :key="profile.countryId"
+        :ledger="profile.conventionalMissiles" :location="location"
       />
       <StationsPanel
         v-if="profile.stations || profile.episodes?.length || profile.burden || profile.sheltered || profile.fledAbroad"

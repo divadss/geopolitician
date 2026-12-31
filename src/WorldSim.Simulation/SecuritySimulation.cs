@@ -97,7 +97,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 input.OpeningReadiness, Composition: composition, ServiceSystem: input.Mobilization?.ServiceSystem,
                 CommitmentMonths: input.Mobilization?.CommitmentMonths, StandingPayroll: budget * 0.75 * MilitaryAccounting.PayrollShare(composition));
             opened = MilitaryGovernance.Advance(opened, input, governments[input.CountryId], scenario.Start);
-            return MilitaryAccounting.Revise(opened, input, governments[input.CountryId], output, scenario.Start);
+            opened = MilitaryAccounting.Revise(opened, input, governments[input.CountryId], output, scenario.Start);
+            return _industry == null ? opened : opened with
+            {
+                Conventional = MissileLogistics.Open(opened, definition.EquipmentEstimates?.GetValueOrDefault(input.CountryId), scenario.Start)
+            };
         }).ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var disputes = definition.Disputes.Select(input =>
         {
@@ -175,6 +179,11 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         saved = RestoreRelationships(saved, date);
         if (saved.Intelligence == null && _intelligence != null)
             saved = saved with { Intelligence = _intelligence.Open(countries, date) };
+        if (_industry != null && saved.Defense.Any(f => f.Conventional == null))
+            saved = saved with { Defense = [.. saved.Defense.Select(f => f.Conventional != null ? f : f with
+            {
+                Conventional = MissileLogistics.Open(f, definition.EquipmentEstimates?.GetValueOrDefault(f.CountryId), date, migrate: true)
+            })] };
         var stored = saved.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         bool NeedsDeployment(DefenseDefinition item) =>
             item.Composition?.Presence.Any(row => row.Personnel > 0) == true &&
@@ -1124,6 +1133,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         var updates = ImmutableArray.CreateBuilder<BattleDay>();
         var updatedDisputes = plans.Select(plan => ResolveDispute(plan, calculations, defense, review, date, events, updates, traffic, state)).ToImmutableArray();
         if (traffic?.OpeningStores is { } stocks) forces = FieldOperations.SettleOpening(forces, stocks, updates);
+        if (traffic?.AntiTankRequests is { Count: > 0 } antiTank)
+            forces = [.. forces.Select(f => MissileLogistics.Spend(f, MissileKind.AntiTank, antiTank.GetValueOrDefault(f.CountryId)))];
         detail.Next("combat.resolve");
         var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
             .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);

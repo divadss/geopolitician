@@ -18,7 +18,9 @@ internal sealed partial class ArmamentFactory
     {
         var line = seller.Lines[index];
         var debit = Math.Clamp(request, 0, Math.Max(0, line.Capacity - line.Used));
-        seller.Lines[index] = line with { Used = line.Used + debit };
+        // Adding the remaining capacity back to a partial debit can round
+        // one ULP past the ceiling. Keep the physical limit exact.
+        seller.Lines[index] = line with { Used = Math.Min(line.Capacity, line.Used + debit) };
         seller.Value += debit;
         return debit;
     }
@@ -95,7 +97,7 @@ internal sealed partial class ArmamentFactory
         if (f.Composition == null || f.ActivePersonnel is not > 0 || f.Governance?.CanAuthorize == false ||
             b.Account.Budget <= 0 || governments[b.Id].Institutions is { HasState: false } or { UsesMoney: false }) return;
         var baseStock = EquipmentRoster.DetailedAt(scenario.Security!, b.Id, on);
-        var engaged = state.Disputes.Any(w => w.WarSince <= on && w.PeaceOn == null && w.Involves(b.Id));
+        var engaged = b.AtWar;
         var growth = Math.Clamp(.015 + b.Account.Review.CabinetPreference * .0009 +
             (engaged ? .13 : 0) + .002 * (on.Year - scenario.Start.Year), .01, .28);
         foreach (var category in Categories.OrderByDescending(c => Deficit(f, c)))

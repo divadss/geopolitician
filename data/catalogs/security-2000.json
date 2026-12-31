@@ -1,6 +1,33 @@
 {
   "personnelCatalog": "armed-forces-1999.json",
   "equipmentEstimatesCatalog": "equipment-2000.tsv",
+  "openingMissiles": {
+    "ARE": { "ballistic": 20 },
+    "ARM": { "ballistic": 24 },
+    "AZE": { "ballistic": 12 },
+    "BGR": { "ballistic": 40 },
+    "BLR": { "ballistic": 70 },
+    "CHN": { "ballisticIndustry": true, "ballistic": 350 },
+    "EGY": { "ballistic": 100 },
+    "GBR": { "cruise": 50 },
+    "GRC": { "ballistic": 60 },
+    "IND": { "ballisticIndustry": true, "ballistic": 50 },
+    "IRN": { "ballisticIndustry": true, "ballistic": 250 },
+    "IRQ": { "ballistic": 20 },
+    "KOR": { "ballisticIndustry": true, "ballistic": 120 },
+    "LBY": { "ballistic": 80 },
+    "PAK": { "ballisticIndustry": true, "ballistic": 30 },
+    "PRK": { "ballisticIndustry": true, "ballistic": 500 },
+    "RUS": { "ballisticIndustry": true, "ballistic": 650 },
+    "SAU": { "ballistic": 60 },
+    "SVK": { "ballistic": 8 },
+    "SYR": { "ballistic": 250 },
+    "TUR": { "ballistic": 40 },
+    "UKR": { "ballistic": 250 },
+    "USA": { "ballisticIndustry": true, "cruiseIndustry": true, "ballistic": 1600, "cruise": 2100 },
+    "VNM": { "ballistic": 25 },
+    "YEM": { "ballistic": 30 }
+  },
   "formationNetworkCatalog": "formation-network-2000.json",
   "navalInventories": [
     {

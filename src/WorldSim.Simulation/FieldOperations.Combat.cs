@@ -729,6 +729,35 @@ internal sealed partial class FieldOperations
         }
         var a = Build(ConflictSide.A, out var strainA);
         var b = Build(ConflictSide.B, out var strainB);
+        if (opposed && a.Engaged > 0 && b.Engaged > 0 && war.DomesticOpposition == null)
+        {
+            a = AntiTank(a, b, ConflictSide.A);
+            b = AntiTank(b, a, ConflictSide.B);
+        }
+        // Reservation happens in deterministic front resolution, after parallel planning.
+        FieldForce AntiTank(FieldForce own, FieldForce enemy, ConflictSide side)
+        {
+            if (own.Report is not { } report || enemy.Report is not { Armour: > 0 } threat) return own;
+            var requested = 0;
+            var effective = 0d;
+            foreach (var member in participants)
+            {
+                if (member.Side != side || !forces.TryGetValue(member.CountryId, out var participant) ||
+                    participant.Conventional is not { } book) continue;
+                var local = report.Units.Where(u => u.Country == member.CountryId).Sum(u => u.Present);
+                var share = Math.Min(own.Engaged, local) * intensity * Math.Min(1, 4 * threat.Armour) * .00048;
+                var qty = (int)(share + RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, member.CountryId));
+                if (qty <= 0) continue;
+                var bin = book[MissileKind.AntiTank];
+                var orders = day.AntiTankRequests ??= new(StringComparer.Ordinal);
+                var earlier = orders.GetValueOrDefault(member.CountryId);
+                orders[member.CountryId] = earlier + qty;
+                effective += Math.Min(qty, Math.Max(0, bin.Quantity - earlier)) * (.68 + .004 * bin.Grade);
+                requested += qty;
+            }
+            return requested == 0 ? own : own with { Report = report with
+            { AntiTank = Unit(report.AntiTank * (.60 + .43 * effective / requested)) } };
+        }
         (a, b) = Coordinate(a, b);
         // A small contingent can be entirely in support or still forming.
         // Its orders remain in force, but it cannot contest the line yet.

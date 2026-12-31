@@ -24,6 +24,9 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     bool AutomaticAirRaids = false, ImmutableArray<RegionalAirDefense>? AirDefenses = null,
     ImmutableArray<ConflictTransportRestriction>? TransportRestrictions = null, string? EquipmentEstimatesCatalog = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableDictionary<string, OpeningMissiles>? OpeningMissiles { get; init; }
+
     [JsonIgnore]
     public IReadOnlyDictionary<string, EquipmentEstimate>? EquipmentEstimates { get; init; }
 
@@ -75,7 +78,7 @@ public sealed record EquipmentTechGroup(EquipmentType Type, int Count, int TechP
 public sealed record EquipmentEstimate(DateOnly EffectiveOn, int Tanks, int ArmoredVehicles, int Artillery,
     int CombatAircraft, int AttackHelicopters, int Aircraft, int Warships, int SurfaceFleet, int Submarines,
     int AircraftCarriers, int TechBaseline, int BomberShare, AircraftMix? Airframes = null,
-    GroundMix? Ground = null, FleetMix? Fleet = null);
+    GroundMix? Ground = null, FleetMix? Fleet = null, OpeningMissiles? Missiles = null);
 
 public sealed record GameEquipment(EquipmentCategory Category, int Level, int? Count = null);
 public sealed record EquipmentObservation(string CountryId, EquipmentCategory Category, DateOnly EffectiveOn,
@@ -277,6 +280,8 @@ public sealed record StrategicIncidentRecord(StrategicIncident Incident, string 
     public MissionReport? Mission { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool NavalLaunch { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MissileKind? ConventionalStrike { get; init; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<InterceptionSource>))]

@@ -20,7 +20,9 @@ const date = dateFormat({month:'short',year:'numeric'})
 function label(key:string) {
   const values:Record<string,string> = {
     Land:copy('Armour','Obrněná technika'), Guns:copy('Artillery','Dělostřelectvo'),
-    Air:copy('Aircraft','Letectvo'), Naval:copy('Shipyards','Loděnice'), Systems:copy('Missiles and drones','Střely a drony'),
+    Air:copy('Aircraft','Letectvo'), Naval:copy('Shipyards','Loděnice'), Systems:copy('Drones','Drony'),
+    AirMissiles:copy('Air and interceptor missiles','Letecké a protiletadlové střely'),
+    NavalMissiles:copy('Naval missiles','Námořní střely'), LandMissiles:copy('Land missiles','Pozemní střely'),
     Domestic:copy('Domestic','Domácí'), Import:copy('Import','Dovoz'), License:copy('Under licence','V licenci'),
     Cabinet:copy('Government order','Vládní zakázka'), Programme:copy('Programme in progress','Program probíhá'),
     Renewal:copy('Renewal','Obnova'), Suspended:copy('Suspended','Pozastaveno'), Treaty:copy('Treaty restriction','Omezení dohodou'),

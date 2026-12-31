@@ -44,7 +44,9 @@ public sealed partial class WorldIntegrationTests
         var stock = StrikeOperations.Stock(force, date);
         var used = StrikeOperations.Spend(force, date, (int)stock.Missiles, true);
         Assert.Equal(0, StrikeOperations.Capacity(used, site.RegionId, date, 1, 500, sea: true));
-        Assert.True(StrikeOperations.Stock(used, date.AddDays(60)).Missiles > used.Strikes!.Missiles);
+        Assert.Equal(0, StrikeOperations.Stock(used, date.AddDays(60)).Missiles);
+        Assert.Equal((int)stock.Missiles, used.Conventional![MissileKind.Cruise].Used - force.Conventional![MissileKind.Cruise].Used);
+        Assert.True(used.Conventional[MissileKind.Cruise].Balances());
     }
 
     [Fact]

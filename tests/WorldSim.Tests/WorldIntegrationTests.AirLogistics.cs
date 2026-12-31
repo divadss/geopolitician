@@ -195,6 +195,8 @@ public sealed partial class WorldIntegrationTests
                 Defense = [.. world.Security!.Defense.Where(f => f.CountryId is "CHN" or "TWN").Select(f => f with
                 {
                     Readiness = 90, ApprovedMonthlyBudget = 5000, Stores = new(0, 0, 0, 0, 1, .9, 0, 0),
+                    Conventional = f.Conventional! with { Stocks = f.Conventional.Stocks.SetItem((int)MissileKind.AntiShip,
+                        new(MissileKind.AntiShip, 1, 1, 60, [])) },
                     Strikes = new(date, 1, 0, 0), AirCampaign = new(date, 0, 0, 0, 0, 1, []),
                     Composition = f.Composition! with { Formations = [new("screen", coast, MilitaryBranch.Navy, 5000)] }
                 })]
@@ -206,6 +208,8 @@ public sealed partial class WorldIntegrationTests
                 var actor = result.Defense.Single(f => f.CountryId == raid.Incident.CountryId);
                 Assert.Equal(new StrikeReserve(date, 1, 0, 0), actor.Strikes);
                 Assert.Equal(0, actor.AirCampaign!.AntiShip);
+                Assert.Equal(0, actor.Conventional![MissileKind.AntiShip].Quantity);
+                Assert.Equal(1, actor.Conventional[MissileKind.AntiShip].Used);
                 Assert.Equal(0, actor.AirCampaign.CrewFatigue);
                 Assert.Equal(1, raid.MissileFlight!.Committed);
                 launches++;

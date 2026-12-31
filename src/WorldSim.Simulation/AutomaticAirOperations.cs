@@ -43,6 +43,17 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             return inventory;
         }
 
+        InterceptionLayer Supply(string owner, InterceptionLayer layer, int remaining)
+        {
+            var f = forces[owner];
+            if (f.Conventional == null) return layer;
+            var kind = layer.Source == InterceptionSource.Fighters ? MissileKind.AirToAir : MissileKind.AirDefense;
+            var requested = Math.Min(remaining, layer.Capacity);
+            var available = Math.Min(requested, MissileLogistics.Available(f, kind));
+            forces[owner] = MissileLogistics.Spend(f, kind, requested);
+            return layer with { Capacity = available, TechPower = MissileLogistics.Power(f, kind, layer.TechPower) };
+        }
+
         bool Airfield(string actor, string region) =>
             _routes?.CanUseAirfield(actor, region, date, controllers, state.BufferRegions, state) == true;
 
@@ -77,12 +88,34 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     attackingForce.Governance?.CanContinue == false) continue;
                 var support = attacker == left ? battle.Line?.Left : battle.Line?.Right;
                 if (support is { Rest: > 0 } or { Fuel: < .15 } or { Ammunition: < .15 }) continue;
+                // A conventional alternative on an already contested front. No strategic
+                // launch authorization, nuclear flight or nuclear effects are involved.
+                if (support is { Engaged: > 0, Delivery: > .25 } && attackingForce.Governance?.CanAuthorize != false &&
+                    attackingForce.Conventional?[MissileKind.Ballistic] is { Quantity: > 0 } rockets &&
+                    RandomEventCalendar.Sample(scenario.EventSeed, date, battle.Id, "conventional") < .12 * WarEffort.Pressure(dispute))
+                {
+                    var launch = Math.Min(rockets.Quantity, 1 + support.Engaged / 18000);
+                    var key = FormattableString.Invariant($"conventional-{battle.Id}-{attacker}-{date:yyyy-MM-dd}");
+                    var attack = new StrategicIncident(key, date, dispute.Id, attacker, battle.RegionId, StrategicIncidentKind.Bombardment);
+                    var target = defender == left ? battle.Line?.Left : battle.Line?.Right;
+                    var flight = InterceptionModel.Resolve(key, Enumerable.Repeat(rockets.Grade, launch).ToArray(),
+                        Defenses(defender, battle.RegionId, target, 0).Where(l => l.Source != InterceptionSource.Fighters),
+                        (layer, n) => Supply(defender, layer, n)).Outcome;
+                    forces[attacker] = MissileLogistics.Spend(attackingForce, MissileKind.Ballistic, launch);
+                    raids.Add(new(attack, key, MissileFlight: flight) { ConventionalStrike = MissileKind.Ballistic });
+                    events.Add(new(key, "conventional_missile", date, attacker, battle.RegionId,
+                        flight.Reached > 0 ? "Conventional missile strike" : "Conventional missiles intercepted", dispute.Name, null,
+                        PartnerCountryId: defender));
+                    recentAttackers.Add(attacker);
+                    continue;
+                }
                 if (FrontRaid(dispute, battle, attackingForce, aviation, support) is not { } raid) continue;
                 var (origin, bombers) = raid;
 
                 var id = FormattableString.Invariant($"air-raid-{battle.Id}-{attacker}-{date:yyyy-MM-dd}");
                 var (outcome, lost) = InterceptionModel.Resolve(id, bombers.Select(item => item.TechPower).ToArray(),
-                    Defenses(defender, battle.RegionId, defender == left ? battle.Line?.Left : battle.Line?.Right, support?.Jamming ?? 0));
+                    Defenses(defender, battle.RegionId, defender == left ? battle.Line?.Left : battle.Line?.Right, support?.Jamming ?? 0),
+                    (layer, n) => Supply(defender, layer, n));
                 if (outcome.Intercepted > 0)
                 {
                     var losses = (attackingForce.AircraftLosses ?? []).ToBuilder();
@@ -212,7 +245,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     if (salvo > 0)
                     {
                         forces[actor] = StrikeOperations.Spend(force, date, salvo, true);
-                        var level = ships.Max(g => g.TechPower);
+                        var level = MissileLogistics.Power(force, MissileKind.Cruise, ships.Max(g => g.TechPower));
                         var layers = Cover(opponent, region).ToList();
                         if (_defenses.GetValueOrDefault((opponent, region)) is { MissileDefenseSystems: > 0 } defence)
                             layers.Add(new(region, InterceptionSource.MissileDefense, defence.MissileDefenseLevel, defence.MissileDefenseSystems));
@@ -228,8 +261,9 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                             if (capacity > 0) layers.Add(new(region, InterceptionSource.MissileDefense,
                                 AirSupport.MissileDefence(opponent, date.Year, sensors, false), capacity));
                         }
-                        var outcome = InterceptionModel.Resolve(id, Enumerable.Repeat(level, salvo).ToArray(), layers).Outcome;
-                        raids.Add(new(incident, id, MissileFlight: outcome) { NavalLaunch = true });
+                        var outcome = InterceptionModel.Resolve(id, Enumerable.Repeat(level, salvo).ToArray(), layers,
+                            (layer, n) => Supply(opponent, layer, n)).Outcome;
+                        raids.Add(new(incident, id, MissileFlight: outcome) { NavalLaunch = true, ConventionalStrike = MissileKind.Cruise });
                         events.Add(new(id, "naval_missile", date, actor, region, outcome.Reached == 0 ?
                             "Naval missile intercepted" : "Conventional naval strike", war.Name, null, PartnerCountryId: opponent));
                         recentAttackers.Add(actor);
@@ -268,7 +302,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                 }
                 if (wave.Count == 0) continue;
                 var (flight, lost) = InterceptionModel.Resolve(id, wave.Select(a => a.Plane.TechPower).ToArray(),
-                    Cover(opponent, region));
+                    Cover(opponent, region), (layer, n) => Supply(opponent, layer, n));
                 if (flight.Intercepted > 0)
                 {
                     var losses = (force.AircraftLosses ?? []).ToBuilder();

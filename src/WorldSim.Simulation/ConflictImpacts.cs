@@ -181,7 +181,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             if (scenario.GlobalCalibration)
             {
                 foreach (var air in group.Where(x => x.AirRaid is { Reached: > 0 } || x.MissileFlight is { Reached: > 0 } && x.Incident.Kind == StrategicIncidentKind.Bombardment))
-                    old = old with { Reports = (old.Reports ?? []).Add(new(date, air.Incident.DisputeId, air.MissileFlight != null && air.Incident.Flight == null ? "sea" : "air", air.EventId)) };
+                    old = old with { Reports = (old.Reports ?? []).Add(new(date, air.Incident.DisputeId, air.ConventionalStrike == MissileKind.Ballistic ? "missile" : air.MissileFlight != null && air.Incident.Flight == null ? "sea" : "air", air.EventId)) };
                 records[group.Key] = old;
             }
             if (weight >= baseline && state.Intelligence != null)

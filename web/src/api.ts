@@ -2047,6 +2047,27 @@ export interface NuclearAffairs {
     aftermath?: { contamination: number; damage: number; initialBurden: number; lastReview: string; recovery: number } | null }[]
 }
 
+export interface MissileLedger {
+  since: string
+  stocks: {
+    kind: 'AirDefense' | 'AirToAir' | 'AirToGround' | 'AntiShip' | 'Cruise' | 'Ballistic' | 'AntiTank'
+    quantity: number
+    grade: number
+    opening: number
+    made: number
+    licensed: number
+    exported: number
+    imported: number
+    used: number
+    expired: number
+    shortfall: number
+    netTransfers: number
+    lostInTransit: number
+    order?: { mode: 'Domestic' | 'License' | 'Import'; supplier: string; plant: string; remaining: number; held: number } | null
+    incoming?: { supplier: string; quantity: number; grade: number; sent: string } | null
+  }[]
+}
+
 export interface ArmamentPlan {
   on:string; drones:number; newSites:number
   lines:{region:string;family:string;capacity:number;used:number;inputs:number}[]
@@ -2259,6 +2280,7 @@ export interface SecurityProfile {
     indirectDeaths:number; aidUsd:number; reparationsUsd:number; hostFeesUsd:number; emergencyDebtUsd:number} | null
   nuclearAffairs: NuclearAffairs | null
   ammunition?: AmmunitionBalance | null
+  conventionalMissiles?: MissileLedger | null
   civilConflicts?: {
     warId: string; country: string; phase: string; objective: string; opposition: string
     since: string; asOf: string; transferOn?: string; restorationOn?: string; resolvedOn?: string
@@ -2343,7 +2365,7 @@ export interface SecurityProfile {
   strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
     targetCountryId?: string | null; underway?: boolean; hits?: number | null
     suppliesLost?: { ammunition: number; rounds?: AmmunitionLoad } | null
-    airRaid: InterceptionOutcome | null; navalMissile?: boolean; missileFlight: InterceptionOutcome | null }[]
+    airRaid: InterceptionOutcome | null; navalMissile?: boolean; ballistic?: boolean; missileFlight: InterceptionOutcome | null }[]
   hasOlderIncidents?: boolean
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
     lastSettledMonth: string | null; lastCauseId: string | null }[]

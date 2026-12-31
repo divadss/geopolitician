@@ -536,6 +536,19 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
+        // Keep individual production cohorts in the save. Only send confirmed national balances.
+        var missiles = national && defense?.Conventional is { } reserve ? new
+        {
+            reserve.Since,
+            Stocks = reserve.Stocks.Select(m => new
+            {
+                m.Kind, m.Quantity, m.Grade, m.Opening, m.Made, m.Licensed, m.Exported, m.Imported,
+                m.Used, m.Expired, m.Shortfall, m.NetTransfers, m.LostInTransit,
+                Order = m.Order == null ? null : new { m.Order.Mode, m.Order.Supplier, m.Order.Plant, m.Order.Remaining, m.Order.Held },
+                m.Incoming
+            })
+        } : null;
+        if (defense?.Conventional != null) defense = defense with { Conventional = null };
         // The map exposes progress as observed today. Keep internal travel
         // schedules out of the profile while counting their reserved stock.
         var ammunition = national ? WorldSim.Simulation.AmmunitionBalance.Read(rules, defense, run.World.Date,
@@ -788,6 +801,7 @@ internal static class SecurityViews
                         })
                 } : null,
             Ammunition = ammunition,
+            ConventionalMissiles = missiles,
             Defense = defense?.Composition is { } units ? defense with
             {
                 Composition = units with
@@ -1256,7 +1270,8 @@ internal static class SecurityViews
             Hits = item.Mission?.Hits,
             SuppliesLost = item.Mission is { Supplies.Ammunition: > 0 } mission ? (FieldCargo?)mission.Supplies : null,
             AirRaid = InterceptionView(item.AirRaid, regions),
-            NavalMissile = item.MissileFlight != null && item.Incident.Flight == null,
+            Ballistic = item.ConventionalStrike == MissileKind.Ballistic,
+            NavalMissile = item.MissileFlight != null && item.Incident.Flight == null && item.ConventionalStrike != MissileKind.Ballistic,
             MissileFlight = InterceptionView(item.MissileFlight, regions)
         };
 

@@ -51,13 +51,13 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         internal AirSupport Support;
         internal NavalCapabilities Fleet;
         internal CarrierCapability Deck;
-        // Only sortie debits change this budget after opening. Carrier launches
+        // Aircraft and ship launches update this shared balance. Carrier launches
         // change deck slots, not the service plan or the daily stock ceiling.
         private StrikeReserve? stock;
         internal StrikeReserve Stock(DateOnly date) => stock ??= StrikeOperations.Stock(Force, date);
-        internal void Spend(DateOnly date, int sorties)
+        internal void Spend(DateOnly date, int sorties, bool sea = false)
         {
-            Force = StrikeOperations.Spend(Force, date, sorties, false, Stock(date));
+            Force = StrikeOperations.Spend(Force, date, sorties, sea, Stock(date));
             stock = Force.Strikes;
         }
 
@@ -153,7 +153,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
             Math.Max(0, (old?.Maintenance ?? 0) - days * .08 * support),
             Math.Max(0, (old?.LossPressure ?? 0) - days * .025),
             Math.Min(stores, (old?.Stores ?? stores) + days * stores * support * industry * .045),
-            Math.Min(magazines, (old?.AntiShip ?? magazines) + days * magazines * support * industry * .018),
+            force.Conventional?[MissileKind.AntiShip].Quantity ?? Math.Min(magazines, (old?.AntiShip ?? magazines) + days * magazines * support * industry * .018),
             [.. (old?.Contacts ?? []).Where(c => AirCapabilities.Freshness(c, date) > .05)]);
         var wing = new Wing(force, account, tech, IntelligenceCalendar.Service(state, force.CountryId),
             Math.Max(1, planes))
@@ -181,7 +181,7 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
         var guided = stores * air.Precision;
         wing.Account = account with
         {
-            Precision = Math.Min(guided, (old?.Precision ?? guided) +
+            Precision = force.Conventional?[MissileKind.AirToGround].Quantity ?? Math.Min(guided, (old?.Precision ?? guided) +
             days * guided * support * industry * .022)
         };
         // Split the national escort allowance once across all theatres. Rounding
