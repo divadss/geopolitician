@@ -28,19 +28,37 @@ function yearTotal(year:string, months:EconomicSample[]) {
   return total
 }
 
+function groupByYear(series:EconomicSample[],included?:Set<string>) {
+  const years = new Map<string,EconomicSample[]>()
+  for (const p of series) {
+    if (included && !included.has(p.month.slice(5,7))) continue
+    const year = p.month.slice(0,4)
+    const group = years.get(year)
+    if (group) group.push(p)
+    else years.set(year,[p])
+  }
+  return years
+}
+
+// When the most recent year is incomplete, allow the chart and its readout to
+// use the same calendar months in each year. Omit years missing a required month.
+export function matchingMonths(series:EconomicSample[]) {
+  const end = series.at(-1)?.month.slice(0,4)
+  if (!end || series[0]?.month.startsWith(end)) return
+  const included = new Set(series.filter(p => p.month.startsWith(end)).map(p => p.month.slice(5,7)))
+  if (included.size >= 12) return
+  const matched = groupByYear(series,included)
+  const years = [...matched.values()].filter(group => group.length === included.size)
+  if (years.length > 1) return { series:years.flat(), months:[...included] }
+}
+
 export function economicSeries(series:EconomicSample[], annual:boolean):Observation[] {
   if (!annual) return series.map((p,i) => {
     const last = series[i-1]
     return { value:p, previous:last?.month.slice(0,7) === previousMonth(p.month) ? last : undefined,
       months:1, through:p.month.slice(0,7) }
   })
-  const years = new Map<string,EconomicSample[]>()
-  for (const p of series) {
-    const year = p.month.slice(0,4)
-    const group = years.get(year)
-    if (group) group.push(p)
-    else years.set(year,[p])
-  }
+  const years = groupByYear(series)
   return Array.from(years, ([year, months]) => {
     const prior = String(Number(year)-1)
     // A year in progress must never be compared with the whole previous year.

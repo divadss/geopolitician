@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
-import { economicSeries } from '../src/economic-series.ts'
+import { economicSeries, matchingMonths } from '../src/economic-series.ts'
 import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
 import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
@@ -1453,6 +1453,13 @@ test('compares matching economic months and keeps end balances separate from ann
   expect(economicSeries(data.slice(1),true).at(-1).previous).toBeUndefined()
   expect(economicSeries(data,false)[12].previous).toBe(data[11])
   expect(economicSeries([data[0],data[2]],false)[1].previous).toBeUndefined()
+  const comparable = matchingMonths(data)
+  expect(comparable.months).toEqual(['01','02'])
+  expect(economicSeries(comparable.series,true).map(x => x.value.output)).toEqual([3,30])
+  expect(matchingMonths(data.slice(1))).toBeUndefined()
+  expect(matchingMonths([...data.slice(0,12),point('2001-01',1),point('2001-03',2)]).series)
+    .toEqual([data[0],data[2],point('2001-01',1),point('2001-03',2)])
+  expect(matchingMonths(data.slice(0,12))).toBeUndefined()
   expect(data[0]).toEqual(point('2000-01',1))
 })
 

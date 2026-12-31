@@ -44,7 +44,7 @@ Váha společného členství se používá pouze při odhadu výchozích vztah�
 
 V **Ekonomice** zvolte ukazatel a přepněte mezi měsíčními a ročními hodnotami. Období vyberete v grafu, posuvníkem nebo šipkami. Tlačítka pod posuvníkem vás vrátí na začátek nebo na poslední uzavřené období. Při změně ukazatele zůstane vybrané období zachované.
 
-U ročních součtů za neúplný rok je uveden počet měsíců. Změna vychází ze stejných měsíců předchozího roku, pokud jsou dostupné. Cenový index a devizové rezervy odpovídají poslednímu měsíci období.
+U ročních součtů za neúplný rok je uveden počet měsíců. Volba **Stejné měsíce v každém roce** umožňuje v grafu porovnat například první čtvrtletí několika let. Vypnutím zobrazíte za každý rok všechny dostupné měsíce. Procentní změna vždy vychází ze stejných měsíců předchozího roku, pokud jsou dostupné. Cenový index a devizové rezervy odpovídají poslednímu měsíci období.
 
 Otevřete **Sledované země** a vyberte dva až pět států. V **Žebříčcích** můžete zúžit seznam ukazatelů a vybrané srovnání uložit jako CSV. Filtrování zemí zachová jejich světové pořadí.
 

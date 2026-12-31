@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { t } from './observer/locale'
-import { numberFormat, periodLabel } from './format'
+import { dateFormat, numberFormat, periodLabel } from './format'
 import { copy } from './folio'
-import { economicSeries, type Observation } from './economic-series'
+import { economicSeries, matchingMonths, type Observation } from './economic-series'
 import type { EconomicLinks } from './api'
 
 const props = defineProps<{
@@ -31,7 +31,18 @@ const annual = ref(false)
 // Pin a calendar month, not an array position. Toggling granularity must not
 // erase a reader's place. An unpinned chart follows newly settled periods.
 const selected = ref<string>()
-const samples = computed(() => economicSeries(props.links.series,annual.value))
+const compare = ref(true)
+const matching = computed(() => annual.value ? matchingMonths(props.links.series) : undefined)
+const aligned = computed(() => compare.value && !!matching.value)
+const shortMonth = dateFormat({ month:'short',timeZone:'UTC' })
+const scope = computed(() => {
+  const months = matching.value?.months
+  if (!months) return ''
+  const names = months.map(m => shortMonth.format(new Date('2000-' + m + '-01T00:00:00Z')))
+  return names.length > 1 && Number(months.at(-1)) - Number(months[0]) === names.length-1
+    ? names[0] + '–' + names.at(-1) : names.join(', ')
+})
+const samples = computed(() => economicSeries(compare.value && matching.value ? matching.value.series : props.links.series, annual.value))
 const index = computed(() => {
   const target = selected.value
   const i = target ? samples.value.findIndex(p => p.through === target || (annual.value && p.value.month === target.slice(0,4))) : -1
@@ -63,7 +74,7 @@ const graph = computed(() => {
   const values = samples.value.map(p => p.value[key.value])
   const low = Math.min(...values)
   const span = Math.max(...values) - low
-  const yearlyFlow = annual.value && key.value !== 'price' && key.value !== 'reservesUsd'
+  const yearlyFlow = annual.value && !aligned.value && key.value !== 'price' && key.value !== 'reservesUsd'
   return values.map((value, i) => ({
     x:6 + 388 * i / Math.max(1, values.length - 1),
     y:span ? 90 - 82 * (value - low) / span : 49,
@@ -72,7 +83,7 @@ const graph = computed(() => {
 })
 // Keep partial flow totals visible without drawing a false collapse in output.
 const path = computed(() => graph.value.map((p,i) =>
-  (i && !p.partial && !graph.value[i-1]?.partial ? 'L' : 'M') + p.x + ',' + p.y).join(' '))
+  (i && (!aligned.value || samples.value[i]!.previous) && !p.partial && !graph.value[i-1]?.partial ? 'L' : 'M') + p.x + ',' + p.y).join(' '))
 const cursor = computed(() => graph.value[index.value])
 function value(amount:number) {
   return key.value === 'price' ? priceIndex(amount*100) : key.value === 'income' ? props.money(amount) : props.usd(amount)
@@ -92,11 +103,15 @@ const events = computed(() => [...props.links.shocks].reverse())
         <button type="button" :aria-pressed="annual" @click="annual=true">{{ t('Yearly') }}</button>
       </div>
     </div>
+    <label v-if="matching" class="history-compare">
+      <input v-model="compare" type="checkbox">
+      <span>{{ copy('Same months each year','Stejné měsíce v každém roce') }} · {{ scope }}</span>
+    </label>
     <div class="history-reading" aria-live="polite" aria-atomic="true">
       <div>
         <time :datetime="selectedLabel">{{ period(current) }}</time>
         <span v-if="annual && current.months<12" class="incomplete">
-          {{ current.months }} / 12 {{ copy('months','měsíců') }}
+          · {{ current.months }} / 12 {{ copy('months','měsíců') }}
         </span>
       </div>
       <strong>{{ value(current.value[key]) }}</strong>
@@ -216,6 +231,8 @@ const events = computed(() => [...props.links.shocks].reverse())
 .history-controls button { flex:auto; min-height:40px; font-size:14px; padding:4px 9px }
 .history-controls button+button { margin-inline-start:-1px }
 .history-controls button[aria-pressed=true] { position:relative; border-color:currentColor; color:var(--mint); font-weight:650; box-shadow:inset 0 -2px }
+.history-compare { display:flex; align-items:center; gap:7px; cursor:pointer; padding-block:5px; font-size:14px; min-height:36px }
+.history-compare input { accent-color:var(--mint) }
 .history-reading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:2px 6px; margin-block:10px; overflow-wrap:anywhere }
 .history-reading strong { margin-inline-start:auto; text-align:right; font-size:1.04em }
 .history-reading small { flex:1 1 100%; margin:0; font-size:13px }
