@@ -26,7 +26,8 @@ public sealed partial record FieldFront
     public int DividedDays { get; init; }
     [JsonIgnore] public double InfrastructureA => Infrastructure(1);
     [JsonIgnore] public double InfrastructureB => Infrastructure(-1);
-    [JsonIgnore] public string Scale => !Sectors.Any(s => s.Hours > 0) ? "Quiet" :
+    [JsonIgnore]
+    public string Scale => !Sectors.Any(s => s.Hours > 0) ? "Quiet" :
         BattleDay >= 30 && Axes > 1 ? "Campaign" :
         Math.Max(Left.OffensiveDays, Right.OffensiveDays) >= 5 && Intensity > .35 ? "Offensive" :
         Math.Min(Left.Engaged, Right.Engaged) < 800 || Intensity < .2 ? "Clash" : "Battle";

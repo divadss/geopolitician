@@ -357,12 +357,17 @@ internal sealed partial class AirCampaignCalendar
             (1 + .1 * wing.Support.Satellites) * (night ? .58 + .42 * wing.Tech.Electronic : 1) *
             (1 - jam * (crewed ? .22 : .5)) * (1 - .38 * (defender.Force.Conventional == null ? response + defence : fired) / (2d * count + armedEscort));
         var hits = accurate ? (int)Math.Floor((count - lost) * Math.Clamp(accuracy, 0, 1) + Roll("effects")) : 0;
-        wing.Force = wing.Force with { FlightLog = log with
+        wing.Force = wing.Force with
         {
-            On = date, Night = log.Night + (night ? count : 0), Day = log.Day + (night ? 0 : count),
-            Adaptation = Math.Min(1, log.Adaptation + (drone || expendable || electronic ? .002 : .0002) *
+            FlightLog = log with
+            {
+                On = date,
+                Night = log.Night + (night ? count : 0),
+                Day = log.Day + (night ? 0 : count),
+                Adaptation = Math.Min(1, log.Adaptation + (drone || expendable || electronic ? .002 : .0002) *
                 (force.Sustainment?.Training ?? .5) * count)
-        } };
+            }
+        };
         wing.Missions++;
         if (crewed)
         {

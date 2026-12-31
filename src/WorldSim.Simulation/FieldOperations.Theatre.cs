@@ -86,10 +86,15 @@ internal sealed partial class FieldOperations
         if (other == null || blackout || Roll("-observe") > chance)
         {
             if (prior == null) return new(date, false, 0, .5, .5, 0, trust, false, blackout, 0, 0);
-            return prior with { Blackout = blackout, Confidence = prior.Confidence * .8,
+            return prior with
+            {
+                Blackout = blackout,
+                Confidence = prior.Confidence * .8,
                 Confirmed = date.DayNumber - prior.Seen.DayNumber <= 2 && prior.Confirmed,
                 Alert = prior.Alert && date.DayNumber - prior.Seen.DayNumber <= 3,
-                Supply = .5 + .8 * (prior.Supply - .5), Readiness = .5 + .8 * (prior.Readiness - .5) };
+                Supply = .5 + .8 * (prior.Supply - .5),
+                Readiness = .5 + .8 * (prior.Readiness - .5)
+            };
         }
         var feint = enemy?.Command?.Diversion == battle.Id && enemy.Command.Execute <= date && date <= enemy.Command.Until;
         var mistake = Roll("-identity") < (1 - chance) * (feint ? .75 : .19);
@@ -115,8 +120,11 @@ internal sealed partial class FieldOperations
         var weight = 1 - 2 * Math.Abs(along - order.Focus);
         return (order.Mission switch
         {
-            "Counter" => 4 * weight, "Advance" => 3 * weight, "Recover" or "Reform" => -1,
-            "Defend" when force.Intelligence?.Alert == true => 1.5, _ => 0
+            "Counter" => 4 * weight,
+            "Advance" => 3 * weight,
+            "Recover" or "Reform" => -1,
+            "Defend" when force.Intelligence?.Alert == true => 1.5,
+            _ => 0
         }) * order.Staff - .7 * order.Friction;
     }
 

@@ -197,8 +197,11 @@ internal sealed partial class ConflictRecoveryCalendar
         {
             var cycle = work.GetValueOrDefault(force.CountryId);
             if (cycle.Load > 0 || force.FleetWear > 0)
-                forces[i] = forces[i] with { FleetWear = FleetCycle(force.FleetWear, cycle.Load,
-                    force.Sustainment?.PartsCoverage ?? 1, cycle.Abroad, Fleet(force.CountryId).Endurance) };
+                forces[i] = forces[i] with
+                {
+                    FleetWear = FleetCycle(force.FleetWear, cycle.Load,
+                    force.Sustainment?.PartsCoverage ?? 1, cycle.Abroad, Fleet(force.CountryId).Endurance)
+                };
             if (!_portsByCountry.TryGetValue(force.CountryId, out var ports) ||
                 force.Approaches == null && !ports.Any(t => pressure.ContainsKey(t.Id))) continue;
             var risks = ImmutableArray.CreateBuilder<PortHazard>();

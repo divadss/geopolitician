@@ -758,8 +758,11 @@ internal sealed partial class FieldOperations
                 effective += Math.Min(qty, available) * (.68 + .004 * bin.Grade);
                 requested += qty;
             }
-            return requested == 0 ? own : own with { Report = report with
-            { AntiTank = Unit(report.AntiTank * (.60 + .43 * effective / requested)) } };
+            return requested == 0 ? own : own with
+            {
+                Report = report with
+                { AntiTank = Unit(report.AntiTank * (.60 + .43 * effective / requested)) }
+            };
         }
         (a, b) = Coordinate(a, b);
         var commandA = forces.GetValueOrDefault(localA);

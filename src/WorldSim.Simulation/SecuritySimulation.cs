@@ -180,10 +180,13 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         if (saved.Intelligence == null && _intelligence != null)
             saved = saved with { Intelligence = _intelligence.Open(countries, date) };
         if (_industry != null && saved.Defense.Any(f => f.Conventional == null))
-            saved = saved with { Defense = [.. saved.Defense.Select(f => f.Conventional != null ? f : f with
+            saved = saved with
+            {
+                Defense = [.. saved.Defense.Select(f => f.Conventional != null ? f : f with
             {
                 Conventional = MissileLogistics.Open(f, definition.EquipmentEstimates?.GetValueOrDefault(f.CountryId), date, migrate: true)
-            })] };
+            })]
+            };
         var stored = saved.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         bool NeedsDeployment(DefenseDefinition item) =>
             item.Composition?.Presence.Any(row => row.Personnel > 0) == true &&
@@ -365,8 +368,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 resistance = Math.Clamp(resistance + .04 * parallel - .03 * cooperation, 0, 1);
                 var disruption = resistance > .25 && RandomEventCalendar.Sample(scenario.EventSeed, month,
                     zone.BattleId, "resistance") < (insurgency ? .58 : .22) * resistance;
-                revised[i] = zone with { Resistance = resistance, Disrupted = disruption,
-                    Cooperation = cooperation, ParallelAuthority = parallel, Insurgency = insurgency };
+                revised[i] = zone with
+                {
+                    Resistance = resistance,
+                    Disrupted = disruption,
+                    Cooperation = cooperation,
+                    ParallelAuthority = parallel,
+                    Insurgency = insurgency
+                };
                 if (disruption)
                     events.Add(new($"{date:yyyyMMdd}/resistance/{zone.RegionId}", "occupation_resistance",
                         date, zone.Controller, zone.RegionId, "Odpor proti okupaci",

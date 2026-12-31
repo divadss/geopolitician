@@ -22,10 +22,14 @@ internal static class MissileLogistics
     {
         internal int For(MissileKind k) => k switch
         {
-            MissileKind.AirDefense => AirDefense, MissileKind.AirToAir => AirToAir,
-            MissileKind.AirToGround => AirToGround, MissileKind.AntiShip => AntiShip,
-            MissileKind.Cruise => Cruise, MissileKind.Ballistic => Ballistic,
-            MissileKind.AntiTank => AntiTank, _ => 0
+            MissileKind.AirDefense => AirDefense,
+            MissileKind.AirToAir => AirToAir,
+            MissileKind.AirToGround => AirToGround,
+            MissileKind.AntiShip => AntiShip,
+            MissileKind.Cruise => Cruise,
+            MissileKind.Ballistic => Ballistic,
+            MissileKind.AntiTank => AntiTank,
+            _ => 0
         };
     }
 
@@ -130,13 +134,21 @@ internal static class MissileLogistics
         MissileMagazine Divide(MissileMagazine stock)
         {
             var n = (int)(stock.Original * share);
-            var lots = stock.Batches.Select(batch => batch with { Count = child
-                ? (int)(batch.Count * share) : batch.Count - (int)(batch.Count * share) })
+            var lots = stock.Batches.Select(batch => batch with
+            {
+                Count = child
+                ? (int)(batch.Count * share) : batch.Count - (int)(batch.Count * share)
+            })
                 .Where(batch => batch.Count > 0).ToImmutableArray();
             var sent = stock.Batches.Sum(batch => (int)(batch.Count * share));
             return child ? new(stock.Kind, n, n, stock.OriginalGrade, lots) { NetTransfers = sent } :
-                stock with { Original = stock.Original - n, Opening = stock.Opening - n,
-                    NetTransfers = stock.NetTransfers - sent, Batches = lots };
+                stock with
+                {
+                    Original = stock.Original - n,
+                    Opening = stock.Opening - n,
+                    NetTransfers = stock.NetTransfers - sent,
+                    Batches = lots
+                };
         }
         return book with { Stocks = [.. book.Stocks.Select(Divide)] };
     }
@@ -161,8 +173,14 @@ internal static class MissileLogistics
     {
         if (count < 1 || f.Conventional is not { } book) return f;
         var bin = book[kind];
-        return f with { Conventional = book with { Stocks = book.Stocks.SetItem((int)kind,
-            bin with { Shortfall = bin.Shortfall + count }) } };
+        return f with
+        {
+            Conventional = book with
+            {
+                Stocks = book.Stocks.SetItem((int)kind,
+            bin with { Shortfall = bin.Shortfall + count })
+            }
+        };
     }
 
     internal static DefenseState Spend(DefenseState f, MissileKind kind, int requested, string? region = null)
@@ -195,8 +213,13 @@ internal static class MissileLogistics
             left -= debit;
             lots = debit == batch.Count ? lots.RemoveAt(0) : lots.SetItem(0, batch with { Count = batch.Count - debit });
         }
-        bin = bin with { Original = bin.Original - original, Batches = lots, Used = bin.Used + issued,
-            Shortfall = bin.Shortfall + requested - issued };
+        bin = bin with
+        {
+            Original = bin.Original - original,
+            Batches = lots,
+            Used = bin.Used + issued,
+            Shortfall = bin.Shortfall + requested - issued
+        };
         return f with { Conventional = book with { Stocks = book.Stocks.SetItem((int)kind, bin) } };
     }
 }
