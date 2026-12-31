@@ -278,9 +278,9 @@ const finance = computed(() => [
       <p v-if="!vote">No admission vote recorded.</p>
       <dl v-else class="state-facts">
         <div><dt>{{ dated(vote.on) }}</dt><dd>{{ vote.admitted ? 'Admitted' : 'Not admitted' }}</dd></div>
-        <div><dt>Security Council · {{ 'For / against' }}</dt><dd>{{ vote.councilYes }} / {{ vote.councilNo }}</dd></div>
+        <div><dt>Security Council · {{ tx('For / against', 'Pro / proti') }}</dt><dd>{{ vote.councilYes }} / {{ vote.councilNo }}</dd></div>
         <div v-if="vote.vetoes.length"><dt>Veto</dt><dd>{{ vote.vetoes.map(place).join(', ') }}</dd></div>
-        <div v-if="vote.assemblyYes + vote.assemblyNo"><dt>General Assembly · {{ 'For / against' }}</dt><dd>{{ vote.assemblyYes }} / {{ vote.assemblyNo }}</dd></div>
+        <div v-if="vote.assemblyYes + vote.assemblyNo"><dt>General Assembly · {{ tx('For / against', 'Pro / proti') }}</dt><dd>{{ vote.assemblyYes }} / {{ vote.assemblyNo }}</dd></div>
         <div v-if="vote.assemblyYes + vote.assemblyNo"><dt>Abstentions</dt><dd>{{ vote.abstentions }}</dd></div>
       </dl>
       <h4>Bilateral agreements</h4>

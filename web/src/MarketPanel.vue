@@ -239,7 +239,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
       <article v-for="item in report.suppliers" :key="item.supplier">
         <header><b>{{ partner(item.supplier) }}</b><span v-if="item.historical">Opening route</span></header>
         {{ usd(item.deliveredUsd) }} / {{ usd(item.orderedUsd) }} · {{ pct(deliveries ? item.deliveredUsd / deliveries : 0) }}
-        <p v-if="item.replacementUsd">Replacement purchases · {{ usd(item.replacementUsd) }}</p>
+        <p v-if="item.replacementUsd"><span>Replacement purchases</span> · {{ usd(item.replacementUsd) }}</p>
         <p>Freight {{ pct(item.freight) }} · Tariff {{ rate(item.tariff) }} · Quota {{ pct(item.quota) }}</p>
         <template v-if="item.duties">
           <p v-if="item.agreement" class="agreement">{{ item.agreement }} · Preferential terms</p>
