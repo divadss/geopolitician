@@ -208,10 +208,6 @@ dialog .cause-step {position:relative;border-left:3px solid var(--mint);margin-b
 .account-trigger svg {vertical-align:middle;margin-right:3px}
 .account-technical {font-size:13px;margin:12px 0}
 .account-technical summary {color:var(--mint);cursor:pointer}
-.dispatch-filters .watch-filter {display:flex;align-items:center}
-.dispatch-filters .watch-filter input {width:18px}
-.dispatches {overflow:auto;max-height:calc(100dvh - var(--panel-top) - 85px)}
-.dispatch-heading .text-button {font-size:12px}
 #active-civic-case {border-inline-start:3px solid var(--mint);padding-inline-start:9px}
 @media(max-width:660px) {
   .inspector-modal .inspector-content:not(.territory-inspector) .territory-title {display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:center}
@@ -219,7 +215,6 @@ dialog .cause-step {position:relative;border-left:3px solid var(--mint);margin-b
   .inspector-modal .inspector-content:not(.territory-inspector) .territory-title h2 {grid-column:2;padding-inline-end:48px;font-size:22px}
   .inspector-modal .inspector-content:not(.territory-inspector) .territory-title .flag {width:30px;height:23px}
   .clock .account-trigger svg {width:13px;margin-right:2px}
-  .dispatches {max-height:calc(100dvh - var(--toolbar-top) - 100px)}
 }
 
 .clock-date .pause-level { display:block; font-size:11px; line-height:1.2; color:var(--mint); background:none; border:none; padding:2px 0; min-height:0 }

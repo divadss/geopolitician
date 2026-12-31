@@ -121,6 +121,11 @@
 .shell .lower .dispatches {width:min(540px,100%);box-shadow:none}
 .shell.inspector-open:not(.inspector-modal,.immersive) .lower .dispatches {max-width:max(320px,calc(100vw - var(--inspector-width)))}
 .shell .maplibregl-ctrl-bottom-right {bottom:var(--lower-height,52px)}
+@media(max-height:700px) {
+  .shell:has(.lower.history-open) :is(.map-footer,.maplibregl-ctrl-scale) {visibility:hidden}
+  .shell:has(.lower.history-open) .map-tools {bottom:calc(var(--timeline-height,54px) + 100px)}
+  .shell:has(.lower.history-open) .maplibregl-ctrl-bottom-right {bottom:var(--timeline-height,54px)}
+}
 .shell .map-tools {bottom:calc(var(--lower-height,52px) + 90px)}
 :root .maplibregl-ctrl-group {background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:3px}
 :root .maplibregl-ctrl-group button {background:var(--panel);border-color:var(--line)}
