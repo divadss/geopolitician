@@ -49,11 +49,15 @@ internal sealed partial class PowerMarket
         }
 
         var bans = EnergyRestrictions(world, month);
+        var restrictions = world.Security?.NuclearAffairs?.SafetyRestrictions;
         double Access(string supplier, Book buyer)
         {
             if (supplier == buyer.Id || wars.Contains(BilateralDiplomacy.Key(supplier, buyer.Id))) return 0;
             var restricted = Math.Max(bans.GetValueOrDefault((supplier, buyer.Id)), bans.GetValueOrDefault((buyer.Id, supplier)));
             var scrutiny = world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(buyer.Id)?.Programme?.Scrutiny ?? 0;
+            // Restrict commercial services, retaining access for safe operations.
+            if (restrictions?.Any(r => r.Country == supplier && r.Since <= month && month < r.Until) == true)
+                restricted = Math.Max(.5, restricted);
             return (1 - restricted) * (1 - .5 * scrutiny) * TradeAccess.Fraction(supplier, buyer.Id, month, TradeSector.Energy);
         }
 

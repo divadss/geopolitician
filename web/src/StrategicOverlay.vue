@@ -605,6 +605,11 @@ onBeforeUnmount(() => {
         <article v-if="selected.area">
           <h4>{{ t('Regional recovery') }}</h4>
           <div class="stat"><span>{{ t('Contamination index') }}</span><b>{{ percent(selected.area.contamination) }}</b></div>
+          <template v-if="selected.area.plant">
+            <div class="stat"><span>{{ t('Land contamination') }}</span><b>{{ percent(selected.area.plant.land) }}</b></div>
+            <div class="stat"><span>{{ t('Water contamination') }}</span><b>{{ percent(selected.area.plant.water) }}</b></div>
+            <div v-if="selected.area.plant.exclusion" class="stat"><span>{{ t('Restricted area') }}</span><b>{{ percent(selected.area.plant.exclusion) }}</b></div>
+          </template>
           <div class="stat"><span>{{ t('Infrastructure damage') }}</span><b>{{ percent(selected.area.damage) }}</b></div>
           <div class="stat"><span>{{ t('Recovery progress') }}</span><b>{{ percent(selected.area.recovery) }}</b></div>
           <small>{{ t('Purple crosshatching identifies the reporting region. The index is a simulated measure of disruption.') }}</small>

@@ -14,6 +14,17 @@ defineEmits<{map:[Indicator]}>()
 const p = computed(() => props.energy.physical)
 const origin = computed(() => props.energy.origin!)
 const nuclear = computed(() => p.value?.nuclear)
+const safetyLabel = (key: string) => {
+  const labels: Record<string, string> = {
+    retired: copy('Retired', 'Vyřazeno'), normal: copy('Undamaged', 'Bez poškození'), minor: copy('Minor damage', 'Lehké poškození'),
+    serious: copy('Major accident', 'Vážná havárie'), destroyed: copy('Destroyed', 'Zničeno'),
+    inspection: copy('International inspection', 'Mezinárodní inspekce'),
+    occupation: copy('Occupied', 'Okupace'), withdrawal: copy('Withdrawal', 'Stažení vojsk'),
+    shutdown: copy('Precautionary shutdown', 'Preventivní odstávka'),
+    damage: copy('Wartime damage', 'Válečné poškození'), accident: copy('Accident', 'Havárie')
+  }
+  return labels[key] ?? key
+}
 const nuclearFleet = computed(() => p.value?.plants[3])
 const nuclearShortfall = computed(() => {
   const fleet = nuclearFleet.value
@@ -57,7 +68,8 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
       <p>Grid capacity · {{ num(grid.capacity) }} TWh<CreditButton metric="grid" /> · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
       <p>Electricity price · {{ num(grid.price) }}</p>
       <p v-for="(s,i) in localStations" :key="i">{{ s.name || t('Nuclear power') }} · {{ num(s.output) }} TWh
-        <span v-if="s.recoveryMonths" class="alert">{{ copy('Emergency shutdown','Nouzové odstavení') }} · {{ copy('Evacuated','Evakuováno') }} {{ num(s.evacuated) }}</span>
+        <span v-if="s.safety && ['destroyed','retired'].includes(s.safety.condition)" class="alert">{{ safetyLabel(s.safety.condition) }}</span>
+        <span v-else-if="s.recoveryMonths || s.safety?.shutdown" class="alert">{{ s.recoveryMonths ? copy('Emergency shutdown','Nouzové odstavení') : safetyLabel('shutdown') }}</span>
       </p>
       <template v-if="intertie && (intertie.capacityMw || intertie.buildingMw)">
         <p>{{ t('Grid connection') }} ↔ {{ location(intertie.other) }}
@@ -203,7 +215,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         </details>
         <details v-if="nuclear">
           <summary>
-            {{ copy('Nuclear power and fuel','Jaderná energie a palivo') }} · {{ nuclear.stations.length }}
+            {{ copy('Nuclear power and fuel','Jaderná energie a palivo') }} · {{ nuclear.stations.filter(s => s.capacity > 0).length }}
             <span v-if="nuclear.emergencyUsd" class="alert"> · {{ copy('Emergency shutdown','Nouzové odstavení') }}</span>
             <span v-else-if="nuclearShortfall > 1e-8" class="alert"> · {{ copy('Fuel shortage','Nedostatek paliva') }}</span>
           </summary>
@@ -234,7 +246,28 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           <article v-for="(s,i) in nuclear.stations" :key="i">
             <div class="line"><strong>{{ s.name || t('Nuclear power') }}</strong>{{ location(s.region) }}</div>
             <p>{{ num(s.output) }} / {{ num(s.capacity) }} TWh · {{ durationLabel(s.age,'year') }}</p>
-            <small v-if="s.recoveryMonths" class="alert">{{ copy('Emergency shutdown','Nouzové odstavení') }} · {{ copy('Evacuated','Evakuováno') }} {{ num(s.evacuated) }}</small>
+            <div v-if="s.safety" class="site">
+              <strong v-if="s.safety.condition !== 'normal'" class="alert">{{ safetyLabel(s.safety.condition) }}</strong>
+              <strong v-else-if="s.safety.shutdown" class="alert">{{ safetyLabel('shutdown') }}</strong>
+              <p v-if="s.safety.release" class="alert">{{ copy('Radioactive release', 'Radioaktivní únik') }}</p>
+              <p v-if="s.safety.controller">{{ safetyLabel('occupation') }} · {{ location(s.safety.controller) }}</p>
+              <p v-if="s.safety.protectedZone">{{ copy('Safety zone in effect','Platí bezpečnostní pásmo') }}</p>
+              <p v-if="s.evacuated">{{ copy('Shelter needed','Potřeba náhradního ubytování') }} · {{ num(s.evacuated) }}</p>
+              <details>
+                <summary>{{ copy('Safety and history', 'Bezpečnost a historie') }} · {{ copy('Generation', 'Generace') }} {{ s.safety.generation }}</summary>
+                <div class="line"><span>{{ copy('Safety standards','Bezpečnostní standardy') }}</span><b>{{ pct(s.safety.standards) }}</b></div>
+                <div class="line"><span>{{ copy('Staff available','Dostupnost personálu') }}</span><b>{{ pct(s.safety.staffing) }}</b></div>
+                <div v-if="s.safety.warDamage" class="line"><span>{{ safetyLabel('damage') }}</span><b>{{ pct(s.safety.warDamage) }}</b></div>
+                <p v-if="s.safety.inspected">{{ safetyLabel('inspection') }} · {{ periodLabel(s.safety.inspected) }}</p>
+                <p v-for="h in [...s.safety.history].reverse()" :key="h.on">
+                  {{ periodLabel(h.on) }} · {{ safetyLabel(h.kind) }}
+                  <span v-if="h.release" class="alert"> · {{ copy('Radioactive release', 'Radioaktivní únik') }}</span>
+                  <span v-if="h.controller"> · {{ location(h.controller) }}</span>
+                  <span v-if="h.shelter"> · {{ copy('Shelter needed','Potřeba náhradního ubytování') }} {{ num(h.shelter) }}</span>
+                </p>
+              </details>
+            </div>
+            <small v-if="s.recoveryMonths" class="alert">{{ copy('Recovery work', 'Sanace') }} · {{ durationLabel(s.recoveryMonths,'month') }}</small>
             <small v-else-if="s.refuelling">{{ copy('Refuelling outage','Odstávka pro výměnu paliva') }}</small>
             <small v-else-if="s.life > 54">{{ copy('Extended service life','Prodloužená životnost') }}</small>
           </article>
@@ -281,6 +314,9 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
 .power p{font-size:.85rem;margin:7px 0}
 .power meter{width:100%;accent-color:var(--mint)}
 .power select{width:100%;margin:8px 0}
+.power .site details{border:0;padding:0}
+.power .site summary{font-size:.84rem;font-weight:500;color:var(--mint)}
+.power .site details p{border-inline-start:2px solid var(--line);padding-inline-start:8px}
 .power .alert{color:var(--gold)}
 .power .spark{display:block;color:var(--mint);width:100%;height:50px;margin:6px 0}
 </style>

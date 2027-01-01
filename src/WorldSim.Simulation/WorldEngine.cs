@@ -925,7 +925,7 @@ public sealed partial class WorldEngine
                 if (powerBook?.Nuclear is { EmergencyUsd: > 0 } plantEmergency)
                     foreach (var station in plantEmergency.Stations)
                         if (station.Region == region.Id && station.RecoveryMonths > 0)
-                            emergencyLoss += .09 * station.RecoveryMonths / 36 + station.Evacuated / Math.Max(1d, region.Population);
+                            emergencyLoss = Math.Max(emergencyLoss, .09 * Math.Min(1, station.RecoveryMonths / 36d));
                 var labour = constraints.Labour;
                 if (extraction.Share > 0 && workingAgeChange > 0 && region.Population > 0)
                 {
@@ -939,7 +939,7 @@ public sealed partial class WorldEngine
                     definition.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(region.Id)), salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], civilFunding[regionIndex], hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, foodAid?[regionIndex] ?? default, investmentRisk,
-                    ProductionLoss(Math.Min(1, constraints.Loss + emergencyLoss), regionIndex), workingAgeChange,
+                    ProductionLoss(Math.Max(constraints.Loss, emergencyLoss), regionIndex), workingAgeChange,
                     pressure.CapitalDamageShare + (1 - pressure.CapitalDamageShare) *
                     (old.ServiceDamage?.On == month ? old.ServiceDamage.CapitalShare : 0),
                     credit, seasonalHarvest?.LostShare ?? 0,
@@ -1416,6 +1416,7 @@ public sealed partial class WorldEngine
             funded = funded with { Transport = transport with { Exposure = [] } };
         if (randomEvents is not null) funded = randomEvents.ApplyRelations(funded);
         var settledTransport = terminals?.Finish();
+        if (funded != null && power != null) funded = SettlePlantSafety(funded, power, date, events);
         var settledSecurity = funded is not null ? SecurityModel!.Advance(funded, settledCountries, date, events, migration, regions,
             settledTransport, currencies, state.Constitution) : null;
         if (settledTransport?.Maritime is { } maritime)

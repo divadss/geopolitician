@@ -15,6 +15,7 @@ if (args is ["faith-audit", ..]) return FaithAudit.Run(args);
 if (args is ["community-audit", ..]) return CommunityAudit.Run(args);
 if (args is ["rural-audit", ..]) return RuralAudit.Run(args);
 if (args is ["disaster-audit", ..]) return DisasterAudit.Run(args);
+if (args is ["plant-audit", ..]) return PlantAudit.Run(args);
 if (args is ["nuclear-audit", ..]) return NuclearAudit.Run(args);
 if (args is ["mineral-audit", ..]) return MineralAudit.Run(args);
 if (args is ["cabinet-scenarios", ..]) return CabinetScenarios.Run(args);

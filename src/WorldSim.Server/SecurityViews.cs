@@ -797,12 +797,14 @@ internal static class SecurityViews
                             crisis.ResolvedOn,
                             crisis.EventId
                         }),
+                    RestrictionUntil = affairs.SafetyRestrictions?.FirstOrDefault(r => r.Country == country.Id && r.Since <= run.World.Date && r.Until > run.World.Date)?.Until,
                     Emergencies = affairs.Emergencies.Where(item => item.CountryId == country.Id && item.On <= run.World.Date)
                         .Select(item => new
                         {
                             Region = regionNames.GetValueOrDefault(item.RegionId, item.RegionId),
                             item.RegionId,
                             item.Aftermath,
+                            item.Plant,
                             item.On,
                             item.Burden,
                             item.CauseId,

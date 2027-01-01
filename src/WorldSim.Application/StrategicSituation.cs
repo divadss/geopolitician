@@ -17,7 +17,7 @@ public sealed record StrategicStore(string CountryId, string RegionId, int Avail
 public sealed record StrategicReport(string EventId, DateOnly On, string Actor, string Other, string? RegionId,
     bool Intercepted, NuclearAction? Action);
 public sealed record CrisisArea(string CountryId, string RegionId, string EventId, DateOnly On,
-    double Contamination, double Damage, double Recovery);
+    double Contamination, double Damage, double Recovery, PlantExposure? Plant = null);
 public sealed record AmmunitionLoss(string CountryId, string? RegionId, SeaPosition? AtSea, DateOnly On,
     double Tons, AmmunitionLoad Rounds, int Incidents, bool Shipment);
 
@@ -63,9 +63,9 @@ public sealed record StrategicSituation(IReadOnlyList<StrategicStatus> Countries
                             store.Custody?.ReviewedOn <= on ? store.Custody : null));
             }
             foreach (var notice in affairs.Emergencies)
-                if (notice.On <= on && notice.Aftermath is { } area)
+                if (notice.On <= on && !(notice.Plant?.On > on) && notice.Aftermath is { } area)
                     areas.Add(new(notice.CountryId, notice.RegionId, notice.CauseId, notice.On,
-                        area.Contamination, area.Damage, area.Recovery));
+                        area.Contamination, area.Damage, area.Recovery, notice.Plant));
             // No geographical marker for a rumour or for a pre-migration report
             // that did not have a recorded outcome.
             if (affairs.Reports is { } entries)

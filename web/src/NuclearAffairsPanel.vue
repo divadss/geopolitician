@@ -93,11 +93,17 @@ const percent = numberFormat({ style: 'percent', maximumFractionDigits: 1 })
       <strong>{{ t(crisis.name) }}</strong>
       <p>{{ t(crisis.response) }} · {{ t(crisis.openedOn) }} – {{ t(crisis.resolvedOn ?? 'ongoing') }}</p>
     </div>
-    <div v-for="item in affairs.emergencies" :key="item.causeId" class="notice" :class="{ impact: item.aftermath }">
+    <p v-if="affairs.restrictionUntil" class="notice">{{ t('Fuel service exports restricted until') }} {{ t(affairs.restrictionUntil) }}</p>
+    <div v-for="item in affairs.emergencies" :key="item.regionId" class="notice" :class="{ impact: item.aftermath }">
       <strong>{{ t('Humanitarian emergency') }} · {{ localPlace(item.region) }}</strong>
       <p>{{ t('Since') }} {{ t(item.on) }} · {{ number.format(item.displaced) }} {{ t('displaced') }} · {{ number.format(item.awaitingCare) }} {{ t('awaiting care') }}</p>
       <dl v-if="item.aftermath">
         <div><dt>{{ t('Contamination index') }}</dt><dd>{{ percent.format(item.aftermath.contamination) }}</dd></div>
+        <template v-if="item.plant">
+          <div><dt>{{ t('Land contamination') }}</dt><dd>{{ percent.format(item.plant.land) }}</dd></div>
+          <div><dt>{{ t('Water contamination') }}</dt><dd>{{ percent.format(item.plant.water) }}</dd></div>
+          <div v-if="item.plant.exclusion"><dt>{{ t('Restricted area') }}</dt><dd>{{ percent.format(item.plant.exclusion) }}</dd></div>
+        </template>
         <div><dt>{{ t('Infrastructure damage') }}</dt><dd>{{ percent.format(item.aftermath.damage) }}</dd></div>
         <div><dt>{{ t('Recovery progress') }}</dt><dd>{{ percent.format(item.aftermath.recovery) }}</dd></div>
       </dl>

@@ -2677,6 +2677,8 @@ onMounted(() => {
             paint: { 'fill-color': '#f2d189', 'fill-opacity': 0.2 } },
           { id: 'cession-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
           { id: 'occupation-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''] },
+          { id: 'exclusion-boundary', type: 'line', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
+            filter: ['==', ['get', 'id'], ''], paint: { 'line-color': '#f5ae46', 'line-width': 2, 'line-dasharray': [3, 2] } },
           { id: 'recovery-area', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
             filter: ['==', ['get', 'id'], ''], paint: { 'fill-pattern': 'recovery-weave', 'fill-antialias': false } },
           { id: 'front-control', type: 'fill', source: 'front-lines', minzoom: detailZoom, filter: ['has', 'control'],
@@ -3080,6 +3082,9 @@ watch([frontMap, () => props.showStrategic, () => props.strategic?.areas], ([vie
     const opacity = Object.fromEntries(areas.map(area => [area.regionId, Math.min(1, .32 + area.contamination)]))
     paint('recovery-area', 'fill-opacity', ['number', ['get', ['get', 'id'], ['literal', opacity]], 0])
   }
+  const excluded = enabled ? areas?.filter(a => a.plant?.exclusion).map(a => a.regionId) : undefined
+  if (excluded?.length) filterLayer('exclusion-boundary', ['in', ['get', 'id'], ['literal', excluded]])
+  layout('exclusion-boundary', 'visibility', excluded?.length ? 'visible' : 'none')
   layout('recovery-area', 'visibility', visible ? 'visible' : 'none')
 })
 watch([activeLines, frontShapes, () => props.frontLayer, () => props.showFrontControl,

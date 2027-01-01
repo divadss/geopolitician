@@ -30,8 +30,8 @@ internal static partial class JournalViews
 
     internal static string Section(WorldEvent e) => e.Type switch
     {
-        "NuclearAccident" => "Society",
-        "nuclear_programme_review" or "nuclear_programme_entry" => "Diplomacy",
+        "NuclearAccident" or "PlantSafety" => "Society",
+        "nuclear_programme_review" or "nuclear_programme_entry" or "PlantRestriction" => "Diplomacy",
         "nuclear_policy" or "nuclear_council" or "nuclear_breach" or "nuclear_accord" or "nuclear_treaty_changed"
             or "nuclear_diplomatic_response" => "Diplomacy",
         "nuclear_interception" or "nuclear_custody" or "nuclear_alert" or "ammunition_loss"
@@ -86,7 +86,7 @@ internal static partial class JournalViews
         "war_opened" or "war_renewed" or "war_declared" or "war_started" or "peace_agreement" or "peace_signed" => 6,
         "nuclear_use" or "fictional_nuclear_use" or "nuclear_interception" or "nuclear_breach" => 6,
         "NuclearAccident" or "nuclear_programme_entry" => 5,
-        "nuclear_programme_review" => 4,
+        "nuclear_programme_review" or "PlantRestriction" or "PlantSafety" => 4,
         "nuclear_crisis_report" or "strategic_crisis_report" or "nuclear_custody" or "depot_overrun" => 5,
         "nuclear_policy" or "nuclear_council" or "nuclear_accord" or "nuclear_treaty_changed" => 4,
         "nuclear_alert" or "ammunition_loss" or "depot_evacuated" or "depot_transfer" or "depot_recovery" => 3,

@@ -14,8 +14,10 @@ internal static class NuclearAftermath
         if (old?.CauseId == cause) return affairs;
         static double Combine(double first, double second) => 1 - (1 - first) * (1 - second);
         var previous = old?.Aftermath;
-        var health = Combine(old?.Burden ?? 0, burden);
-        var contamination = Combine(previous?.Contamination ?? 0, .8 * burden);
+        var sameSpill = old?.Plant?.On == on;
+        var health = sameSpill ? Math.Max(old!.Burden, burden) : Combine(old?.Burden ?? 0, burden);
+        var contamination = sameSpill ? Math.Max(previous?.Contamination ?? 0, .8 * burden) :
+            Combine(previous?.Contamination ?? 0, .8 * burden);
         var damage = Combine(previous?.Damage ?? 0, burden);
         // The outstanding need for care is a stock. Deaths, evacuation and
         // capital loss are new flows. A second event must not charge the first
@@ -26,7 +28,44 @@ internal static class NuclearAftermath
         var peak = Math.Max(health, Math.Max(damage, contamination));
         var local = new RegionalAftermath(contamination, damage, peak, on,
             AcuteBurden: acute, CapitalLossThisMonth: capital);
-        var entry = new CivilEmergency(region, country, cause, on, health) { Aftermath = local };
+        var entry = new CivilEmergency(region, country, cause, on, health) { Aftermath = local, Plant = old?.Plant };
+        return affairs with
+        {
+            Emergencies = old == null ? affairs.Emergencies.Add(entry) : affairs.Emergencies.Replace(old, entry)
+        };
+    }
+
+    // A spill raises outstanding regional needs. It never creates a second
+    // blast, a second capital write-off, or a new date for old acute losses.
+    internal static NuclearAffairs Spill(NuclearAffairs affairs, string region, string country,
+        string cause, DateOnly on, PlantExposure exposure)
+    {
+        var old = affairs.Emergencies.FirstOrDefault(e => e.RegionId == region);
+        var area = old?.Aftermath ?? new RegionalAftermath(0, 0, 0, on);
+        if (old?.Plant is { } prior)
+            exposure = exposure with
+            {
+                OriginRegion = prior.Land > exposure.Land ? prior.OriginRegion : exposure.OriginRegion,
+                Land = Math.Max(prior.Land, exposure.Land),
+                Water = Math.Max(prior.Water, exposure.Water),
+                Shelter = Math.Max(prior.Shelter, exposure.Shelter),
+                Exclusion = Math.Max(prior.Exclusion, exposure.Exclusion)
+            };
+        var burden = Math.Max(old?.Burden ?? 0, Math.Max(.01, .4 * exposure.Land));
+        var peak = Math.Max(area.InitialBurden, Math.Max(burden, exposure.Land));
+        var entry = (old ?? new CivilEmergency(region, country, cause, on, burden)) with
+        {
+            CountryId = country,
+            Burden = burden,
+            Plant = exposure,
+            Aftermath = area with
+            {
+                Contamination = Math.Max(area.Contamination, exposure.Land),
+                InitialBurden = peak,
+                Recovery = 0,
+                LastReview = on
+            }
+        };
         return affairs with
         {
             Emergencies = old == null ? affairs.Emergencies.Add(entry) : affairs.Emergencies.Replace(old, entry)
@@ -66,12 +105,28 @@ internal static class NuclearAftermath
             };
         }
         var contamination = prior.Contamination * (1 - .01 - .018 * support);
+        var plant = emergency.Plant;
+        if (plant != null)
+        {
+            var land = plant.Land * (1 - .008 - .012 * support);
+            var exclusion = .12 * Math.Max(0, land - .35);
+            plant = plant with
+            {
+                Land = land,
+                Water = plant.Water * (1 - .035 - .04 * support),
+                Exclusion = exclusion,
+                Shelter = exclusion > 0 ?
+                    (long)(plant.Shelter * exclusion / Math.Max(.000001, plant.Exclusion)) : 0
+            };
+            contamination = Math.Max(contamination, land);
+        }
         var damage = prior.Damage * (1 - .064 * support);
         var burden = Math.Max(.28 * contamination, emergency.Burden * (1 - .08 * support - .025 * care));
         var remaining = Math.Max(burden, Math.Max(damage, contamination));
         return emergency with
         {
             Burden = remaining < .005 ? 0 : burden,
+            Plant = plant,
             LastMonthReliefTreatments = 0,
             Aftermath = new(contamination, damage, prior.InitialBurden, month,
                 Math.Clamp(1 - remaining / Math.Max(.001, prior.InitialBurden), 0, 1))
@@ -106,7 +161,7 @@ internal static class NuclearAftermath
         }
         foreach (var emergency in affairs.Emergencies)
             if (emergency.Aftermath is { } area && indexes.TryGetValue(emergency.RegionId, out var index))
-                Reduce(index, .65 * area.Contamination, emergency.CauseId);
+                Reduce(index, Math.Min(.85, .65 * area.Contamination + .15 * (emergency.Plant?.Water ?? 0)), emergency.CauseId);
         return result;
     }
 

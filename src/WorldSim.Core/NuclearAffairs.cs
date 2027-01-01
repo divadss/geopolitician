@@ -95,12 +95,19 @@ public sealed record NuclearPosition(string CountryId, string Posture, double Co
 public sealed record DiplomaticCrisis(string DisputeId, string EventId, DateOnly OpenedOn, string Response,
     DateOnly? ResolvedOn = null);
 
+public sealed record PlantExposure(DateOnly On, string OriginRegion, double Land, double Water,
+    double Exclusion, long Shelter);
+
+public sealed record SafetyRestriction(string Country, DateOnly Since, DateOnly Until);
+
 public sealed record CivilEmergency(string RegionId, string CountryId, string CauseId, DateOnly On, double Burden,
     long LastMonthReliefTreatments = 0)
 {
     // Null on ordinary wartime health emergencies, even in countries with elevated readiness.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RegionalAftermath? Aftermath { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlantExposure? Plant { get; init; }
 }
 
 public sealed record RegionalAftermath(double Contamination, double Damage, double InitialBurden, DateOnly LastReview,
@@ -168,6 +175,8 @@ public sealed record NuclearAffairs(ImmutableDictionary<string, NuclearPosition>
     public ImmutableArray<NuclearMinute>? Minutes { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double ClimateStress { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<SafetyRestriction>? SafetyRestrictions { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double HarvestLoss { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

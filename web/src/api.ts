@@ -1647,7 +1647,7 @@ export interface PowerAccount {
   restrictions?: { stage:number; industry:number; households:number; essential:number }
   nuclear?: {
     expertise:number; staffing:number; legacyTonnes?:number; releasedTonnes?:number; extensionUsd:number; decommissionUsd:number; emergencyUsd:number
-    stations:{name:string;region:string;capacity:number;age:number;life:number;output:number;recoveryMonths:number;evacuated:number;refuelling:boolean}[]
+    stations:{name:string;region:string;capacity:number;age:number;life:number;output:number;recoveryMonths:number;evacuated:number;refuelling:boolean;safety?:PlantSafety|null}[]
     fuel:{opening:number;feed:number;processed:number;imports:number;exports:number;used:number;closing:number;pending:number;salesUsd:number
       contract?:{supplier:string;remaining:number;volume:number;delivered:number;price:number}|null}
   }
@@ -2034,6 +2034,16 @@ export interface LogisticsTransfer {
   status: 'Moving' | 'Waiting' | 'Diverted' | 'Returning'
 }
 
+interface PlantExposure {
+  on: string; originRegion: string; land: number; water: number; exclusion: number; shelter: number
+}
+
+interface PlantSafety {
+  generation: number; standards: number; staffing: number; warDamage: number; condition: string
+  controller: string | null; protectedZone: boolean; shutdown: boolean; inspected: string | null; release: number
+  history: { on: string; kind: string; condition: string; damage: number; release: number; shelter: number; controller: string | null }[]
+}
+
 export interface StrategicSituation {
   countries: { countryId: string; alert: number; pledged: boolean; inSession: boolean; available: boolean
     warheads?: number; accessible?: number; destroyed?: number; inTransit?: number
@@ -2044,12 +2054,13 @@ export interface StrategicSituation {
   logistics?: { depots: LogisticsDepot[]; transfers: LogisticsTransfer[] } | null
   reports: { eventId: string; on: string; actor: string; other: string; regionId: string | null
     intercepted: boolean; action: NuclearAction | null }[]
-  areas: { countryId: string; regionId: string; eventId: string; on: string; contamination: number; damage: number; recovery: number }[]
+  areas: { countryId: string; regionId: string; eventId: string; on: string; contamination: number; damage: number; recovery: number; plant?: PlantExposure | null }[]
   losses: { countryId: string; regionId: string | null; atSea: { from: string; to: string; progress: number } | null
     on: string; tons: number; rounds: AmmunitionLoad; incidents: number; shipment: boolean }[]
 }
 
 export interface NuclearAffairs {
+  restrictionUntil?: string | null
   doctrine?: NuclearDoctrine | null
   councils?: { eventId: string; since: string; partner: string; level: number; decided: boolean; reason: string }[]
   decisions?: { eventId: string; on: string; decision: string; reason: string; partner: string | null
@@ -2068,7 +2079,7 @@ export interface NuclearAffairs {
   }
   crises: { name: string; response: string; openedOn: string; resolvedOn: string | null; eventId: string }[]
   emergencies: { region: string; regionId: string; on: string; burden: number; displaced: number; awaitingCare: number
-    lastMonthReliefTreatments: number; causeId: string
+    lastMonthReliefTreatments: number; causeId: string; plant?: PlantExposure | null
     aftermath?: { contamination: number; damage: number; initialBurden: number; lastReview: string; recovery: number } | null }[]
 }
 

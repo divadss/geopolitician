@@ -137,9 +137,19 @@ internal sealed partial class PowerMarket
             var damage = InfrastructureLedger.Power(world.Regions[region]) + (b.Accident == s.Region ? .45 : 0);
             var draw = RandomEventCalendar.Sample(_scenario.EventSeed, month, "plant-incident-" + index, s.Region);
             var population = b.Country.Regions.First(r => r.Id == s.Region).Population;
-            var reviewed = ReviewStation(s, sector.Staffing, b.Finance, damage, (time + 7 * index + region) % 18 == 0,
-                draw, population);
-            if (reviewed.Life > s.Life) extension += 310 * s.Capacity;
+            double Sample(string stream) => RandomEventCalendar.Sample(_scenario.EventSeed, month, stream + index, s.Region);
+            var exposure = PlantSafetyCalendar.Inspect(world.Security, b.Id, s.Region, month);
+            var reviewed = PlantSafetyCalendar.Review(s, month, exposure, sector.Staffing, sector.Expertise,
+                b.Finance, damage, (time + 7 * index + region) % 18 == 0, population, draw, Sample("site-damage-"),
+                Sample("site-severity-"), Sample("site-release-"));
+            var safety = reviewed.Safety!;
+            if (safety.History.LastOrDefault() is { } entry && entry.On == month.AddMonths(1))
+            {
+                var type = entry.Kind is "destroyed" or "accident" ? "NuclearAccident" : "PlantSafety";
+                events.Add(new($"civil-nuclear-{s.Region}-{index}-{month:yyyyMM}", type, entry.On,
+                    b.Id, s.Region, "Civil nuclear safety", entry.Kind, null));
+            }
+            if (reviewed.Capacity > 0 && reviewed.Life > s.Life) extension += 310 * s.Capacity;
             if (reviewed.Capacity < s.Capacity)
             {
                 retirement += 550 * s.Capacity;
@@ -147,12 +157,9 @@ internal sealed partial class PowerMarket
             }
             if (reviewed.RecoveryMonths > 0)
             {
-                cleanup += 35 * s.Capacity + .0007 * reviewed.Evacuated;
-                if (reviewed.RecoveryMonths == 36)
-                    events.Add(new($"civil-nuclear-{s.Region}-{index}-{month:yyyyMM}", "NuclearAccident", month.AddMonths(1),
-                        b.Id, s.Region, "Nuclear power station accident", "Local evacuation and emergency shutdown.", null));
+                cleanup += (safety.Condition == "destroyed" ? 15 : 0) + 35 * reviewed.Capacity + .0007 * reviewed.Evacuated;
             }
-            if (reviewed.Capacity <= 0 && reviewed.RecoveryMonths == 0) continue;
+            if (reviewed.Capacity <= 0 && reviewed.RecoveryMonths == 0 && safety.History.Length == 0) continue;
             next.Add(reviewed);
             capacity += reviewed.Capacity;
             age += reviewed.Capacity * reviewed.Age;

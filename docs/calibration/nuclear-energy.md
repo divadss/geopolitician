@@ -73,3 +73,40 @@ Většina přírůstku kapacity je časově soustředěná. Model začíná s pr
 První projekt v zemi, která dosud nevyráběla elektřinu z jádra, začal v únoru 2001 a ve druhém světě v dubnu 2002. Počet zemí s provozní kapacitou vzrostl z 31 na 32 v červenci 2008 a ve druhém světě v květnu 2009. V obou bězích se nedostatek paliva poprvé projevil na jaře 2007. Krácení výroby měříme na úrovni elektráren před náhradou z jiných zdrojů nebo dovozem elektřiny.
 
 Žádný z obou běhů nezaznamenal novou aktivní fázi strategického vývoje, havárii, prodloužení životnosti ani vyřazení elektrárny. Pro desetiletý horizont je většina výchozích zdrojů příliš mladá na dosažení provozního limitu. Chování při těchto přechodech ověřují samostatné testy. Četnost vzácných událostí z těchto běhů nevyvozujeme.
+
+## Bezpečnost civilních elektráren ve válce
+
+Příkaz pro zopakování osmi běhů po sestavení CLI podle postupu nahoře
+
+```sh
+for seed in 1701 8137
+do
+  dotnet src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll plant-audit data/scenarios/00-world.json "$seed" 12 > ".local/nuclear/safety-$seed.csv"
+done
+```
+
+Každé semeno má společnou první uzávěrku a čtyři samostatné větve. Měří se únor 2000 až leden 2001. Výchozí region s elektrárnou je určen podle sousedství v síti. Příkaz mění pouze počáteční stav větví, další vývoj určuje denní simulace světa. Kontrola nemá vynucený konflikt. Okupace začíná místní bitvou a vojenskou kontrolou. Souběh přidává k bitvě regionální následky jaderného výbuchu. Větev úniku začíná bitvou a již potvrzenou těžkou havárií s únikem. Ta se v CSV nepočítá mezi nové události následujících měsíců.
+
+### Výsledky
+
+Výroba je jaderná elektřina země vlastnící elektrárnu. Dovoz a neuspokojená poptávka zahrnují celou její síť. Poslední sloupec uvádí výdaje na řešení mimořádné události za sledované období.
+
+| Semeno | Scénář | Výroba v TWh | Dovoz v TWh | Nepokryto v TWh | Náklady v mil. USD |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1701 | Kontrola | 1,786 | 0,024 | 0,125 | 0 |
+| 1701 | Okupace | 0,225 | 0,937 | 0,324 | 16,74 |
+| 1701 | Souběh | 0 | 1,014 | 0,300 | 81,74 |
+| 1701 | Únik | 0 | 0,986 | 0,280 | 81,59 |
+| 8137 | Kontrola | 1,786 | 0,024 | 0,119 | 0 |
+| 8137 | Okupace | 1,001 | 0,576 | 0,115 | 0 |
+| 8137 | Souběh | 0 | 0,985 | 0,354 | 80,62 |
+| 8137 | Únik | 0 | 0,962 | 0,338 | 80,21 |
+
+- Obě kontrolní větve byly bez nové havárie. Okupace trvala podle semene deset a pět uzávěrek. Šestiměsíční omezení vývozu služeb skončilo v obou případech. Výpadek částečně nahradil dovoz. Spotřebu i další zdroje současně měnily ostatní děje ve světě.
+- V souběhu nastala v obou větvích vážná havárie bez dodatečného úniku. Při dalším poškození v pátém měsíci semene 1701 se prodloužila sanace. Samostatný test obou pořadí událostí ověřuje, že původní akutní zátěž a odpis kapitálu zůstaly zaúčtované jednou.
+- Po vloženém úniku bylo zasaženo šest regionů, z toho dva zahraniční. Omezený návrat se týkal v prvním měsíci 3,97 % území výchozího regionu, po roce 2,79 % a 2,68 %. Ke konci bylo ve všech šesti regionech celkem 7 998 a 7 600 dočasně vysídlených. Čísla obsahují i vysídlení samotnou válkou. Součet indexů zátěže vody klesl oproti prvnímu měsíci přibližně o polovinu, u půdy zhruba o šestinu.
+- V každé uzávěrce souhlasily součty výroby, kapacity a použitého paliva. Všech osm koncových stavů prošlo kontrolou obnovitelnosti. [Testy bezpečnosti](../../tests/WorldSim.Tests/WorldIntegrationTests.PlantSafety.cs) navíc pokrývají dlouhodobý ústup kontaminace, otevření zóny a trvalé vyřazení zničené elektrárny.
+
+### Omezení kalibrace
+
+Technologická generace vychází z přibližného roku uvedení do provozu v katalogu. Závažnost poškození, pravděpodobnost úniku, sanační výdaje, trvání omezení a přenos zátěže do sousedních regionů jsou herní předpoklady. Dvě semena a řízené výchozí události ověřují návaznost mechanismů. K odvození skutečné četnosti havárií by byla potřeba další data. Rozptyl je omezen na sousedství regionů bez modelování fyzikálních dávek nebo počasí.

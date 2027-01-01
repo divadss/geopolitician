@@ -168,6 +168,12 @@ const showBattles = ref(true)
 const showFrontUnits = ref(true)
 const showFrontControl = ref(true)
 const showStrategic = ref(false)
+const showContamination = ref(false)
+const strategicMap = computed(() => {
+  const data = world.value?.strategic
+  if (!data || !showContamination.value || showStrategic.value) return data
+  return { ...data, countries: [], stores: [], reports: [], areas: data.areas.filter(a => a.contamination > 0) }
+})
 const showAmmunition = ref(false)
 const showLogistics = ref(false)
 const impactRows = computed(() => world.value?.impacts)
@@ -288,7 +294,7 @@ const selectedInfrastructureId = ref('')
 const siteReturn = ref<{ site: string; label: string; territory: string; name: string; tab: TerritoryTab; terminal: string }>()
 const switches = {
   rivers, lakes, graticule, landscapeNames, showPlaces, politicalBorders, politicalNames,
-  showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showFrontControl, showStrategic, showAmmunition, showInfrastructure,
+  showPassengers: passengers, showTerminals: terminals, showMilitary, showBattles, showFrontUnits, showFrontControl, showStrategic, showContamination, showAmmunition, showInfrastructure,
   showStations, showMilitaryPorts, showMilitaryAirfields, showCivic, showSeaRegions, showAdministration, showLogistics, showFreight,
 }
 const resetMapSettings=mapSettings(scenario,switches)
@@ -1441,6 +1447,7 @@ function chooseOverlays(preset: 'trade' | 'military' | 'all' | 'none') {
   showMilitary.value = preset === 'military' || preset === 'all'
   showBattles.value = showMilitary.value
   showStrategic.value = preset === 'all'
+  showContamination.value = false
   showAmmunition.value = showMilitary.value
   showLogistics.value = showMilitary.value
   showStations.value = showMilitary.value
@@ -2168,8 +2175,8 @@ onUnmounted(() => {
             :civic-markers="focusLayer ? emptyLayer : civicOnMap" :show-civic="!focusLayer && showCivic"
             :front-layer="frontLayer" :battle-markers="focusLayer || !battleLayer ? emptyLayer : battlesOnMap" :show-battles="!focusLayer && battleLayer && !frontReview" :impacts="isolatedWar || focusLayer || !battleLayer ? emptyLayer : impactStars ?? emptyLayer"
             :show-front-units="!focusLayer && showFrontUnits" :show-front-control="!focusLayer && showFrontControl" :front-source="focusLayer ? undefined : frontSource"
-            :front-frame="frontFrame" :strategic="focusLayer || frontReview ? null : world?.strategic"
-            :show-strategic="!isolatedWar && !focusLayer && showStrategic && !frontReview" :show-ammunition="!focusLayer && showAmmunition && !frontReview"
+            :front-frame="frontFrame" :strategic="focusLayer || frontReview ? null : strategicMap"
+            :show-strategic="!isolatedWar && !focusLayer && (showStrategic || showContamination) && !frontReview" :show-ammunition="!focusLayer && showAmmunition && !frontReview"
             :show-logistics="!isolatedWar && !focusLayer && showLogistics && !frontReview"
             :journeys="focusLayer || !unitLayer ? emptyLayer : journeysOnMap" :active-journey="armyTarget?.journeyId" :military-markers="focusLayer || (!unitLayer && !stationCount) ? emptyLayer : militaryOnMap"
             :show-stations="!focusLayer && baseLayer && !frontReview" :show-military="!focusLayer && unitLayer && !frontReview"
@@ -2180,7 +2187,7 @@ onUnmounted(() => {
             :opposition-regions="!focusLayer && administrationVisible ? world?.oppositionRegions ?? emptyLayer : emptyLayer"
             :opening-countries="atlas?.countries ?? emptyLayer" :cessions="sovereignty" :constitution="mapConstitution"
             :nuclear-reserves="!isolatedWar && !focusLayer && unitLayer && !frontReview ? reservesOnMap : emptyLayer"
-            @close-freight="toggleFreight(false)" @recognition-home="recognitionHome" @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showAmmunition = false; showLogistics = false"
+            @close-freight="toggleFreight(false)" @recognition-home="recognitionHome" @diplomacy="openDiplomacy" @close-strategic="showStrategic = false; showContamination = false; showAmmunition = false; showLogistics = false"
             @review-front="reviewFront" @preview="previewCountry" @journey="followJourney" @fleet="openFleet"
             @visible-civic="visibleCivic = $event" @zoom="mapZoom = $event" @context="contextAt" @select="inspectOnMap" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
@@ -2332,6 +2339,11 @@ onUnmounted(() => {
                     </select>
                   </MapLayerSwitch>
                   <template v-if="scenario?.hasSecurity">
+                    <MapLayerSwitch v-model="showContamination" label="Radioactive contamination" aliases="radioaktivita havárie kontaminace radiation fallout">
+                      <p v-if="showContamination" class="map-layer-hint">
+                        {{ t(world?.strategic?.areas.some(a => a.contamination > 0) ? 'Darker hatching indicates greater contamination. An outline marks regions with restricted resettlement.' : 'No contaminated regions.') }}
+                      </p>
+                    </MapLayerSwitch>
                     <MapLayerSwitch v-model="showStrategic" label="Nuclear situation" aliases="bombs weapons atomic nukes atomové zbraně jaderný">
                       <p v-if="showStrategic && !world?.strategic" class="map-layer-hint">{{ t('No reports for this date.') }}</p>
                       <p v-else-if="showStrategic" class="map-layer-hint">

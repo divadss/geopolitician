@@ -348,6 +348,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         {
             if (!_policies.TryGetValue(regionId, out var entry)) continue;
             var emergency = state.NuclearAffairs?.Emergencies.FirstOrDefault(item => item.RegionId == entry.RegionId);
+            if (emergency?.Plant != null) records.TryAdd(regionId, new(regionId, 0, []));
             var casualtiesPolicy = entry.Casualties;
             var displacementPolicy = entry.Displacement;
             // Where a fixture lacks local rates, use fictional relief caseloads only on the confirmed emergency day.
@@ -390,7 +391,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             }
             if (displacementPolicy is not { } policy) continue;
             weight = weights.GetValueOrDefault(entry.RegionId);
-            if (ledger is null && weight == 0) continue;
+            var shelter = emergency?.Plant?.Shelter ?? 0;
+            if (ledger is null && weight == 0 && shelter == 0) continue;
             ledger ??= new(entry.RegionId, policy.HostRegionId);
             // Refugees temporarily staying here already have a separate home and
             // a migration balance. Do not enrol them in another displacement.
@@ -412,7 +414,10 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             if (scenario.GlobalCalibration && emergency?.On == date && emergency.Aftermath is { } damage)
                 arrivals = Math.Max(arrivals, (int)Math.Min(Math.Max(0, limit - ledger.Away),
                     Math.Max(0, homePopulation * .065 * damage.AcuteBurden)));
-            var returning = !(emergency?.Burden > .65 || scenario.GlobalCalibration && emergency?.Aftermath?.Contamination > .18) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
+            if (shelter > ledger.Away)
+                arrivals = Math.Max(arrivals, (int)Math.Min(Math.Max(0, Math.Min(limit, shelter) - ledger.Away),
+                    Math.Max(1, policy.DailyArrivalsAtHighIntensity)));
+            var returning = shelter == 0 && !(emergency?.Burden > .65 || scenario.GlobalCalibration && emergency?.Aftermath?.Contamination > .18) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
             if (returning > 0 && scenario.Id == "world-2000")
                 returning = Math.Min(returning, CivilianReturns.Remaining(ledger, migration));
@@ -421,7 +426,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 Away = ledger.Away + arrivals - returning,
                 DisplacedThisMonth = ledger.DisplacedThisMonth + arrivals,
                 ReturnedThisMonth = ledger.ReturnedThisMonth + returning,
-                LastActiveOn = weight > 0 ? date : ledger.LastActiveOn
+                LastActiveOn = weight > 0 || arrivals > 0 ? date : ledger.LastActiveOn
             };
         }
         if (scenario.Id == "world-2000")
@@ -488,7 +493,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 var disruption = Math.Max(hazard.Damage, hazard.Contamination);
                 productionLoss = Math.Max(productionLoss, .65 * disruption);
                 treatmentLoss = Math.Max(treatmentLoss, .55 * disruption);
-                extraCare = (int)Math.Min(int.MaxValue, extraCare + Math.Round(.0007 * hazard.Contamination * _population[item.RegionId]));
+                extraCare = (int)Math.Min(int.MaxValue, extraCare + Math.Round((.0007 * hazard.Contamination + .0002 * (emergency.Plant?.Water ?? 0)) * _population[item.RegionId]));
             }
             var overload = awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .003);
             var collapse = scenario.Id == "world-2000" ? Math.Clamp(.7 * item.CareCollapse +
