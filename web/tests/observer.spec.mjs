@@ -5818,7 +5818,14 @@ test('reports development, strategic minerals and world records at the selected 
   const rural = panel.locator('details.rural')
   await rural.getByText('Agriculture, fisheries and forests',{exact:true}).click()
   await rural.getByLabel('Monthly history').selectOption('volume')
-  await expect(rural.locator('svg.history rect').first()).toBeVisible()
+  if (farms.report.history.length === 1) {
+    const value = new Intl.NumberFormat('en-US', {maximumSignificantDigits:4}).format(farms.report.history[0].volume)
+    await expect(rural.getByText('Trend starts with the second monthly report · ' + value,{exact:true})).toBeVisible()
+    await expect(rural.locator('svg.history')).toHaveCount(0)
+  } else {
+    await expect(rural.locator('svg.history rect')).toHaveCount(farms.report.history.length)
+    await expect(rural.locator('svg.history rect').first()).toBeVisible()
+  }
   await rural.getByText('Land use by region',{exact:true}).click()
   await expect(rural.locator('.strip')).toBeVisible()
   await rural.getByText('Compare countries',{exact:true}).click()
