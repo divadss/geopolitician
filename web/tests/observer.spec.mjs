@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { economicSeries, matchingMonths } from '../src/economic-series.ts'
+import { tradeShipments } from '../src/trade-shipments.ts'
 import { valueRanks } from '../src/value-ranking.ts'
 import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
@@ -2087,7 +2088,10 @@ test('pension roll and health insurance reconcile on the mobile budget in Czech'
   await expect(taxes.getByText('Samostatný fond')).toBeVisible()
   await expect(taxes.getByText('Pojistné na důchody mimo státní rozpočet')).toBeVisible()
   const insured = taxes.locator('dt').filter({ hasText: 'Péče ze zdravotního pojištění' })
-  await expect(insured).toContainText('leden 2000')
+  // Other scenarios may already have advanced the shared world past January.
+  const closedMonth = new Intl.DateTimeFormat('cs-CZ', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(p.first + 'T00:00:00Z'))
+  await expect(insured).toHaveText('Péče ze zdravotního pojištění · ' + closedMonth)
   await expect(insured.locator('..').getByRole('definition')).toHaveText(payment)
   expect(await taxes.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
@@ -6390,6 +6394,19 @@ test('distinguishes direct election of a premier from head of state succession',
   await expect(profile.locator('.constitution')).not.toContainText(/Barak|Sharon|Weizman/i)
   await country.selectOption('CZE')
   await expect(field('Selection of the prime minister')).toHaveCount(0)
+})
+
+test('split shipments show the same freight on both invoices and leave services off the train', () => {
+  const sale = { mode: 'rail', via: 'AUT', freight: .9, days: 4, amount: 110, cargo: 90,
+    additional: { mode: 'mixed', via: 'DEU', days: 8, amount: 30, freight: .4 } }
+  const purchase = { ...sale, cargo: undefined, goods: [90, ...Array(14).fill(0), 20] }
+  const routes = tradeShipments(purchase)
+  expect(routes).toEqual(tradeShipments(sale))
+  expect(routes[0]).toEqual({ mode: 'rail', via: 'AUT', freight: .5, days: 4, amount: 60 })
+  expect(routes[1]).toEqual(sale.additional)
+  expect(tradeShipments({ ...sale, additional: null })[0].amount).toBeNull()
+  expect(tradeShipments({ ...sale, freight: 0, additional: null })).toHaveLength(0)
+  expect(tradeShipments(undefined)).toHaveLength(0)
 })
 
 test('world trade shows the selected market, rankings and a compact mobile layout', async ({ request, page }) => {

@@ -13,6 +13,13 @@ public sealed record MerchandiseAccount(ImmutableArray<ProductMarket> Products, 
     double Reexports, double PricePressure, double EmploymentPressure, double Unfunded, double Blocked,
     double TransportLoss, double SupplyGap, double CustomerConcentration, double Exposure, double Approval);
 
+// A border change transfers physical goods and prepaid deliveries, never last month's invoices.
+public readonly record struct MerchandiseStock(double Stock, double ForeignStock, string? Origin, double Transit)
+{
+    public static MerchandiseStock From(ProductMarket? market) => market == null ? default :
+        new(market.Stock, market.ForeignStock, market.Origin, market.Transit);
+}
+
 public sealed record ProductMarket(string Id, double WorldPrice, double Price, double Quality, double Capacity,
     double Opening, double Output, double Demand, double Used, double Stock, double Waste, double ForeignStock,
     string? Origin, double Dispatched, double Transit, double Received, double Sold, double Imports, double Exports,
@@ -22,7 +29,14 @@ public sealed record ProductMarket(string Id, double WorldPrice, double Price, d
 public sealed record TradeInvoice(string Seller, string Origin, string Mode, string? Via, int Days,
     string Currency, double Fx, double CurrencyRisk, double Amount, double Freight, double Duty,
     double Forward, DateOnly Until, double Price, double Deferred, double Insured, double Arrears,
-    double Defaulted, double Netted, double Retaliation, ImmutableArray<double> Goods);
+    double Defaulted, double Netted, double Retaliation, ImmutableArray<double> Goods)
+{
+    // One financial claim per seller, even if a later load takes a second route.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TradeShipment? Additional { get; init; }
+}
+
+public sealed record TradeShipment(string Mode, string? Via, int Days, double Amount, double Freight);
 
 public sealed record LocalMarket(string Region, string? From, double Delivered, double Distributed,
     double Warehouse, double Access, double Margin, double Informal, double Price, double Lost);

@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using WorldSim.Application;
 using WorldSim.Core;
+using WorldSim.Simulation;
 
 namespace WorldSim.Server;
 
@@ -109,6 +110,8 @@ internal static class RankingViews
                     sale.Arrears,
                     sale.Mode,
                     sale.Via,
+                    sale.Additional,
+                    Cargo = sale.Additional != null ? sale.Goods.Take(MerchandiseData.Goods).Sum() : (double?)null,
                     sale.Freight,
                     sale.Duty
                 }

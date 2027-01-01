@@ -9,7 +9,7 @@ const labels: Record<string,[string,string]> = {
   Instruments:['Precision instruments','Přesné přístroje'], Consumer:['Consumer goods','Spotřební zboží'],
   IT:['IT services','IT služby'], Finance:['Financial services','Finanční služby'], Freight:['Freight services','Přepravní služby'],
   Insurance:['Insurance','Pojištění'], Licences:['Royalties','Licence'], land:['Road','Silnice'], rail:['Rail','Železnice'],
-  river:['River and road','Řeka a silnice'], mixed:['Sea and land','Moře a pevnina'], sea:['Sea','Moře'],
+  river:['River and road','Řeka a silnice'], mixed:['Sea and land','Po moři a souši'], sea:['Sea','Moře'],
   Suez:['Suez Canal','Suezský průplav'], Hormuz:['Strait of Hormuz','Hormuzský průliv'],
   balanced:['Balanced trade','Vyvážený obchod'], open:['Open markets','Otevřený trh'],
   protect:['Protect local firms','Ochrana domácích firem'], secure:['Diversify and replace imports','Rozložit riziko a nahrazovat dovoz'],
@@ -31,12 +31,13 @@ export type CommerceBrief = { directive?:TradeRule; support:number; approval:num
 export type Product = { id:string; price:number; worldPrice:number; demand:number; days:number; target:number
   quality:number; received:number; transit:number; used:number; unmet:number; stock:number; imports:number
   exports:number; freight:number; duty:number; supplier?:string; supplierShare:number; concentration:number }
+type Shipment = { mode:string; via?:string|null; days:number; amount:number; freight:number }
 export type Invoice = { seller:string; origin:string; amount:number; mode:string; via?:string; days:number; currency:string
   fx:number; currencyRisk:number; freight:number; duty:number; forward:number; until:string; deferred:number
-  insured:number; arrears:number; defaulted:number; netted:number; goods:number[] }
+  insured:number; arrears:number; defaulted:number; netted:number; goods:number[]; additional?:Shipment|null }
 export type TradeRow = {id:string; imports:number; exports:number; bought:number; sold:number; supplier?:string
   price:number; days:number; supplierShare:number; concentration:number; latitude?:number; longitude?:number
-  sale?:Pick<Invoice,'amount'|'days'|'currency'|'fx'|'insured'|'netted'|'mode'|'via'|'freight'|'duty'|'deferred'|'arrears'>}
+  sale?:Pick<Invoice,'amount'|'days'|'currency'|'fx'|'insured'|'netted'|'mode'|'via'|'additional'|'freight'|'duty'|'deferred'|'arrears'> & {cargo?:number|null}}
 export type CommerceView = { month:string; branchId:string; rows:TradeRow[]
   orders?:{requestedUsd:number;fundedUsd:number;approvedUsd:number;matchedUsd:number}|null
   book: {

@@ -6,8 +6,9 @@ import {shapes} from './atlas-silhouette'
 import {commerceName as label,type CommerceView,type TradeRow} from './commerce'
 import {dated,decimal,place,ratio,tx} from './states/catalog'
 import {normalizeSearch} from './states/powers'
+import {tradeShipments} from './trade-shipments'
 import {valueRanks} from './value-ranking'
-import {numberFormat,periodLabel} from './format'
+import {durationLabel,numberFormat,periodLabel} from './format'
 
 const props=defineProps<{worldId:string;country:string;period:string;archive:string}>()
 const dialog=ref<HTMLDialogElement>()
@@ -47,6 +48,7 @@ const imports=computed(()=>{
   return {net,freight,duty,cost,approved,balance:balance!==null&&Math.abs(balance)<1e-8?0:balance}
 })
 const pointName=(id:string)=>rows.value.some(r=>r.id===id)?place(id):label(id)
+const shipments=computed(()=>physical.value?tradeShipments(bill.value):[])
 const home=computed(()=>rows.value.find(r=>r.id===props.country))
 const periods=computed(()=>book.value?.history.map(h=>{
   const k=book.value!.products.findIndex(p=>p.id===sector.value)
@@ -212,7 +214,14 @@ const tabs=computed(()=>[
                 <dl v-if="bill">
                   <div><dt>{{ tx('Invoice value','Hodnota faktury') }}</dt><dd>{{ money(bill.amount) }}</dd></div>
                   <div><dt>{{ tx('Invoice currency','Měna faktury') }}</dt><dd>{{ digits(bill.amount*bill.fx) }} mil. {{ bill.currency }}</dd></div>
-                  <div v-if="physical"><dt>{{ tx('Route','Trasa') }}</dt><dd>{{ label(bill.mode) }} {{ bill.via?pointName(bill.via):'' }} · {{ bill.days }} {{ tx('days','dní') }}</dd></div>
+                  <div v-for="(shipment,index) in shipments" :key="index" class="dispatch">
+                    <dt>{{ index?tx('Second route','Druhá trasa'):tx('Route','Trasa') }}</dt>
+                    <dd>{{ label(shipment.mode) }}<template v-if="shipment.via"> · {{ pointName(shipment.via) }}</template> · {{ durationLabel(shipment.days,'day') }}</dd>
+                    <dd v-if="shipment.amount!=null" class="charges">
+                      <span>{{ tx('Goods','Zboží') }} {{ money(shipment.amount) }}</span>
+                      <span>{{ tx('Freight','Dopravné') }} {{ money(shipment.freight) }}</span>
+                    </dd>
+                  </div>
                   <div><dt>{{ tx('Insured','Pojištěno') }}</dt><dd>{{ money(bill.insured) }}</dd></div>
                   <div><dt>{{ tx('Offset','Započteno') }}</dt><dd>{{ money(bill.netted) }}</dd></div>
                   <div><dt>{{ tx('Freight charge','Dopravné') }}</dt><dd>{{ money(bill.freight) }}</dd></div>
@@ -246,7 +255,7 @@ const tabs=computed(()=>[
             </details>
             <h3>{{ tx('Low inventories, shortages or supplier dependence','Nízké zásoby, nedostatek nebo závislost na dodavateli') }}</h3>
             <div class="switch">
-              <button v-for="p in risk" :key="p.id" :aria-pressed="sector===p.id" @click="sector=p.id">{{ label(p.id) }} · {{ decimal(p.days) }} {{ tx('days','dní') }} · {{ ratio(p.supplierShare) }}</button>
+              <button v-for="p in risk" :key="p.id" :aria-pressed="sector===p.id" @click="sector=p.id">{{ label(p.id) }} · {{ durationLabel(p.days,'day') }} · {{ ratio(p.supplierShare) }}</button>
               <small v-if="!risk.length">{{ tx('No critical products.','Žádné kritické položky.') }}</small>
             </div>
           </template>
@@ -373,6 +382,8 @@ svg{display:block;width:100%;background:#0b1c29}circle{cursor:pointer}circle:hov
 .partners b,li b{font-weight:500;white-space:nowrap}li b{margin-right:6px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));column-gap:24px}
 dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
+dl .dispatch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}
+.charges{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;color:var(--muted)}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}summary{cursor:pointer;padding:9px 0}
 .region-filters input{cursor:text;flex:1 1 11rem;min-width:0}
 .market-region{border-top:1px solid var(--line)}
