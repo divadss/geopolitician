@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { economicSeries, matchingMonths } from '../src/economic-series.ts'
+import { ruralRanks } from '../src/rural-ranking.ts'
 import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
 import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
@@ -5781,6 +5782,21 @@ test('shows regional transport scores and river freight on mobile', async ({ req
   await expect(panel.getByText('Vltava', { exact:true })).toBeVisible()
 })
 
+test('rural maps share ranks for visible ties and distinguish zero from missing data', () => {
+  const rows = [
+    {id:'CHL',loss:0}, {id:'CZE',loss:.10004}, {id:'SVK',loss:.1},
+    {id:'DEU',loss:.05}, {id:'GRL',loss:null}, {id:'BRA'},
+  ]
+  const ranks = (data,impact) => ruralRanks(data,r=>r.loss,v=>(100*v).toFixed(2)+'%',impact)
+  const expected = [
+    {id:'CZE',label:'10.00%',rank:1}, {id:'SVK',label:'10.00%',rank:1},
+    {id:'DEU',label:'5.00%',rank:3}, {id:'CHL',label:'0.00%',rank:null},
+  ]
+  expect(ranks(rows,true)).toEqual(expected)
+  expect(ranks(rows.toReversed(),true)).toEqual(expected)
+  expect(ranks(rows,false).at(-1)?.rank).toBe(4)
+})
+
 test('reports development, strategic minerals and world records at the selected date', async ({ request, page }) => {
   // Includes a cold world close, two atlas layers and a mobile layout pass.
   test.setTimeout(120_000)
@@ -5809,6 +5825,11 @@ test('reports development, strategic minerals and world records at the selected 
     expect(ruralRow[key]).toBeCloseTo(average,9)
   }
   expect(ruralRow.farmJobsLost).toBe(farms.report.farmJobsLost)
+  for(const row of farms.rows.filter(row=>row.irrigation==null)){
+    expect(row.waterStress==null).toBe(true)
+    expect(row.fertility==null).toBe(true)
+    expect(row.productivity==null).toBe(true)
+  }
   const archive = await (await request.get(url + '/minerals?mineral=Copper&date=2000-01-01')).json()
   expect(archive.rows).toHaveLength(0)
   const report = await (await request.get(url + '/minerals?mineral=Copper')).json()
@@ -5845,6 +5866,10 @@ test('reports development, strategic minerals and world records at the selected 
   await expect(rural.locator('p[aria-live]')).toContainText('%')
   await rural.getByLabel('Indicator').selectOption('waterStress')
   await expect(rural.locator('p[aria-live]')).toContainText('Chile')
+  if (ruralRow.waterStress===0) await expect(rural.locator('p[aria-live]')).toHaveText('Chile · 0%')
+  await expect(rural.locator('.rural-map circle[aria-hidden]')).toHaveCount(1)
+  await rural.getByLabel('Indicator').selectOption('farmJobsLost')
+  if (ruralRow.farmJobsLost===0) await expect(rural.locator('p[aria-live]')).toHaveText('Chile · 0')
   await rural.getByLabel('Indicator').selectOption('cover')
   await expect(rural.locator('svg circle').first()).toBeVisible()
   await rural.getByText('Show all',{exact:true}).click()

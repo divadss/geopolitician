@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { durationLabel } from './format'
 import {computed,ref,shallowRef,watch} from 'vue'
 import {request,type AtlasCountry} from './api'
 import {mapAsset} from './map-assets'
 import {shapes} from './atlas-silhouette'
-import {numberFormat,percentLabel as pct} from './format'
+import {controlPercent,durationLabel,numberFormat,percentLabel as pct} from './format'
 import {localTerritory as name} from './observer/place-names'
 import {tx} from './states/catalog'
+import {ruralRanks} from './rural-ranking'
 
 const props=defineProps<{country:string;region?:string;atlas:AtlasCountry[];snapshot:string;scenario?:string;period:string}>()
 type Ledger={produced:number;used:number;demand:number;imports:number;exports:number;closing:number;price:number;coverage:number
@@ -90,8 +90,9 @@ const metrics=computed<Record<Metric,string>>(()=>({
 }))
 function amount(v:number){
   switch(layer.value){
-    case 'balance': case 'cover': case 'irrigation': case 'waterStress':return pct(v)
-    case 'farmJobsLost':return fmt(Math.round(v))
+    case 'balance':return pct(v)
+    case 'cover': case 'irrigation': case 'waterStress':return v>0&&v<.0001?'< '+pct(.0001):controlPercent(v)
+    case 'farmJobsLost':return v>0&&v<.5?'< 1':fmt(Math.round(v))
     case 'stock':return fmt(v*30)+' '+tx('days','dní')
     case 'clearing':return fmt(v)+' ha'
     case 'exports': case 'logs':return fmt(v)+' m³'
@@ -100,16 +101,18 @@ function amount(v:number){
   }
 }
 watch([layer,()=>props.country],()=>{focus.value='';showAll.value=false})
-const ranking=computed(()=>(data.value?.rows??[]).flatMap(row=>{
-  const value=row[layer.value]
-  return value==null?[]:[{id:row.id,value}]
-}).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)))
+const adverse=computed(()=>layer.value==='waterStress'||layer.value==='farmJobsLost')
+const ranking=computed(()=>ruralRanks(data.value?.rows??[],row=>row[layer.value],amount,adverse.value))
 const places=computed(()=>new Map(props.atlas.map(c=>[c.id,c])))
-const dots=computed(()=>ranking.value.flatMap((row,i)=>{
-  const loc=places.value.get(row.id)
-  return loc?[{id:row.id,x:2*(180+loc.longitude),y:2*(90-loc.latitude),v:row.value,size:2+5*(1-i/ranking.value.length)}]:[]
-}).reverse())
 const current=computed(()=>ranking.value.find(r=>r.id===(focus.value||props.country)))
+const dots=computed(()=>ranking.value.flatMap(row=>{
+  const loc=places.value.get(row.id)
+  if(!loc)return []
+  const size=row.rank==null?2:2+5*(1-(row.rank-1)/ranking.value.length)
+  const colour=row.rank==null?'#9aafb9':adverse.value?'#ff9576':'#82d6b7'
+  return [{...row,x:2*(180+loc.longitude),y:2*(90-loc.latitude),size,colour}]
+}).reverse())
+const selectedDot=computed(()=>dots.value.find(d=>d.id===current.value?.id))
 const goods=computed(()=>{
   const a=report.value
   return a?[
@@ -273,23 +276,32 @@ const risks=computed(()=>{
         <svg v-if="land" viewBox="0 0 720 360" role="img" :aria-label="metrics[layer]">
           <path :d="land" fill="#435a65" fill-rule="evenodd" stroke="#273d47" stroke-width=".6" />
           <circle
-            v-for="p in dots" :key="p.id" :cx="p.x" :cy="p.y" :r="current?.id===p.id?9:p.size"
-            :fill="current?.id===p.id?'#ffd581':layer==='waterStress'||layer==='farmJobsLost'?'#ff9576':'#82d6b7'" stroke="#10252e" stroke-width=".8" @click="focus=p.id"
+            v-for="p in dots" :key="p.id" :cx="p.x" :cy="p.y" :r="p.size"
+            :fill="p.colour" stroke="#10252e" stroke-width=".8" @click="focus=p.id"
           >
-            <title>{{ name(p.id) }} · {{ amount(p.v) }}</title>
+            <title>{{ name(p.id) }} · {{ p.label }}</title>
           </circle>
+          <circle
+            v-if="selectedDot" :cx="selectedDot.x" :cy="selectedDot.y" r="10"
+            fill="none" stroke="#ffd581" stroke-width="3" pointer-events="none" aria-hidden="true"
+          />
         </svg>
         <p v-if="mapError" role="alert">{{ tx('Map unavailable','Mapa není dostupná') }} <button type="button" @click="retry++">{{ tx('Retry','Zkusit znovu') }}</button></p>
-        <small>{{ tx('Larger dots indicate a higher rank.','Větší bod znamená vyšší pořadí.') }}</small>
-        <p v-if="current" aria-live="polite">{{ ranking.indexOf(current)+1 }}. {{ name(current.id) }} · {{ amount(current.value) }}</p>
+        <small v-if="land">
+          {{ tx('Larger dots indicate a higher rank.','Větší bod znamená vyšší pořadí.') }}
+          <span v-if="adverse">{{ tx('Grey dots show zero.','Šedé body označují nulu.') }}</span>
+          {{ tx('The gold ring marks the selection.','Zlatý kroužek označuje výběr.') }}
+        </small>
+        <p v-if="current" aria-live="polite"><span v-if="current.rank">{{ current.rank }}. </span>{{ name(current.id) }} · {{ current.label }}</p>
+        <p v-else-if="data" aria-live="polite">{{ name(focus||country) }} · {{ tx('No data','Bez údajů') }}</p>
         <ol>
-          <li v-for="(row,i) in ranking.slice(0,showAll?ranking.length:10)" :key="row.id">
+          <li v-for="row in ranking.slice(0,showAll?ranking.length:10)" :key="row.id">
             <button type="button" :aria-pressed="current?.id===row.id" @click="focus=row.id">
-              <span>{{ i+1 }}. {{ name(row.id) }}</span><b>{{ amount(row.value) }}</b>
+              <span><template v-if="row.rank">{{ row.rank }}. </template>{{ name(row.id) }}</span><b>{{ row.label }}</b>
             </button>
           </li>
         </ol>
-        <button type="button" class="state-text" @click="showAll=!showAll">{{ showAll?tx('Top ten','Prvních deset'):tx('Show all','Zobrazit vše') }}</button>
+        <button v-if="ranking.length>10" type="button" class="state-text" @click="showAll=!showAll">{{ showAll?tx('Top ten','Prvních deset'):tx('Show all','Zobrazit vše') }}</button>
       </details>
     </div>
   </details>

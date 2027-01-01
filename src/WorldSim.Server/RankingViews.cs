@@ -150,8 +150,8 @@ internal static class RankingViews
             {
                 c.Id,
                 Output = output,
-                Productivity = fields > 0 ? year.Sum(m => m.Crops) / fields * 1000 : 0,
-                Fertility = fields > 0 ? area.Sum(l => l.Fields * l.Fertility) / fields : 0,
+                Productivity = fields > 0 ? year.Sum(m => m.Crops) / fields * 1000 : (double?)null,
+                Fertility = fields > 0 ? area.Sum(l => l.Fields * l.Fertility) / fields : (double?)null,
                 Irrigation = fields > 0 ? area.Sum(l => l.Fields * l.Irrigation) / fields : (double?)null,
                 WaterStress = fields > 0 ? area.Sum(l => l.Fields * l.FarmWaterStress) / fields : (double?)null,
                 a.FarmJobsLost,
