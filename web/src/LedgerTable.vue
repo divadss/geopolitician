@@ -35,6 +35,17 @@ function move(direction:1|-1) {
     : stops.reverse().find(x=>x<box.scrollLeft-1) ?? 0
   box.scrollLeft=Math.min(limit,next)
   measure()
+
+  // A control can fit at the bottom of the sheet while its table is still
+  // off-screen. Reveal the first value, but leave later months in place
+  // when the reader has already scrolled down a long ledger.
+  const sheet=box.closest('.territory-body')
+  const row=table.value?.tBodies[0]?.rows[0] ?? cells[0]!
+  if (sheet) {
+    const bottom=Math.min(sheet.getBoundingClientRect().bottom,document.documentElement.clientHeight)
+    const clipped=row.getBoundingClientRect().bottom-bottom
+    if (clipped>0) sheet.scrollBy({top:Math.ceil(clipped)+8,behavior:'instant'})
+  }
 }
 </script>
 

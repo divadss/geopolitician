@@ -5602,10 +5602,22 @@ test('shows complete naval staffing, searchable fleets and keyboard access to hi
   await viewport.press('ArrowLeft')
   await expect.poll(offset).toBe(0)
   const next=row.getByRole('button',{name:'Next column'})
+  // Put the control just above the fold, with its table below the screen.
+  await next.evaluate(button=>{
+    const sheet=button.closest('.territory-body')
+    const bottom=Math.min(sheet.getBoundingClientRect().bottom,document.documentElement.clientHeight)
+    sheet.scrollTop+=button.getBoundingClientRect().bottom-bottom+2
+  })
+  await expect(next).toBeInViewport({ratio:.99})
+  await expect(first).not.toBeInViewport()
+  await next.click()
+  await expect(first).toBeInViewport({ratio:.99})
+  await expect(viewport.locator('tbody th[scope=row]').first()).toBeInViewport({ratio:.99})
   for(let i=0;i<5 && await next.isEnabled();i++) await next.click()
   await expect(next).toBeDisabled()
   await expect(first).toBeInViewport()
   await expect(last).toBeInViewport()
+  await expect(viewport.locator('tbody tr:first-child td:last-child')).toBeInViewport({ratio:.99})
   await expect.poll(()=>viewport.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft)).toBeLessThanOrEqual(1)
   await expect.poll(alignment).toBe(true)
   await row.locator('summary').click()
