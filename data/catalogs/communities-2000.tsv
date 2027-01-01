@@ -6,11 +6,11 @@ AFG	darí paštština	paštština52 darí32 uzbečtina8 turkmenština2	Paštúni
 ALB	albánština	albánština97 řečtina1.8	Albánci95 Řekové2
 DZA	arabština	arabština82 berberština17	Arabové72 Berbeři28
 AND	katalánština	španělština44 katalánština32 portugalština10 francouzština6	Andořané34 Španělé43 Portugalci11 Francouzi7
-AGO	portugalština	umbundu34 kimbundu20 kikongo12 portugalština15	Ovimbundové38 Mbundové26 Kongové13
+AGO	portugalština	umbundu34 kimbundu20 kikongo12 portugalština15 ovambo3 čokve4	Ovimbundové38 Mbundové26 Kongové13 Ovambové3 Čokvové5
 ATG	angličtina	anglická_kreolština94 angličtina5	Antiguané89
 ARG	španělština	španělština96 italština1 kečuánština0.5	Argentinci95 Mapučové0.5
 ARM	arménština	arménština97 ruština1 kurdština1	Arméni97 Jezídové1.2 Rusové0.5
-AUS	angličtina	angličtina81 italština2 řečtina1.5 čínština2	Australané84 Britové5 původní_Australané2.3
+AUS	angličtina	angličtina81 italština2 řečtina1.5 čínština2 domorodé_jazyky0.27 malajština0.045	Australané84 Britové5 původní_Australané2.3 Malajci0.06
 AUT	němčina	němčina92 srbština2 turečtina1.6 maďarština0.5	Rakušané91 Turci1.8 Srbové1.5 Němci1
 AZE	ázerbájdžánština	ázerbájdžánština89 ruština3 lezginština2 arménština2	Ázerbájdžánci91 Lezgové2 Arméni2 Rusové1.8
 BHR	arabština	arabština67 malajálamština9 hindština8 urdština6	Bahrajnci62 Indové16 Pákistánci7
@@ -19,7 +19,7 @@ BRB	angličtina	bajan95 angličtina4	Barbadosané96
 BLR	běloruština ruština	běloruština74 ruština24 ukrajinština1	Bělorusové81 Rusové11 Poláci4 Ukrajinci2
 BEL	nizozemština francouzština němčina	nizozemština58 francouzština36 němčina0.7 italština2 arabština1.5	Vlámové57 Valoni33 Belgičané6 Italové2 Němci0.7
 BLZ	angličtina	anglická_kreolština39 španělština43 mayské_jazyky9 garífuna6	Belizané78 Mayové11 Garifunové6
-BEN	francouzština	fonština39 jorubština12 adža11 aizo8	Fonové39 Jorubové12 Adžové15
+BEN	francouzština	fonština39 jorubština12 adža11 aizo8 bariba9 dendi3	Fonové39 Jorubové12 Adžové15 Baribové10 Dendiové3
 BTN	dzongkha	dzongkha28 nepálština30 tshangla26	Šarčhopové40 Ngalopové20 Lhotšampové24
 BOL	španělština kečuánština ajmarština	španělština61 kečuánština21 ajmarština15 guaraní1	Bolivijci41 Kečuové31 Ajmarové25
 BIH	bosenština srbština chorvatština	bosenština49 srbština33 chorvatština16	Bosňáci49 Srbové32 Chorvati16
@@ -27,7 +27,7 @@ BWA	angličtina tswanština	tswanština75 šonština12 kalanga8	Tswanové74 Kala
 BRA	portugalština	portugalština97 němčina0.5 italština0.4 domorodé_jazyky0.4	Brazilci97 původní_Brazilci0.4 Japonci0.6
 BRN	malajština	malajština72 čínština10 angličtina4	Malajci67 Číňané15
 BGR	bulharština	bulharština84 turečtina9 romština4	Bulhaři83 Turci10 Romové5
-BFA	francouzština	mooré50 fulbština9 gurma5	Mossiové49 Fulbové9 Gurmové7
+BFA	francouzština	mooré50 fulbština9 gurma5 senufština3	Mossiové49 Fulbové9 Gurmové7 Senufové3
 BDI	kirundština francouzština	kirundština98 svahilština1	Hutuové85 Tutsiové14 Twa1
 KHM	khmerština	khmerština92 vietnamština4 čínština2 čamština1	Khmerové90 Vietnamci5 Číňané2 Čamové2
 CMR	francouzština angličtina	fang19 bamiléké18 duala10 fulbština9 kamerunský_pidžin7	Bamilékové25 Betiové18 Fulbové14 Dualové8
@@ -36,7 +36,7 @@ CPV	portugalština	kapverdská_kreolština98 portugalština2	Kapverďané96
 CAF	francouzština sango	gbaya23 banda23 mandžija14 sango8	Gbajové33 Bandové27 Sarové10
 TCD	francouzština arabština	sara27 arabština12 mayo-kebbi11	Sarové24 Arabové14 Tubuové4
 CHL	španělština	španělština97 mapudungun2 ajmarština0.4	Chilané91 Mapučové8 Ajmarové0.5
-COL	španělština	španělština98 čibčské_jazyky0.5	Kolumbijci96 původní_Kolumbijci3
+COL	španělština	španělština98 čibčské_jazyky0.5 wayuu0.3	Kolumbijci96 původní_Kolumbijci3 Wayuuové0.35
 COM	komorština arabština francouzština	komorština93 francouzština3	Komorci95
 CRI	španělština	španělština97 anglická_kreolština2	Kostaričané92 Nikaragujci6
 HRV	chorvatština	chorvatština96 srbština1.5 italština0.5	Chorvati90 Srbové4.5 Bosňáci0.5 Italové0.5
@@ -51,30 +51,30 @@ TLS	tetum indonéština	tetum35 mambai16 makasae12 indonéština2	Východotimoř
 ECU	španělština	španělština93 kečuánština6	Ekvádorci87 Kečuové10
 EGY	arabština	arabština98 núbijské_jazyky1	Egypťané97 Núbijci1
 SLV	španělština	španělština99 náhuatl0.1	Salvadorci97 Pipilové2
-GNQ	španělština francouzština	fang84 bubi8 španělština4	Fangové86 Bubiové6
+GNQ	španělština francouzština	fang84 bubi8 španělština4 annobonština0.3	Fangové86 Bubiové6 Annoboňané0.3
 ERI	tigriňa arabština	tigriňa49 tigre31 afarština5	Tigriňové50 Tigrejci_z_Eritrey32 Afarové5
 EST	estonština	estonština67 ruština30 ukrajinština1	Estonci68 Rusové26 Ukrajinci2 Bělorusové1
 SWZ	siswati angličtina	siswati89 zuluština6	Svazijci95 Zuluové3
 ETH	amharština	oromština32 amharština30 tigriňa7 somálština6 gurage4	Oromové34 Amharové27 Somálci6 Tigrajové6 Sidamové4
-FSM	angličtina	chuukština41 pohnpei23 mortlock7 kosrae7	Chuukové48 Pohnpejci25 Kosraejci7
-FJI	angličtina fidžijština hindština	fidžijština51 hindština43 angličtina3	Fidžijci52 Indofidžijci43
+FSM	angličtina	chuukština41 pohnpei23 mortlock7 kosrae7 yapština5	Chuukové48 Pohnpejci25 Kosraejci7 Yapané6
+FJI	angličtina fidžijština hindština	fidžijština51 hindština43 angličtina3 rotumština0.9	Fidžijci52 Indofidžijci43 Rotumané1
 FIN	finština švédština	finština92 švédština5.7 ruština0.5 sámština0.04	Finové93 finští_Švédové5.6 Sámové0.15 Rusové0.5
-FRA	francouzština	francouzština92 arabština2.5 portugalština1 italština0.5 bretonština0.4 korsičtina0.2 němčina0.9	Francouzi91 Bretonci2 Korsičané0.4 Alžířané1.2 Portugalci1
-GAB	francouzština	fang35 punu17 francouzština10	Fangové35 Punuové24 Nzebiové20
+FRA	francouzština	francouzština92 arabština2.5 portugalština1 italština0.5 bretonština0.4 korsičtina0.2 němčina0.9 francouzská_kreolština1.9 tahitština0.16 kanacké_jazyky0.13 mahorština0.17 wallisština0.025	Francouzi91 Bretonci2 Korsičané0.4 Alžířané1.2 Portugalci1 obyvatelé_francouzských_Antil1.15 Réunionci0.95 Polynésané0.33 Kanakové0.16 Mahorané0.21
+GAB	francouzština	fang35 punu17 francouzština10 nzebi9	Fangové35 Punuové24 Nzebiové20
 GEO	gruzínština	gruzínština72 ruština8 arménština7 ázerbájdžánština6 abcházština2 osetština3	Gruzínci70 Arméni8 Ázerbájdžánci6 Osetinci3 Abchazové2 Rusové6
 GHA	angličtina	akanština49 mooré15 ewe11 ga8	Akanové49 Eweové13 Gaové8
 GRC	řečtina	řečtina95 albánština3 turečtina0.8	Řekové94 Albánci4 Turci0.7
 GRD	angličtina	anglická_kreolština95 angličtina4	Grenaďané97
 GTM	španělština	španělština64 kʼiče10 kaqchikel8 qʼeqchiʼ5	Ladinové53 Mayové45
-GIN	francouzština	fulbština38 malinké23 susu11	Fulbové40 Malinkové30 Susuové20
+GIN	francouzština	fulbština38 malinké23 susu11 kpelle7 kissi5	Fulbové40 Malinkové30 Susuové20 Kpellové5 Kisiové4
 GNB	portugalština	guinejská_kreolština36 fulbština16 balanta14 portugalština8	Balantové30 Fulbové20 Mandžakové14
 GUY	angličtina	anglická_kreolština94 angličtina2	Guyanci86 původní_Guyanci9
 HTI	haitská_kreolština francouzština	haitská_kreolština99 francouzština1	Haiťané98
 HND	španělština	španělština97 garífuna1 miskito0.6	Hondurasané91 Lenkové5 Garifunové2
 HUN	maďarština	maďarština97 romština1 němčina0.4	Maďaři91 Romové5 Němci1
 ISL	islandština	islandština96 polština1	Islanďané96 Poláci1
-IND	hindština angličtina	hindština40 bengálština8.1 telugština7.2 maráthština7 tamilština5.9 urdština5 gudžarátština4.5 kannadština3.7 malajálamština3.2 urijština3.2 pandžábština2.8 ásámština1.3 kašmírština0.5	Indové40 Bengálci8 Telugové7 Maráthové7 Tamilové6 Gudžarátci5 Kannadigové4 Malajálamci3 Uríjci3 Pandžábci3 Ásámci1.4 Kašmířané0.6
-IDN	indonéština	jávština39 sundština15 indonéština12 madurština4	Jávánci41 Sundánci15 Madurci4 Malajci4 Číňané2
+IND	hindština angličtina	hindština40 bengálština8.1 telugština7.2 maráthština7 tamilština5.9 urdština5 gudžarátština4.5 kannadština3.7 malajálamština3.2 urijština3.2 pandžábština2.8 ásámština1.3 kašmírština0.5 konkánština0.24 nepálština0.28 manipurština0.15 mizština0.08	Indové40 Bengálci8 Telugové7 Maráthové7 Tamilové6 Gudžarátci5 Kannadigové4 Malajálamci3 Uríjci3 Pandžábci3 Ásámci1.4 Kašmířané0.6 Manipurové0.16 Mizové0.09
+IDN	indonéština	jávština39 sundština15 indonéština12 madurština4 balijština1.6 minangkabau2.6 papuánské_jazyky0.7 bugiština2.1 makasarština0.9 gorontalo0.4	Jávánci41 Sundánci15 Madurci4 Malajci4 Číňané2 Balijci1.5 Minangkabauové2.7 Papuánci0.72 Bugiové2.4 Makasarové1 Gorontalci0.45
 IRN	perština	perština50 ázerbájdžánština18 kurdština9 gílánština5 arabština2 balúčština2	Peršané51 Ázerbájdžánci24 Kurdové8 Arabové3 Balúčové2
 IRQ	arabština	arabština77 kurdština19 turkmenština2	Arabové79 Kurdové17 Turkmeni2
 IRL	irština angličtina	angličtina97 irština1.7	Irové93 Britové3
@@ -99,7 +99,7 @@ LIE	němčina	němčina89 italština2 turečtina2	Lichtenštejnci66 Švýcaři11
 LTU	litevština	litevština82 ruština9 polština7	Litevci83 Rusové6 Poláci7
 LUX	lucemburština francouzština němčina	lucemburština64 portugalština13 italština5 francouzština5 němčina3	Lucemburčané63 Portugalci13 Francouzi5 Italové5 Němci3
 MDG	malgaština francouzština	malgaština98 francouzština1	Malgaši96
-MWI	čičevština angličtina	čičevština58 lomwe18 yao13	Čevové33 Lomvové18 Jaové13 Ngoniové12
+MWI	čičevština angličtina	čičevština58 lomwe18 yao13 tumbuka8	Čevové33 Lomvové18 Jaové13 Ngoniové12 Tumbukové9
 MYS	malajština	malajština55 čínština24 tamilština6 ibanština4	Malajci51 Číňané25 Indové7 Ibanové4
 MDV	divehi	divehi98 angličtina1	Maledivané96
 MLI	francouzština	bambarština38 fulbština13 senufo12 soninke8 tamášek7	Bambarové36 Fulbové14 Tuaregové7 Soninkové9
@@ -118,15 +118,15 @@ MMR	barmština	barmština69 šanština8 karenština6 arakanština4 rohingština2
 NAM	angličtina	ovambo50 nama12 kavango9 afrikánština9 němčina1	Ovambové50 Kavangové9 Hererové6 Namové5
 NRU	naurština angličtina	naurština57 kiribatština17 čínština8 tuvalština8	Nauruané60 Kiribaťané16 Číňané8 Tuvalané8
 NPL	nepálština	nepálština49 maithilština12 bhódžpurština8 tharu6	Nepálci55 Maithilové12 Tharuové7 Tamangové6
-NLD	nizozemština	nizozemština91 fríština3 arabština2 turečtina2	Nizozemci87 Frísové3 Turci2 Maročané2
-NZL	angličtina maorština	angličtina88 maorština4 samoánština2	Novozélanďané73 Maorové14 Samojci3 Číňané3
+NLD	nizozemština	nizozemština91 fríština3 arabština2 turečtina2 papiamento1.22 angličtina0.27 španělština0.18	Nizozemci87 Frísové3 Turci2 Maročané2 Arubané0.47 Curaçaané0.72 obyvatelé_nizozemských_Antil0.31
+NZL	angličtina maorština	angličtina88 maorština4 samoánština2 tokelauština0.08	Novozélanďané73 Maorové14 Samojci3 Číňané3 Tokelauané0.13
 NIC	španělština	španělština96 miskito2 anglická_kreolština1	Nikaragujci93 Miskitové4
 NER	francouzština	hauština53 zarma21 tamášek10 fulbština9	Hausové56 Zarmové22 Tuaregové8 Fulbové8
 NGA	angličtina	jorubština21 hauština21 igbo18 fulbština11 ijaw6	Hausové22 Fulbové8 Jorubové21 Igbové18 Idžové10
 PRK	korejština	korejština99.8 čínština0.1	Korejci99.8 Číňané0.1
 MKD	makedonština	makedonština66 albánština23 turečtina4 romština2	Makedonci64 Albánci25 Turci4 Romové3
 OMN	arabština	arabština76 balúčština5 malajálamština7 urdština4	Ománci74 Indové13 Pákistánci5
-PAK	urdština angličtina	pandžábština45 paštština15 sindhština14 saraiki10 urdština8 balúčština4	Pandžábci50 Paštúni15 Sindhové14 Muhádžirové8 Balúčové4
+PAK	urdština angličtina	pandžábština45 paštština15 sindhština14 saraiki10 urdština8 balúčština4 šínština0.3 balti0.2	Pandžábci50 Paštúni15 Sindhové14 Muhádžirové8 Balúčové4 Šínové0.3 Baltijci0.2
 PLW	palauština angličtina	palauština82 filipínština9 angličtina3	Palauané76 Filipínci16 Číňané2
 PSX	arabština	arabština98 hebrejština1	Palestinci98
 PAN	španělština	španělština78 anglická_kreolština10 ngäbere6 guna2	Panamci82 Ngäbeové9 Gunové3
@@ -134,13 +134,13 @@ PNG	angličtina tok_pisin hiri_motu	papuánské_jazyky72 austronéské_jazyky20 
 PRY	španělština guaraní	španělština40 guaraní56 portugalština3	Paraguayci93 Guaraníové2 Brazilci3
 CHN	čínština	čínština84 kantonština5.3 min3.5 čuangština1.2 ujgurština0.7 tibetština0.45 mongolština0.35 korejština0.16	Chanové91.6 Čuangové1.3 Chuejové0.8 Ujgurové0.67 Tibeťané0.43 Mongolové0.46 Korejci0.15
 PER	španělština	španělština79 kečuánština16 ajmarština2	Peruánci60 Kečuové26 Ajmarové5
-PHL	filipínština angličtina	filipínština29 cebuánština23 ilokánština10 hiligaynon9	Tagalové28 Cebuánci22 Ilokánci10 Visajci16
+PHL	filipínština angličtina	filipínština29 cebuánština23 ilokánština10 hiligaynon9 warajština3.3 bikolština4.5 tausug1 kapampangan2 pangasinan1.5 ivatan0.02	Tagalové28 Cebuánci22 Ilokánci10 Visajci16 Bikolové4.6 Tausugové1 Kapampangané2.2 Pangasinané1.6 Ivatané0.025
 POL	polština	polština97 němčina0.6 ukrajinština0.2 slezština0.2	Poláci96 Němci0.5 Slezané0.5 Ukrajinci0.2
 PRT	portugalština	portugalština98 kapverdská_kreolština0.5	Portugalci96 Brazilci0.8 Kapverďané0.5
 QAT	arabština	arabština40 hindština15 urdština12 malajálamština12 bengálština6	Katařané26 Indové24 Pákistánci12 Egypťané8 Bangladéšané6
 COG	francouzština	kikongo51 teke17 mboši11	Kongové47 Tekeové17 Mbošiové13
 ROU	rumunština	rumunština91 maďarština6.7 romština1.1	Rumuni89.5 Maďaři6.6 Romové2.5
-RUS	ruština	ruština86 tatarština3.2 ukrajinština1.4 čuvaština1 baškirština0.8 čečenština0.9 jakutština0.28	Rusové80 Tataři3.8 Ukrajinci2 Čuvaši1.1 Baškirové1.2 Čečenci0.95 Jakuti0.3
+RUS	ruština	ruština86 tatarština3.2 ukrajinština1.4 čuvaština1 baškirština0.8 čečenština0.9 jakutština0.28 burjatština0.23 tuvinština0.17 osetština0.33 dagestánské_jazyky1.35	Rusové80 Tataři3.8 Ukrajinci2 Čuvaši1.1 Baškirové1.2 Čečenci0.95 Jakuti0.3 Burjati0.31 Tuvinci0.17 Osetinci0.36 národy_Dagestánu1.45
 RWA	kiňarwanda francouzština angličtina	kiňarwanda99 svahilština0.5	Hutuové84 Tutsiové15 Twa1
 KNA	angličtina	anglická_kreolština94 angličtina5	Obyvatelé_Svatého_Kryštofa_a_Nevisu94
 LCA	angličtina	francouzská_kreolština80 angličtina20	Svatolucijci97
@@ -161,7 +161,7 @@ SOM	somálština arabština	somálština97 arabština1	Somálci91 somálští_Ba
 ZAF	zuluština xhoština afrikánština angličtina severní_sotština tswanština sotština tsonga siswati venda ndebelština	zuluština23.8 xhoština17.6 afrikánština13.3 angličtina8.2 severní_sotština9.4 tswanština8.2 sotština7.9 tsonga4.4 siswati2.7 venda2.3 ndebelština1.6	Zuluové23 Xhosové18 Pediové9 Afrikánci8 Basutové8 Tswanové8
 KOR	korejština	korejština99.5 čínština0.3	Korejci99.4 Číňané0.3
 SDS	angličtina arabština	dinka36 nuer16 zande8 bari6	Dinkové36 Nuerové16 Azandové8 Bariové6
-ESP	španělština	španělština75 katalánština15 galicijština6 baskičtina2	Španělé68 Katalánci17 Galicijci6 Baskové5
+ESP	španělština	španělština75 katalánština15 galicijština6 baskičtina2 arabština0.19 berberština0.09	Španělé68 Katalánci17 Galicijci6 Baskové5 Arabové0.2 Berbeři0.1
 LKA	sinhálština tamilština	sinhálština74 tamilština25	Sinhálci74 Tamilové16 srílanští_Maurové9
 SDN	arabština	arabština67 núbijské_jazyky8 bedža6 fur5	Arabové62 Bedžové7 Núbijci7 Furové6
 SUR	nizozemština	nizozemština48 sranan_tongo18 hindština15 jávština8	Hindustánci34 surinamští_Kreolové31 Jávánci15 Maroni12
@@ -169,7 +169,7 @@ SWE	švédština	švédština89 finština3 arabština1 sámština0.2	Švédové8
 CHE	němčina francouzština italština rétorománština	němčina63.7 francouzština20.4 italština6.5 rétorománština0.5 srbština1.4 albánština1.3 portugalština1.2	Švýcaři80 Italové5 Němci2 Francouzi1.5 Portugalci2 Srbové2
 SYR	arabština	arabština89 kurdština9 arménština1	Arabové86 Kurdové9 Arméni2
 TJK	tádžičtina	tádžičtina65 uzbečtina23 ruština6	Tádžikové68 Uzbekové24 Rusové3
-TZA	svahilština angličtina	sukuma15 svahilština10 haja5 ňamwezi5 čaga5 makonde4 hehe4 gogo4	Sukumové16 Hajové6 Ňamweziové5 Čagové5 Makondové4 Hehové4 Gogové4
+TZA	svahilština angličtina	sukuma15 svahilština10 haja5 ňamwezi5 čaga5 makonde4 hehe4 gogo4 masajština1.2	Sukumové16 Hajové6 Ňamweziové5 Čagové5 Makondové4 Hehové4 Gogové4 Masajové1.4
 THA	thajština	thajština61 laoština26 čínština5 malajština4	Thajci72 Číňané14 Malajci4
 BHS	angličtina	anglická_kreolština87 haitská_kreolština10 angličtina3	Bahamci87 Haiťané10
 GMB	angličtina	mandinka34 fulbština16 wolofština12 diola9	Mandinkové40 Fulbové19 Wolofové14 Diolové10
@@ -183,8 +183,8 @@ TUV	tuvalština angličtina	tuvalština92 kiribatština7	Tuvalané94 Kiribaťan�
 UGA	angličtina	lugandština18 nkole10 kiga8 soga8 acholi5 lango6 ateso6	Gandové17 Ankolové10 Kigaové8 Sogové8 Ačoliové5 Langiové6 Itesové6
 UKR	ukrajinština	ukrajinština67.5 ruština29.6 krymská_tatarština0.5 maďarština0.3 rumunština0.3	Ukrajinci77.8 Rusové17.3 Bělorusové0.6 krymští_Tataři0.5 Maďaři0.3 Rumuni0.3
 ARE	arabština	arabština42 hindština14 urdština12 malajálamština10 bengálština6	Emiráťané24 Indové28 Pákistánci13 Bangladéšané7 Egypťané5
-GBR	angličtina	angličtina95 velština1 skotská_gaelština0.1 pandžábština0.5 urdština0.5	Angličané78 Skotové8.5 Velšané4.5 Irové2 Britové4
-USA	angličtina	angličtina82.1 španělština10.7 čínština0.8 francouzština0.6 němčina0.5 filipínština0.5 vietnamština0.4	Američané87 Mexičané5 Číňané0.9 původní_Američané1 Filipínci0.6
+GBR	angličtina	angličtina95 velština1 skotská_gaelština0.1 pandžábština0.5 urdština0.5 španělština0.07 francouzština0.14 anglická_kreolština0.14	Angličané78 Skotové8.5 Velšané4.5 Irové2 Britové4 obyvatelé_britského_Karibiku0.24 Manxové0.06 obyvatelé_Normanských_ostrovů0.15 Gibraltarci0.04
+USA	angličtina	angličtina82.1 španělština10.7 čínština0.8 francouzština0.6 němčina0.5 filipínština0.5 vietnamština0.4 samoánština0.025 čamorro0.024	Američané87 Mexičané5 Číňané0.9 původní_Američané1 Filipínci0.6 Portoričané1.45 Samojci0.04 Čamorové0.032
 URY	španělština	španělština95 portugalština3	Uruguayci94 Argentinci2 Brazilci2
 UZB	uzbečtina	uzbečtina74 ruština10 tádžičtina6 kazaština4	Uzbekové80 Rusové6 Tádžikové5 Kazaši4
 VUT	bislama angličtina francouzština	oceánské_jazyky83 bislama13 angličtina2 francouzština1	Vanuatané97

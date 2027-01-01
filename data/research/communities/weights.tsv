@@ -1,0 +1,320 @@
+# Relative odds	groups	districts (opening only)
+12	Moravané	CZ-64 CZ-71 CZ-72 CZ-80
+5	Moravané	CZ-63
+40	Poláci,polština	CZ-80
+8	Němci,němčina	CZ-41 CZ-42
+4	Slováci,slovenština	CZ-10 CZ-80
+20	Maďaři,maďarština	SK-NI SK-TA
+9	Maďaři,maďarština	SK-BC SK-KI
+35	Rusíni,rusínština	SK-PV
+110	francouzština	CA-QC
+12	francouzština	CA-NB
+460	Québečané	CA-QC
+20000	Inuité,inuktitut	CA-NU
+300	Inuité,inuktitut	CA-NT
+200	francouzština	CH-GE CH-NE CH-VD CH-JU
+45	francouzština	CH-FR CH-VS
+2	francouzština	CH-BE
+190	italština	CH-TI
+4	italština	CH-GR
+500	rétorománština	CH-GR
+4	Němci	CH-ZH CH-BS
+40	francouzština,Valoni	BE-WHT BE-WLG BE-WLX BE-WNA BE-WBR
+14	francouzština,Belgičané	BE-BRU
+12	nizozemština,Vlámové	BE-VAN BE-VOV BE-VBR BE-VLI BE-VWV
+35	němčina,Němci	BE-WLG
+22000	Inuité,grónština	GRL
+1600	Faeřané,faerština	FRO
+10000	švédština,finští_Švédové	ALD
+17	švédština,finští_Švédové	FI-12
+55	Sámové,sámština	FI-10
+65	Katalánci,katalánština	ES-B ES-GI ES-L ES-T
+19	katalánština	ES-PM ES-CS ES-V
+9	katalánština	ES-A
+180	Galicijci,galicijština	ES-C ES-LU ES-OR ES-PO
+130	Baskové,baskičtina	ES-BI ES-SS ES-VI
+12	Baskové,baskičtina	ES-NA
+350	Turci,turečtina	CYN
+1200	Abchazové,abcházština	GE-AB
+32	Arméni,arménština	GE-SJ
+35	Ázerbájdžánci,ázerbájdžánština	GE-KK
+90	Osetinci,osetština	GE-SK
+100	Gagauzové,gagauzština	MD-GA
+105	Skotové	GB-ABD GB-ANS GB-AGB GB-DGY GB-EAY GB-FIF GB-HLD GB-MRY GB-ELS GB-PKN GB-SCB GB-ZET GB-SAY GB-SLK GB-STG GB-DND GB-ELN GB-NLK GB-ORK
+240	skotská_gaelština	GB-ELS GB-HLD
+90	Velšané,velština	GB-CMN GB-CGN GB-CWY GB-DEN GB-GWN GB-MON GB-PEM GB-POW GB-FLN GB-WRX
+85	Irové	GB-DGN GB-FER GB-NYM GB-OMH GB-STB
+16	Rusové,ruština	UA-43 UA-40
+8	Rusové,ruština	UA-14 UA-09
+4	Rusové,ruština	UA-63 UA-12 UA-51 UA-23
+500	krymští_Tataři,krymská_tatarština	UA-43
+240	Maďaři,maďarština	UA-21
+150	Rumuni,rumunština	UA-77
+55	Tataři,tatarština	RU-TA
+40	Baškirové,baškirština	RU-BA
+300	Čuvaši,čuvaština	RU-CU
+2500	Čečenci,čečenština	RU-CE
+1000	Jakuti,jakutština	RU-SA
+5	Rusové,ruština	KZ-SEV KZ-KUS KZ-VOS KZ-PAV KZ-AKM
+27	Uzbekové,uzbečtina	KZ-YUZ
+8500	Tibeťané,tibetština	CN-XZ
+95	Tibeťané,tibetština	CN-QH
+7	Tibeťané,tibetština	CN-SC CN-GS
+940	Ujgurové,ujgurština	CN-XJ
+120	Mongolové,mongolština	CN-NM
+160	Čuangové,čuangština	CN-GX
+48	Korejci,korejština	CN-JL
+58	Chuejové	CN-NX
+95	kantonština	HKG MAC CN-GD
+120	min	CN-FJ
+400	Bengálci,bengálština	IN-WB IN-TR
+350	Telugové,telugština	IN-AP IN-TG
+240	Maráthové,maráthština	IN-MH
+480	Tamilové,tamilština	IN-TN IN-PY
+280	Gudžarátci,gudžarátština	IN-GJ
+130	Kannadigové,kannadština	IN-KA
+780	Malajálamci,malajálamština	IN-KL
+290	Uríjci,urijština	IN-OR
+215	Pandžábci,pandžábština	IN-PB
+90	Ásámci,ásámština	IN-AS
+490	Kašmířané,kašmírština	IN-JK
+40	Paštúni,paštština	PK-KP PK-TA
+45	Sindhové,sindhština	PK-SD
+60	Balúčové,balúčština	PK-BA IR-13
+10	Pandžábci,pandžábština	PK-PB
+60	Kurdové,kurdština	IQ-DA IQ-AR IQ-SU IR-16 TR-21 TR-73 TR-65 TR-30 TR-72 TR-56 TR-49
+12	Kurdové,kurdština	IQ-TS IR-17 IR-02 TR-47 TR-63 TR-13 TR-62
+25	Ázerbájdžánci,ázerbájdžánština	IR-01 IR-02 IR-03 IR-11
+38	Oromové,oromština	ET-OR
+28	Amharové,amharština	ET-AM
+105	Tigrajové,tigriňa	ET-TI
+150	Somálci,somálština	ET-SO
+46	Zuluové,zuluština	ZA-NL
+50	Xhosové,xhoština	ZA-EC
+14	Afrikánci,afrikánština	ZA-WC ZA-NC
+22	Pediové,severní_sotština	ZA-LP
+20	Tswanové,tswanština	ZA-NW
+25	Basutové,sotština	ZA-FS
+23	Hausové,hauština	NG-KN NG-KT NG-JI NG-SO NG-ZA NG-KE NG-KD
+37	Jorubové,jorubština	NG-OY NG-OG NG-OS NG-LA NG-EK NG-ON
+68	Igbové,igbo	NG-AB NG-AN NG-EB NG-EN NG-IM
+10	kamerunský_pidžin	CM-NW CM-SW
+6	španělština,Mexičané	US-CA US-NM US-TX US-AZ
+4	španělština	US-FL US-NV
+240	španělština	PRI
+10	čínština	US-CA US-NY US-HI
+24	původní_Američané	US-AK US-SD US-OK
+1200	Bougainvillané	PG-NSB
+6	Černohorci,černohorština	ME-06
+4	Srbové,srbština	ME-14 ME-09
+6	Bosňáci,bosenština	ME-03
+19	Dinkové,dinka	SS-LK SS-BN SS-WR SS-BW
+22	Nuerové,nuer	SS-UY SS-JG SS-NU
+14	Azandové,zande	SS-EW
+16	Bariové,bari	SS-EC
+30	Maďaři,maďarština	RS-01 RS-03
+9	Maďaři,maďarština	RS-02 RS-05
+100	Maďaři,maďarština	RO-HR RO-CV
+17	Maďaři,maďarština	RO-MS RO-BH RO-CJ
+220	Korsičané,korsičtina	FR-2A FR-2B
+55	Bretonci,bretonština	FR-22 FR-29 FR-56
+30	němčina	FR-67 FR-68
+5200	Jihotyrolané,němčina	IT-BZ
+1400	ladinština	IT-BZ
+150	Sardové,sardština	IT-CA IT-CI IT-VS IT-NU IT-OG IT-OT IT-OR IT-SS
+180	furlanština	IT-UD IT-PN
+120	francouzština	IT-AO
+240	Frísové,fríština	NL-FR
+90	Velšané,velština	GB-AGY
+100	Skotové	GB-ABE
+3	Turci,turečtina	DE-BE DE-NW DE-HH
+30	irština	IE-DL IRL-713 IE-KY
+10	Palestinci,arabština	IL-Z IL-JM
+7	ruština,Rusové	IL-D
+50	Tamilové,tamilština	LK-41 LK-42 LK-43 LK-44 LK-45
+12	Tamilové,tamilština	LK-51 LK-53
+21	Jávánci,jávština	ID-JT ID-JI ID-YO
+39	Sundánci,sundština	ID-JB ID-BT
+30	Kikujové,kikujština	KE-200
+22	Luové,luo	KE-600
+25	Luhjové,luhja	KE-800
+11	Kambové,kamba	KE-400
+18	Makuové,makua	MZ-N MZ-P
+18	Tsongové,tsonga	MZ-G MOZ-1927 MOZ-5854
+24	původní_Australané	AU-NT
+5	původní_Australané	AU-WA AU-QLD
+10	Maorové,maorština	NZ-GIS NZ-BOP NZ-NTL
+3	Samojci,samoánština	NZ-AUK
+35	původní_Brazilci,domorodé_jazyky	BR-AM BR-AC BR-RR BR-MT
+10	němčina	BR-SC BR-RS
+24	Mayové,mayské_jazyky	MX-YUC MX-CAM MX-ROO
+12	Nahuové,náhuatl	MX-HID MX-PUE MX-GRO
+22	Kečuové,kečuánština	PE-CUS PE-APU PE-AYA PE-HUV BO-C BO-P BO-H
+38	Ajmarové,ajmarština	PE-PUN BO-O BO-L
+120	Chuukové,chuukština,mortlock	FM-TRK
+280	Pohnpejci,pohnpei	FM-PNI
+1100	Kosraejci,kosrae	FM-KSA
+1300	Yapané,yapština	FM-YAP
+27000	papiamento,Arubané	ABW
+16000	Curaçaané	CUW
+10000	obyvatelé_nizozemských_Antil	SXM NL-BQ1 NL-BQ2 NL-BQ3
+1100	angličtina	SXM NL-BQ2 NL-BQ3
+80	španělština	ABW
+2	angličtina	ABW
+100000	Portoričané	PRI
+70000	samoánština,Samojci	ASM
+17000	čamorro,Čamorové	GUM MNP
+30	filipínština,Filipínci	GUM MNP
+14	španělština	VIR
+260	původní_národy_Kanady	CA-NT
+12	původní_národy_Kanady	CA-YT CA-SK CA-MB
+4	původní_národy_Kanady	CA-AB CA-BC
+2500	francouzská_kreolština	FR-GP FR-MQ FR-RE
+22	francouzská_kreolština	FR-GF MAF
+2000	obyvatelé_francouzských_Antil	FR-GP FR-MQ MAF
+80	obyvatelé_francouzských_Antil	BLM FR-GF
+3600	Réunionci	FR-RE
+1700	tahitština	PYF
+6600	Polynésané	PYF WLF
+900	kanacké_jazyky,Kanakové	NCL
+25000	mahorština,Mahorané	FR-YT
+80000	wallisština	WLF
+9000	anglická_kreolština,obyvatelé_britského_Karibiku	AIA MSR VGB TCA CYM
+85	anglická_kreolština,obyvatelé_britského_Karibiku	BMU
+15000	Manxové	IMN
+29000	obyvatelé_Normanských_ostrovů	JEY GGY
+12	francouzština	JEY GGY
+90000	Gibraltarci	GIB
+640	španělština	GIB
+14	Britové	SHN FLK PCN IOT WSB ESB
+26000	tokelauština,Tokelauané	NZL-5472
+1700	malajština,Malajci	IOA
+9	domorodé_jazyky	AU-WA AU-QLD AU-SA
+110	domorodé_jazyky	AU-NT
+87	Ainové	JP-01
+4	Korejci,korejština	JP-27 JP-26 JP-28
+3	Číňané,čínština	JP-13 JP-14
+95	sámština,Sámové	NO-20
+20	sámština,Sámové	NO-19 SE-BD
+6	sámština,Sámové	NO-18 SE-AC
+28	núbijské_jazyky,Núbijci	EG-ASN
+5	núbijské_jazyky,Núbijci	EG-LX EG-KN
+24	Bosňáci,bosenština	RS-18 RS-16
+60	Albánci,albánština	RS-24
+9	Albánci,albánština	RS-23
+5	Černohorci	RS-00 RS-06
+85	dagestánské_jazyky,národy_Dagestánu	RU-DA
+280	burjatština,Burjati	RU-BU
+26	burjatština,Burjati	RU-IRK RU-ZAB
+3300	tuvinština,Tuvinci	RU-TY
+1250	osetština,Osetinci	RU-SE
+35	gílánština	IR-19
+12	Arabové,arabština	IR-10
+270	balijština,Balijci	ID-BA
+150	minangkabau,Minangkabauové	ID-SB
+160	papuánské_jazyky,Papuánci	ID-PA ID-PB
+6	indonéština,Číňané	ID-JK
+10	Malajci	ID-RI ID-KR ID-KB
+16	jávština,Jávánci	ID-LA
+105	konkánština	IN-GA
+4	konkánština	IN-KA IN-MH
+280	nepálština	IN-SK
+8	nepálština	IN-WB IN-AS
+900	manipurština,Manipurové	IN-MN
+2200	mizština,Mizové	IN-MZ
+14	austronéské_jazyky,Melanésané	PG-NIK PG-MRL PG-MBA PG-EBR PG-WBK
+3	austronéské_jazyky,Melanésané	PG-MPL PG-CPM PG-MPM
+5	tok_pisin	PG-NCD PG-MPL
+2	papuánské_jazyky,Papuánci	PG-SHM PG-WHM PG-EHG PG-CPK PG-EPW PG-ESW PG-WPD
+2000	polynéské_jazyky,Polynésané	SB-RB
+18	polynéské_jazyky,Polynésané	SB-TE
+8	papuánské_jazyky	SB-IS SLB-3507 SB-CE
+2.3	Indové,hindština,malajálamština	BH-13
+2.3	Indové,hindština,malajálamština	AE-DU AE-SH KW-FA KW-AH QA-DA QA-WA
+1.9	Pákistánci,urdština,Bangladéšané,bengálština	AE-AZ AE-AJ KW-FA QA-KH
+2.5	malajálamština,Indové	OM-MA OM-ZU SA-04 SA-01
+1.9	Pákistánci,urdština	OM-MA OM-BA SA-02 SA-04
+1.8	Egypťané	KW-HA KW-KU SA-01 SA-02 QA-DA
+2.5	filipínština,Filipínci	SA-01 SA-04
+3	Palestinci	JO-AM JO-AZ JO-IR
+4	ibanština,Ibanové	MY-13
+28	ovambo,Ovambové	AO-CNN
+23	čokve,Čokvové	AO-MOX
+2.4	angličtina,Australané	AUS-2659
+3	angličtina,Britové	NFK
+7	bariba,Baribové	BJ-AK BJ-AL
+20	dendi,Dendiové	BJ-AL
+15	senufština,Senufové	BF-COM BF-LER
+3	senufština,Senufové	BF-BGR
+3	ostatní	BF-NAO
+1.35	arabština,Bahrajnci	BH-15
+1.45	angličtina	BB-01 BB-04
+1.16	bajan,Barbadosané	BB-03 BB-09
+8	gur,ostatní	CI-03
+6	malinké,Malinkové	CI-14
+6	svahilština,Lundové	CD-KA
+7	ostatní	CG-13
+2.5	španělština,Ekvádorci	EC-W
+120	wayuu,Wayuuové	CO-LAG
+45	wayuu,Wayuuové	VE-V
+420	arabština,Arabové	ES-CE
+740	berberština,Berbeři	ES-ML
+7600	rotumština,Rotumané	FJ-R
+4	francouzština,Francouzi	SPM
+7	nzebi,Nzebiové	GA-2
+4	punu,Punuové	GA-8
+1.6	angličtina,Angličané	GB-IOS
+18	kissi,Kisiové	GN-GU
+17	kpelle,Kpellové	GN-YO
+6000	annobonština,Annoboňané	GQ-AN
+1.8	angličtina	GD-03
+1.18	anglická_kreolština,Grenaďané	GD-01 GD-04 GD-05
+32	bugiština,Bugiové	ID-SN
+12	bugiština,Bugiové	ID-SG ID-SR
+4	bugiština,Bugiové	ID-ST
+60	makasarština,Makasarové	ID-SN
+220	gorontalo,Gorontalci	ID-GO
+5	indonéština,ostatní	ID-SA
+290	malajálamština,Malajálamci	IN-LD
+4	arabština,Arabové	IQ-MU IQ-KA
+2.6	hebrejština,Izraelci	IL-TA
+1.2	kiribatština,Kiribaťané	KIR+00?
+4	grebo,ostatní	LR-GG LR-SI
+1.65	angličtina	LC-02 LC-11
+1.35	francouzská_kreolština,Svatolucijci	LC-10 LC-05
+2.4	angličtina,ostatní	MDV-5234
+1.2	divehi,Maledivané	MV-23 MV-01 MV-03
+1.6	maltština,Malťané	MT-61
+19	tumbuka,Tumbukové	MWI-1194 MWI-1873 MW-RU
+5	tumbuka,Tumbukové	MW-LK
+1.8	hauština,Hausové	NG-FC
+55	šínština,Šínové	PK-GB
+64	balti,Baltijci	PK-GB
+76	bikolština,Bikolové	PH-ALB PH-CAT PHL-5536 PH-SOR
+55	kapampangan,Kapampangané	PHL-5538
+50000	ivatan,Ivatané	PH-BTN
+38	pangasinan,Pangasinané	PHL-5541
+800	tausug,Tausugové	PH-SLU
+25	tausug,Tausugové	PH-TAW
+3	portugalština,Kapverďané	ST-P
+1.5	forro,Svatotomášci	ST-S
+1.45	angličtina	SC-21
+1.3	seychelská_kreolština,Seychelané	SC-15 SC-13
+1.25	tongánština,Tongánci	TO-01 TO-02
+1.6	hindština	TT-CTT TT-PRT TT-RCM
+1.18	anglická_kreolština	TT-SGE
+1.4	angličtina	TT-TUP
+12	masajština,Masajové	TZ-01 TZ-26
+6	svahilština	TZ-02 TZ-15 TZ-06 TZ-10 TZ-07 TZ-11
+45	čaga,Čagové	TZ-09
+7	sukuma,Sukumové	TZ-13 TZ-18 TZ-22 TZ-27 TZ-30
+26	haja,Hajové	TZ-05
+17	makonde,Makondové	TZ-17
+12	hehe,Hehové	TZ-04
+11	gogo,Gogové	TZ-03
+14	ňamwezi,Ňamweziové	TZ-24
+1.65	angličtina	VC-06 VC-04
+1.15	anglická_kreolština,Svatovincenťané	VC-01 VC-02 VC-03 VC-05
+2.5	bislama,angličtina	VU-SEE
+1.7	bislama,francouzština	VU-SAM
+1.38	oceánské_jazyky,Vanuatané	VU-MAP VU-PAM VU-TAE VU-TOB

@@ -50,6 +50,32 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void NationalityAndLanguageProfilesReflectRegionalEvidence()
+    {
+        var world = new WorldEngine(Scenario).Create();
+        var rows = world.Regions.ToDictionary(r => r.Id, r => r.Communities!);
+        Assert.InRange(rows["CZ-64"].Nationalities.Share("Moravané"), .16, .19);
+        Assert.True(rows["CZ-64"].Native.Share("čeština") > .9);
+        Assert.InRange(rows["SK-NI"].Nationalities.Share("Maďaři"), .25, .30);
+        Assert.True(rows["UA-14"].Nationalities.Share("Ukrajinci") > .5);
+        Assert.InRange(rows["UA-14"].Native.Share("ruština"), .70, .80);
+        Assert.InRange(rows["HKG"].Native.Share("kantonština"), .86, .92);
+        Assert.InRange(rows["IN-TN"].Native.Share("tamilština"), .85, .93);
+        Assert.InRange(rows["CA-NU"].Native.Share("inuktitut"), .66, .76);
+        Assert.InRange(rows["CA-NU"].Nationalities.Share("Inuité"), .80, .90);
+        Assert.InRange(rows["CUW"].Native.Share("papiamento"), .77, .85);
+        Assert.Equal("angličtina", rows["SXM"].Native.Leading().Name);
+        Assert.Equal("balijština", rows["ID-BA"].Native.Leading().Name);
+        Assert.True(rows["US-CA"].Native.Share("španělština") > 5 * rows["US-ME"].Native.Share("španělština"));
+        foreach (var region in rows.Values)
+        {
+            Assert.Equal(region.Native.Length, region.Native.Select(g => g.Name).Distinct().Count());
+            Assert.Equal(region.Nationalities.Length, region.Nationalities.Select(g => g.Name).Distinct().Count());
+            Assert.All(region.Native.Concat(region.Nationalities), g => Assert.InRange(g.Share, 0, 1));
+        }
+    }
+
+    [Fact]
     public void NationalityMigrationCombinesStayersArrivalsAndLearnedLanguagesOnce()
     {
         var host = new CommunityDistrict([new("X", 1)], [new("A", 1)], [], "home");
