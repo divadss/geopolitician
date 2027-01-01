@@ -211,6 +211,8 @@ Po schválení se armáda řídí zvoleným způsobem zahájení. Datum vyhláš
 
 Schválené přípravy nedovolují překročit nepřátelskou hranici. Štáb vybírá přístup k cíli a u zámořské výpravy počítá s provozuschopnými letišti, přístavy a přepravní kapacitou. Více souběžných příprav se dělí o jednotky a dopravu. Pokud se síly nepodaří připravit včas, cíl přestane platit nebo vláda ztratí mandát, přípravy skončí. Starší rozkazy bez volby zahájení zachovávají okamžité vyhlášení.
 
+[Mandát tajných služeb, vyšetřování a ochranu ústavních funkcí](INTELLIGENCE.md) nastavíte v části **Bezpečnost**.
+
 Zpravodajská služba a spojenci mohou odhalit soustředění vojáků, techniky a zásob. U čerstvého hlášení v **Bezpečnosti** můžete rozbalit mapu a zkontrolovat datum a věrohodnost. Cvičení lze zaměnit za přípravu útoku. Reakce může zahrnovat protest, preventivní omezení vývozu energií, mobilizaci záloh, opevnění, rozptýlení letectva a pohotovost protivzdušné obrany. Spojenec potřebuje k rozmístění v cizí zemi platné povolení. Po odeznění hrozby se jednotky vracejí a záložníci odcházejí podle pravidel své služby.
 
 #### Válečná rada

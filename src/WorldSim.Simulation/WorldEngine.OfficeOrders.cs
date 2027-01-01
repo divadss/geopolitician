@@ -19,6 +19,7 @@ public sealed partial class WorldEngine
             order.WarRegions is { } warRegions && (order.Action != "war" || warRegions.Length is < 1 or > 128 ||
                 warRegions.Any(id => string.IsNullOrWhiteSpace(id) || id.Length > 128)) ||
             order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan" or "restore" or "objective" or "front" or "procurement") ||
+            order.Service != null && (order.Action != "intelligence" || !order.Confirm) ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded" or "Cabinet", Office: { } office } player ||
             office.Leader.Mandate != order.Mandate)
@@ -34,6 +35,7 @@ public sealed partial class WorldEngine
         if (order.Seat is { } seat)
         {
             if (player.Seats?.FirstOrDefault(s => s.Id == seat) is not { } member ||
+                country.Bureau is { } bureau && bureau.Office == member.Role && bureau.IncapacitatedUntil > world.Date ||
                 !GovernmentMarket.Valid(member, world, country, _scenario.Countries[_countryIndex[country.Id]]) ||
                 !GovernmentMarket.Permitted(member.Role, order, office.Policy) ||
                 member.Role == GovernmentMarket.President && !CommandLaw.PresidentialPower(country, order.Action))
@@ -115,6 +117,7 @@ public sealed partial class WorldEngine
             Limits = order.Limits,
             WarRegions = order.WarRegions,
             Preparation = order.Preparation,
+            Service = order.Service,
             // Retain the country for the history after a case or war closes.
             // Resolve it from the authorized choice, never the submitted text.
             Counterparty = order.Action == "peace" &&
@@ -252,7 +255,8 @@ public sealed partial class WorldEngine
             "emergency" => target == null && choice is "power" or "food" or "services" && value is >= 1 and <= 5 &&
                 !player.Office!.ReliefAt(world.Date).Any(p => p.Kind == choice) &&
                 !player.Office.Agenda.Any(m => m.Id != motion.Id && m.Stage != "request" && m.Action == "emergency" && m.Option == choice),
-            "intelligence" => blank && value is 0 or 10 or 25 or 50,
+            "intelligence" => blank && value is 0 or 10 or 25 or 30 or 50 &&
+                (motion.Service?.Case == null || value == 0) && IntelligenceDirectorate.Valid(world, country, motion.Service),
             "minister" => country.Politics is { } life && life.Ministers.Any(m => m.Office == target) &&
                 life.Parties.Any(p => p.Admitted && p.Id == choice) &&
                 player.Office!.Agreement?.Partners.Any(p => p.Departed == null && p.Seat.Outside && p.Seat.Party == choice) != true,

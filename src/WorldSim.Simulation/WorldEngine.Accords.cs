@@ -333,8 +333,8 @@ public sealed partial class WorldEngine
             var power = world.Countries[_countryIndex[party]].Politics?.Power;
             var office = world.PlayerStates?.Find(party)?.Office;
             var services = world.Security?.Intelligence;
-            var counter = services?.FirstOrDefault(s => s.CountryId == party)?.Quality ?? 0;
-            var intelligence = services?.FirstOrDefault(s => s.CountryId == peer)?.Quality ?? 0;
+            var counter = world.Countries[_countryIndex[party]].Bureau?.Skills?.Counter ?? services?.FirstOrDefault(s => s.CountryId == party)?.Quality ?? 0;
+            var intelligence = world.Countries[_countryIndex[peer]].Bureau?.Skills?.Foreign ?? services?.FirstOrDefault(s => s.CountryId == peer)?.Quality ?? 0;
             return .005 + (power?.Corruption ?? 0) * .0004 + (100 - (power?.MediaControl ?? 50)) * .00025 +
                 (intelligence - counter) * .0003 - (office?.IntelligenceStaff ?? 0) * .0005 +
                 (office?.Continuity?.Politics.Leak is { } leak && world.Date.DayNumber - leak.DayNumber < 180 ? .15 : 0);

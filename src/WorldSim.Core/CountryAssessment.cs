@@ -7,6 +7,8 @@ public sealed partial record IntelligenceService
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ImmutableArray<CountryAssessment>? Assessments { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MilitaryQuality { get; init; }
 
     public CountryAssessment? Assessment(string subject, DateOnly date)
     {

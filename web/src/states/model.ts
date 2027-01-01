@@ -335,6 +335,7 @@ export type Cabinet = {
   settlements?: { regionId: string; term: string; outcome?: string; respondedOn: string;
     settledOn?: string; effective?: string; partner: string }[]
   conferences?: { id: string; phase: string; opened: string; convenor: string; parties: string[]; votes: number; invited: boolean }[]
+  directorate?: Directorate
   intelligence: {
     reviewedOn: string; quality: number
     reports: { subject: string; concerned: string; kind: string; on: string; confidence: number; verified: boolean; age: number }[]
@@ -364,6 +365,19 @@ export type Appointment = {
 export type Mine = { speed: number; phase: number; branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   career?: Career | null; appointment?: Appointment | null
   available: boolean; story?: Story | null; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { preparation?: PreparationMode; warRegions?: string[]; limits?: CampaignLimits; cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type IntelligencePolicy = {
+  foreign: number; counter: number; military: number; guard: number
+  risk: string; focus: string; priorities?: string[] | null; share: boolean; harden: boolean; oversight: boolean
+}
+export type ServiceOrder = { policy?: IntelligencePolicy; case?: string; response?: string }
+export type Directorate = {
+  policy?: IntelligencePolicy; allocation: number
+  skills?: Record<string, number>
+  networks: { country: string; reach: number; exposure: number; since: string; closedUntil?: string }[]
+  cases: { id: string; on: string; kind: string; region?: string; evidence: number; closed?: string
+    parliamentary: boolean; domestic: boolean; finding?: string; response?: string }[]
+  digest: { on: string; country?: string; kind: string; region?: string; confidence?: number; partner?: string; treaty?: string; warnings?: number; activeNetworks?: number }[]
+}
+export type Decision = { service?: ServiceOrder; preparation?: PreparationMode; warRegions?: string[]; limits?: CampaignLimits; cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }

@@ -37,6 +37,8 @@ public sealed record PlayerOrder(Guid Id, Guid Branch, string StateId, long Mand
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Preparation { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceOrder? Service { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CabinetCommand? Cabinet { get; init; }
 }
 
@@ -131,6 +133,8 @@ public sealed record OfficialMotion(Guid Id, long Mandate, string Action, string
     public ImmutableArray<string>? WarRegions { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Preparation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceOrder? Service { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Counterparty { get; init; }
 }

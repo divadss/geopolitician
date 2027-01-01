@@ -177,6 +177,25 @@ test('two players in the same government share the agenda and retain separate po
       await reader.setViewportSize({ width, height: 900 })
       await expect.poll(() => council.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
     }
+    await cabinetDesk.locator('[data-section=intelligence]').click()
+    const bureau = cabinetDesk.getByTestId('secret-service')
+    await bureau.locator('summary').first().click()
+    await bureau.getByTestId('service-funding').selectOption('30')
+    const submitPolicy = bureau.locator('button[type=submit]')
+    await bureau.locator('input[type=number]').first().fill('49')
+    await expect(submitPolicy).toBeDisabled()
+    await bureau.locator('input[type=number]').first().fill('35')
+    await bureau.locator('input[type=checkbox]').last().check()
+    await expect(submitPolicy).toBeEnabled()
+    for (const width of [390, 1440]) {
+      await reader.setViewportSize({ width, height: 900 })
+      await expect.poll(() => bureau.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
+    }
+    const filed = reader.waitForResponse(r => r.url().endsWith('/states/orders') && r.request().method() === 'POST')
+    await submitPolicy.click()
+    const receipt = await filed
+    expect(receipt.request().postDataJSON().service.policy.foreign).toBe(35)
+    expect(receipt.ok()).toBe(true)
     await reader.close()
     await panel.getByTestId('office-action').selectOption('tax')
     await panel.locator('.office-order input[type=number]').fill('22')

@@ -40,7 +40,8 @@ internal sealed class RandomEventCalendar
         _services = (scenario.PublicServices?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var admissions = _services.Values.Where(item => item.Education is not null)
             .Select(item => item.AdmissionMonth ?? scenario.PublicServices!.AdmissionMonth).Distinct().Count();
-        _rules = [.. (scenario.RandomEvents ?? []).Where(item => item.Runtime is not null)
+        _rules = [.. (scenario.RandomEvents ?? []).Where(item => item.Runtime is not null &&
+            !(scenario.GlobalCalibration && scenario.Security != null && item.Id == "presidential_assassination"))
             .OrderBy(item => item.Id, StringComparer.Ordinal).Select(item => (item, Hash(item.Id), MonthlyChance(item, admissions)))
             .Where(item => item.Item3 > 0)];
         _definitions = _rules.ToDictionary(item => item.Definition.Id, item => item.Definition, StringComparer.Ordinal);

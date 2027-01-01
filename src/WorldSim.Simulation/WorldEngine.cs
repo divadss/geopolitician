@@ -443,6 +443,8 @@ public sealed partial class WorldEngine
         result = TerritorialControl.PreserveTitles(state, result);
         if (result.Date.Day == 1 && (effective._scenario.GlobalCalibration || result.PlayerStates != null))
             result = effective.For(result).ClosePublicAffairs(result);
+        if (result.Date.Day == 1 && effective._scenario.GlobalCalibration)
+            result = effective.For(result).CloseIntelligence(result);
         if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
         // A stand-down or change of government approved today takes precedence over departure.
         if (result.Security?.Preparations is { Length: > 0 })
@@ -937,11 +939,13 @@ public sealed partial class WorldEngine
                     definition.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(region.Id)), salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], civilFunding[regionIndex], hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, foodAid?[regionIndex] ?? default, investmentRisk,
-                    ProductionLoss(Math.Min(1, constraints.Loss + emergencyLoss), regionIndex), workingAgeChange, pressure.CapitalDamageShare,
+                    ProductionLoss(Math.Min(1, constraints.Loss + emergencyLoss), regionIndex), workingAgeChange,
+                    pressure.CapitalDamageShare + (1 - pressure.CapitalDamageShare) *
+                    (old.ServiceDamage?.On == month ? old.ServiceDamage.CapitalShare : 0),
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
-                    labour * Productivity(previous, region.Id) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
+                    labour * Productivity(previous, region.Id) * (1 + (previous.Bureau?.IndustrialKnowledge ?? 0)) * (state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Productivity ?? 1) * (previous.EconomyReport?.CapacityFactor ?? 1) * (old.Community?.Productivity ?? 1) * (old.District?.Productivity ?? 1), energyPriceFactor,
                     _scenario.GlobalCalibration ? previous : null, state.Commodities?.MaterialCost ?? 1,
                     powerBook, state.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Wages ?? 1, residents: present,
                     projectFunding: energyWeight > 0 ? projectFunds * localCurrency.UnitsPerDollar * region.MonthlyOutputMillions / energyWeight : 0,
@@ -1465,7 +1469,8 @@ public sealed partial class WorldEngine
             if (r.Accounts == null) continue;
             var ledger = InfrastructureLedger.Settle(_regions[j], state.Regions[j], r.Accounts, month,
                 impacts.GetValueOrDefault(r.Id)?.Reports ?? [], conflict.Pressure?.GetValueOrDefault(r.Id).CauseId);
-            if (ledger != null) settledRegions[j] = r with { Infrastructure = ledger };
+            if (ledger != null || r.ServiceDamage != null)
+                settledRegions[j] = r with { Infrastructure = ledger, ServiceDamage = null };
         }
         published = published with { Regions = settledRegions.MoveToImmutable() };
         published = CloseReconstruction(state, published, movedRegions, funded);

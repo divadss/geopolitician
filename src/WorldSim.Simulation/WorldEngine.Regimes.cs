@@ -213,8 +213,8 @@ public sealed partial class WorldEngine
                 Math.Max(Math.Max(insurgents, movement?.Control ?? 0), 100 * (strongest?.Control ?? 0)), defeated, control.Id ?? invasion.Attacker,
                 Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
-                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave), defection, divided, shared, accession,
-                intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash, disaster);
+                refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave + (c.Bureau?.Subversion ?? 0) / 20d), defection, divided, shared, accession,
+                c.Bureau?.Skills?.Counter ?? intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash, disaster);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
         }
         foreach (var (donor, amount) in grants)

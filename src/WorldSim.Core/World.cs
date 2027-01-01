@@ -153,6 +153,8 @@ public sealed record RegionState(
     public CommunityDistrict? Communities { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HazardLoss? Hazard { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ServiceDamage? ServiceDamage { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RuralDistrict? RuralLand { get; init; }
 }
@@ -221,6 +223,8 @@ public sealed record CountryState(
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? IntelligencePosts { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Bureau? Bureau { get; init; }
 
     // Measured district support during separation. Consumed on the first
     // political close after the provisional administration ends.

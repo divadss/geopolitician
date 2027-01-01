@@ -76,6 +76,13 @@ public sealed partial class WorldEngine
                 reason = "authorized";
                 break;
             case "intelligence":
+                if (!IntelligenceDirectorate.Valid(world, country, motion.Service)) return Denied("changed");
+                if (motion.Service?.Case != null)
+                {
+                    if (world.Security == null) return Denied("changed");
+                    world = RespondToCase(world, country, motion.Service);
+                    return Minute(world, player, motion, "implemented", division.Reason, division);
+                }
                 var authorization = MotionCost(country, motion.Action, motion.Value);
                 if (authorization > basis!.Current.Chapters[(int)BudgetChapter.Administration].Total / 24 ||
                     authorization > AdministrationPaid(country) ||
@@ -89,6 +96,11 @@ public sealed partial class WorldEngine
                     IntelligenceStaff = staff,
                     IntelligenceSpending = authorization,
                     IntelligenceSince = staff > 0 ? cabinet.IntelligenceSince ?? date : null
+                };
+                var bureau = Bureau.Open(country);
+                country = country with
+                {
+                    Bureau = bureau with { Policy = motion.Service?.Policy ?? bureau.Policy, Allocation = motion.Value }
                 };
                 cost = authorization;
                 reason = "authorized";

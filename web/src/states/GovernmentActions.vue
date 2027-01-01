@@ -546,7 +546,7 @@ function submit() {
         </template>
         <template v-else-if="action === 'intelligence'">
           <label>Share of monthly spending
-            <select v-model="value"><option v-for="points in [0,10,25,50]" :key="points" :value="points">{{ ratio(points / 10000) }}</option></select>
+            <select v-model="value"><option v-for="points in [0,10,25,30,50]" :key="points" :value="points">{{ ratio(points / 10000) }}</option></select>
           </label>
           <p v-if="value === 0" class="state-negative">
             {{ tx('A zero allocation suspends the service and stops new reports.', 'Nulový příděl zastaví činnost služby i vydávání nových zpráv.') }}

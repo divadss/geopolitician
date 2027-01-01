@@ -80,7 +80,7 @@ internal sealed partial class FieldOperations
             if (best == null || value > best) best = value;
         }
         var evidence = best ?? 0;
-        return (int)Math.Clamp(.45 * service.Quality + .55 * evidence, 0, 100);
+        return (int)Math.Clamp(.45 * (service.MilitaryQuality ?? service.Quality) + .55 * evidence, 0, 100);
     }
 
     private static FormationFront[] PlanningFronts(IEnumerable<FormationFront> requests)

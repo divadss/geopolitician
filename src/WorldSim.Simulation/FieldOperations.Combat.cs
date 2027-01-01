@@ -350,7 +350,7 @@ internal sealed partial class FieldOperations
             fpv += count * Unit((maturity - .55) * 2.2) * learning * (force.Stores?.Availability ?? .5);
             electronics += count * capability.Electronic;
             suppressed += troops.Suppressed;
-            intel += count * Unit((service?.Quality ?? 30) / 150d + .2 * reports + .18 * digital);
+            intel += count * Unit((service?.MilitaryQuality ?? service?.Quality ?? 30) / 150d + .2 * reports + .18 * digital);
         }
 
         var workshops = ImmutableArray.CreateBuilder<WorkshopReport>();

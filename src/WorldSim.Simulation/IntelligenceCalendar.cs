@@ -104,7 +104,8 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
         var services = countries.Values.OrderBy(c => c.Id, StringComparer.Ordinal).Select(c =>
         {
             var old = Service(state, c.Id);
-            var quality = review || old == null || c.Institutions?.HasState == false ? Quality(c) : old.Quality;
+            var quality = review || old == null || c.Institutions?.HasState == false || c.IntelligencePosts == 0
+                ? Quality(c) : old.Quality;
             if (!review && old != null && quality == old.Quality && old.Reports.IsEmpty &&
                 (quality > 0 || old.Assessments == null)) return old;
             var reports = quality == 0 || old == null || old.Reports.IsEmpty ? [] :
@@ -112,6 +113,7 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
             if (!review && old != null && quality > 0 && reports.AsSpan().SequenceEqual(old.Reports.AsSpan())) return old;
             return new IntelligenceService(c.Id, quality, review || old == null ? date : old.ReviewedOn, reports)
             {
+                MilitaryQuality = quality == 0 ? 0 : c.Bureau?.Skills?.Military,
                 Assessments = quality > 0 ? old?.Assessments : null
             };
         }).ToArray();
@@ -213,18 +215,20 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
             foreach (var source in audience)
             {
                 var key = $"{source}/{subject}/{concerned}";
-                var quality = levels[source];
+                var quality = IntelligenceDirectorate.Collection(countries[source], subject, levels[source], true);
+                if (quality == 0) continue;
                 var chance = .08 + .0085 * quality;
                 if (signal != null) chance *= .35 + .9 * signal.Visibility;
                 if (RandomEventCalendar.Sample(scenario.EventSeed, date, kind, key) >= Math.Min(.97, chance)) continue;
-                var confidence = (int)Math.Round(24 + .62 * quality +
+                var analysis = countries[source].Bureau?.Skills?.Analysis ?? quality;
+                var confidence = (int)Math.Round(24 + .36 * quality + .26 * analysis +
                     15 * RandomEventCalendar.Sample(scenario.EventSeed, date, "confidence-" + kind, key));
                 BorderObservation? observation = null;
                 if (signal != null)
                 {
                     confidence = Math.Min(98, confidence + (int)(signal.Visibility * 16));
                     observation = Interpret(signal.Region, signal.Troops, signal.Equipment, signal.Supply,
-                        signal.Defensive, signal.Routine, quality / 100d,
+                        signal.Defensive, signal.Routine, analysis / 100d,
                         RandomEventCalendar.Sample(scenario.EventSeed, date, "classification", key), signal.Transfer);
                 }
                 originals.Add(new(subject, concerned, kind, date, date, confidence, source, null, ActivityMonth: month)
@@ -240,7 +244,8 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
                     var candidate = original;
                     if (recipient != original.Source)
                     {
-                        if (!partners[recipient].TryGetValue(original.Source, out var pact)) continue;
+                        if (!partners[recipient].TryGetValue(original.Source, out var pact) ||
+                            !IntelligenceDirectorate.Instructions(countries[original.Source]).Share) continue;
                         var confidence = (int)Math.Round(original.Confidence * (.7 + .003 * pact.Credibility));
                         candidate = original with { Treaty = pact.Name, Confidence = confidence };
                     }

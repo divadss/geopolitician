@@ -90,6 +90,7 @@ internal sealed partial class IntelligenceCalendar
             foreach (var c in countries.Values)
             {
                 var id = c.Id;
+                foreach (var priority in IntelligenceDirectorate.Instructions(c).Priorities ?? []) Prioritize(id, priority, 165);
                 foreach (var neighbour in neighbours[id]) Prioritize(id, neighbour, 66);
                 foreach (var ally in allies[id].Keys) Prioritize(id, ally, 42);
                 for (var i = 0; i < powers.Length; i++) Prioritize(id, powers[i], i < 2 ? 69 - i : 52 - i);
@@ -118,10 +119,14 @@ internal sealed partial class IntelligenceCalendar
                 if (prior != null && (prior.On == date || !routine && rank < 180 && prior.On.AddDays(6) > date)) continue;
                 var ally = allies[id].ContainsKey(subject);
                 var contact = rank >= 140 || neighbours[id].Contains(subject);
-                var chance = Math.Clamp(.35 + .006 * service.Quality + (ally ? .11 : 0) + (contact ? .13 : 0), .4, .98);
+                var observer = countries[id];
+                var collection = IntelligenceDirectorate.Collection(observer, subject, service.Quality, false);
+                if (collection == 0) continue;
+                var chance = Math.Clamp(.35 + .006 * collection + (ally ? .11 : 0) + (contact ? .13 : 0), .4, .98);
                 if (prior != null && RandomEventCalendar.Sample(scenario.EventSeed, date, "observe", id + "/" + subject) > chance)
                     continue;
-                var file = Observe(service, countries[subject], forces.GetValueOrDefault(subject), date,
+                var acuity = (collection + (observer.Bureau?.Skills?.Analysis ?? collection)) / 2;
+                var file = Observe(acuity == service.Quality ? service : service with { Quality = acuity }, countries[subject], forces.GetValueOrDefault(subject), date,
                     ally, contact, interference.GetValueOrDefault((id, subject)), signals.GetValueOrDefault((id, subject)));
                 if (file == null) continue;
                 if (!originals.TryGetValue(id, out var list)) originals.Add(id, list = new(StringComparer.Ordinal));
@@ -147,7 +152,7 @@ internal sealed partial class IntelligenceCalendar
                 if (allies[id].Count > 0 && (own != null || rank >= 70))
                     foreach (var (source, treaty) in allies[id])
                     {
-                        if (source == subject || originals.GetValueOrDefault(source)?.GetValueOrDefault(subject) is not { } report)
+                        if (source == subject || !IntelligenceDirectorate.Instructions(countries[source]).Share || originals.GetValueOrDefault(source)?.GetValueOrDefault(subject) is not { } report)
                             continue;
                         var confidence = (int)Math.Round(report.Confidence * (.64 + .003 * treaty.Credibility) *
                             (.83 + .003 * DiplomaticHistory.Trust(countries[id], source)));

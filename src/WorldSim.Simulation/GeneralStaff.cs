@@ -252,7 +252,8 @@ internal static class GeneralStaff
             }
             var insufficient = force.Stores?.Availability < .4 || force.Readiness < 40;
             var strained = country.Budget?.PaymentArrears > 0 || country.BudgetBalance < -2 * force.ApprovedMonthlyBudget;
-            var quality = IntelligenceCalendar.Service(security, id)?.Quality ?? 0;
+            var service = IntelligenceCalendar.Service(security, id);
+            var quality = service?.MilitaryQuality ?? service?.Quality ?? 0;
             var advice = new StaffAdvice(danger ? "fallback" : insufficient ? "resupply" : "hold",
                 hit || strained ? "talks" : "containment", strained ? "economize" : "sustain",
                 quality < 50 ? "cautious" : "recon");

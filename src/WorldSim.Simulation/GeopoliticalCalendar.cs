@@ -251,10 +251,15 @@ internal sealed class GeopoliticalCalendar
             var calibration = CalibrationParameters.AtClose(_tuning, date, _scenario.Start);
             var pressure = allied ? 0 : Math.Min(65, calibration.HybridPressure * stakes * motive * (.65 + Math.Min(.6, hostility / 100)));
             var priorMonths = region == previous?.Region ? previous?.HybridMonths ?? 0 : 0;
-            var capability = intelligence.GetValueOrDefault(a, 35);
-            var counter = intelligence.GetValueOrDefault(b, 35);
+            var capability = countries[a].Bureau?.Skills?.Foreign ?? intelligence.GetValueOrDefault(a, 35);
+            var counter = countries[b].Bureau?.Skills?.Counter ?? intelligence.GetValueOrDefault(b, 35);
             double Draw(string key) => RandomEventCalendar.Sample(_scenario.EventSeed, date, key, a + "/" + b);
-            bool coercion = date > _scenario.Start && !allied && !war && actor.Revisionism >= 48 &&
+            var mandate = countries[a].Bureau?.Term == countries[a].GovernmentTerm ? countries[a].Bureau?.Policy : null;
+            bool coercion = countries[a].IntelligencePosts != 0 && capability > 0 &&
+                (mandate == null ? countries[a].DeploymentMandate == null :
+                    mandate.Focus is "influence" or "pressure" or "disruption" && mandate.Risk != "low" &&
+                    (mandate.Priorities is not { Length: > 0 } list || list.Contains(b))) &&
+                date > _scenario.Start && !allied && !war && actor.Revisionism >= 48 &&
                 forces.GetValueOrDefault(a)?.ActivePersonnel > 0 && countries[a].Budget?.Cash > 0 &&
                 (hostility >= 18 || expansion >= 35 || pivot >= 30 || loss >= 30) &&
                 pressure >= (priorMonths > 0 ? 8 : 13);

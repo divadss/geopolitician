@@ -153,7 +153,7 @@ internal static class CrownCalendar
             var challenger = Relative();
             if (Precedes(law.Rule, challenger, s.Heir)) s = s with { Heir = challenger };
         }
-        var died = age >= 110 || health < 3 || draw("mortality") < MonthlyMortality(age, previous.Health);
+        var died = previous.Health <= 0 || age >= 110 || health < 3 || draw("mortality") < MonthlyMortality(age, previous.Health);
         var retire = .00018 * Math.Max(0, age - 62) + .0008 * Math.Max(0, 40 - health) +
             (court.Transition && age >= 50 ? .025 : 0) +
             .00022 * Math.Max(0, court.Strain - court.Trust - 25);

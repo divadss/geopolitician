@@ -8,6 +8,7 @@ import { nationalOption } from './national'
 import OfficeIcon from './OfficeIcon.vue'
 import CabinetWars from './CabinetWars.vue'
 import ForceSummary from './ForceSummary.vue'
+import SecretService from './SecretService.vue'
 
 const props = defineProps<{ cabinet: Cabinet; active: boolean; currency?: string; busy: boolean }>()
 const emit = defineEmits<{ decide: [id: string, target?: string]; submit: [decision: Decision]; locate: [id: string] }>()
@@ -116,6 +117,10 @@ const can = (id: string) => props.cabinet.powers.some(p => p.id === id)
         </button>
       </aside>
     </div>
+    <SecretService
+      v-if="cabinet.directorate && can('intelligence')" :key="cabinet.office.leader.mandate"
+      :cabinet="cabinet" :data="cabinet.directorate" :busy="busy" @submit="emit('submit', $event)"
+    />
     <template v-if="intel">
       <h4>Security reports</h4>
       <p v-if="!intel.reports.length">No current reports.</p>

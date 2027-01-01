@@ -385,7 +385,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         transfers += energyAssistance;
         disposableIncome += energyAssistance;
         var bills = past?.UnpaidPurchases ?? 0;
-        var repaid = Math.Min(bills, .15 * Math.Max(0, openingSavings + disposableIncome - householdEnergyBill - travelSpending));
+        var settlementRate = old.ServiceDamage is { Sector: "payments" } outage && outage.On == month ? .04 : .15;
+        var repaid = Math.Min(bills, settlementRate * Math.Max(0, openingSavings + disposableIncome - householdEnergyBill - travelSpending));
         var householdResources = openingSavings + disposableIncome - repaid;
         var referenceIncome = Economy.ReferenceHouseholdIncome(resources * potential, referenceIncomeTaxRate, referencePayrollContributionRate,
             _wageMultiplier, civilPurchasesShare);

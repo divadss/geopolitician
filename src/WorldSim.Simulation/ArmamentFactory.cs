@@ -12,6 +12,7 @@ internal sealed partial class ArmamentFactory
     private readonly WorldState world;
     private readonly SecurityState state;
     private readonly Dictionary<string, DefenseState> opening;
+    private readonly Dictionary<string, double> outages;
     private readonly Dictionary<string, double> rates;
     private readonly Dictionary<string, CountryState> governments;
     private readonly Dictionary<string, string> controllers;
@@ -24,6 +25,9 @@ internal sealed partial class ArmamentFactory
     {
         this.scenario = scenario;
         this.world = world;
+        outages = world.Regions.Where(r => r.ServiceDamage?.Sector == "factory" || r.Infrastructure?.Industry > 0)
+            .ToDictionary(r => r.Id, r => Math.Max(InfrastructureLedger.Industry(r),
+                r.ServiceDamage?.Sector == "factory" ? .2 : 0));
         this.state = state;
         this.governments = governments;
         this.controllers = controllers;
@@ -179,7 +183,8 @@ internal sealed partial class ArmamentFactory
         for (int i = 0; i < factories.Length; i++)
         {
             var f = factories[i];
-            var capacity = f.Capacity * common;
+            var capacity = f.Capacity * common * (1 - outages.GetValueOrDefault(f.RegionId)) *
+                (1 + (governments[id].Bureau?.MilitaryKnowledge ?? 0));
             // Each works has one principal line and a smaller flexible shop.
             var shares = new (string Name, double Weight)[] {
                 ("Land", technology.LandIndustry * (i % 3 == 0 ? 4 : 1)),

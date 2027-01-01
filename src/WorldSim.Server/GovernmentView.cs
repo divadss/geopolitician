@@ -566,6 +566,21 @@ internal static class GovernmentView
                     Votes = m.Signatures.Length,
                     Invited = player.InOffice && RegionalConferences.CanVote(world, m, c.Id)
                 }),
+            Directorate = !player.InOffice || c.GovernmentTerm != leader.GovernmentTerm ? null : new
+            {
+                Policy = c.Bureau?.Term == c.GovernmentTerm ? c.Bureau.Policy : null,
+                Allocation = c.Bureau?.Term == c.GovernmentTerm && office.IntelligenceStaff > 0 ? c.Bureau.Allocation : 0,
+                Skills = service != null && c.Bureau?.Reviewed >= floor ? c.Bureau.Skills : null,
+                Networks = service == null || c.Bureau?.Reviewed >= floor != true ? [] : c.Bureau!.Networks,
+                Digest = service == null ? [] : (c.Bureau?.Digest ?? []).Where(n => n.On >= floor && n.On <= date).ToArray(),
+                Cases = (c.Bureau?.Cases ?? []).Where(item => item.On <= date &&
+                    (item.Parliamentary || service != null && item.On >= floor)).Select(item => new
+                    {
+                        item.Id, item.On, item.Kind, item.Region, item.Parliamentary, item.Response,
+                        item.Evidence, Domestic = item.Closed <= date && item.Domestic, Finding = item.Closed <= date ? item.Finding : null,
+                        Closed = item.Closed <= date ? item.Closed : null
+                    })
+            },
             Intelligence = service == null ? null : new
             {
                 service.ReviewedOn,

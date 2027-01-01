@@ -26,11 +26,24 @@ internal static class InfrastructureLedger
         // Keep the remaining work in its original sectors. A legacy save without a
         // breakdown allocates the opening balance using the same shares as new damage.
         var unassigned = loss + (old is null ? opening : 0);
+        // The regional account already booked this part of the capital loss.
+        var incident = before.ServiceDamage?.On == month ? before.ServiceDamage : null;
+        var direct = Math.Min(accounts.ConflictCapitalLoss, (incident?.CapitalShare ?? 0) *
+            Math.Max(0, (before.Accounts?.ProductiveCapital ?? stock) - accounts.ConflictCapitalLoss) /
+            Math.Max(.001, 1 - (incident?.CapitalShare ?? 0)));
+        unassigned -= direct;
         var share = Math.Clamp(region.IndustrialShare, .15, .4);
         var power = (old?.Power ?? 0) + unassigned * .2;
         var transport = (old?.Transport ?? 0) + unassigned * .25;
         var industry = (old?.Industry ?? 0) + unassigned * share;
         var services = (old?.Services ?? 0) + unassigned * (.55 - share);
+        switch (incident?.Sector)
+        {
+            case "power": power += direct; break;
+            case "transport" or "supply": transport += direct; break;
+            case "factory": industry += direct; break;
+            default: services += direct; break;
+        }
         // Prioritize essential connections and public services. Spread the
         // balance over all remaining work, keeping the settled total binding.
         var priority = .6 * restored;

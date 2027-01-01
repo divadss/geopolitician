@@ -227,7 +227,7 @@ public sealed partial class WorldEngine
 
     // The vacant office belongs to the constitution. A caretaker preserves
     // enacted laws and the treasury, and has no access to the former player's mandate.
-    private static (CountryState Country, string Basis) FillVacancy(CountryState country, GovernmentOffice office, DateOnly on)
+    private static (CountryState Country, string Basis) FillVacancy(CountryState country, GovernmentOffice? office, DateOnly on)
     {
         if (country.Institutions?.Government is not { } regime || regime.Charter?.SovereignExecutive == true)
             return (country, "crown");
@@ -247,7 +247,7 @@ public sealed partial class WorldEngine
                 regime = regime with { Indirect = indirect with { Acting = true, Since = on, Next = LimitDate(on, 30), Terms = 0 } };
             else if (urgent < next) next = urgent;
         }
-        if (!elected && office.AppointedHeir is { } appointed)
+        if (!elected && office?.AppointedHeir is { } appointed)
         {
             var support = .4 * regime.ArmyLoyalty + .35 * regime.Resilience + .25 * office.Leader.Popularity;
             var backed = appointed == "family" ? support >= 62 : support >= 43;
