@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { economicSeries, matchingMonths } from '../src/economic-series.ts'
-import { ruralRanks } from '../src/rural-ranking.ts'
+import { valueRanks } from '../src/value-ranking.ts'
 import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
 import { equipmentNames, equipmentTypeNames } from '../src/equipment.ts'
@@ -5787,7 +5787,7 @@ test('rural maps share ranks for visible ties and distinguish zero from missing 
     {id:'CHL',loss:0}, {id:'CZE',loss:.10004}, {id:'SVK',loss:.1},
     {id:'DEU',loss:.05}, {id:'GRL',loss:null}, {id:'BRA'},
   ]
-  const ranks = (data,impact) => ruralRanks(data,r=>r.loss,v=>(100*v).toFixed(2)+'%',impact)
+  const ranks = (data,impact) => valueRanks(data,r=>r.loss,v=>(100*v).toFixed(2)+'%',impact)
   const expected = [
     {id:'CZE',label:'10.00%',rank:1}, {id:'SVK',label:'10.00%',rank:1},
     {id:'DEU',label:'5.00%',rank:3}, {id:'CHL',label:'0.00%',rank:null},
@@ -6401,10 +6401,38 @@ test('world trade shows the selected market, rankings and a compact mobile layou
   await modal.getByRole('listitem').getByRole('button').click()
   await expect(modal.getByRole('heading', { name: /Germany.*Machinery/ })).toBeVisible()
   await expect(modal.getByText('Total cost to buyer', { exact: true })).toBeVisible()
+  await modal.getByRole('button', { name: 'Regions', exact: true }).click()
+  await expect(modal.getByRole('combobox', { name: 'Market' })).toHaveCount(0)
+  await expect(modal.locator('.strip')).toHaveCount(0)
+  const regions = settled.book.regions
+  const arrivals = regions.reduce((s, r) => s + r.delivered, 0)
+  expect(arrivals).toBeGreaterThan(0)
+  expect(arrivals).toBeCloseTo(regions.reduce((s, r) => s + r.distributed, 0), 6)
+  const first = modal.locator('.market-region').first()
+  const recipient = [...regions].sort((a, b) => b.delivered - a.delivered || a.region.localeCompare(b.region))[0]
+  expect(recipient.from).toBeTruthy()
+  await expect(first).toHaveAttribute('data-region', recipient.region)
+  const filter = modal.getByRole('searchbox', { name: 'Find a region' })
+  await filter.fill('cz-10')
+  await expect(modal.locator('.market-region')).toHaveCount(1)
+  await expect(first).toHaveAttribute('data-region', 'CZ-10')
+  await filter.fill('none-matching')
+  await expect(modal.getByText('No matching regions.')).toBeVisible()
+  await filter.clear()
+  const sorting = modal.getByLabel('Sort regions by')
+  await sorting.selectOption('access')
+  const remote = [...regions].sort((a, b) => a.access - b.access || a.region.localeCompare(b.region))[0]
+  await expect(first).toHaveAttribute('data-region', remote.region)
+  await sorting.selectOption('delivered')
+  await first.locator('summary').click()
+  await expect(first.getByText('Supplying region', { exact: true })).toBeVisible()
   await page.setViewportSize({ width: 375, height: 812 })
+  expect(await modal.locator('main').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
   for (const name of ['Trade routes', 'Supply and prices', 'Regions', 'Rankings', 'Orders and payments']) {
     await modal.getByRole('button', { name, exact: true }).click()
     await expect(modal.locator('main')).toHaveAttribute('aria-busy', 'false')
+    if (name === 'Trade routes') await expect(modal.getByLabel('Market', { exact: true })).toHaveValue('Machinery')
+    if (name === 'Orders and payments') await expect(modal.getByLabel('Market', { exact: true })).toHaveCount(0)
     expect(await modal.locator('main').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await expectNoDataSources(modal)
   }

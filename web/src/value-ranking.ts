@@ -1,6 +1,6 @@
 // The list, the selected country and the map use the same display precision.
 // Null is missing data. A measured zero still belongs on an impact map.
-export function ruralRanks<T extends {id:string}>(
+export function valueRanks<T extends {id:string}>(
   data:readonly T[], read:(row:T)=>number|null|undefined, format:(value:number)=>string, zeroUnranked:boolean,
 ) {
   const rows=data.flatMap(row=>{

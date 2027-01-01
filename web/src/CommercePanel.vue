@@ -5,6 +5,8 @@ import {mapAsset} from './map-assets'
 import {shapes} from './atlas-silhouette'
 import {commerceName as label,type CommerceView,type TradeRow} from './commerce'
 import {dated,decimal,place,ratio,tx} from './states/catalog'
+import {normalizeSearch} from './states/powers'
+import {valueRanks} from './value-ranking'
 import {numberFormat,periodLabel} from './format'
 
 const props=defineProps<{worldId:string;country:string;period:string;archive:string}>()
@@ -16,9 +18,12 @@ const retry=ref(0)
 const sector=ref('Chips')
 const partner=ref('')
 const tab=ref('flows')
+const marketView=computed(()=>tab.value!=='domestic'&&tab.value!=='losses')
 const mode=ref<'bought'|'sold'|'supplierShare'>('bought')
 const sort=ref<'imports'|'exports'|'supplierShare'|'price'|'days'>('exports')
 const search=ref('')
+const regionQuery=ref('')
+const regionOrder=ref<'delivered'|'distributed'|'access'|'price'>('delivered')
 const data=shallowRef<CommerceView>()
 const map=ref('')
 const book=computed(()=>data.value?.book)
@@ -52,8 +57,25 @@ const digits=numberFormat({maximumSignificantDigits:4}).format
 const money=(n:number)=>digits(n)+' mil. USD'
 const risk=computed(()=>book.value?.products.slice(0,15).filter(p=>p.demand>0&&(p.unmet>0||p.days<7||p.supplierShare>.65))
   .sort((a,b)=>a.days-b.days)??[])
-const ranked=computed(()=>[...rows.value].sort((a,b)=>b[sort.value]-a[sort.value]).map((r,i)=>({...r,rank:i+1}))
-  .filter(r=>(r.id+' '+place(r.id)).toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase())))
+const countryRanks=computed(()=>{
+  const key=sort.value
+  const format=key==='supplierShare'?ratio:key==='price'||key==='days'?decimal:money
+  return valueRanks(rows.value,r=>r[key],format,false)
+})
+const ranked=computed(()=>{
+  const query=normalizeSearch(search.value)
+  return query?countryRanks.value.filter(r=>normalizeSearch(r.id+' '+place(r.id)).includes(query)):countryRanks.value
+})
+const moved=computed(()=>book.value?.regions.reduce((sum,r)=>sum+r.delivered,0)??0)
+const regions=computed(()=>{
+  const key=regionOrder.value
+  const direction=key==='access'?1:-1
+  return [...book.value?.regions??[]].sort((a,b)=>direction*(a[key]-b[key])||a.region.localeCompare(b.region))
+})
+const districts=computed(()=>{
+  const query=normalizeSearch(regionQuery.value)
+  return query?regions.value.filter(r=>normalizeSearch(r.region+' '+place(r.region)).includes(query)):regions.value
+})
 const flows=computed(()=>rows.value.filter(r=>r.id!==props.country&&r[mode.value]>0).sort((a,b)=>b[mode.value]-a[mode.value]))
 const max=computed(()=>flows.value[0]?.[mode.value]||1)
 const shown=computed(()=>mode.value==='supplierShare'?flows.value:flows.value.filter((r,i)=>i<16||r.id===partner.value))
@@ -110,6 +132,7 @@ watch([opened,sector,()=>props.period,()=>props.country,()=>props.archive,()=>pr
   finally{if(!signal.aborted)busy.value=false}
 })
 watch(mode,()=>{partner.value=flows.value[0]?.id??''})
+watch(()=>props.country,()=>{regionQuery.value='';search.value=''})
 watch(physical,goods=>{if(!goods&&sort.value==='days')sort.value='exports'})
 const tabs=computed(()=>[
   ['flows',tx('Trade routes','Obchodní směry')],['goods',tx('Supply and prices','Zásoby a ceny')],
@@ -123,7 +146,7 @@ const tabs=computed(()=>[
       <div class="top">
         <div><small>{{ place(country) }} · {{ periodLabel(data?.month??period) }}</small>
           <h2 id="commerce-heading">{{ tx('World trade','Světový obchod') }}</h2></div>
-        <select v-if="book" v-model="sector" :aria-label="tx('Market','Trh')">
+        <select v-if="book&&marketView" v-model="sector" :aria-label="tx('Market','Trh')">
           <option v-for="p in book.products" :key="p.id" :value="p.id">{{ label(p.id) }}</option>
         </select>
         <button class="close" :aria-label="tx('Close','Zavřít')" @click="dialog?.close()">×</button>
@@ -136,13 +159,13 @@ const tabs=computed(()=>[
           <button @click="retry++">{{ tx('Retry','Zkusit znovu') }}</button></p>
         <p v-else-if="busy" role="status">{{ tx('Loading market…','Načítám trh…') }}</p>
         <template v-else-if="book&&product">
-          <div class="strip">
+          <div v-if="marketView" class="strip">
             <div>{{ tx('Imports','Dovoz') }}<strong>{{ money(product.imports) }}</strong></div>
             <div>{{ tx('Exports','Vývoz') }}<strong>{{ money(product.exports) }}</strong></div>
             <div>{{ tx('Balance','Saldo') }}<strong :class="{warning:product.exports<product.imports}">{{ money(product.exports-product.imports) }}</strong></div>
             <div>{{ tx('Main supplier','Hlavní dodavatel') }}<strong>{{ place(product.supplier) }} · {{ ratio(product.supplierShare) }}</strong></div>
           </div>
-          <p v-if="previous&&difference!==null">{{ tx('Balance change since last visit','Změna salda od poslední návštěvy') }} · {{ periodLabel(previous.month) }} · {{ money(difference) }}</p>
+          <p v-if="marketView&&previous&&difference!==null">{{ tx('Balance change since last visit','Změna salda od poslední návštěvy') }} · {{ periodLabel(previous.month) }} · {{ money(difference) }}</p>
           <template v-if="tab==='flows'">
             <div class="switch">
               <button v-for="key in (['bought','sold','supplierShare'] as const)" :key="key" :aria-pressed="mode===key" @click="mode=key">
@@ -239,16 +262,38 @@ const tabs=computed(()=>[
             <ol>
               <li v-for="r in ranked" :key="r.id">
                 <button :disabled="r.id===country" @click="partner=r.id;tab='flows'">{{ r.rank }}. {{ place(r.id) }}</button>
-                <b>{{ sort==='supplierShare'?ratio(r[sort]):sort==='price'||sort==='days'?decimal(r[sort]):money(r[sort]) }}</b>
+                <b>{{ r.label }}</b>
               </li>
             </ol>
+            <p v-if="!ranked.length" role="status">{{ tx('No matching countries.','Žádná země neodpovídá hledání.') }}</p>
           </template>
           <template v-if="tab==='domestic'">
             <h3>{{ tx('Regional distribution across all goods','Regionální rozdělení veškerého zboží') }}</h3>
-            <details v-for="r in book.regions" :key="r.region">
-              <summary>{{ place(r.region) }} · {{ tx('Access','Dostupnost') }} {{ ratio(r.access) }} · {{ tx('Price index','Cenový index') }} {{ decimal(r.price) }}</summary>
+            <p>{{ tx('Interregional deliveries at base prices','Dodávky mezi regiony ve stálých cenách') }} · <strong>{{ money(moved) }}</strong></p>
+            <div class="switch region-filters">
+              <input v-model="regionQuery" type="search" :placeholder="tx('Find a region','Najít region')" :aria-label="tx('Find a region','Najít region')">
+              <select v-model="regionOrder" :aria-label="tx('Sort regions by','Řazení regionů')">
+                <option value="delivered">{{ tx('Most received','Nejvíc přijato') }}</option>
+                <option value="distributed">{{ tx('Most sent','Nejvíc odesláno') }}</option>
+                <option value="access">{{ tx('Lowest access','Nejhorší dostupnost') }}</option>
+                <option value="price">{{ tx('Highest price index','Nejvyšší cenový index') }}</option>
+              </select>
+            </div>
+            <p v-if="!districts.length" role="status">{{ tx('No matching regions.','Žádný region neodpovídá hledání.') }}</p>
+            <details v-for="r in districts" :key="r.region" class="market-region" :data-region="r.region">
+              <summary>
+                <span class="region-line">
+                  <strong>{{ place(r.region) }}</strong>
+                  <span v-if="r.distributed>0">{{ tx('Sent','Odesláno') }} {{ money(r.distributed) }}</span>
+                  <span v-else-if="r.delivered>0">{{ tx('Received','Přijato') }} {{ money(r.delivered) }}</span>
+                  <span v-else>{{ tx('No transfers','Bez převozů') }}</span>
+                  <span>{{ tx('Access','Dostupnost') }} {{ ratio(r.access) }}</span>
+                  <span>{{ tx('Price index','Cenový index') }} {{ decimal(r.price) }}</span>
+                </span>
+              </summary>
               <dl>
-                <div><dt>{{ tx('Received from other regions','Z ostatních regionů') }} · {{ place(r.from) }}</dt><dd>{{ money(r.delivered) }}</dd></div>
+                <div v-if="r.from"><dt>{{ tx('Supplying region','Dodávající region') }}</dt><dd>{{ place(r.from) }}</dd></div>
+                <div><dt>{{ tx('Received from other regions','Z ostatních regionů') }}</dt><dd>{{ money(r.delivered) }}</dd></div>
                 <div><dt>{{ tx('Sent to other regions','Do ostatních regionů') }}</dt><dd>{{ money(r.distributed) }}</dd></div>
                 <div><dt>{{ tx('Warehouse capacity','Skladová kapacita') }}</dt><dd>{{ money(r.warehouse) }}</dd></div>
                 <div><dt>{{ tx('Margin','Marže') }}</dt><dd>{{ ratio(r.margin) }}</dd></div>
@@ -329,9 +374,22 @@ svg{display:block;width:100%;background:#0b1c29}circle{cursor:pointer}circle:hov
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));column-gap:24px}
 dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}summary{cursor:pointer;padding:9px 0}
+.region-filters input{cursor:text;flex:1 1 11rem;min-width:0}
+.market-region{border-top:1px solid var(--line)}
+.market-region summary{padding:12px 0}
+.market-region summary:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+.region-line{vertical-align:middle;display:inline-grid;width:calc(100% - 1.5em);gap:6px 12px;grid-template-columns:1fr 1.25fr 1fr 1fr;text-align:right;align-items:center;overflow-wrap:anywhere}
+.region-line strong{color:var(--text);text-align:left}
+.market-region[open] .region-line strong{color:var(--mint)}
+.market-region dl{margin:0 0 12px 1.5em}
 .bars{height:112px;background:linear-gradient(transparent 49%,var(--line) 50%,transparent 51%);display:flex;gap:3px}
 .bars div{position:relative;flex:1}.bars i{position:absolute;background:var(--ok);min-height:1px;width:100%}.bars .deficit{background:var(--bad)}
+@media(max-width:810px){
+  .region-line{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .region-line span:nth-child(3){text-align:left}
+}
 @media(max-width:640px){
+  .region-filters select{flex:1 1 11rem}
   .strip{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.partners{max-height:162px}
   .top{padding:10px 12px;flex-wrap:wrap;gap:4px}.top select{order:3;width:100%}
   main{padding:8px 12px 14px}nav{padding:0 4px;flex-wrap:nowrap;overflow-x:auto;flex-shrink:0}nav button{white-space:nowrap}

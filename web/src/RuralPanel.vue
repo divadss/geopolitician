@@ -6,7 +6,7 @@ import {shapes} from './atlas-silhouette'
 import {controlPercent,durationLabel,numberFormat,percentLabel as pct} from './format'
 import {localTerritory as name} from './observer/place-names'
 import {tx} from './states/catalog'
-import {ruralRanks} from './rural-ranking'
+import {valueRanks} from './value-ranking'
 
 const props=defineProps<{country:string;region?:string;atlas:AtlasCountry[];snapshot:string;scenario?:string;period:string}>()
 type Ledger={opening:number;produced:number;used:number;demand:number;imports:number;exports:number;closing:number;price:number;coverage:number;storageLoss?:number
@@ -102,7 +102,7 @@ function amount(v:number){
 }
 watch([layer,()=>props.country],()=>{focus.value='';showAll.value=false})
 const adverse=computed(()=>layer.value==='waterStress'||layer.value==='farmJobsLost')
-const ranking=computed(()=>ruralRanks(data.value?.rows??[],row=>row[layer.value],amount,adverse.value))
+const ranking=computed(()=>valueRanks(data.value?.rows??[],row=>row[layer.value],amount,adverse.value))
 const places=computed(()=>new Map(props.atlas.map(c=>[c.id,c])))
 const current=computed(()=>ranking.value.find(r=>r.id===(focus.value||props.country)))
 const dots=computed(()=>ranking.value.flatMap(row=>{
