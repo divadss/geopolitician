@@ -424,6 +424,8 @@ public sealed partial class WorldEngine
     public WorldState OrderArmy(WorldState state, WorldCommand command) => SecurityModel?.OrderArmy(state, command)
         ?? throw new InvalidOperationException("This world has no maritime regions.");
 
+    internal Action<PowerMarket.PlantMonth>? ObservePlantMonth { get; init; }
+
     public WorldState Advance(WorldState state, bool shockEnabled, bool harvestShortfallEnabled = true,
         bool transportRestrictionEnabled = true, bool schoolStaffShortageEnabled = true, bool healthcareRestrictionEnabled = true,
         bool terminalDisruptionEnabled = true)
@@ -436,7 +438,7 @@ public sealed partial class WorldEngine
         if (state.Regions[0].Faith == null && effective._scenario.Id == "world-2000") state = effective.RestoreFaith(state);
         if (state.Regions[0].Communities == null && effective._scenario.Id == "world-2000") state = effective.RestoreCommunities(state);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
-            transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
+            transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled, ObservePlantMonth);
         if (effective._scenario.GlobalCalibration) next = effective.AdvanceDisasters(next);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
         result = effective.ApplyCampaignSettlements(state, result);
@@ -475,7 +477,7 @@ public sealed partial class WorldEngine
 
     private WorldState AdvanceDay(WorldState state, bool shockEnabled, bool harvestShortfallEnabled,
         bool transportRestrictionEnabled, bool schoolStaffShortageEnabled, bool healthcareRestrictionEnabled,
-        bool terminalDisruptionEnabled)
+        bool terminalDisruptionEnabled, Action<PowerMarket.PlantMonth>? observePlants)
     {
         var date = state.Date.AddDays(1);
         if (date.Day != 1)
@@ -810,7 +812,7 @@ public sealed partial class WorldEngine
         var industrialTrade = _industrialTrade?.Value.Close(state, movedRegions, tradeContacts, contracts, customs, terminals?.Shipping, mobility?.FreightFactors, mobility?.Waterways);
         var transportFuel = mobility?.Measure(industrialTrade, tourism?.State, food?.Market);
         var construction = new PowerConstruction();
-        var power = _power?.Value.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel, customs, construction, Parameters(month));
+        var power = _power?.Value.Close(state, month, energyFlows, terminals?.Shipping, events, transportFuel, customs, construction, Parameters(month), observePlants);
         var sharedOil = ResourceFinance.SharedOil(state, _countryIndex, power);
         if (customs != null && industrialTrade != null)
             SettlePrimaryDuties(state, movedRegions, customs, industrialTrade, energyFlows, energyPriceFactor, food?.Market, power);

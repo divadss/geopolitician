@@ -108,6 +108,16 @@ internal static class NuclearAftermath
         var plant = emergency.Plant;
         if (plant != null)
         {
+            // A contained outage creates a temporary shelter need only. Never
+            // turn it into months of radiological illness or clear a separate blast.
+            if (plant.Land == 0 && plant.Water == 0 && prior.Damage == 0 && prior.Contamination == 0)
+                return emergency with
+                {
+                    Burden = 0,
+                    Plant = null,
+                    LastMonthReliefTreatments = 0,
+                    Aftermath = prior with { LastReview = month, Recovery = 1 }
+                };
             var land = plant.Land * (1 - .008 - .012 * support);
             var exclusion = .12 * Math.Max(0, land - .35);
             plant = plant with

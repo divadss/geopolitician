@@ -45,7 +45,8 @@ internal static class PlantSafetyCalendar
 
     internal static NuclearStation Review(NuclearStation site, DateOnly month, Exposure exposure,
         double staffing, double expertise, double finance, double disruption, bool maintenance,
-        long population, double routine, double incident, double severity, double leakage)
+        long population, double routine, double incident, double severity, double leakage,
+        Action<PowerMarket.PlantMonth>? observe = null)
     {
         var old = site.Safety;
         // Final records remain available after decommissioning without an operating staff.
@@ -80,8 +81,10 @@ internal static class PlantSafetyCalendar
         var zone = danger || occupied || shutdown || site.RecoveryMonths > 1;
         var damage = old?.WarDamage ?? 0;
         var destroyed = old?.Condition == "destroyed";
-        var next = PowerMarket.ReviewStation(site, available, finance, disruption, maintenance || shutdown, routine, population);
-        var accident = next.RecoveryMonths == 36 && site.RecoveryMonths == 0;
+        var next = PowerMarket.ReviewStation(site, available, finance, disruption, maintenance || shutdown, routine, population,
+            standards, generation, observe);
+        var routineAccident = next.RecoveryMonths == 36 && site.RecoveryMonths == 0;
+        var accident = routineAccident;
         var release = 0d;
         var kind = "";
         if (!destroyed && site.Capacity > 0)
@@ -95,15 +98,22 @@ internal static class PlantSafetyCalendar
                     * (1 - .3 * standards);
                 damage = Math.Min(1, damage + increment);
                 destroyed = damage >= 1;
-                accident |= damage >= .45;
+                // Repeated damage during one unresolved accident prolongs recovery.
+                // Only an escalation to destruction starts a distinct emergency.
+                var ongoing = old?.Condition == "serious" && site.RecoveryMonths > 0;
+                if (ongoing && !destroyed)
+                    next = next with { RecoveryMonths = Math.Min(36, next.RecoveryMonths + 6) };
+                accident |= destroyed || !ongoing && damage >= .45;
                 kind = "damage";
             }
             else if (!shutdown) damage = Math.Max(0, damage - .055 * available * finance);
             if (accident)
             {
                 kind = destroyed ? "destroyed" : "accident";
-                var chance = (destroyed ? .85 : .22 + .36 * damage) * (1 - .5 * standards);
-                if (leakage < chance) release = Math.Clamp(.22 + .55 * damage + .16 * (1 - available), 0, 1);
+                // The civilian severity draw is independent of the war damage ledger.
+                var scale = routineAccident ? Math.Max(damage, severity * severity) : damage;
+                var chance = (destroyed ? .85 : .22 + .36 * scale) * (1 - .5 * standards);
+                if (leakage < chance) release = Math.Clamp(.22 + .55 * scale + .16 * (1 - available), 0, 1);
                 var shelter = (long)Math.Min(.04 * population, site.Capacity * 12000);
                 next = next with
                 {
@@ -115,6 +125,9 @@ internal static class PlantSafetyCalendar
             else if (hit) next = next with { RecoveryMonths = Math.Max(3, next.RecoveryMonths) };
             if (damage >= .45 && !destroyed && next.RecoveryMonths == 0) next = next with { RecoveryMonths = 1 };
         }
+        if (next.Evacuated > 0 && !accident &&
+            !(old?.History.LastOrDefault(h => h.Kind is "accident" or "destroyed")?.Release > 0))
+            next = next with { Evacuated = 0 };
         var condition = destroyed ? "destroyed" : damage >= .45 || next.RecoveryMonths > 3 ||
             old?.Condition == "serious" && next.RecoveryMonths > 0 ? "serious" :
             damage > 0 || next.RecoveryMonths > 0 ? "minor" : "normal";

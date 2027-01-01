@@ -74,7 +74,9 @@ První projekt v zemi, která dosud nevyráběla elektřinu z jádra, začal v �
 
 Žádný z obou běhů nezaznamenal novou aktivní fázi strategického vývoje, havárii, prodloužení životnosti ani vyřazení elektrárny. Pro desetiletý horizont je většina výchozích zdrojů příliš mladá na dosažení provozního limitu. Chování při těchto přechodech ověřují samostatné testy. Četnost vzácných událostí z těchto běhů nevyvozujeme.
 
-## Bezpečnost civilních elektráren ve válce
+## Výchozí zkouška bezpečnosti civilních elektráren ve válce
+
+Následující roční výsledky zachycují stav před dlouhodobou kalibrací v revizi `e6487136`. Tehdy se opakované poškození mohlo vykázat jako další havárie. Aktuální metodiku a výsledky uvádí poslední oddíl.
 
 Příkaz pro zopakování osmi běhů po sestavení CLI podle postupu nahoře
 
@@ -110,3 +112,71 @@ Výroba je jaderná elektřina země vlastnící elektrárnu. Dovoz a neuspokoje
 ### Omezení kalibrace
 
 Technologická generace vychází z přibližného roku uvedení do provozu v katalogu. Závažnost poškození, pravděpodobnost úniku, sanační výdaje, trvání omezení a přenos zátěže do sousedních regionů jsou herní předpoklady. Dvě semena a řízené výchozí události ověřují návaznost mechanismů. K odvození skutečné četnosti havárií by byla potřeba další data. Rozptyl je omezen na sousedství regionů bez modelování fyzikálních dávek nebo počasí.
+
+## Dlouhodobá kalibrace provozních havárií a následků úniku
+
+### Výběr vzorku a zdroje
+
+Pro četnost používáme čtyři semena z předchozích zkoušek energetiky a bezpečnosti. Každý svět běží od ledna 2000 do prosince 2009 s veškerou denní simulací a běžnými náhodnými událostmi. Ve větvi `natural` se nevkládá konflikt ani havárie. Dvě samostatné sedmileté větve `release` začínají po první uzávěrce vloženým únikem při válce. Slouží ke sledování sanace, kontaminace, obnovy výroby a návratu obyvatel. Do odhadu četnosti nevstupují.
+
+- [Výroční zpráva MAAE za rok 2000](https://www.iaea.org/sites/default/files/anrep2000_full.pdf) uvádí 438 provozovaných energetických reaktorů na konci roku. Ve hře je na počátku 195 areálů, z nichž některé sdružují více bloků.
+- [MAAE, Nuclear Power Reactors in the World, vydání 2025](https://www-pub.iaea.org/MTCD/Publications/PDF/RDS-2-45_web.pdf) uvádí přes 20 163 reaktororoků zkušeností. [Přehled World Nuclear Association](https://world-nuclear.org/information-library/safety-and-security/safety-of-plants/safety-of-nuclear-power-reactors) rozlišuje tři závažné havárie civilní výroby na více než 20 tisících reaktororoků. Při prostém přepočtu na velikost flotily z roku 2000 jde přibližně o 0,065 události za světový rok. Toto hrubé měřítko směšuje různé generace, období i příčiny včetně vnějších katastrof. Tři případy nestačí k určení přesné pravděpodobnosti pro současné elektrárny.
+- [UNSCEAR, hodnocení následků Fukušimy](https://www.unscear.org/unscear/en/areas-of-work/fukushima-report-faq.html) rozlišuje expozici obyvatel, zdravotní následky a dopady evakuace. Herní index zátěže vyjadřuje souhrnné nároky na služby. Nelze ho převádět na počty lidí s konkrétní diagnózou.
+
+### Postup pro zopakování
+
+Po sestavení CLI podle úvodu lze spustit měření následujícími příkazy.
+
+```sh
+cli=src/WorldSim.Cli/bin/Release/net11.0/WorldSim.Cli.dll
+for seed in 193 827 1701 8137
+do
+  dotnet "$cli" plant-audit data/scenarios/00-world.json "$seed" 120 natural > ".local/nuclear/natural-$seed.csv"
+done
+for seed in 1701 8137
+do
+  dotnet "$cli" plant-audit data/scenarios/00-world.json "$seed" 84 release > ".local/nuclear/release-$seed.csv"
+done
+python3 scripts/plant-calibration.py --months 120 .local/nuclear/natural-*.csv
+python3 scripts/plant-calibration.py --months 84 --branch release .local/nuclear/release-*.csv
+```
+
+Základní jednotka je areál způsobilý k provoznímu losování v daném měsíci. Plánované výměny paliva, odstávky, likvidace a opravy včetně závěrečné kontroly jsou vyloučeny. Při opakovaném poškození stále probíhající havárie se prodlužuje sanace. Případné úplné zničení tvoří samostatnou eskalaci. V každém měsíci kontrolujeme výrobu vůči kapacitě a spotřebě paliva, výskyt duplicit v evidenci regionů a soulad losování s historií havárií.
+
+Očekávaný počet je součet individuálních pravděpodobností před losováním. Starý vzorec se přepočítává na stejných způsobilých areálech a při stejném průběhu světa. Jde o porovnání sazeb, samostatný svět se starou verzí by se po odlišné havárii mohl vyvíjet jinak. Součin pravděpodobností přežití bez havárie je orientační při zaznamenaném průběhu expozice. Interval četnosti pozorovaných událostí předpokládá Poissonův proces. Výsledky nelze vydávat za přesnou předpověď skutečných havárií.
+
+Koeficient 0,000013 za měsíc se upravuje podle velikosti areálu, stáří, personálu, infrastruktury a bezpečnostního standardu. Cílem je držet provozní riziko pod hrubým historickým měřítkem zahrnujícím i vnější příčiny. Konkrétní váhy jsou návrhové předpoklady. Simulace nepředepisuje minimální počet havárií ani konkrétní rok nebo zemi.
+
+### Čtyři desetileté světy
+
+| Semeno | Způsobilé měsíce areálů | Původní očekávání | Nové očekávání | Provozní havárie | Válečné havárie | Nové úniky |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 193 | 22 731 | 0,106 | 0,294 | 0 | 0 | 0 |
+| 827 | 22 687 | 0,107 | 0,297 | 0 | 1 | 0 |
+| 1701 | 22 640 | 0,107 | 0,296 | 1 | 1 | 0 |
+| 8137 | 22 737 | 0,107 | 0,297 | 0 | 0 | 0 |
+| Celkem | 90 795 | 0,426 | 1,184 | 1 | 2 | 0 |
+
+Čtyři světy daly celkem 7 566,25 způsobilých roků provozu jednotlivých areálů. Očekávaná četnost provozních havárií stoupla na 0,0296 za světový rok, tedy v průměru jednu za 34 světových let. Za tohoto průběhu expozice vychází i pravděpodobnost zcela nulového výsledku přibližně 31 %. Pozorovaná sazba byla 0,132 události na tisíc způsobilých roků provozu areálu. Orientační 95% interval od 0,003 do 0,736 je široký. Data připouštějí i původní sazbu a přesnou velikost změny z nich nelze určit.
+
+K provozní havárii došlo při uzávěrce ledna 2009, takže část opravy leží za koncem měření. Obě válečné havárie nastaly dříve, ve 23. a 31. měsíci příslušných světů. Všech 480 měsíčních bilancí prošlo kontrolami, všechny čtyři světy prošly kontrolou obnovitelnosti. Do žádného z těchto běhů nevstoupila kontaminace z elektrárny. Následná oprava návratů při kontaminaci se proto týkala pouze řízených větví.
+
+### Dlouhodobé následky vloženého úniku
+
+V první verzi měření se ve 30. měsíci větve 1701 objevilo 309 202 vysídlených osob. Příčinou bylo započítání další vzdálené válečné havárie bez úniku a již vysídleného obyvatelstva jejího regionu. Po omezení měření na regiony spjaté s původním únikem a po opravě návratů ukázal opakovaný běh pro stejný měsíc 3 266 lidí. Celosvětové ukazatele nových událostí zůstávají oddělené od regionálního sledování následků. Vysídlení v dotčených regionech nadále zahrnuje i další místní příčiny.
+
+Druhou chybou bylo započtení přetrvávající potřeby péče jako intenzity bojů. To blokovalo vydávání povolení k návratu také tam, kde už skončily boje. Zdravotní zátěž a omezení produkce zůstávají součástí regionálních účtů. Mimo uzavřenou část území lze postupně obnovovat osídlení podle reálné dostupnosti bydlení a základních služeb.
+
+| Výsledek ve sledovaných regionech nebo domácí síti | 1701 | 8137 |
+| --- | ---: | ---: |
+| Kontaminované regiony včetně zahraničních | 6 | 6 |
+| Z toho zahraniční | 2 | 2 |
+| Nejvíce vysídlených osob | 7 476 | 7 005 |
+| Vysídlené osoby po třech letech | 1 634 | 1 623 |
+| Vysídlené osoby po sedmi letech | 0 | 0 |
+| První měsíc s obnovenou výrobou | 41 | 36 |
+| První měsíc bez územního omezení návratu | 43 | 43 |
+| První měsíc bez vysídlených osob | 75 | 75 |
+| Součet měsíčních nouzových výdajů domácí sítě v mil. USD | 253,55 | 223,58 |
+
+Po sedmi letech zůstávalo přibližně 25 až 26 % počátečního součtu indexů zátěže půdy, méně než 0,5 % u vody a přibližně 18 % u zátěže péče. Jde o podíly vůči první uzávěrce v šesti regionech. Přetrvávající účinky tedy trvají déle než omezení návratu. Před opravou zůstávalo v obou případech na konci období 3 871 vysídlených. Obě opakování prošla všemi 84 měsíčními kontrolami i závěrečnou kontrolou obnovitelnosti.

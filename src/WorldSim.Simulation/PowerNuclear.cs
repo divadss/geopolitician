@@ -83,13 +83,25 @@ internal sealed partial class PowerMarket
         }).ToArray();
     }
 
+    // Per operating site-month, not per reactor. A site may aggregate multiple units.
+    // These are gameplay calibration weights, not engineering failure probabilities.
+    internal readonly record struct PlantMonth(double Risk, double LegacyRisk, bool Incident, int Generation);
+
+    internal static double OperatingRisk(double ageFraction, double staffing, double damage, double standards, double capacity)
+    {
+        var size = .5 + .5 * Math.Clamp(capacity, .1, 3);
+        var operating = 1 + ageFraction + 1.5 * (1 - staffing) + 2 * damage;
+        return Math.Clamp(.000013 * size * operating * (1.35 - .9 * standards), 0, .001);
+    }
+
     internal static NuclearStation ReviewStation(NuclearStation station, double staffing, double finance,
-        double damage, bool maintenance, double draw, long residents)
+        double damage, bool maintenance, double draw, long residents,
+        double standards = .75, int generation = 2, Action<PlantMonth>? observe = null)
     {
         var age = station.Age + 1d / 12;
         var life = station.Life;
         var recovery = Math.Max(0, station.RecoveryMonths - 1);
-        if (age >= life && life == 54 && finance >= .72 && staffing >= .68 && damage < .1 && recovery == 0)
+        if (station.RecoveryMonths == 0 && age >= life && life == 54 && finance >= .72 && staffing >= .68 && damage < .1 && recovery == 0)
         {
             life += 12;
             maintenance = true;
@@ -103,8 +115,12 @@ internal sealed partial class PowerMarket
             Evacuated = recovery > 0 ? station.Evacuated : 0,
             Refuelling = false
         };
-        var risk = .000003 * (1 + age / life + 3 * (1 - staffing) + 10 * damage);
-        var incident = recovery == 0 && !maintenance && station.Capacity > 0 && draw < risk;
+        // Do not reroll on the inspection that closes an existing outage.
+        var operating = station.RecoveryMonths == 0 && !maintenance && station.Capacity > 0;
+        var risk = operating ? OperatingRisk(age / life, staffing, damage, standards, station.Capacity) : 0;
+        var incident = draw < risk;
+        if (operating && observe != null)
+            observe(new(risk, .000003 * (1 + age / life + 3 * (1 - staffing) + 10 * damage), incident, generation));
         if (incident) recovery = 36;
         var evacuated = incident ? (long)Math.Min(.04 * residents, 12000 * station.Capacity) :
             recovery > 0 ? (long)(station.Evacuated * .97) : 0;
@@ -141,7 +157,7 @@ internal sealed partial class PowerMarket
             var exposure = PlantSafetyCalendar.Inspect(world.Security, b.Id, s.Region, month);
             var reviewed = PlantSafetyCalendar.Review(s, month, exposure, sector.Staffing, sector.Expertise,
                 b.Finance, damage, (time + 7 * index + region) % 18 == 0, population, draw, Sample("site-damage-"),
-                Sample("site-severity-"), Sample("site-release-"));
+                Sample("site-severity-"), Sample("site-release-"), b.ObservePlants);
             var safety = reviewed.Safety!;
             if (safety.History.LastOrDefault() is { } entry && entry.On == month.AddMonths(1))
             {

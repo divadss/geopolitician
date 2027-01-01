@@ -238,6 +238,7 @@ internal sealed partial class PowerMarket
         internal readonly PowerAccount? Old = old;
         internal int Index => index;
         internal PowerConstruction Construction => construction;
+        internal Action<PlantMonth>? ObservePlants { get; init; }
         internal string Id => Country.Id;
         internal readonly double[] Opening = new double[5], Output = new double[5], Need = new double[5],
             Imports = new double[5], Exports = new double[5], Target = new double[5], Deposit = new double[4],
@@ -288,7 +289,7 @@ internal sealed partial class PowerMarket
 
     internal PowerSystem Close(WorldState world, DateOnly month, double[] flows, MaritimeTrade? shipping,
         ImmutableArray<WorldEvent>.Builder events, TransportFuel[]? transport = null, CustomsMonth? customs = null,
-        PowerConstruction? pending = null, CalibrationParameters? parameters = null)
+        PowerConstruction? pending = null, CalibrationParameters? parameters = null, Action<PlantMonth>? observePlants = null)
     {
         var construction = pending ?? new PowerConstruction();
         var before = world.Power?.Prices ?? [1, 1, 1, 1, 1];
@@ -304,7 +305,7 @@ internal sealed partial class PowerMarket
         foreach (var (index, country) in _scenario.Countries.Index())
         {
             if (!_scenario.EnergyOrigins.TryGetValue(country.Id, out var origin)) continue;
-            var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction);
+            var b = new Book(country, origin, world.Power?.Countries.GetValueOrDefault(country.Id), index, construction) { ObservePlants = observePlants };
             if (b.Old == null && opening?.GetValueOrDefault(b.Id) is { } contracts) b.Contracts.AddRange(contracts);
             Prepare(b, world, wars, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default, parameters ?? CalibrationParameters.Default);
             for (var k = 0; k < 4; k++)

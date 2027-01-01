@@ -417,8 +417,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             if (shelter > ledger.Away)
                 arrivals = Math.Max(arrivals, (int)Math.Min(Math.Max(0, Math.Min(limit, shelter) - ledger.Away),
                     Math.Max(1, policy.DailyArrivalsAtHighIntensity)));
-            var returning = shelter == 0 && !(emergency?.Burden > .65 || scenario.GlobalCalibration && emergency?.Aftermath?.Contamination > .18) && weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
-                ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
+            // A civil exclusion applies to part of the region. Once fighting
+            // stops, residents outside it can return as shelter needs fall.
+            var blocked = emergency?.Burden > .65 || scenario.GlobalCalibration &&
+                emergency?.Aftermath?.Contamination > .18 && (emergency.Plant == null || emergency.Aftermath.Damage > 0);
+            var returning = !blocked && weight == 0 && ledger.LastActiveOn is { } last &&
+                date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
+                ? (int)Math.Min(Math.Max(0, ledger.Away - shelter), policy.DailyReturnCapacity) : 0;
             if (returning > 0 && scenario.Id == "world-2000")
                 returning = Math.Min(returning, CivilianReturns.Remaining(ledger, migration));
             movements[entry.RegionId] = ledger with
@@ -471,7 +476,12 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var exposure = Math.Min(1, item.WeightedDays / days);
             // Some limits persist for the next period while services reopen.
             var emergency = state.NuclearAffairs?.Emergencies.FirstOrDefault(entry => entry.RegionId == item.RegionId);
-            var effective = Math.Max(Math.Max(exposure, item.LastExposure * 0.35), .3 * (emergency?.Burden ?? 0));
+            var recentCombat = Math.Max(exposure, item.LastExposure * .35);
+            var effective = Math.Max(recentCombat, .3 * (emergency?.Burden ?? 0));
+            // Service pressure persists after local combat ends. Carrying it as
+            // fighting would block all return permits even outside the exclusion.
+            var securityExposure = emergency is { Plant.Land: > 0, Aftermath.Damage: 0 }
+                ? recentCombat : effective;
             var policy = _policies[item.RegionId];
             const string type = "conflict_civilian_impacts";
             var id = FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.RegionId}");
@@ -521,7 +531,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 ProtectedCareDays = 0,
                 ServiceDisruption = scenario.Id == "world-2000" ? Math.Clamp(.45 * productionLoss + .55 * treatmentLoss +
                     Math.Min(.25, awaiting / Math.Max(1d, _population.GetValueOrDefault(item.RegionId) * .01)), 0, 1) : 0,
-                LastExposure = effective >= 0.0001 ? effective : 0,
+                LastExposure = securityExposure >= 0.0001 ? securityExposure : 0,
                 LastSettledMonth = month,
                 LastCauseId = report ? id : null,
                 Reports = null,
