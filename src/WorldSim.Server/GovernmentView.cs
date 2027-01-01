@@ -426,6 +426,17 @@ internal static class GovernmentView
             Proposals = (world.PlayerStates?.Proposals ?? []).Where(p => player.InOffice &&
                 leader.GovernmentTerm == c.GovernmentTerm && p.Involves(c.Id) && p.Expires > date),
             Choices = choices,
+            PublicOrder = player.InOffice && regime != null ? new
+            {
+                regime.Protest,
+                regime.MobilizedMonths,
+                Last = c.PublicOrder?.Last,
+                Memory = c.PublicOrder?.Memory ?? 0,
+                Radicalization = c.PublicOrder?.Radicalization ?? 0,
+                Sanctioned = c.PublicOrder?.SanctionsUntil > date,
+                Detained = c.PublicOrder?.Districts.Sum(x => x.Detained) ?? 0,
+                Curfews = c.PublicOrder?.Districts.Where(x => x.CurfewUntil > date).Select(x => x.Region)
+            } : null,
             Safeguards = c.Directives?.Term == c.GovernmentTerm ? c.Directives.Safeguards : null,
             Counterparts = world.PlayerStates?.States.Where(p => p.InOffice && p.HasExecutive && p.Id != c.Id).Select(p => p.Id),
             BankShortfall = c.Banking?.CapitalConstrained == true,
@@ -576,8 +587,15 @@ internal static class GovernmentView
                 Cases = (c.Bureau?.Cases ?? []).Where(item => item.On <= date &&
                     (item.Parliamentary || service != null && item.On >= floor)).Select(item => new
                     {
-                        item.Id, item.On, item.Kind, item.Region, item.Parliamentary, item.Response,
-                        item.Evidence, Domestic = item.Closed <= date && item.Domestic, Finding = item.Closed <= date ? item.Finding : null,
+                        item.Id,
+                        item.On,
+                        item.Kind,
+                        item.Region,
+                        item.Parliamentary,
+                        item.Response,
+                        item.Evidence,
+                        Domestic = item.Closed <= date && item.Domestic,
+                        Finding = item.Closed <= date ? item.Finding : null,
                         Closed = item.Closed <= date ? item.Closed : null
                     })
             },

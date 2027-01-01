@@ -206,6 +206,9 @@ public sealed record CountryState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DomesticOrders? Directives { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PublicOrderState? PublicOrder { get; init; }
+
     // Limited domestic restrictions in economies without a full access
     // profile do not confer exchange controls, patronage or state ownership.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

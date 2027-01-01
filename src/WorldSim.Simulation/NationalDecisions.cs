@@ -32,7 +32,7 @@ internal static class NationalDecisions
     internal static bool IsAction(string action) => GeneralStaff.Instruction(action) || action is "mobilization" or "service" or "recruitment" or "doctrine"
         or "objective" or "front" or "alert" or "nuclear" or "nuclearPolicy" or "procurement" or "levy"
         or "strategy" or "border" or "rationing" or "press" or "tradeCase"
-        or "prevention" or "disasterResponse" or "emergencyRule" or "warEconomy" or "messaging";
+        or "prevention" or "unrestStrategy" or "unrestOnce" or "curfew" or "disasterResponse" or "emergencyRule" or "warEconomy" or "messaging";
 
     private static ImmutableArray<DecisionChoice> Options(params string[] ids) => [.. ids.Select(x => new DecisionChoice(x))];
     private static DecisionChoice Automatic(bool inForce) => new("automatic") { Standing = inForce };
@@ -85,6 +85,15 @@ internal static class NationalDecisions
                 Instructions(directives?.Emergency, null, "lawful", "noEmergency"));
         if (scenario?.GlobalCalibration == true && country.Institutions?.HasState == true)
         {
+            if (country.Politics != null && country.Institutions.Government != null)
+            {
+                yield return new("unrestStrategy", powers.Cabinet, "interior",
+                    Instructions(directives?.UnrestStrategy, null, "dialogue", "concessions", "policing", "militaryAid"));
+                yield return new("unrestOnce", powers.Cabinet, "interior",
+                    Instructions(directives?.UnrestOnce, null, "dialogue", "concessions", "policing", "militaryAid"));
+                yield return new("curfew", powers.Cabinet, "interior",
+                    Instructions(directives?.Curfew, null, "allowCurfew", "noCurfew"));
+            }
             yield return new("prevention", powers.Cabinet, "interior",
                 Instructions(directives?.Prevention, null, "standards", "warning", "barriers"));
             yield return new("disasterResponse", powers.Cabinet, "interior",

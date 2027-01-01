@@ -2,14 +2,15 @@
 import { computed, onDeactivated, ref, watch } from 'vue'
 import CountryField from '../CountryField.vue'
 import { durationLabel } from '../format'
+import ProtestReport from './ProtestReport.vue'
 import DecisionValue from './DecisionValue.vue'
 import EquipmentIcon from '../EquipmentIcon.vue'
 import { isEquipmentSymbol } from '../equipment-icons'
 import { amount, dated, decimal, place, tx } from './catalog'
 import { nationalOption, instructionHelp } from './national'
-import type { Decision, DecisionChoice, Defence, Legal } from './model'
+import type { Decision, DecisionChoice, Defence, Legal, PublicOrder } from './model'
 
-const props = defineProps<{ law: Legal; initialOption?: string; defence?: Defence; busy: boolean; capital?: number }>()
+const props = defineProps<{ law: Legal; publicOrder?: PublicOrder; initialOption?: string; defence?: Defence; busy: boolean; capital?: number }>()
 const emit = defineEmits<{ submit: [decision: Decision] }>()
 const selected = ref('')
 const confirmed = ref(false)
@@ -141,6 +142,11 @@ function submit() {
         </select>
       </CountryField>
     </label>
+    <ProtestReport v-if="publicOrder && ['unrestStrategy', 'unrestOnce', 'curfew'].includes(action)" :order="publicOrder" />
+    <small v-if="action === 'unrestStrategy'">{{ tx('Applies while you are away until changed or this government leaves office.',
+                                                    'Platí i ve vaší nepřítomnosti do změny pokynu nebo konce mandátu vlády.') }}</small>
+    <small v-if="action === 'unrestOnce'">{{ tx('Overrides the standing policy at the next monthly review only. Expires even if calm.',
+                                                'Má přednost před trvalou strategií jen při nejbližším měsíčním vyhodnocení. Vyprší i v případě klidu.') }}</small>
     <div v-if="standing || active" class="instruction-status">
       <small v-if="active && action === 'strategy'">
         {{ tx('Current priority', 'Současná priorita') }} · <b>{{ nationalOption(active.option) }}</b>

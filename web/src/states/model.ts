@@ -285,7 +285,16 @@ export type Council = {
   minutes?: { on: string; decision: string; basis: string; theatre?: string }[]
   review: { goal: string; losses?: number; consent?: WarConsent }[]
 }
+export type PublicOrder = {
+  protest: number; mobilizedMonths: number; memory: number; radicalization: number
+  sanctioned: boolean; detained: number; curfews?: string[]
+  last?: {
+    on: string; response: string; local: boolean; settled: boolean; constraint?: string; sanctions: boolean
+    impacts: { region: string; intensity: number; arrests: number; injuries: number; deaths: number; curfew: boolean }[]
+  }
+}
 export type Cabinet = {
+  publicOrder?: PublicOrder
   council?: Council
   meetings?: Meeting[]
   briefing?: { communities?:import('../communities').PopulationProfile;faith?:import('../faith').FaithCabinet;commerce?:import('../commerce').CommerceBrief;rural?:RuralBrief;materials?:MaterialBrief[];tradingPartners?:string[];affairs?:PublicAffairs; drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }

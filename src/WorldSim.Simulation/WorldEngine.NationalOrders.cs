@@ -96,6 +96,9 @@ public sealed partial class WorldEngine
                 break;
             case "strategy":
             case "prevention":
+            case "unrestStrategy":
+            case "unrestOnce":
+            case "curfew":
             case "disasterResponse":
             case "emergencyRule":
             case "warEconomy":
@@ -109,6 +112,9 @@ public sealed partial class WorldEngine
                 {
                     "strategy" => domestic with { Strategy = automatic ? null : option },
                     "prevention" => domestic with { Prevention = automatic ? null : option },
+                    "unrestStrategy" => domestic with { UnrestStrategy = automatic ? null : option },
+                    "unrestOnce" => domestic with { UnrestOnce = automatic ? null : option },
+                    "curfew" => domestic with { Curfew = automatic ? null : option },
                     "disasterResponse" => domestic with { DisasterResponse = automatic ? null : option },
                     "emergencyRule" => domestic with { Emergency = automatic ? null : option },
                     "warEconomy" => domestic with { Conversion = automatic ? null : value },

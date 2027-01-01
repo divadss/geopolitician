@@ -236,6 +236,14 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   await expect(panel.getByTestId('transfer-preview')).toBeHidden()
   await panel.locator('.state-options .state-empty button').click()
   await expect(panel.locator('[data-action]')).toHaveCount(now.cabinet.powers.length)
+  for (const action of ['unrestStrategy', 'unrestOnce', 'curfew']) {
+    await panel.locator('[data-action=' + action + ']').click()
+    await expect(panel.locator('.national-order .unrest')).toContainText('Síla protestů')
+    const options = panel.getByTestId('national-option')
+    await expect(options.locator('[data-option]')).toHaveCount(action === 'curfew' ? 3 : 5)
+    await options.selectOption({ label: action === 'curfew' ? 'Vyloučit zákaz vycházení' : 'Nasazení armády' })
+    await expect(panel.getByTestId('national-confirm')).toBeVisible()
+  }
   for (const section of ['politics', 'programme', 'diplomacy', 'intelligence', 'history', 'actions'])
     await panel.locator('[data-section="' + section + '"]').click()
   await panel.locator('[data-section=council]').click()

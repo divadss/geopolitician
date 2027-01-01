@@ -38,6 +38,16 @@ Základ za vedení země používá níže uvedený regionální vzorec. Před u
 
 Limity přesunů se počítají ze zdrojové kapitoly, mimořádné výdaje z měsíčních výdajů. Částky za ministerstva se zaokrouhlují po pěti kreditech. Dolní sazbu použije hra při povinném souhlasu vedoucího hráče, při předkládání návrhu nebo při vyjednávání. U hlavní pravomoci vyžadující spolurozhodování přičte jeden procentní bod, při přímém rozhodování dva. Jde o herní nastavení ceny. Vlády s pevně daným složením zachovávají vlastní seznam křesel. Ve starších běžných kabinetech přebírají rozdělené resorty stranickou příslušnost původní agendy.
 
+### Reakce na nepokoje
+
+V **Kanceláři vlády → Vnitřní věci** může vedení státu zvolit vyjednávání, ústupky, policejní zásah nebo žádost o nasazení armády. Automatické řízení přenechává rozhodnutí vládě.
+
+- **Trvalá strategie při nepokojích** zůstává v platnosti i po odhlášení. Končí změnou pokynu, ztrátou oprávnění nebo koncem mandátu.
+- **Jednorázová reakce na nepokoje** má po schválení přednost při nejbližší měsíční uzávěrce. Potom vyprší, i když se během ní žádná krize neřešila.
+- **Zákaz vycházení v regionech** lze vyloučit, povolit nebo ponechat na vládě. Povolení samo nikoho neomezuje. V postižených regionech vláda každý měsíc přezkoumá oprávnění i závažnost situace.
+
+Armáda může odmítnout nebo nemusí mít oprávnění zasáhnout. V takovém případě připadá v úvahu policejní zásah. Když není dostupná ani policie, vláda zahájí jednání. Výsledek a důvod náhradního postupu uvádí poslední hlášení. Počet zadržených v něm označuje nová zatčení. Údaj o vazbě ukazuje, kolik lidí zůstává zadrženo nyní.
+
 ### Rozhodování o obraně a krizích
 
 V kanceláři otevři **Rozhodnutí**. Podle ústavy můžeš jednat přímo, nebo předložit návrh ke schválení. U každého kroku se při vyřízení znovu ověří pravomoci a aktuální situace. Volba **Ponechat na simulaci** u dlouhodobých pokynů vrátí rozhodování simulaci.

@@ -82,7 +82,8 @@ public sealed partial class WorldEngine
                 var existing = candidates[r.Id].FirstOrDefault(p => p.Members.Contains(id));
                 var party = localParties[r.Id].Sum(p => p.Support);
                 bool enclaved = r.Id is "SOL" or "GE-AB" or "CYN";
-                var dissent = Math.Max(0, 55 - row.Satisfaction);
+                var grievance = c.PublicOrder?.Districts.FirstOrDefault(x => x.Region == r.Id)?.Memory ?? 0;
+                var dissent = Math.Max(0, 55 - row.Satisfaction + .16 * grievance);
                 var rebel = 0d;
                 foreach (var faction in factions[r.Id])
                     if (faction.Host == id && (faction.Network == former?.Id || faction.Network == "local-" + r.Id))

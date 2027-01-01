@@ -194,7 +194,17 @@ public sealed partial class WorldEngine
             {
                 if (mandate == null)
                 {
-                    domestic = domestic with { Emergency = null, Censorship = null, Conversion = null, Messaging = null, Settlement = null };
+                    domestic = domestic with
+                    {
+                        Emergency = null,
+                        Censorship = null,
+                        Conversion = null,
+                        Messaging = null,
+                        Settlement = null,
+                        UnrestStrategy = null,
+                        UnrestOnce = null,
+                        Curfew = null
+                    };
                     if (!Held("Economy")) domestic = domestic with { Strategy = null };
                     if (!Held("Interior")) domestic = domestic with { Entry = null, Exit = null, Residence = null };
                     if (!Held("Social affairs")) domestic = domestic with { Rationing = null };

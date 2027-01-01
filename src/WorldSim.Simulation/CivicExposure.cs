@@ -27,7 +27,8 @@ internal static class CivicExposure
         };
         trigger = Math.Max(trigger, .85 * Nutrition.Risk(r));
         // Persistent hardship raises vulnerability, but a quiet region needs a trigger for a large shock.
-        var tension = Math.Clamp(local * conflict + grievance * (.6 + .4 * Math.Max(conflict, trigger)) + trigger, 0, 1);
+        var district = country.PublicOrder?.Districts.FirstOrDefault(x => x.Region == r.Id);
+        var tension = Math.Clamp(.002 * (district?.Memory ?? 0) + local * conflict + grievance * (.6 + .4 * Math.Max(conflict, trigger)) + trigger, 0, 1);
         var draw = RandomEventCalendar.Sample(seed, date, "civil-unrest", r.Id);
         var unrest = old?.Unrest ?? 0;
         var months = old?.Months ?? 0;
@@ -36,6 +37,8 @@ internal static class CivicExposure
         else
             unrest = Math.Clamp(unrest * .96 + .09 * (tension - .43) + .12 * (.5 - draw)
                 - .0009 * months - .017 * delivery, 0, 1);
+        if (district != null && country.PublicOrder!.Reviewed == date.AddMonths(-1))
+            unrest = Math.Clamp(unrest - district.Relief, 0, 1);
         var risk = Math.Clamp(.075 * Math.Max(0, tension - .2) + .77 * unrest + .22 * (r.District?.Damage ?? 0), 0, 1);
 
         // Only a share of the settled local budget is eligible. All capacities are fractions of local demand.

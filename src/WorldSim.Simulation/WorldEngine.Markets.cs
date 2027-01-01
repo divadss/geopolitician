@@ -195,6 +195,8 @@ public sealed partial class WorldEngine
                 }
         var sanctioned = (opening.Organizations?.Actions ?? []).Where(a => a.Decision == "Investment sanctions")
             .Select(a => a.Country).ToHashSet();
+        foreach (var country in opening.Countries)
+            if (country.PublicOrder?.SanctionsUntil > opening.Date) sanctioned.Add(country.Id);
         var un = sanctioned.Count > 0 ? OrganizationPolicy.Roster(_scenario, opening, "UN") : null;
         for (var buyer = 0; buyer < contracts.Length; buyer++)
             foreach (var contract in contracts[buyer])

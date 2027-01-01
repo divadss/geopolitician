@@ -86,6 +86,9 @@ public sealed partial class WorldEngine
         var households = CrownCalendar.Shared(world.Countries, _scenario.Countries, date, _scenario.EventSeed);
         var authorityRegions = AccountingRegions(security);
         var grants = new Dictionary<string, double>();
+        Dictionary<string, long>? presence = null;
+        Dictionary<string, long>? inCare = null;
+        List<UnrestImpact>? losses = null;
         foreach (var (index, c) in world.Countries.Index())
         {
             if (c.Politics == null || c.Institutions?.HasState != true || c.Institutions.Government?.Reviewed == date) continue;
@@ -191,8 +194,23 @@ public sealed partial class WorldEngine
             double need = 0, affected = 0;
             var known = false;
             var disaster = false;
-            foreach (var region in authorityRegions?[index] ?? _countryRegions[index].RegionIndexes)
+            var governed = authorityRegions?[index] ?? _countryRegions[index].RegionIndexes;
+            var exposed = prior?.Protest >= 30 || governed.Any(i =>
+                world.Regions[i].Community?.Resilience is { Unrest: >= .65, Months: >= 2 });
+            ImmutableArray<UnrestSignal>.Builder? districts = null;
+            foreach (var region in governed)
             {
+                var row = world.Regions[region];
+                var unrestLevel = row.Community?.Resilience;
+                if (exposed &&
+                    !occupations[c.Id].Any(x => x.RegionId == row.Id))
+                {
+                    presence ??= DisplacementLedger.PresenceChanges(security, world.Migration);
+                    inCare ??= (security.CivilianCasualties ?? []).ToDictionary(x => x.RegionId, x => x.AwaitingCare);
+                    var residents = _regions[region].Population + presence.GetValueOrDefault(row.Id) - inCare.GetValueOrDefault(row.Id);
+                    (districts ??= ImmutableArray.CreateBuilder<UnrestSignal>()).Add(new(row.Id, Math.Max(0, residents),
+                        unrestLevel?.Unrest ?? 0, unrestLevel?.Tension ?? 0, unrestLevel?.Months ?? 0));
+                }
                 disaster |= world.Regions[region].Hazard is { Damage: > .05 } or { Homeless: > 50000 } or { Water: > .4 };
                 if (world.Regions[region].Accounts?.Food is not { Demand: > 0 } food) continue;
                 need += food.Demand;
@@ -214,8 +232,11 @@ public sealed partial class WorldEngine
                 Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave + (c.Bureau?.Subversion ?? 0) / 20d), defection, divided, shared, accession,
-                c.Bureau?.Skills?.Counter ?? intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash, disaster);
+                c.Bureau?.Skills?.Counter ?? intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash, disaster, districts?.DrainToImmutable() ?? []);
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
+            if (changed[index].PublicOrder?.Last is { } report && report.On == date)
+                foreach (var impact in report.Impacts)
+                    if (impact.Injuries + impact.Deaths > 0) (losses ??= []).Add(impact);
         }
         foreach (var (donor, amount) in grants)
         {
@@ -224,7 +245,29 @@ public sealed partial class WorldEngine
             changed[index] = c.PayGrant(amount);
         }
         var countries = changed.ToImmutable();
+        if (losses != null) security = ApplyUnrestLosses(security, losses);
         security = SecurityModel?.GovernmentsSettled(security, countries, date, events) ?? security;
         return world with { Countries = countries, Security = security, Events = events.ToImmutable() };
+    }
+
+    internal static SecurityState ApplyUnrestLosses(SecurityState security, IEnumerable<UnrestImpact> impacts)
+    {
+        var ledger = (security.CivilianCasualties ?? []).ToDictionary(x => x.RegionId);
+        var care = (security.CivilianImpacts ?? []).ToDictionary(x => x.RegionId);
+        foreach (var impact in impacts)
+        {
+            var id = impact.Region;
+            var old = ledger.GetValueOrDefault(id) ?? new CivilianCasualtyLedger(id);
+            ledger[id] = old with
+            {
+                Deaths = old.Deaths + impact.Deaths,
+                Injuries = old.Injuries + impact.Injuries,
+                AwaitingCare = old.AwaitingCare + impact.Injuries,
+                DeathsThisMonth = old.DeathsThisMonth + impact.Deaths,
+                InjuriesThisMonth = old.InjuriesThisMonth + impact.Injuries
+            };
+            care.TryAdd(id, new(id, 0, []));
+        }
+        return security with { CivilianCasualties = [.. ledger.Values], CivilianImpacts = [.. care.Values] };
     }
 }

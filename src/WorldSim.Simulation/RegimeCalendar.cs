@@ -10,7 +10,8 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
     CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0,
     ImmutableArray<RegionalClaim> Claims = default, double FoodEmergency = 0, bool FoodReported = false,
-    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null, double WarBacklash = 0, bool Disaster = false);
+    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null, double WarBacklash = 0, bool Disaster = false,
+    ImmutableArray<UnrestSignal> Districts = default);
 
 internal static partial class RegimeCalendar
 {
@@ -31,6 +32,8 @@ internal static partial class RegimeCalendar
         var labour = order.StrikeMonths > 0 && !IndustrialRelations.General(c) ? 1 - LabourAction.LostHours(c, order) : 1;
         if (c.PublicAffairs?.Unions.FirstOrDefault(b => b.Sector == "public") is { } civil)
             labour *= 1 - .12 * IndustrialRelations.LostTime(civil, c.PublicAffairs.Reviewed ?? default);
+        if (region != null && c.PublicOrder?.Districts.FirstOrDefault(x => x.Region == region) is { } local)
+            labour *= 1 - local.Disruption;
         if (district == null && order.Authority == Collapse) return (.82 * labour, damage);
         return (labour, district == null ? damage : Math.Max(damage, 1 - RegionalAuthority.Operations(district)));
     }
@@ -250,6 +253,7 @@ internal static partial class RegimeCalendar
                 Cooldown = Math.Max(0, g.Cooldown - 1),
                 EmergencyMonths = g.Suspended ? g.EmergencyMonths + 1 : 0
             };
+            ReviewPublicOrder();
             UpdatePressures();
             ApplyMandate();
             var charter = power.CharterAdopted;
@@ -398,8 +402,16 @@ internal static partial class RegimeCalendar
                     GovernmentSupport = Clamp(result.GovernmentSupport -
                     .4 - 1.1 * LabourAction.Reach(result, g.Organization))
                 };
+            var directives = result.Directives;
+            if (directives?.UnrestOnce != null)
+            {
+                directives = directives with { UnrestOnce = null };
+                if (directives == new DomesticOrders(directives.Term)) directives = null;
+            }
             return result with
             {
+                PublicOrder = publicOrder,
+                Directives = directives,
                 Institutions = institutions with
                 {
                     Government = g,
@@ -556,7 +568,7 @@ internal static partial class RegimeCalendar
                 (.6 * strain + .18 * g.Protest) * (1 - .68 * obstruction) + 4 * input.Contagion + 5 * risk, .14);
             var dissent = country.Politics?.Direction is { } d ? 29 * d.Polarization + 17 * d.Resistance +
                 (election && d.FirstHundred(date) ? 45 * d.Distance * d.Pressure : 0) : 0;
-            var protest = Move(g.Protest, dissent + strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
+            var protest = Move(g.Protest, .19 * (publicOrder?.Radicalization ?? 0) + dissent + strain * 1.27 + .42 * civic - 13 + 5 * input.Contagion, parameters.ProtestResponse);
             var mass = protest >= 51 && civic >= 36;
             var strike = country.PublicAffairs is { Unions.Length: > 0 } ? IndustrialRelations.General(country) :
                 mass && Draw("general strike") < LabourAction.Probability(country, g, protest, civic, date);
@@ -930,26 +942,12 @@ internal static partial class RegimeCalendar
 
         private void Streets()
         {
-            if (g.MobilizedMonths < 3 || g.Cooldown > 0 || g.Authority is Occupation or Collapse or Interim) return;
-            var repression = (100 - Axes.CivilLiberties) * g.SecurityLoyalty / 9200;
-            if (Draw("police") < repression)
-            {
-                var remaining = Clamp(g.Protest - 16);
-                var organizers = Clamp(g.Organization - 7);
-                var dispersal = remaining < 51 || organizers < 36;
-                var stopped = g.StrikeMonths > 0 && (dispersal || Draw("strike dispersal") < repression);
-                g = g with
-                {
-                    Protest = remaining,
-                    Organization = organizers,
-                    MobilizedMonths = dispersal ? 0 : g.MobilizedMonths,
-                    StrikeMonths = stopped ? 0 : g.StrikeMonths,
-                    LastStrikeEnd = stopped ? date : g.LastStrikeEnd
-                };
-                Shift(0, -1.5, -.8);
-                Record("Demonstrations suppressed");
-                return;
-            }
+            if (g.Cooldown > 0 || g.Authority is Occupation or Collapse or Interim) return;
+            var national = g.MobilizedMonths >= 3;
+            var early = g.MobilizedMonths > 0 && (Orders?.UnrestOnce != null || g.Protest >= 75);
+            if (!national && !early && (input.Districts.IsDefaultOrEmpty ||
+                !input.Districts.Any(r => r.Acute) || publicOrder?.Last?.On > date.AddMonths(-3))) return;
+            if (RespondToUnrest(!national && !early) || !national) return;
             var defection = input.Army && g.ArmyLoyalty < 46 && Draw("defection") < (60 - g.ArmyLoyalty) / 530;
             if (defection)
             {
@@ -964,7 +962,7 @@ internal static partial class RegimeCalendar
                     Record("Early elections after protests");
                 return;
             }
-            var pressure = (g.Protest + g.Organization + 8 * Math.Min(3, g.StrikeMonths) -
+            var pressure = (.28 * (publicOrder?.Radicalization ?? 0) + g.Protest + g.Organization + 8 * Math.Min(3, g.StrikeMonths) -
                 g.SecurityLoyalty - .62 * g.ArmyLoyalty - .48 * g.Resilience) / 1200;
             if (!defection && Draw("resignation") >= Math.Clamp(pressure, 0, .7)) return;
             var flight = defection || g.SecurityLoyalty < 34;

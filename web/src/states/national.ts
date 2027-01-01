@@ -15,6 +15,9 @@ const actions: Record<string, [string, string]> = {
   strategy: ['National priorities', 'Směřování země'],
   prevention: ['Disaster prevention', 'Prevence pohrom'],
   disasterResponse: ['Disaster response', 'Zásah při pohromě'],
+  unrestStrategy: ['Standing protest policy', 'Trvalá strategie při nepokojích'],
+  unrestOnce: ['Next protest review', 'Jednorázová reakce na nepokoje'],
+  curfew: ['Local curfews', 'Zákaz vycházení v regionech'],
   emergencyRule: ['State of emergency', 'Nouzový stav'],
   warEconomy: ['War economy', 'Válečné hospodářství'],
   messaging: ['Wartime communications', 'Válečná komunikace'],
@@ -58,6 +61,16 @@ const names: Record<string, [string, string]> = {
   approved: ['Approved', 'Schváleno'], denied: ['Denied', 'Zamítnuto'], ended: ['Ended', 'Ukončeno'],
   unlawful: ['Outside the mandate', 'Mimo platný mandát'],
   automatic: ['Delegate to simulation', 'Ponechat na simulaci'],
+  dialogue: ['Negotiate', 'Vyjednávat'],
+  concessions: ['Make concessions', 'Nabídnout ústupky'],
+  policing: ['Police intervention', 'Policejní zásah'],
+  militaryAid: ['Military intervention', 'Nasazení armády'],
+  allowCurfew: ['Allow a temporary curfew', 'Povolit dočasný zákaz'],
+  noCurfew: ['Rule out curfews', 'Vyloučit zákaz vycházení'],
+  noArmy: ['No army available', 'Armáda není k dispozici'],
+  refusal: ['Army refused', 'Armáda odmítla zasáhnout'],
+  noMandate: ['Conditions for military intervention were not met', 'Nebyly splněny podmínky pro zásah armády'],
+  noPolice: ['Police unavailable', 'Policie není k dispozici'],
   lawful: ['Declare only for a verified threat and respect renewal limits', 'Vyhlásit při doložené hrozbě a respektovat lhůty pro prodloužení'],
   standards: ['Strengthen building standards', 'Zpřísnit stavební normy'],
   barriers: ['Invest in flood protection', 'Investovat do ochrany před povodněmi'],
@@ -136,6 +149,17 @@ export function nationalDetail(m: Pick<Note, 'action' | 'region' | 'target' | 'v
 
 export function instructionHelp(action: string, option?: string) {
   switch (action) {
+    case 'unrestStrategy':
+    case 'unrestOnce':
+      if (option === 'militaryAid') return tx('Requires severe unrest, authority and army consent. Police may step in if the army cannot.',
+        'Nutné jsou vážné nepokoje, oprávnění a souhlas armády. Pokud armáda nezasáhne, může ji zastoupit policie.')
+      if (option === 'policing') return tx('An intervention can cause injuries, arrests and lasting resentment.',
+        'Při zásahu hrozí zranění, zatýkání a dlouhodobý odpor.')
+      if (option === 'concessions') return tx('Compromise can ease tensions at the cost of government support.',
+        'Ústupky mohou snížit napětí za cenu ztráty podpory vlády.')
+      return ''
+    case 'curfew': return tx('Only during a serious crisis with legal authority. Reviewed monthly in each affected region. Restrictions reduce working hours.',
+      'Jen při vážné krizi s příslušným oprávněním. Platnost se posuzuje každý měsíc pro každý region zvlášť. Omezení snižují počet odpracovaných hodin.')
     case 'warDelegation': return tx('Standing instructions apply while you are away. They cannot start another war or sign a treaty.',
       'Pokyny platí i ve vaší nepřítomnosti. Neumožní rozpoutat další válku ani podepsat smlouvu.')
     case 'lossBrake': return tx('Once new reported deaths reach this number, the staff switches to defence.',

@@ -138,6 +138,15 @@ public static partial class PlayerAuthority
             "press" or "messaging" => Match(100 - p.Liberties),
             "border" => Match(100 - (option == "entry" ? p.Migration : p.Liberties)),
             "rationing" => Match((p.Welfare + 100 - p.Market) / 2),
+            "unrestOnce" or "unrestStrategy" => option switch
+            {
+                "dialogue" => p.Liberties,
+                "concessions" => (p.Liberties + p.Welfare) / 2,
+                "policing" => security,
+                "militaryAid" => (security + 100 - p.Liberties) / 2,
+                _ => 50
+            },
+            "curfew" => option == "allowCurfew" ? security : option == "noCurfew" ? p.Liberties : 50,
             "emergencyRule" => option == "lawful" ? security : 100 - security,
             "service" => option == "Conscription" ? security : 100 - security,
             "mobilization" or "recruitment" => Match(p.Defence),

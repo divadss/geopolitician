@@ -484,7 +484,7 @@ function submit() {
         </p>
       </div>
       <NationalOrder
-        v-else-if="law.choices" :key="law.id" :law="law" :initial-option="option" :defence="cabinet.defence" :busy="busy"
+        v-else-if="law.choices" :key="law.id" :law="law" :initial-option="option" :defence="cabinet.defence" :public-order="cabinet.publicOrder" :busy="busy"
         :capital="cabinet.office.leader.capital" @submit="emit('submit', $event)"
       />
       <fieldset v-else :disabled="busy">
