@@ -112,6 +112,58 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(quiet.PublicOrder!.SanctionsUntil);
     }
 
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("EGY")]
+    public void PublicOrderRegionalDisputesRequireExposureAndDoNotManufactureNationalMobilization(string id)
+    {
+        var c = UnrestCase(id, "dialogue");
+        var g = c.Institutions!.Government!;
+        var quiet = WithOrder(c, g with { Protest = 0, MobilizedMonths = 0, Emergency = null });
+        var tense = new UnrestSignal("district", 2000000, .1, .95, 1);
+        var one = new PoliticalSignals(Districts: [tense]);
+        var split = new PoliticalSignals(Districts:
+        [
+            tense with { Region = "first", Residents = 1000000 },
+            tense with { Region = "second", Residents = 1000000 }
+        ]);
+        var observed = 0;
+        for (var seed = 1; seed <= 80; seed++)
+        {
+            var a = ReviewOrder(quiet, one, seed);
+            var b = ReviewOrder(quiet, split, seed);
+            Assert.Equal(a.PublicOrder?.Last?.On, b.PublicOrder?.Last?.On);
+            Assert.Null(ReviewOrder(quiet, new(Districts: [tense with { Residents = 0 }]), seed).PublicOrder);
+            if (a.PublicOrder?.Last == null) continue;
+            observed++;
+            Assert.True(a.PublicOrder.Last.Local);
+            Assert.Equal("dialogue", a.PublicOrder.Last.Response);
+            Assert.Equal(0, a.Institutions!.Government!.MobilizedMonths);
+            Assert.Single(b.PublicOrder!.Last!.Impacts);
+        }
+        Assert.InRange(observed, 1, 79);
+    }
+
+    [Fact]
+    public void PublicOrderCaseloadDoesNotScaleLinearlyWithNationalPopulation()
+    {
+        var c = UnrestCase("EGY", "militaryAid");
+        var site = new UnrestSignal("district", 500000, .92, .91, 4);
+        var losses = 0L;
+        for (var seed = 1; seed <= 60; seed++)
+        {
+            UnrestImpact Impact(long n) => Assert.Single(ReviewOrder(c,
+                new(Districts: [site with { Residents = n }]), seed).PublicOrder!.Last!.Impacts);
+            var small = Impact(site.Residents);
+            var large = Impact(200000000);
+            Assert.Equal(small, large);
+            var tiny = Impact(5);
+            Assert.InRange(tiny.Arrests + tiny.Injuries + tiny.Deaths, 0, 4);
+            losses += large.Deaths;
+        }
+        Assert.True(losses > 0);
+    }
+
     [Fact]
     public void PublicOrderLossesShareThePopulationAndTreatmentLedgerWithExistingCrises()
     {

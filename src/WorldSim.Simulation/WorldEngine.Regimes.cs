@@ -195,20 +195,17 @@ public sealed partial class WorldEngine
             var known = false;
             var disaster = false;
             var governed = authorityRegions?[index] ?? _countryRegions[index].RegionIndexes;
-            var exposed = prior?.Protest >= 30 || governed.Any(i =>
-                world.Regions[i].Community?.Resilience is { Unrest: >= .65, Months: >= 2 });
-            ImmutableArray<UnrestSignal>.Builder? districts = null;
+            var districts = ImmutableArray.CreateBuilder<UnrestSignal>(governed.Length);
             foreach (var region in governed)
             {
                 var row = world.Regions[region];
                 var unrestLevel = row.Community?.Resilience;
-                if (exposed &&
-                    !occupations[c.Id].Any(x => x.RegionId == row.Id))
+                if (!occupations[c.Id].Any(x => x.RegionId == row.Id))
                 {
                     presence ??= DisplacementLedger.PresenceChanges(security, world.Migration);
                     inCare ??= (security.CivilianCasualties ?? []).ToDictionary(x => x.RegionId, x => x.AwaitingCare);
                     var residents = _regions[region].Population + presence.GetValueOrDefault(row.Id) - inCare.GetValueOrDefault(row.Id);
-                    (districts ??= ImmutableArray.CreateBuilder<UnrestSignal>()).Add(new(row.Id, Math.Max(0, residents),
+                    districts.Add(new(row.Id, Math.Max(0, residents),
                         unrestLevel?.Unrest ?? 0, unrestLevel?.Tension ?? 0, unrestLevel?.Months ?? 0));
                 }
                 disaster |= world.Regions[region].Hazard is { Damage: > .05 } or { Homeless: > 50000 } or { Water: > .4 };
@@ -232,7 +229,7 @@ public sealed partial class WorldEngine
                 Math.Min(1, control.Share), invasion.Days >= 15,
                 sponsor ?? strongest?.RecognizedBy, funds, movement?.Id ?? strongest?.Network ?? localWar?.DomesticOpposition?.Id ?? armed?.Id ?? challenger,
                 refuge, civil.GetValueOrDefault(c.Id), Parameters(date.AddMonths(-1)), Math.Min(2, coupWave + (c.Bureau?.Subversion ?? 0) / 20d), defection, divided, shared, accession,
-                c.Bureau?.Skills?.Counter ?? intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash, disaster, districts?.DrainToImmutable() ?? []);
+                c.Bureau?.Skills?.Counter ?? intelligence.GetValueOrDefault(c.Id), claims, need > 0 ? affected / need : 0, known, nationalForce, _capitalRegions, backlash, disaster, districts.DrainToImmutable());
             changed[index] = RegimeCalendar.Review(def, c, backing, date, _scenario.EventSeed, events);
             if (changed[index].PublicOrder?.Last is { } report && report.On == date)
                 foreach (var impact in report.Impacts)

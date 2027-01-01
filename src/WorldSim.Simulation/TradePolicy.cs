@@ -11,6 +11,14 @@ internal sealed class TradePolicy
     private readonly HashSet<(string, string)> _food;
     private readonly HashSet<(string, string)> _energy;
 
+    // Precautionary restrictions and wartime measures both enter the mutable
+    // ledger. Missing either kind invalidates the effective engine every day.
+    private const string Precaution = "precaution-";
+    private const string Measure = "measure-";
+    internal static bool IsDynamic(EnergySanction restriction) =>
+        restriction.Id.StartsWith(Precaution, StringComparison.Ordinal) ||
+        restriction.Id.StartsWith(Measure, StringComparison.Ordinal);
+
     internal TradePolicy(Scenario scenario)
     {
         var owner = ArmyFormations.RegionOwners(scenario);
@@ -39,7 +47,7 @@ internal sealed class TradePolicy
                     !_energy.Contains((service.CountryId, report.Subject)) ||
                     measures.Any(x => x.Restriction.Issuer == service.CountryId &&
                         x.Restriction.Target == report.Subject && x.Restriction.EndsOn > date)) continue;
-                var id = $"precaution-{service.CountryId}-{report.Subject}-{date:yyyyMMdd}";
+                var id = $"{Precaution}{service.CountryId}-{report.Subject}-{date:yyyyMMdd}";
                 measures = measures.Add(new(new EnergySanction(id, service.CountryId, report.Subject, date,
                     date.AddDays(1), date.AddDays(15), date.AddDays(30), .08, "Preventive export restriction", Instrument: SanctionInstrument.Energy), null));
             }
@@ -65,7 +73,7 @@ internal sealed class TradePolicy
                     countries.GetValueOrDefault(target)?.Institutions?.HasState != true) return;
                 var pair = (issuer, target);
                 if (!_food.Contains(pair) && !_energy.Contains(pair)) return;
-                var id = FormattableString.Invariant($"measure-{issuer}-{target}-{dispute.Id}-{dispute.WarSince:yyyyMMdd}");
+                var id = FormattableString.Invariant($"{Measure}{issuer}-{target}-{dispute.Id}-{dispute.WarSince:yyyyMMdd}");
                 if (measures.Any(x => x.Restriction.Id == id || x.Restriction.Issuer == issuer &&
                     x.Restriction.Target == target && x.Restriction.EndsOn > date)) return;
                 var instrument = _energy.Contains(pair) && (coordinated || !_food.Contains(pair))

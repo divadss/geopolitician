@@ -187,10 +187,11 @@ public sealed partial class WorldEngine
         };
     }
 
-    internal WorldState OfficeIncident(WorldState world, string id, string role, bool fatal)
+    internal WorldState OfficeIncident(WorldState world, string id, string role, bool fatal) =>
+        For(world).ApplyOfficeIncident(world, id, role, fatal);
+
+    private WorldState ApplyOfficeIncident(WorldState world, string id, string role, bool fatal)
     {
-        var engine = For(world);
-        if (engine != this) return engine.OfficeIncident(world, id, role, fatal);
         var i = _countryIndex[id];
         var c = world.Countries[i];
         var player = world.PlayerStates?.Find(id);

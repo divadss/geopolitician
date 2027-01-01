@@ -945,9 +945,10 @@ internal static partial class RegimeCalendar
             if (g.Cooldown > 0 || g.Authority is Occupation or Collapse or Interim) return;
             var national = g.MobilizedMonths >= 3;
             var early = g.MobilizedMonths > 0 && (Orders?.UnrestOnce != null || g.Protest >= 75);
-            if (!national && !early && (input.Districts.IsDefaultOrEmpty ||
-                !input.Districts.Any(r => r.Acute) || publicOrder?.Last?.On > date.AddMonths(-3))) return;
-            if (RespondToUnrest(!national && !early) || !national) return;
+            var local = !national && !early;
+            var incident = local ? LocalProtest() : null;
+            if (local && incident == null) return;
+            if (RespondToUnrest(incident) || !national) return;
             var defection = input.Army && g.ArmyLoyalty < 46 && Draw("defection") < (60 - g.ArmyLoyalty) / 530;
             if (defection)
             {

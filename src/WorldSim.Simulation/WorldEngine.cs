@@ -278,7 +278,7 @@ public sealed partial class WorldEngine
         var states = state.Constitution?.States ?? [];
         var measures = state.Security?.Measures ?? [];
         bool IncludesChanges(Scenario s) => s.Countries.Length == state.Countries.Length &&
-            (s.Security?.Sanctions?.Count(r => r.Id.StartsWith("measure-", StringComparison.Ordinal)) ?? 0) == measures.Length &&
+            (s.Security?.Sanctions?.Count(TradePolicy.IsDynamic) ?? 0) == measures.Length &&
             measures.All(x => s.Security!.Sanctions!.Value.Contains(x.Restriction)) &&
             SameTerritory(s.Successions, states) &&
             (state.Security?.AdditionalDisputes is not { } extra || extra.All(x => s.Security!.Disputes.Any(d => d.Id == x.Id)));
@@ -288,6 +288,8 @@ public sealed partial class WorldEngine
         // At appends measures and disputes without changing the map. A new
         // country replaces the catalog and invalidates every regional index.
         var scenario = _scenario.At(state);
+        // An unchanged catalog cannot make further progress on redispatch.
+        if (ReferenceEquals(scenario, _scenario)) return this;
         var next = new WorldEngine(scenario, _useSimd, _parameters, _fromYear,
             scenario.Countries == _scenario.Countries ? this : null);
         if (cache) _successor = next;

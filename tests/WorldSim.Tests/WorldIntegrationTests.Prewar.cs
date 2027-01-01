@@ -111,6 +111,22 @@ public sealed partial class WorldIntegrationTests
         var measure = Assert.Single(policy.Review(restricted).Security!.Measures!.Value);
         Assert.Equal(pair.To, measure.Restriction.Target);
         Assert.Equal(date.AddDays(30), measure.Restriction.EndsOn);
+
+        // A precaution and an ordinary trade measure coexist after a warning.
+        // Re-dispatching the same incident through a "new" engine used to loop.
+        Assert.True(TradePolicy.IsDynamic(measure.Restriction));
+        var both = world with
+        {
+            Security = world.Security! with { Measures = (world.Security.Measures ?? []).Add(measure) }
+        };
+        var engine = new WorldEngine(Scenario);
+        var updated = engine.OfficeIncident(both, "CZE", "presidency", true);
+        Assert.True(engine.CanRestore(updated));
+        Assert.Same(both.Security, updated.Security);
+        var source = both.Countries.First(c => c.Id == "CZE");
+        var affected = updated.Countries.First(c => c.Id == "CZE");
+        Assert.NotEqual(source.Institutions!.Government, affected.Institutions!.Government);
+        Assert.Equal(source.GovernmentTerm, affected.GovernmentTerm);
     }
 
     [Fact]

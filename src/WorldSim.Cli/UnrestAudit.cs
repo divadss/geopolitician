@@ -1,4 +1,3 @@
-using System.Globalization;
 using WorldSim.Core;
 using WorldSim.Data;
 using WorldSim.Simulation;
@@ -13,15 +12,15 @@ internal static class UnrestAudit
     {
         if (args.Length is < 4 or > 5 || !int.TryParse(args[2], out var seed) ||
             !int.TryParse(args[3], out var months) || months < 1) return 2;
-        var shock = args.Length == 5 ? int.Parse(args[4], CultureInfo.InvariantCulture) : -1;
-        if (args.Length == 5 && (shock < 1 || shock > months)) return 2;
+        var shock = -1;
+        if (args.Length == 5 && (!int.TryParse(args[4], out shock) || shock < 1 || shock > months)) return 2;
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
         if (!scenario.GlobalCalibration || scenario.Security == null || scenario.Start.Day != 1)
             throw new InvalidDataException("Expected full world with security");
         var engine = new WorldEngine(scenario);
         var world = engine.Create();
         var cohort = new Dictionary<string, string>();
-        Console.WriteLine("seed,month,state,cohort,protest,mobilized,local,response,constraint,settled,curfews,arrests,held,injuries,deaths,memory,radicalization,sanction,active");
+        Console.WriteLine("seed,month,state,cohort,protest,mobilized,local,response,constraint,settled,curfews,arrests,held,injuries,deaths,memory,radicalization,sanction,active,period,democracy,liberties,armyLoyalty,securityLoyalty,organized,organization,stability,support,corruption,legitimacy,trust,competition,regions");
         for (var month = 1; month <= months; month++)
         {
             if (month == shock)
@@ -66,7 +65,7 @@ internal static class UnrestAudit
                 if (order is { Memory: < 0 or > 100 } or { Radicalization: < 0 or > 100 } ||
                     order?.Districts.Any(x => x.Detained < 0 || x.Disruption is < 0 or > 1 || x.CurfewUntil <= date) == true)
                     throw new InvalidDataException(c.Id);
-                Console.WriteLine(FormattableString.Invariant($"{seed},{month},{c.Id},{cohort.GetValueOrDefault(c.Id)},{g.Protest:F2},{g.MobilizedMonths},{r?.Local},{r?.Response},{r?.Constraint},{r?.Settled},{r?.Impacts.Count(x => x.Curfew) ?? 0},{r?.Impacts.Sum(x => x.Arrests) ?? 0},{order?.Districts.Sum(x => x.Detained) ?? 0},{r?.Impacts.Sum(x => x.Injuries) ?? 0},{r?.Impacts.Sum(x => x.Deaths) ?? 0},{order?.Memory ?? 0:F2},{order?.Radicalization ?? 0:F2},{r?.Sanctions},{order?.SanctionsUntil > date}"));
+                Console.WriteLine(FormattableString.Invariant($"{seed},{month},{c.Id},{cohort.GetValueOrDefault(c.Id)},{g.Protest:F2},{g.MobilizedMonths},{r?.Local},{r?.Response},{r?.Constraint},{r?.Settled},{r?.Impacts.Count(x => x.Curfew) ?? 0},{r?.Impacts.Sum(x => x.Arrests) ?? 0},{order?.Districts.Sum(x => x.Detained) ?? 0},{r?.Impacts.Sum(x => x.Injuries) ?? 0},{r?.Impacts.Sum(x => x.Deaths) ?? 0},{order?.Memory ?? 0:F2},{order?.Radicalization ?? 0:F2},{r?.Sanctions},{order?.SanctionsUntil > date},{date.AddMonths(-1):yyyy-MM},{g.Democracy},{c.Institutions.Practice.Axes.CivilLiberties:F1},{g.ArmyLoyalty:F1},{g.SecurityLoyalty:F1},{c.PublicAffairs?.Campaign?.Organized},{g.Organization:F2},{c.Politics?.Power.Stability:F1},{c.GovernmentSupport:F1},{c.Politics?.Power.Corruption:F1},{c.Politics?.Power.Legitimacy:F1},{c.Safety?.PoliceTrust:F1},{c.Institutions.Practice.Axes.Competition:F1},{r?.Impacts.Length ?? 0}"));
             }
             Console.Error.WriteLine($"{date:yyyy-MM-dd} countries={world.Countries.Length} cohort={cohort.Count}");
         }
