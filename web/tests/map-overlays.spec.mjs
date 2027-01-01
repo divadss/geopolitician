@@ -7,7 +7,7 @@ import { unitInk } from '../src/unit-colors.ts'
 import { groupMarkers } from '../src/screen-index.ts'
 import { RouteSource } from '../src/map-routes.ts'
 import { borderFiles, changedBorders, changedCountries, holdings } from '../src/state-borders.ts'
-import { atlasTransfers, territoryAuthority } from '../src/map-sovereignty.ts'
+import { atlasTransfers, mandateView, territoryAuthority } from '../src/map-sovereignty.ts'
 
 test('a cession moves the profile and payment scope only on the effective date', () => {
   const players = new Set(['A', 'B'])
@@ -661,4 +661,20 @@ test('switching to indexed placement keeps exact offsets and groups at the densi
     const original = indexed.map(b => ({ ...b, members: b.members.filter(m => +m.id < items.length) }))
     expect(original.filter(b => b.members.length)).toEqual(expected)
   }
+})
+
+test('local administration is independent of occupation and ends on cession or statehood', () => {
+  const sheet = { id: 'A', regions: [{ id: 'R' }, { id: 'S' }],
+    mandate: { kind: 'International', sovereign: 'B', civil: 'UN', military: 'Force' } }
+  const world = { date: '2000-01-01', administration: [], occupations: [] }
+  expect(mandateView(world, sheet)).toEqual({ title: 'UN administration', sovereign: 'B', civil: ['UN'], military: ['Force'] })
+  world.occupations.push({ regionId: 'R', controller: 'C', since: '2000-01-02' })
+  expect(mandateView(world, sheet, 'R').military).toEqual(['Force'])
+  world.date = '2000-01-02'
+  expect(mandateView(world, sheet).military).toEqual(['C', 'Force'])
+  expect(mandateView(world, sheet, 'R')).toMatchObject({ sovereign: 'B', civil: ['UN'], military: ['C'] })
+  world.administration.push({ regionId: 'R', effectiveOn: world.date, sovereign: 'C', administrator: 'C' })
+  expect(mandateView(world, sheet, 'R')).toBeUndefined()
+  expect(mandateView(world, sheet).military).toEqual(['Force'])
+  expect(mandateView(world, { ...sheet, mandate: null })).toBeUndefined()
 })

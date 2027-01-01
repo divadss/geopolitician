@@ -91,6 +91,8 @@ public sealed partial class WorldEngine
             var score = 1.5 * (funding - 2) + .32 * c.PublicAffairs.Prestige + .23 * (c.Society?.Administration ?? 50) +
                 .16 * world.Regions[region].Satisfaction + Math.Min(18, 3 * size) +
                 15 * RandomEventCalendar.Sample(_scenario.EventSeed, on, bid.Kind, c.Id);
+            if (bid.Kind is "games" or "championship" && world.Regions[region].Recreation is { } venue)
+                score += .08 * (venue.Facilities - 50);
             if (score >= (bid.Kind == "games" ? 56 : 40) &&
                 (!bids.TryGetValue(bid.Kind, out var leader) || score > leader.Score)) bids[bid.Kind] = (i, score);
         }

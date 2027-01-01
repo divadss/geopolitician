@@ -59,12 +59,12 @@ public static class TerritorialLaw
 {
     public static int SovereignCount(Scenario scenario, WorldState world)
     {
-        if (scenario.History is not { } history) return world.Countries.Length;
+        var history = scenario.History;
         var order = world.Constitution?.Order;
         bool Counts(string id) => order?.Status(id)?.Sovereign ??
-            (history.Territories.GetValueOrDefault(id)?.Status == "Sovereign government" ||
+            (history == null || history.Territories.GetValueOrDefault(id)?.Status == "Sovereign government" ||
              world.Constitution?.States.Any(s => s.Id == id) == true);
-        return world.Countries.Count(c => Counts(c.Id)) - (world.Constitution?.Federations
+        return world.Countries.Count(c => c.Mandate == null && Counts(c.Id)) - (world.Constitution?.Federations
             .Sum(f => Math.Max(0, f.Members.Count(Counts) - 1)) ?? 0);
     }
 

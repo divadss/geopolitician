@@ -51,6 +51,8 @@ public sealed partial class WorldEngine
             if (draft != null && accepted) world = CloseTalks(world, draft, "cancelled", reason);
             return Minute(world, world.PlayerStates!.Find(signer.Id)!, motion, "failed", reason, division);
         }
+        if (country.Mandate?.ExternalDiplomacy == true || peer.Mandate?.ExternalDiplomacy == true)
+            return Deny("Místní správa nemůže samostatně uzavírat mezinárodní smlouvy.");
         var security = world.Security!;
         var constitution = world.Constitution ?? new ConstitutionalState([], [], []);
         if (position == null && player.Status == "Cabinet" && OneSided(action))

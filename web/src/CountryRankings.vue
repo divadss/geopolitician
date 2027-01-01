@@ -27,6 +27,7 @@ const groups = [
   { title: ['Economy and prices','Ekonomika a ceny'], fields: ['gdp','annualGdp','perCapita','realGdp','growth','inflation','businessConfidence','investment','exports'] },
   { title: ['Public finances','Veřejné finance'], fields: ['debt','debtRatio','monthlyBalance','fiscalBalance','publicRevenue','overdueBills'] },
   { title: ['Population and land','Obyvatelstvo a území'], fields: ['population','statisticalPopulation','populationGrowth','area','density','urban','births','deaths','migration'] },
+  { title: ['Culture and sport','Kultura a sport'], fields: ['cultureAccess','sportStrength','sportParticipation','softPower'] },
   { title: ['Quality of life','Životní úroveň'], fields: ['livingStandard','inequality','satisfaction','employment','education','drinkingWater','health','foodShortfall'] },
   { title: ['Government and stability','Vláda a stabilita'], fields: ['support','stability','administration','corruption','crisisPressure'] },
   { title: ['Military and conflicts','Armáda a konflikty'], fields: ['warCount','borderPressure','aircraft','airPersonnel','airSpending'] },

@@ -413,15 +413,19 @@ public sealed partial class WorldEngine
         var wars = (world.Security?.Disputes ?? []).Where(d => d.WarSince != null && d.PeaceOn == null).ToArray();
         var states = world.Countries.ToBuilder();
         var events = world.Events.ToBuilder();
+        var amenities = world.Regions.ToBuilder();
+        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         for (var i = 0; i < states.Count; i++)
         {
             var c = states[i];
             if (c.Budget == null || c.PublicAccounts is not { Months.Length: > 0 } book || book.Months[^1].First != month)
                 continue;
+            if (_scenario.GlobalCalibration || world.PlayerStates != null)
+                c = SettleRecreation(world, i, c, month, amenities, presence);
             var confirmed = FiscalEntries.Confirm(book, c);
             var fighting = wars.Any(d => d.Involves(c.Id));
             states[i] = BudgetProcess.Advance(c, confirmed, world.Date, fighting, proposals[i], events);
         }
-        return world with { Countries = states.MoveToImmutable(), Events = events.DrainToImmutable() };
+        return world with { Countries = states.MoveToImmutable(), Regions = amenities.MoveToImmutable(), Events = events.DrainToImmutable() };
     }
 }

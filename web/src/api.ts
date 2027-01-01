@@ -875,7 +875,21 @@ export interface InfrastructureRecovery {
 }
 
 export interface OpeningReference { name: string; url: string; matches: boolean }
+export interface RegionalRecreation {
+  culture: number
+  facilities: number
+  participation: number
+  culturePaid: number
+  sportPaid: number
+}
+export interface RecreationReport extends RegionalRecreation {
+  month: string
+  requested: number
+  sportStrength: number
+  softPower: number
+}
 export interface Region extends Territory {
+  recreation?: RegionalRecreation | null
   specialization?: string
   openingEvidence?: {
     country: string; year: number; outputSource?: string | null; incomeSource?: string | null
@@ -1229,7 +1243,19 @@ export interface DisasterImpact {
   emergency: boolean; industrialAccident: boolean; rescuers: number
 }
 
+export interface TerritorialMandate {
+  kind: 'International' | 'Interim' | 'Disputed' | 'Autonomy'
+  civil: string
+  military: string
+  sovereign?: string | null
+  claimant?: string | null
+  externalDefense: boolean
+  externalDiplomacy: boolean
+}
+
 export interface Country extends Territory {
+  recreation?: RecreationReport | null
+  mandate?: TerritorialMandate | null
   separatePopulation?: number
   rural?: {
     electricity?: number | null

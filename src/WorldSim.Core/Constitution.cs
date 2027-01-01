@@ -89,7 +89,9 @@ public static class ConstitutionalMap
             {
                 var country = revised[i];
                 if (!identities.TryGetValue(country.Id, out var identity)) continue;
-                var regime = country.Regime == "International administration" ? "Republic" : country.Regime;
+                var settled = identity.Status is "Independent" or "Partial recognition" or "Unrecognized";
+                var regime = settled && scenario.History?.Territories.GetValueOrDefault(country.Id)?.Mandate != null
+                    ? "Republic" : country.Regime;
                 if (country.Name == identity.Name && country.Flag == identity.Flag && country.Regime == regime) continue;
                 revised[i] = country with { Name = identity.Name, Flag = identity.Flag, Regime = regime };
                 changed = true;

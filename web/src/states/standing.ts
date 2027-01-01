@@ -21,6 +21,7 @@ const dictionary: Record<string, [string, string]> = {
   explore:['Geological survey','Geologický průzkum'], expand:['Mine investment','Investice do těžby'],
   bargaining: ['Negotiating mandate','Vyjednávací mandát'], screen: ['Investment review','Prověření investice'],
   backchannel: ['Private agreement','Neveřejná dohoda'], qualified: ['Within mandate','Splňuje podmínky'],
+  recreation: ['Culture and sport grants','Dotace na kulturu a sport'],
   games: ['Olympic Games','Olympijské hry'], championship: ['World championship','Mistrovství světa'],
   expo: ['World expo','Světová výstava'], techPark: ['Technology park','Technologický park'],
   scienceCentre: ['Research centre','Vědecké centrum'], bid: ['Bid submitted','Podaná kandidatura'],

@@ -126,6 +126,10 @@ public static partial class PlayerAuthority
             ImmutableArray<string>? returnRegions = null, DateOnly? nextRequestOn = null)
         {
             var military = CommandLaw.Act(country, id);
+            if (country.Mandate?.ExternalDefense == true && (military != null || actor == "defence"))
+                reason = "O vojenském nasazení nerozhoduje místní správa.";
+            if (country.Mandate?.ExternalDiplomacy == true && actor == "foreign" && id != "peace")
+                reason = "Místní správa nemůže samostatně uzavírat mezinárodní smlouvy.";
             if (military != null)
             {
                 basis = CommandLaw.Authority(military);

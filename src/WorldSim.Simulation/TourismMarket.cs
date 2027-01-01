@@ -162,6 +162,8 @@ internal sealed class TourismMarket
             var originPriceRatio = priceIndex * Exchange(world, route.From) / _regions[route.From].ReferenceExchangeRate;
             var demandFactor = Math.Clamp(incomeRatio / originPriceRatio, 0, 3) * route.Destination.SeasonWeights[month.Month - 1];
 
+            if (link.Purpose == "Culture" && world.Regions[route.To].Recreation is { } venue)
+                demandFactor *= Math.Clamp(1 + .006 * (venue.Culture - venue.OpeningCulture), .82, 1.18);
             if (hosting.Count != 0 && hosting.TryGetValue(world.Regions[route.To].Id, out var extra))
                 demandFactor *= 1 + extra;
             demandFactor *= randomEvents?.Get("tourism", route.To).Factor ?? 1;

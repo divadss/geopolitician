@@ -27,6 +27,13 @@ export function occupationPattern(map: MapLibreMap, color: string, side: 'A' | '
 // The two directions of hatching also distinguish the sides without hue.
 export function addControlPatterns(map: MapLibreMap) {
   const size = 32
+  if (!map.hasImage('mandate-stripe')) {
+    const pixels = new ImageData(size, size)
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if ((size + y - x) % 16 < 3) pixels.data.set([42, 63, 76, 115], (y * size + x) * 4)
+    }
+    map.addImage('mandate-stripe', pixels, { pixelRatio: 2 })
+  }
   if (!map.hasImage('recovery-weave')) {
     const pixels = new ImageData(size, size)
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {

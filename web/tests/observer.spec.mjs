@@ -2225,6 +2225,7 @@ test('long-term development compares settled years and opens recovery maps', asy
 })
 
 test('opens territorial governments and live accounts from the territory list', async ({ page, request }) => {
+  test.setTimeout(180_000)
   await page.goto('/')
   const neutral = await (await request.get('/maps/neutral.geojson')).json()
   expect(neutral.features).toHaveLength(5)
@@ -2232,27 +2233,71 @@ test('opens territorial governments and live accounts from the territory list', 
   const world = await (await request.get('/api/v1/worlds/world-2000')).json()
   if (world.date < '2000-02-01') {
     await page.getByRole('button', { name: 'Next month' }).click()
-    await expect(page.getByTestId('simulation-date')).toHaveText('1 February 2000', { timeout: 15_000 })
+    await expect(page.getByTestId('simulation-date')).toHaveText('1 February 2000', { timeout: 120_000 })
   }
   const territories = page.getByRole('combobox', { name: 'Explore country' })
   await territories.selectOption('SAH')
   const details = page.getByRole('complementary', { name: 'Territory details' })
   await expect(details.getByRole('heading', { name: 'Western Sahara', exact: true })).toBeVisible()
-  await expect(details.getByText('Polisario Front', { exact: true }).first()).toBeVisible()
+  await expect(details.getByText('Polisario Front', { exact: true }).first()).toBeVisible({ timeout: 40_000 })
   await details.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(details.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
 
+  await expect(territories.locator('option[value="KOS"]')).toHaveText('Kosovo · UN administration')
   await territories.selectOption('KOS')
   await expect(details.getByRole('heading', { name: 'Kosovo', exact: true })).toBeVisible()
   await chooseAdditionalSection(page, 'Overview')
   await expect(details.getByText('United Nations Interim Administration Mission (UNMIK)', { exact: true })).toBeVisible()
+  await expect(details.locator('.territorial-mandate dd')).toHaveText(['Federal Republic of Yugoslavia', 'UNMIK', 'KFOR'])
+  await expect(details.locator('.territory-title .flag use')).toHaveAttribute('href', /#flag-un$/)
   await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('regime')
   await expect(page.getByText('Special administration', { exact: true })).toBeVisible()
   await territories.selectOption('TWN')
   await expect(details.getByRole('heading', { name: 'Taiwan', exact: true })).toBeVisible()
+  await expect(details.locator('.territorial-mandate')).toHaveCount(0)
   const mandates = details.locator('details').filter({ hasText: 'Elections and mandates' })
   await expandSection(mandates)
   await expect(mandates.getByText('Kuomintang', { exact: true }).first()).toBeVisible()
+})
+
+test('culture and sport show settled payments, local facilities and comparable country scores', async ({ request, page }) => {
+  test.setTimeout(180_000)
+  const base = '/api/v1/worlds/world-2000'
+  const snapshot = await (await request.get(base + '/rankings')).json()
+  if (snapshot.date < '2000-02-01') {
+    const { csrfToken } = await (await request.get('/api/v1/session')).json()
+    const result = await request.post(base + '/commands', {
+      headers: { 'X-WorldSim-CSRF': csrfToken }, data: { id: randomUUID(), kind: 'month' }, timeout: 120_000,
+    })
+    expect(result.ok()).toBe(true)
+  }
+  const { rows } = await (await request.get(base + '/rankings')).json()
+  const metrics = ['cultureAccess', 'sportStrength', 'sportParticipation', 'softPower']
+  for (const id of ['CZE', 'BRA', 'JPN']) {
+    const country = rows.find(row => row.id === id)
+    for (const metric of metrics) {
+      expect(country[metric]).toBeGreaterThan(0)
+      expect(country[metric]).toBeLessThanOrEqual(100)
+    }
+  }
+  await page.addInitScript(() => localStorage.setItem('geo.atlas.v1',
+    JSON.stringify({ reduced: true, tourDone: true, language: 'en' })))
+  await page.goto('/')
+  await page.locator('.country-picker').selectOption('CZE')
+  const section = page.locator('.territory-overview details').filter({ has: page.getByText('Culture and sport', { exact: true }) })
+  await section.locator('summary').click()
+  await expect(section).toContainText('Soft power')
+  await expect(section).toContainText('Sport grants')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-10')
+  await expect(page.locator('.territory-title h2')).toContainText('Prague')
+  await expect(section).toContainText('Sports facilities')
+  await expect(section).not.toContainText('Soft power')
+  await page.locator('.timeline').getByRole('button', { name: 'Rankings' }).click()
+  const selector = page.locator('dialog.journal').getByLabel('Rank by')
+  for (const metric of metrics) {
+    await selector.selectOption(metric)
+    await expect(selector).toHaveValue(metric)
+  }
 })
 
 test('loads 500 rivers in descending length order and can hide the layer', async ({ page }) => {

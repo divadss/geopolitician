@@ -29,7 +29,7 @@ import { localPlace, localRegion, localLocation, indexCountryNames } from './obs
 import { mapSettings } from './map-settings'
 import MapLayerBrowser from './MapLayerBrowser.vue'
 import MapLayerSwitch from './MapLayerSwitch.vue'
-import { atlasTransfers, territoryAuthority } from './map-sovereignty'
+import { atlasTransfers, mandateTitles, mandateView, territoryAuthority } from './map-sovereignty'
 import { unitZoom } from './map-overlays'
 import { civicBadge } from './map-points'
 import { siteImage } from './infrastructure-icons'
@@ -573,12 +573,22 @@ const atlasIndex = computed(() => {
 provide(atlasContext,{points:atlasIndex,world})
 watch(atlasIndex, index => indexCountryNames(atlasCountries.value, index))
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
+const administrationTitles = computed(() => new Map(world.value?.countries.flatMap(c =>
+  c.mandate ? [[c.id, mandateTitles[c.mandate.kind]] as const] : [])))
+const localMandate = computed(() => country.value?.mandate && world.value
+  ? mandateView(world.value, country.value, region.value?.id) : undefined)
+function authorityName(code: string) {
+  const entry = atlasIndex.value.get(code)
+  return entry ? displayCountry(entry.country) : t(code)
+}
 const flagLabel = computed(() => {
+  if (localMandate.value) return t(localMandate.value.title)
   const entry = atlasEntry.value
   const name = entry?.region?.flag ? localRegion(entry.region) : entry ? displayCountry(entry.country) : selectedName.value
   return prefs.language === 'cs' ? t('Flag') + ' · ' + name : name + ' flag'
 })
-const selectedFlag = computed(() => atlasEntry.value?.region?.flag || atlasEntry.value?.country.flag || country.value?.flag)
+const selectedFlag = computed(() => localMandate.value ? country.value?.flag :
+  atlasEntry.value?.region?.flag || atlasEntry.value?.country.flag || country.value?.flag)
 const otherTerritory = computed(() => atlas.value?.territories.find(item => item.id === selected.value))
 const territory = computed(() => atlasEntry.value?.region ? region.value : region.value ?? country.value)
 const journal = ref<InstanceType<typeof JournalPanel>>()
@@ -2097,7 +2107,9 @@ onUnmounted(() => {
             <optgroup v-if="world?.constitution?.federations.length" :label="t('Federations')">
               <option v-for="f in world.constitution.federations" :key="f.id" :value="f.id">{{ displayCountry(f) }} · Presidency</option>
             </optgroup>
-            <option v-for="item in atlasCountries" :key="item.id" v-memo="[item, prefs.language]" :value="item.id">{{ displayCountry(item) }}</option>
+            <option
+              v-for="item in atlasCountries" :key="item.id" v-memo="[item, prefs.language, administrationTitles.get(item.id)]" :value="item.id"
+            >{{ displayCountry(item) }}{{ administrationTitles.has(item.id) ? ' · ' + t(administrationTitles.get(item.id)!) : '' }}</option>
             <optgroup v-if="atlas.territories.length" :label="t('Geographic areas')">
               <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
             </optgroup>
@@ -2711,7 +2723,7 @@ onUnmounted(() => {
                     v-if="selectedFlag" class="flag" role="img"
                     :aria-label="flagLabel"
                   >
-                    <svg viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(selectedFlag, atlasEntry?.region?.flagSprite)" width="100%" height="100%" /></svg>
+                    <svg viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(selectedFlag, localMandate ? undefined : atlasEntry?.region?.flagSprite)" width="100%" height="100%" /></svg>
                   </div>
                   <div class="territory-identity">
                     <div class="territory-name">
@@ -2726,6 +2738,7 @@ onUnmounted(() => {
                         ← {{ displayCountry(atlasEntry.country) }}
                       </button>
                       <span v-if="otherTerritory">Geographic area</span>
+                      <span v-else-if="localMandate">{{ t(localMandate.title) }}</span>
                       <span v-else>{{ atlasEntry?.region || region ? t('Region') : country?.regime ? t(country.regime) : t(atlasEntry?.country.administration ?? 'Country') }}</span>
                       <span v-if="world?.constitution?.states.some(s => s.id === selected)">Simulated national flag</span>
                       <time v-if="date && territory && world" :datetime="world.date">Snapshot · {{ displayDate(world.date) }}</time>
@@ -2770,6 +2783,14 @@ onUnmounted(() => {
             />
             <div :key="selected" ref="inspectorBody" class="inspector-body territory-body" @toggle.capture="rememberSection" @scroll.passive="thin=!!compactInspector && ($event.target as HTMLElement).scrollTop>90">
               <template v-if="territory && country && loadedTerritory === selected">
+                <dl v-if="localMandate && tab === 'overview'" class="territorial-mandate">
+                  <dt>{{ t('Sovereignty') }}</dt>
+                  <dd>{{ localMandate.sovereign ? authorityName(localMandate.sovereign) : t('Status unresolved') }}</dd>
+                  <dt>{{ t('Civil administration') }}</dt>
+                  <dd>{{ localMandate.civil.map(authorityName).join(' · ') }}</dd>
+                  <dt>{{ t('Military control') }}</dt>
+                  <dd>{{ localMandate.military.map(authorityName).join(' · ') }}</dd>
+                </dl>
                 <TerritoryContents
                   v-if="tab!=='battle'" :key="tab" :active="tab" :available="territoryTabs" :previous="terminalReturn ? localPlace(terminalReturn.origin.name) : priorPlace?.name"
                   @select="tab=$event" @back="previousDetail"

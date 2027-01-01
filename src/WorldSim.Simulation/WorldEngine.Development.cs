@@ -509,6 +509,9 @@ public sealed partial class WorldEngine
                 education = Math.Clamp(education + .12 * (movesByAge.Arrivals.Educated - movesByAge.Departures.Educated) / basis, 0, 1);
             }
             var ageingRisk = MatureEconomy.Applies(country.Id) ? 3.25 : .85;
+            // Only sustained changes in regular activity affect the baseline.
+            if (country.PublicAffairs?.Recreation is { } recreation)
+                healthGains += Math.Clamp(.0006 * recreation.ParticipationGain, -.006, .006);
             var mortality = Math.Clamp(1 + ageingRisk * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
                 - healthGains + 0.1 * (1 - health) + 0.2 * observation.Shortfall + .37 * malnutrition, 0.75, 1.5);
             if (country.EconomyReport?.Petroleum is { } oil)

@@ -171,7 +171,7 @@ internal sealed partial class CollectiveDefense(Scenario scenario)
 
     private string Decide(CountryState member, DefenseState? force, DefensePact pact, double affinity, DisputeState d, DateOnly date)
     {
-        if (member.Institutions?.HasState == false || member.GovernmentSupport < 25 || affinity < -35) return Declined;
+        if (member.Mandate?.ExternalDiplomacy == true || member.Institutions?.HasState == false || member.GovernmentSupport < 25 || affinity < -35) return Declined;
         var draw = RandomEventCalendar.Sample(scenario.EventSeed, d.WarSince!.Value, "allied-response",
             $"{d.ActiveWarId ?? d.Id}/{member.Id}");
         var will = .55 * member.GovernmentSupport + .35 * pact.Credibility + .2 * affinity - 20 * (member.Politics?.Direction?.Isolation ?? 0)
@@ -193,7 +193,8 @@ internal sealed partial class CollectiveDefense(Scenario scenario)
     {
         var order = country.Institutions?.Government;
         var neutrality = order == null ? opening : order.Charter?.Neutrality ?? NeutralityRule.None;
-        return order?.Suspended != true && (neutrality == NeutralityRule.None || country.Politics?.DefenseMandate == true);
+        return country.Mandate is not ({ ExternalDefense: true } or { ExternalDiplomacy: true }) &&
+            order?.Suspended != true && (neutrality == NeutralityRule.None || country.Politics?.DefenseMandate == true);
     }
 
     private void Found(ImmutableArray<DefensePact>.Builder pacts, Dictionary<string, CountryState> countries,
@@ -201,7 +202,7 @@ internal sealed partial class CollectiveDefense(Scenario scenario)
         Func<string, bool> unavailable)
     {
         var eligible = countries.Values.Where(c => CanCommit(c, _neutral.GetValueOrDefault(c.Id)) &&
-            !unavailable(c.Id) && c.Institutions?.HasState == true && c.Politics?.Direction?.Isolation is not > .55 &&
+            !unavailable(c.Id) && c.Mandate?.ExternalDiplomacy != true && c.Mandate?.ExternalDefense != true && c.Institutions?.HasState == true && c.Politics?.Direction?.Isolation is not > .55 &&
             !pacts.Any(p => p.DissolvedOn == null && (p.Party(c.Id) && (Procedure(p)?.Exclusive == true || p.Withdrawing(c.Id)) ||
                 p.Review?.Pending?.Applicant == c.Id)) &&
             c.GovernmentSupport >= 50 && !pacts.Any(p => p.Changes.Any(x => x.CountryId == c.Id && x.On.AddYears(5) > date)))

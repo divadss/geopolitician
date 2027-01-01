@@ -24,6 +24,40 @@ export function territoryAuthority(world: Pick<World, 'date' | 'administration' 
   }
 }
 
+export const mandateTitles = {
+  International: 'UN administration',
+  Interim: 'Interim self-government',
+  Disputed: 'Disputed territory',
+  Autonomy: 'Autonomy',
+} as const
+
+// A local ledger is not proof of sovereignty. A treaty overrides the title
+// while an occupation changes military control only.
+export function mandateView(world: Pick<World, 'date' | 'administration' | 'occupations' | 'constitution'>,
+  sheet: Pick<Country, 'id' | 'mandate' | 'regions'>, selected?: string) {
+  const mandate = sheet.mandate
+  if (!mandate || world.constitution?.order?.governments.some(g => g.id === sheet.id && g.status === 'Dissolved')) return
+  const areas = selected ? [selected] : sheet.regions.map(r => r.id)
+  const controls = areas.flatMap(id => {
+    const treaty = world.administration.find(a => a.regionId === id && a.effectiveOn <= world.date)
+    if (treaty?.sovereign && treaty.sovereign !== sheet.id) return []
+    const occupant = world.occupations.find(o => o.regionId === id && o.since <= world.date)
+    const zone = world.constitution?.order?.zones.find(z => z.region === id && z.since <= world.date && z.share > 0)
+    const military = occupant?.controller ?? zone?.controller
+    return [{
+      civil: treaty?.administrator ?? zone?.civilAuthority ?? mandate.civil,
+      military: military && zone && zone.share < 1 && !occupant ? [mandate.military, military] : [military ?? mandate.military],
+    }]
+  })
+  if (!controls.length && areas.length) return
+  return {
+    title: mandateTitles[mandate.kind],
+    sovereign: mandate.sovereign,
+    civil: [...new Set(controls.length ? controls.map(c => c.civil) : [mandate.civil])],
+    military: [...new Set(controls.length ? controls.flatMap(c => c.military) : [mandate.military])],
+  }
+}
+
 // Project legal titles only. Administration and occupation may change without
 // a cession. Group the incoming regions once for the whole atlas directory.
 export function atlasTransfers(opening: AtlasCountry[], states: State[],

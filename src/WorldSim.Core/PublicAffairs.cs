@@ -14,8 +14,17 @@ public sealed record CivicCampaign(string Cause, int Months, double Support, Imm
 public sealed record NationalInitiative(string Kind, string Region, DateOnly Started, DateOnly Due, int Stages,
     double Instalment, string Status, int Completed = 0, double Paid = 0, int Delays = 0,
     double Quality = 0, string? Partner = null, DateOnly? Closed = null);
+// One funding step is 0.05% of the monthly budget output base. An explicit
+// zero is distinct from leaving allocation to the government.
+public sealed record RecreationPolicy(int Culture, int Sport);
+public sealed record RegionalRecreation(double Culture, double Facilities, double Participation,
+    double OpeningCulture, double OpeningParticipation, double CulturePaid, double SportPaid);
+public sealed record RecreationReport(DateOnly Month, double CulturePaid, double SportPaid, double Requested,
+    double Culture, double Facilities, double Participation, double ParticipationGain, double SportStrength, double SoftPower);
 public sealed record PublicAffairs
 {
+    public RecreationPolicy? Grants { get; init; }
+    public RecreationReport? Recreation { get; init; }
     public DateOnly? Reviewed { get; init; }
     public ImmutableArray<LabourBranch> Unions { get; init; } = [];
     public ImmutableArray<SocialPartner> Memory { get; init; } = [];

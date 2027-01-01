@@ -84,6 +84,7 @@ public sealed partial class WorldEngine
                     _regionCountries[i] != _countryIndex[plan.Members[0]])) continue;
             var years = 0;
             var members = plan.Members.Select(m => countries[m]).ToArray();
+            if (members.Any(c => c.Mandate != null)) continue;
             bool Unsettled(string id) => (world.Security?.Disputes ?? []).Any(d => d.Involves(id) && d.WarSince != null && d.PeaceOn == null);
             var conflict = members.Any(c => Unsettled(c.Id)) ||
                 (world.Security?.Occupations ?? []).Any(o => plan.Regions.Contains(o.RegionId)) ||

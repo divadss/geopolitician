@@ -32,6 +32,7 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
     }
 
     private bool Authorized(string id) => countries.TryGetValue(id, out var government) &&
+        government.Mandate is not ({ ExternalDefense: true } or { ExternalDiplomacy: true }) &&
         government.Institutions?.HasState != false && government.GovernmentSupport >= 45 &&
         forces.GetValueOrDefault(id) is { ActivePersonnel: > 0 } force &&
         force.Governance?.CanAuthorize != false && force.Governance?.CanContinue != false &&

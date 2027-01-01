@@ -318,6 +318,18 @@ internal static class HistoricalWorldLoader
             !regions.SetEquals(history.Terrain.Keys) || !governmentIds.IsSupersetOf(history.Religions.Keys))
             throw new InvalidDataException("Historical world coverage does not match the opening scenario.");
 
+        foreach (var (id, identity) in history.Territories)
+        {
+            if (identity.Mandate is not { } m) continue;
+            bool ValidPartner(string? partner) => partner == null || partner != id && governmentIds.Contains(partner);
+            if (!governmentIds.Contains(id) || m.Kind is not ("International" or "Disputed" or "Interim" or "Autonomy") ||
+                string.IsNullOrWhiteSpace(m.Civil) || string.IsNullOrWhiteSpace(m.Military) ||
+                m.Sovereign != null || !ValidPartner(identity.Sovereign) || !ValidPartner(m.Claimant) ||
+                identity.StateFlag is not { Length: > 0 } flag ||
+                flag.Any(ch => !char.IsAsciiLetterLower(ch) && !char.IsAsciiDigit(ch) && ch != '-'))
+                throw new InvalidDataException($"Invalid territorial mandate for {id}.");
+        }
+
         bool ValidMonetaryInstitution(OpeningMonetaryInstitution? institution) => institution is null ||
             !string.IsNullOrWhiteSpace(institution.Name) && history.Sources.ContainsKey(institution.Source);
 

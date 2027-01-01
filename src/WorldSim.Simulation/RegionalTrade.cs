@@ -93,7 +93,7 @@ internal sealed class RegionalTrade
     // Neighbours with one tariff authority may consent as a whole.
     private bool Competent(string id, IReadOnlyCollection<string>? parties = null)
     {
-        if (!State(id) || _blocked.Contains(id) || _world.Europe?.Countries.GetValueOrDefault(id)?.Member == true) return false;
+        if (!State(id) || _states[id].Mandate?.ExternalDiplomacy == true || _blocked.Contains(id) || _world.Europe?.Countries.GetValueOrDefault(id)?.Member == true) return false;
         if (_states[id].EconomyReport?.Customs?.Authority is not { } authority) return true;
         if (authority == id) return true;
         return parties != null && _customs[authority].All(parties.Contains);

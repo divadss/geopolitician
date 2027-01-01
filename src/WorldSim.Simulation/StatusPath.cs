@@ -23,7 +23,7 @@ internal sealed record StatusPath(string Id, string Name, string Parent, string 
     internal StatusPath Live(int year, ConstitutionalProcess? prior, double identity, double autonomy,
         double representation, double incomeGap, double capacity)
     {
-        var years = prior?.Stage is "Suspended" or "Rejected" or "Monitoring" ? 0 : prior?.Years ?? 0;
+        var years = prior?.Stage is "Suspended" or "Rejected" or "Autonomy" or "Monitoring" ? 0 : prior?.Years ?? 0;
         var support = 34 + .30 * identity + .12 * autonomy + .18 * (50 - representation) + 10 * incomeGap;
         var duration = Kind switch
         {
@@ -52,10 +52,10 @@ internal sealed record StatusPath(string Id, string Name, string Parent, string 
     }
 
     internal bool Split => Id != Parent;
-    internal string? Observer => Id switch
+    internal string? Observer => Kind switch
     {
-        "MNE" => "OSCE",
-        "TLS" or "SDS" or "BOU" => "UN",
+        "Union withdrawal" => "OSCE",
+        "Mandate handover" or "Peace referendum" or "Consultative referendum" or "Unilateral declaration" or "Negotiated settlement" => "UN",
         _ => null
     };
 
@@ -65,7 +65,7 @@ internal sealed record StatusPath(string Id, string Name, string Parent, string 
         if (prior is { Stage: "Independent" or "Declared" or "Transferred" } || prior?.Updated >= date) return prior!;
         int year = date.Year;
         int ballot = FirstYear;
-        if (prior is { Stage: "Rejected" })
+        if (prior is { Stage: "Rejected" or "Autonomy" })
         {
             if (year < prior.Updated.Year + 8) return prior;
             ballot = year + 2;

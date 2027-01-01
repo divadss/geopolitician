@@ -343,9 +343,20 @@ function colorScale() {
   }
 }
 
+// Keep the political overlay independent of the optional wartime layers.
+// Reuse the country tiles, including at low zoom, without loading region data.
+const mandateAreas = computed<{ id: string; sovereign?: string | null }[]>(previous => {
+  const next = props.countries.flatMap(c => c.mandate ? [{ id: c.id, sovereign: c.mandate.sovereign }] : [])
+  return previous && previous.length === next.length &&
+    next.every((m, i) => previous[i]?.id === m.id && previous[i].sovereign === m.sovereign) ? previous : next
+})
 const countryShades = computed(() => {
   const result = new Map<string, string>()
-  if (props.metric === 'none') return result
+  if (props.metric === 'none') {
+    for (const area of mandateAreas.value)
+      result.set(area.id, area.sovereign ? countryFill(area.sovereign) : '#c8c8bc')
+    return result
+  }
   const shade = colorScale()
   const metric = metrics[props.metric]
   for (const item of props.countries) {
@@ -700,6 +711,12 @@ function styleMap() {
   applyShades(map, 'regions', regionShades.value)
   paint('neutral-land', 'fill-opacity', props.basemap === 'physical' ? 0 : alpha)
   paint('countries-fill', 'fill-opacity', colorVisible ? alpha : 0)
+  const hatching = props.metric === 'none' && colorVisible && mandateAreas.value.length > 0
+  layout('mandate-fill', 'visibility', hatching ? 'visible' : 'none')
+  if (hatching) {
+    filterLayer('mandate-fill', ['in', ['get', 'id'], ['literal', mandateAreas.value.map(a => a.id)]])
+    paint('mandate-fill', 'fill-opacity', alpha)
+  }
   // Keep the regions available for hit testing without drawing transparent polygons.
   paint('regions-fill', 'fill-opacity', regionShades.value.size ? alpha : 0)
   if ((physical||engraved) && !map.getSource('relief')) {
@@ -2671,6 +2688,8 @@ onMounted(() => {
             paint: { 'fill-color': ['match',['get','id'],'ATA','#d5e0dc',geographicLandColor], 'fill-outline-color': '#5d5547' } },
           { id: 'countries-fill', type: 'fill', source: 'countries', ...vectorLayer,
             paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], ['feature-state','newInk'], politicalColor] } },
+          { id: 'mandate-fill', type: 'fill', source: 'countries', ...vectorLayer, layout: { visibility: 'none' },
+            paint: { 'fill-pattern': 'mandate-stripe', 'fill-antialias': false } },
           { id: 'regions-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' },
             paint: { 'fill-color': ['to-color', ['feature-state', 'shade'], 'rgba(0,0,0,0)'], 'fill-opacity': 0 } },
           { id: 'administration-fill', type: 'fill', source: 'regions', ...vectorLayer, layout: { visibility: 'none' }, filter: ['==', ['get', 'id'], ''],

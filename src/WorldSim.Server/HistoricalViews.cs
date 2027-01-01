@@ -58,7 +58,8 @@ internal static class HistoricalViews
         // A successor's code may also name an unrelated geographic feature in
         // the opening atlas (e.g. BRT). Retain historical data for its regions only.
         var status = world.Constitution?.Order?.Status(territoryId);
-        var identity = status != null
+        var mandate = world.Countries.FirstOrDefault(c => c.Id == territoryId)?.Mandate;
+        var identity = status != null && (mandate == null || status.Lost)
             ? new TerritoryIdentity(status.Status, null, null, status.Flag, "National flag", "simulation")
             : newNation
             ? new TerritoryIdentity("Independent state", null, null, successor!.Flag, "Simulated national flag", "simulation")
@@ -68,11 +69,11 @@ internal static class HistoricalViews
         var physical = history.PhysicalAtlas?.Regions.GetValueOrDefault(territoryId);
         object identityView = new
         {
-            identity.Status,
-            Administration = newNation ? null : successor?.Name ?? identity.Administration,
+            Status = mandate?.Kind == "Autonomy" ? "Autonomy" : identity.Status,
+            Administration = newNation ? null : successor?.Name ?? mandate?.Civil ?? identity.Administration,
             FlagStatus = identity.FlagStatusAt(world.Date)
         };
-        var openingAdministration = newNation || status != null ? null : Administration(history.OpeningAdministration, territoryId, world.Date);
+        var openingAdministration = newNation || status != null || mandate?.Kind == "Autonomy" ? null : Administration(history.OpeningAdministration, territoryId, world.Date);
         if (country is null) return new { identity = identityView, OpeningAdministration = openingAdministration };
 
         var governmentId = country.Id;

@@ -43,6 +43,7 @@ const routeScope = computed(() => new Set(props.region ? [props.region.id] : pro
 const emit = defineEmits<{ memberships:[]; map: [mode: 'borders']; place: [x: number, y: number]; applied: []; budget: []; select: [tab: TerritoryTab]; cause: [id: string]; trend:[key:Indicator]; story:[entry:WorldEvent] }>()
 
 const territory = computed(() => props.region ?? props.country)
+const recreation = computed(() => territory.value.recreation)
 const settlements = shallowRef<Place[]>()
 const placesFailed = ref(false)
 async function showSettlements(event: Event) {
@@ -181,6 +182,20 @@ const indicators = computed(() => {
       </button>
     </section>
 
+    <details v-if="recreation" class="overview-disclosure">
+      <summary>{{ copy('Culture and sport', 'Kultura a sport') }}</summary>
+      <dl class="overview-facts">
+        <div><dt>{{ copy('Cultural appeal', 'Kulturní atraktivita') }}</dt><dd>{{ number.format(recreation.culture) }} / 100</dd></div>
+        <div><dt>{{ copy('Sports facilities', 'Sportovní zázemí') }}</dt><dd>{{ number.format(recreation.facilities) }} / 100</dd></div>
+        <div><dt>{{ copy('Regular physical activity', 'Pravidelně sportuje') }}</dt><dd>{{ percentage.format(recreation.participation / 100) }}</dd></div>
+        <template v-if="!region && country.recreation">
+          <div><dt>{{ copy('Sporting strength', 'Sportovní výkonnost') }}</dt><dd>{{ number.format(country.recreation.sportStrength) }} / 100</dd></div>
+          <div><dt>{{ copy('Soft power', 'Měkká síla') }}</dt><dd>{{ number.format(country.recreation.softPower) }} / 100</dd></div>
+        </template>
+        <div><dt>{{ copy('Culture grants', 'Dotace na kulturu') }}</dt><dd>{{ localAmount(recreation.culturePaid) }} mil. {{ currencyCode }}</dd></div>
+        <div><dt>{{ copy('Sport grants', 'Dotace na sport') }}</dt><dd>{{ localAmount(recreation.sportPaid) }} mil. {{ currencyCode }}</dd></div>
+      </dl>
+    </details>
     <details v-if="region || undivided" class="overview-disclosure region-settlements" @toggle="showSettlements">
       <summary>{{ t('Settlements') }}</summary>
       <p v-if="placesFailed" role="alert">{{ t('Some geographic records are unavailable.') }}</p>

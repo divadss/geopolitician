@@ -15,7 +15,7 @@ internal static class DeploymentAuthorization
     // A regional operation also needs an army that can actually be dispatched.
     internal static bool CanOpenAbroad(DisputeState war, CountryState government, ConstitutionalRules? opening, bool guard)
     {
-        if (guard || (government.DeploymentMandate ?? government.DefenceInstruction) == "guard" && war.Initiator != government.Id ||
+        if (government.Mandate?.ExternalDefense == true || guard || (government.DeploymentMandate ?? government.DefenceInstruction) == "guard" && war.Initiator != government.Id ||
             CampaignViability.GroundClosed(war, government.Id)) return false;
         var g = government.Institutions?.Government;
         var law = g?.Charter ?? (g is { NewConstitution: true } ? null : opening);
@@ -83,7 +83,7 @@ internal static class DeploymentAuthorization
         var law = g?.Charter ?? (g is { NewConstitution: true } ? null : opening);
         // Small scenarios without a charter retain their own authorization
         // policies. Defence of home is not conditional on an expedition vote.
-        if (law == null && g == null) return null;
+        if (law == null && g == null && c.Mandate?.ExternalDefense != true) return null;
         var procedure = law?.Procedure;
         var act = g?.Military == true ? null : CommandLaw.Act(law, mission);
         var rule = g?.Military == true ? WarApproval.Council :
@@ -96,7 +96,7 @@ internal static class DeploymentAuthorization
         if (mission == DeploymentMission.Defence)
             return new(c.Id, rule, mission, ConsentStatus.Defence,
                 (c.DeploymentMandate ?? c.DefenceInstruction) == "guard" ? ConsentBasis.DomesticGuard : ConsentBasis.SelfDefence, date, null, term);
-        if (act?.Vote == MilitaryVote.Unavailable ||
+        if (c.Mandate?.ExternalDefense == true || act?.Vote == MilitaryVote.Unavailable ||
             mission == DeploymentMission.Declaration && CommandLaw.DefensiveOnly(c))
             return Reject(ConsentBasis.NoAuthority);
         if (mission is DeploymentMission.Expedition or DeploymentMission.CollectiveDefence && !imposed && !executiveOrder && previous == null && (c.DeploymentMandate ?? c.DefenceInstruction) is { } mandate &&

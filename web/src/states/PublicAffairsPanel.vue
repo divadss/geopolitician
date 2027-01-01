@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { dated, decimal, place, tx } from './catalog'
 import { label } from './standing'
 import { sector, settlement } from './workplaces'
@@ -8,6 +8,24 @@ import type { Cabinet, Decision } from './model'
 const props = defineProps<{cabinet:Cabinet;busy:boolean;projects:boolean}>()
 const emit = defineEmits<{submit:[d:Decision];locate:[id:string]}>()
 const life = computed(()=>props.cabinet.briefing?.affairs)
+const report = computed(() => life.value?.recreation)
+const automatic = ref(true)
+const culture = ref(0)
+const sport = ref(0)
+const steps = [0, 1, 2, 3, 4, 5]
+const grants = computed(() => life.value?.grants)
+watch([() => props.cabinet.office.leader.mandate, () => grants.value?.culture, () => grants.value?.sport], () => {
+  automatic.value = !grants.value
+  culture.value = grants.value?.culture ?? 1
+  sport.value = grants.value?.sport ?? 1
+}, { immediate: true })
+const unchanged = computed(() => automatic.value ? !grants.value :
+  grants.value?.culture === culture.value && grants.value?.sport === sport.value)
+function setGrants() {
+  emit('submit', { action: 'standing', confirm: true, cabinet: { kind: 'recreation',
+    mode: automatic.value ? 'auto' : 'fixed', amount: automatic.value ? 0 : culture.value,
+    threshold: automatic.value ? 0 : sport.value } })
+}
 const movement = computed(()=>life.value?.campaign)
 const current = computed(()=>life.value?.initiative)
 const unions = computed(()=>life.value?.unions??[])
@@ -23,6 +41,38 @@ function propose(){
 }
 </script>
 <template>
+  <details v-if="projects" class="affairs grants">
+    <summary>{{ label('recreation') }} · {{ grants ? decimal((grants.culture + grants.sport) / 20) + ' %' : tx('Automatic', 'Automaticky') }}</summary>
+    <div v-if="report" class="project">
+      <b>{{ tx('Last settlement', 'Poslední uzávěrka') }} · {{ dated(report.month) }}</b>
+      <dl>
+        <dt>{{ tx('Approved monthly amount', 'Schváleno na měsíc') }}</dt><dd>{{ decimal(report.requested) }}</dd>
+        <dt>{{ tx('Culture paid', 'Vyplaceno na kulturu') }}</dt><dd>{{ decimal(report.culturePaid) }}</dd>
+        <dt>{{ tx('Sport paid', 'Vyplaceno na sport') }}</dt><dd>{{ decimal(report.sportPaid) }}</dd>
+      </dl>
+      <small>{{ tx('Millions of', 'Miliony') }} {{ cabinet.currency }}</small>
+      <p v-if="report.requested > report.sportPaid + report.culturePaid + 1e-9">
+        {{ tx('Funding was reduced by the budget safeguards.', 'Rozpočtová omezení snížila výplatu dotací.') }}
+      </p>
+    </div>
+    <form @submit.prevent="setGrants">
+      <label><input v-model="automatic" type="checkbox"> {{ tx('Let the government adjust both grants', 'Přenechat obě sazby vládě') }}</label>
+      <fieldset v-if="!automatic">
+        <legend>{{ tx('Share of monthly output', 'Podíl měsíční produkce') }}</legend>
+        <label>{{ tx('Culture', 'Kultura') }}
+          <select v-model.number="culture"><option v-for="n in steps" :key="n" :value="n">{{ decimal(n / 20) }} %</option></select>
+        </label>
+        <label>{{ tx('Sport', 'Sport') }}
+          <select v-model.number="sport"><option v-for="n in steps" :key="n" :value="n">{{ decimal(n / 20) }} %</option></select>
+        </label>
+      </fieldset>
+      <small>{{ tx('Payments repeat monthly while funds are available. Regions with weaker access receive more per resident.',
+                   'Dotace se vyplácejí každý měsíc podle dostupných peněz. Regiony s horší dostupností vzdělání dostanou víc na obyvatele.') }}</small>
+      <button type="submit" :disabled="busy || unchanged || cabinet.people.caretaker || cabinet.office.leader.capital < 2">
+        {{ tx('Save funding policy', 'Uložit dotace') }} · 2
+      </button>
+    </form>
+  </details>
   <details v-if="projects" class="affairs">
     <summary>{{ tx('Hosting and science','Pořadatelství a věda') }} · {{ tx('Prestige','Prestiž') }} {{ life?.reviewed?decimal(life.prestige):'—' }}</summary>
     <div v-if="current" class="project">
@@ -74,6 +124,10 @@ function propose(){
   </details>
 </template>
 <style scoped>
+.grants form { display: grid; gap: .75rem; margin-top: .75rem; }
+.grants dl { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; margin: .5rem 0; }
+.grants dd { text-align: right; margin: 0; }
+.grants small { color: var(--muted); }
 .affairs{border-block:1px solid var(--line);margin-block:.65rem;padding-block:.6rem;overflow-wrap:anywhere}
 summary{cursor:pointer;color:var(--office-blue);font-weight:600}
 article,.project{padding-block:.6rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}

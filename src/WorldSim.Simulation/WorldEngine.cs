@@ -265,7 +265,7 @@ public sealed partial class WorldEngine
                 Security = MaritimeAccounts.Register(_scenario, world, world.Security,
                 MaritimeAccounts.Yards(_scenario, world), world.Date, opening: true)
             };
-        world = RestoreCommunities(RestoreFaith(OpenAccounts(WithEuropeanOpening(world), initial: true)));
+        world = RestoreMandates(RestoreCommunities(RestoreFaith(OpenAccounts(WithEuropeanOpening(world), initial: true))));
         return _scenario.GlobalCalibration || _scenario.OpeningCalibrationCatalog is not null
             ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
@@ -281,6 +281,8 @@ public sealed partial class WorldEngine
             (s.Security?.Sanctions?.Count(TradePolicy.IsDynamic) ?? 0) == measures.Length &&
             measures.All(x => s.Security!.Sanctions!.Value.Contains(x.Restriction)) &&
             SameTerritory(s.Successions, states) &&
+            (state.Constitution?.Order?.Governments.All(g => !_countryIndex.TryGetValue(g.Id, out var i) ||
+                s.Countries[i].Name == g.Name && s.Countries[i].Flag == g.Flag) ?? true) &&
             (state.Security?.AdditionalDisputes is not { } extra || extra.All(x => s.Security!.Disputes.Any(d => d.Id == x.Id)));
         if (IncludesChanges(_scenario)) return this;
         var cached = _successor;
@@ -356,7 +358,7 @@ public sealed partial class WorldEngine
                 countries[index] = restored;
             }
         }
-        return RestoreCommunities(RestoreFaith(WithEuropeanOpening(countries is null ? state : state with { Countries = countries.ToImmutable() })));
+        return RestoreMandates(RestoreCommunities(RestoreFaith(WithEuropeanOpening(countries is null ? state : state with { Countries = countries.ToImmutable() }))));
     }
 
     public WorldState RestoreOpeningBanking(WorldState state)

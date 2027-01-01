@@ -72,13 +72,18 @@ public sealed record OpeningCurrency(
 
 public sealed record OpeningMonetaryInstitution(string Name, string Source);
 
+// Legal title is independent of the local fiscal area and of wartime control.
+public sealed record TerritorialMandate(string Kind, string Civil, string Military,
+    bool ExternalDefense, bool ExternalDiplomacy, string? Sovereign = null, string? Claimant = null);
+
 public sealed record TerritoryIdentity(
     string Status, string? Sovereign, string? Administration, string? Flag, string FlagStatus, string Source,
     string? Name = null, string? FlagSource = null, string? FlagHash = null, string? FlagValidFrom = null,
     string? FlagHistoricalUntil = null, string? BoundaryQuality = null, IReadOnlyList<string>? BoundarySources = null,
     string? BoundaryHash = null,
     string? FlagSprite = null, string? FlagEvidence = null, int? FlagVerifiedYear = null,
-    RegionalFlagChange? RegionalFlagChange = null)
+    RegionalFlagChange? RegionalFlagChange = null,
+    TerritorialMandate? Mandate = null, string? StateFlag = null)
 {
     public string FlagStatusAt(DateOnly date) =>
         RegionalFlagChange is { } change && date >= change.On ? change.Status : FlagStatus;

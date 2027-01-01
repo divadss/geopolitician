@@ -2,9 +2,24 @@
 
 Počátečních 198 vykazujících vlád zahrnuje i zvláštní území. Počet svrchovaných států vychází z výchozího statutu, uznaných změn, zániků a federací. Země s částečným uznáním má vlastní účetnictví. Členství v OSN sleduje samostatný seznam. Počet svrchovaných států proto nelze zaměňovat za počet členů OSN.
 
+## Území se zvláštní správou
+
+Vstupní [profil](../../data/catalogs/world-2000-profile.json) uvádí právní titul zvlášť od místní správy a bezpečnostního mandátu. Stávající regiony, obyvatelstvo a hospodářské účty se zachovají. Na politické mapě se přes barvu státu s právním titulem kreslí šrafování. Pokud titul není vyřešen, použije se neutrální barva. Okupace má přednost při zobrazení vojenské kontroly, sama nepřenáší svrchovanost.
+
+| Území na počátku hry | Právní postavení | Civilní správa | Bezpečnost |
+| --- | --- | --- | --- |
+| Kosovo | Jugoslávie v rámci [rezoluce 1244](https://undocs.org/S/RES/1244(1999)) | UNMIK | KFOR |
+| Východní Timor | Přechodná správa [podle rezoluce 1272](https://undocs.org/S/RES/1272(1999)) | UNTAET | INTERFET |
+| Palestinská území | Prozatímní uspořádání | Palestinská samospráva | Sdílené místní a izraelské pravomoci |
+| Západní Sahara | Sporné území | Maroko a Polisario | Rozdělená kontrola |
+
+Jde o souhrn na úrovni modelovaných regionů. Podrobnější výchozí působnost popisuje [katalog civilní správy](../../data/catalogs/opening-civil-authority-2000.json). Rozsah samostatné obrany a diplomacie je samostatný vstup. Omezení zahrnuje zahájení války, vyslání armády do ciziny a uzavírání smluv. Místní obrana zůstává dostupná. Samotné omezené mezinárodní uznání nebo volné přidružení tato omezení nezakládá.
+
+Při jednání se zohledňuje funkčnost institucí, bezpečnost, účast a místní podpora. Pro dohodu o sporném území musí být protistrana schopná jednat a vzájemné vztahy alespoň neutrální. Pokud existuje právní titul, po odmítnutí nezávislosti může při vstřícných vztazích vzniknout autonomie. Převzetí správy vyžaduje silnější podporu dohody a převádí regiony běžným smluvním mechanismem. Prahy a váhy jsou návrhové parametry. Při vyhlášení nezávislosti se ukončí mandát, aktualizuje vlajka a samostatně vyhodnotí zahraniční uznání.
+
 ## Historické případy
 
-| Území | První možná změna | Jak se může výsledek odchýlit |
+| Území | Historická reference | Jak se může výsledek odchýlit |
 | --- | --- | --- |
 | [Východní Timor](https://timorleste.un.org/en/about/about-the-un) | 2002, předání správy | Konflikt v území nebo nefunkční správa může předání pozdržet. Již existující účet zůstane jediným účtem. |
 | [Černá Hora](https://history.state.gov/countries/montenegro) | 2003, soustátí. Od roku 2006 vystoupení | Je třeba alespoň 55 % hlasů při účasti alespoň 50 %. Přechází šest oblastí ME. Srbsko zachovává právní kontinuitu. |
@@ -12,7 +27,7 @@ Počátečních 198 vykazujících vlád zahrnuje i zvláštní území. Počet 
 | [Jižní Súdán](https://history.state.gov/countries/south-sudan) | 2005, mírový proces. Od roku 2011 rozhodnutí o oddělení | U deseti oblastí SS se sleduje místní bezpečnost, většina a účast alespoň 60 %. |
 | [Bougainville](https://abg.gov.pg/peace-agreement) | [Poradní referendum](http://bougainville-referendum.org/) od roku 2019 | Mandát zůstane během šesti dalších ročních hodnocení stejný. Samostatnost vyžaduje souhlas celostátního parlamentu. |
 
-Historické roky určují dostupnost rozhodnutí. Výsledky závisejí na politických a hospodářských podmínkách a na semeni hry. Simulace má roční krok ústavního posuzování 2. února, takže nepřehrává přesné dny historických hlasování. V průběhu dohledu musí být k dispozici alespoň tři fungující vlády pozorovatelské organizace mimo konflikt. Model využívá OBSE pro Černou Horu a OSN pro Východní Timor, Jižní Súdán a Bougainville. Po neúspěchu je nutné počkat a obnovit jednání. Zvláštní postup pro Bougainville nahrazuje starší losování obecného návrhu. [Implementace postupů](../../src/WorldSim.Simulation/StatusPath.cs) odděluje účast, podporu, rozhodnutí institucí a dokončení procesu.
+Roky v tabulce slouží ke srovnání v kalibračních scénářích. Ve hře záleží na délce skutečného jednání. Výsledky závisejí na politických a hospodářských podmínkách a na semeni hry. Simulace má roční krok ústavního posuzování 2. února, takže nepřehrává přesné dny historických hlasování. V průběhu dohledu musí být k dispozici alespoň tři fungující vlády pozorovatelské organizace mimo konflikt. Model využívá OBSE pro Černou Horu a OSN pro území se zvláštní správou, Jižní Súdán a Bougainville. Po neúspěchu je nutné počkat a obnovit jednání. Zvláštní postup pro Bougainville nahrazuje starší losování obecného návrhu. [Implementace postupů](../../src/WorldSim.Simulation/StatusPath.cs) odděluje účast, podporu, rozhodnutí institucí a dokončení procesu.
 
 ## Jak spolu souvisejí jednotlivá pravidla
 

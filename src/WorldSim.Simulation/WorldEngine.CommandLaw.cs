@@ -58,17 +58,18 @@ public static class CommandLaw
     }
 
     public static bool DefensiveOnly(CountryState c) =>
-        Profile(c)?.Declaration.Vote == MilitaryVote.Unavailable ||
+        c.Mandate?.ExternalDefense == true || Profile(c)?.Declaration.Vote == MilitaryVote.Unavailable ||
         c.Institutions?.Government is { Military: false, Charter.Articles: { } articles } &&
         (articles.DefensiveWarOnly == true || articles.TerritorialDefence);
 
-    public static bool Countersign(CountryState c) => GovernmentMarket.SeparatePresident(c) &&
+    public static bool Countersign(CountryState c) => c.Mandate?.ExternalDefense != true && GovernmentMarket.SeparatePresident(c) &&
         c.Institutions?.Government?.Charter?.Articles?.PresidentialCommand != false &&
         (Profile(c) is not { } law || law.Commander == CommandOffice.President ||
             law.Mobilization.Actor == CommandOffice.President || law.Declaration.Actor == CommandOffice.President);
 
     public static string Commander(CountryState c, bool emergency = false)
     {
+        if (c.Mandate?.ExternalDefense == true) return "External";
         var g = c.Institutions?.Government;
         if (g?.Military == true) return "military";
         if (Profile(c) is { } law)

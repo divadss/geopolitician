@@ -157,6 +157,8 @@ public sealed record RegionState(
     public ServiceDamage? ServiceDamage { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RuralDistrict? RuralLand { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RegionalRecreation? Recreation { get; init; }
 }
 
 // Real stocks and nominal spending are in millions of regional currency units.
@@ -187,6 +189,9 @@ public sealed record CountryState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NationalEffect? PlayerEffect = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] CrisisExposure? Exposure = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TerritorialMandate? Mandate { get; init; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PublicAccounts? PublicAccounts { get; init; }
 

@@ -80,6 +80,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         DisputeState? dispute, SecurityState state, DateOnly date)
     {
         var id = actor.Id;
+        if (actor.Mandate?.ExternalDefense == true) return "Defence is outside the local administration’s mandate.";
         if (state.DefensePacts?.Any(p => p.Since <= date && (p.Owes(id, other) || p.Owes(other, id))) == true)
             return "A mutual defence commitment is still in force.";
         var force = state.Defense.FirstOrDefault(d => d.CountryId == id);

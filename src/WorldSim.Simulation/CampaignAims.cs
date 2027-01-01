@@ -27,6 +27,7 @@ public static class CampaignAims
     };
 
     internal static bool Restricted(CountryState country, string opponent) =>
+        country.Mandate?.ExternalDefense == true ||
         country.Settlement is { } status && (status.Kind is Puppet or Protectorate ||
             status.Kind == Friendly && status.Sponsor == opponent && country.GovernmentTerm == status.Term);
 

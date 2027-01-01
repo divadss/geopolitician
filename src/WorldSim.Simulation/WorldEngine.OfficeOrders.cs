@@ -226,6 +226,9 @@ public sealed partial class WorldEngine
     private bool ValidMotion(WorldState world, PlayerState player, CountryState country, OfficialMotion motion, bool submitting = false)
     {
         if (!MatchesText(world, player, motion)) return false;
+        if (motion.Action is "treaty" or "admission" && (country.Mandate?.ExternalDiplomacy == true ||
+            world.Countries.Any(c => c.Id == motion.Target && c.Mandate?.ExternalDiplomacy == true))) return false;
+        if (country.Mandate?.ExternalDefense == true && motion.Action is "war" or "mobilization") return false;
         if (NationalDecisions.IsAction(motion.Action))
             return ValidNationalDecision(world, player, country, motion);
         var target = motion.Target;

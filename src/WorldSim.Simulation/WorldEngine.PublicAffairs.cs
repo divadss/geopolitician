@@ -101,6 +101,7 @@ public sealed partial class WorldEngine
             var guests = regions.Sum(r => culturalVisitors[r]);
             var reach = Math.Min(1, guests / Math.Max(1d, economy.Labour.Workforce * .01));
             var culture = Math.Clamp((c.Progress?.Reputation ?? 50) + 10 * reach, 0, 100);
+            if (life.Recreation is { } recreation) culture = .65 * culture + .35 * recreation.SoftPower;
             var success = Math.Clamp(economy.AnnualGrowth ?? 0, -.1, .1);
             double target = Math.Clamp(.30 * culture + .24 * parties.Power.Stability + .20 * professional +
                 .26 * (100 - parties.Power.Corruption) + 60 * success + Math.Min(8, life.Research), 0, 100);

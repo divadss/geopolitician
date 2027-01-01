@@ -909,6 +909,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             // Diplomatic review runs before the public month-end demographic update.
             Faith = old.Faith,
             Communities = old.Communities,
+            Recreation = old.Recreation,
             RuralLand = old.RuralLand is { } district && staple is { } meal ? district with
             {
                 Farm = district.Farm with

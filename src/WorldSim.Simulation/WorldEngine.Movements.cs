@@ -52,7 +52,7 @@ public sealed partial class WorldEngine
                 continue;
             }
             var c = world.Countries[_countryIndex[id]];
-            if (country.Regions.Length < 2 || c.Politics is not { } politics || c.Development == null ||
+            if (c.Mandate != null || country.Regions.Length < 2 || c.Politics is not { } politics || c.Development == null ||
                 c.Institutions?.HasState != true || order.Status(id)?.Lost == true)
             {
                 movements.AddRange(order.Movements.Where(m => m.Parent == id && ballots.GetValueOrDefault(m.Region)?.Active == true));

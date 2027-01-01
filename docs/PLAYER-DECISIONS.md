@@ -81,6 +81,16 @@ U konkrétního návrhu zákona lze dohodnout podporu za příslib rozpočtové 
 
 Přetrvávající potíže v regionech mohou po několika měsících vést ke vzniku hnutí a ke společným protestům. Sleduj zapojené regiony, příčinu, podporu a odpor státní správy. Loajalita, profesionalita úřadů a korupce ovlivňují průběh veřejných projektů.
 
+### Dotace na kulturu a sport
+
+V **Programu → Dotace na kulturu a sport** může vláda ponechat rozhodování na automatice nebo zvolit dvě stálé sazby. Každá se nastavuje od 0 do 0,25 % měsíční produkce v krocích po 0,05 procentního bodu. Dvě nuly výplaty vypnou. Změna vyžaduje rozpočtovou pravomoc, souhlas příslušných institucí a dva body politického kapitálu. Sazby platí i během nepřítomnosti hráče.
+
+Částky vycházejí z měsíčního podílu ročního rozpočtového základu. Při uzávěrce mohou regiony dostat jen volné prostředky po odečtení rezerv. Nedostatek peněz krátí obě platby poměrně, za rozpočtové uzávěry, při nedoplatcích nebo za dočasné vlády se výplata pozastaví. Neuhrazený rozdíl se nepřenáší jako dluh. Výdaje jsou součástí veřejných investic. Vláda v přehledu vidí částky za poslední uzavřený měsíc.
+
+Peníze se dělí podle přítomného obyvatelstva, s vyšší vahou pro regiony s horší dostupností vzdělání. Úroveň správy a korupce ovlivňují účinnost investic. Kulturní atraktivita mění zájem o kulturní cesty. Sportovní zázemí ovlivňuje šance na pořadatelství a dlouhodobě i podíl pravidelně sportujících. Změna pohybové aktivity má malý vliv na úmrtnost. Měkká síla vychází z kultury, sportu, občanských svobod a pověsti země a postupně ovlivňuje prestiž.
+
+Po první měsíční uzávěrce se ukazatele zobrazí v **Přehledu → Kultura a sport** a v žebříčcích. Rozvoj zázemí zůstává spojen s regionem i při změně hranic.
+
 ### Pořadatelství a výzkum
 
 V **Programu → Pořadatelství a věda** vyber region a výši měsíční splátky. Stát připravuje jeden projekt současně. Olympijské hry, mistrovství světa, světové výstavy a summity mají společná výběrová kola. Rozhoduje způsobilost uchazečů, prestiž a zázemí regionu. Přípravy vítěze vyžadují skutečné platby. Po šesti neuhrazených etapách projekt končí. Úspěšná akce zvyšuje zájem návštěvníků, selhání poškozuje prestiž a důvěru.

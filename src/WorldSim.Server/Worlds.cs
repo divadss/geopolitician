@@ -120,7 +120,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalOpeningEvidence? OpeningEvidence = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FoodAccounts? LocalFood = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Specialization = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] object? LocalCurrency = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RegionalRecreation? Recreation = null)
 {
     // Only the explicit regional-metrics projection includes these fields.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LearningGap { get; init; }
@@ -159,7 +160,9 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool HasAppropriation = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PublicAccountsView? PublicAccounts = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanSetPolicyRate = false,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DisasterImpact[]? Disasters = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DisasterImpact[]? Disasters = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TerritorialMandate? Mandate = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RecreationReport? Recreation = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -1021,6 +1024,7 @@ internal static class WorldViews
                     Infrastructure: territoryId == region.Id ? value.Infrastructure : null,
                     LocalFood: territoryId == definition.Id ? published?.Food : null,
                     Specialization: RegionalProfile.Specialization(region.Id),
+                    Recreation: territoryId == region.Id ? value.Recreation : null,
                     LocalCurrency: selected && definition.Id == "CHN" && EconomicHistory.Local(region.Id) is { } unit ? new
                     {
                         unit.Code,
@@ -1169,6 +1173,8 @@ internal static class WorldViews
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
                     { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
+                Mandate: state.Mandate,
+                Recreation: territoryId == definition.Id ? state.PublicAffairs?.Recreation : null,
                 Disasters: selected && world.Disasters != null
                     ? [.. world.Disasters.History.Where(h => h.Country == state.Id && (territoryId == state.Id || h.Region == territoryId))
                         .Reverse()] : null,
