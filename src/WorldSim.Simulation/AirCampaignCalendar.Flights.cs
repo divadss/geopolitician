@@ -285,6 +285,8 @@ internal sealed partial class AirCampaignCalendar
         var jam = defender.Tech.Electronic;
         var alerted = defender.Warning > 0;
         if (alerted) defender.Warning--;
+        else if (defender.Force.AssemblyFor(wing.Id) is { Alert: > 0 } alert &&
+            alert.Sites.Contains(task.Region) && Roll("early-warning") < alert.Alert) alerted = true;
         var defenceLine = line?.Side(war.Opposes(defender.Id, war.SideA) ? ConflictSide.B : ConflictSide.A);
         var ground = _defences.GetValueOrDefault((defender.Id, task.Region));
         if (!naval && ground == null && defenceLine is { AirDefenceSystems: > 0 })

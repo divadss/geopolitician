@@ -51,14 +51,16 @@ internal sealed partial class FieldOperations
         }
     }
 
+    private static string OpeningKey(string id, string enemy) => id + "/" + enemy;
+
     internal void ReserveOpening(DefenseState force, DisputeState war, BattleState battle,
         ConflictSide side, int people, MovementDay day, List<string[]> paths)
     {
-        if (battle.Line != null || battle.ActiveDays != 0 || people <= 0 ||
-            force.Assembly is not { Stores: > 0, Equipment: > 0, Ammunition: > 0 } plan || plan.Since > day.Date) return;
         var enemy = side == ConflictSide.A ? battle.LocalParties?.SideB ?? war.SideB : battle.LocalParties?.SideA ?? war.SideA;
+        if (battle.Line != null || battle.ActiveDays != 0 || people <= 0 ||
+            force.AssemblyFor(enemy) is not { Stores: > 0, Equipment: > 0, Ammunition: > 0 } plan || plan.Since > day.Date) return;
         var id = force.CountryId;
-        if (enemy != plan.Opponent || !war.Opposes(id, enemy, day.Date) || day.Blocked(battle.RegionId)) return;
+        if (!war.Opposes(id, enemy, day.Date) || day.Blocked(battle.RegionId)) return;
         foreach (var site in plan.Sites)
         {
             if (!owners.TryGetValue(site, out var host) || day.Blocked(site) ||
@@ -72,7 +74,8 @@ internal sealed partial class FieldOperations
                     !DeliveredFrom(site)) continue;
             }
             var stocks = day.OpeningStores ??= new(StringComparer.Ordinal);
-            if (!stocks.TryGetValue(id, out var supply)) stocks[id] = supply = new(plan);
+            var key = OpeningKey(id, enemy);
+            if (!stocks.TryGetValue(key, out var supply)) stocks[key] = supply = new(plan);
             supply.Request(battle.Id, people);
             return;
         }
@@ -93,8 +96,13 @@ internal sealed partial class FieldOperations
         if (active.Count == 0) return forces;
         var revised = forces.ToBuilder();
         foreach (var (i, force) in forces.Index())
-            if (stocks.TryGetValue(force.CountryId, out var issue))
-                revised[i] = force with { Assembly = issue.Settle(active) };
+        {
+            if (force.Assembly is not { } main) continue;
+            var plans = (force.OtherAssemblies ?? []).Prepend(main).Select(p =>
+                stocks.TryGetValue(OpeningKey(force.CountryId, p.Opponent), out var issue) ? issue.Settle(active) : p)
+                .OfType<AssemblyPlan>().ToArray();
+            revised[i] = force with { Assembly = plans.FirstOrDefault(), OtherAssemblies = plans.Length > 1 ? [.. plans.Skip(1)] : null };
+        }
         return revised.MoveToImmutable();
     }
 }

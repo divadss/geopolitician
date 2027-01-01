@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import WarCouncil from './WarCouncil.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { request } from '../api'
 import type { CabinetVisit } from './model'
@@ -329,6 +330,10 @@ watch([() => state.value.id, () => leader.value.mandate, () => leader.value.stat
             </div>
           </template>
         </StateRelations>
+        <section v-else-if="tab === 'council'">
+          <WarCouncil v-if="active && cabinet.council" :council="cabinet.council" :powers="cabinet.powers" :busy="busy" @decide="decide" />
+          <p v-else>{{ tx('No active military command is available to this office.', 'Úřad nemá přístup k aktivnímu vojenskému velení.') }}</p>
+        </section>
         <GovernmentSecurity
           v-else-if="tab === 'intelligence'" :cabinet="cabinet" :active="active" :currency="currency" :busy="busy"
           @decide="decide" @submit="emit('submit', $event)" @locate="emit('locate', $event)"

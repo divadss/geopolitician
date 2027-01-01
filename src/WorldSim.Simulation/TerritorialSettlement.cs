@@ -48,7 +48,11 @@ internal static class TerritorialSettlement
 
     internal static WorldState Close(Scenario scenario, WorldState world)
     {
-        if (world.Security is not { } security || world.Constitution?.Order is not { } order) return world;
+        if (world.Security is not { } security) return world;
+        // A war can settle before the first annual constitutional review.
+        if (world.Constitution?.Order == null && security.Administration?.Any(a => a.ResidualResistance > 0) == true)
+            world = world with { Constitution = (world.Constitution ?? new([], [], [])) with { Order = TerritorialOrder.Empty } };
+        if (world.Constitution?.Order is not { } order) return world;
         var date = world.Date;
         var previous = order.Zones.ToDictionary(z => z.Region);
         var zones = new Dictionary<string, ControlZone>();

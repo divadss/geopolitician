@@ -86,7 +86,8 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
                     Cooling(attacker, dispute) ||
                     (DeploymentAuthorization.Restricted(dispute, attacker) || DeploymentAuthorization.DefenceOnly(dispute, attacker)) && _owners[battle.RegionId] != attacker ||
                     !forces.TryGetValue(attacker, out var attackingForce) || attackingForce.Composition is not { } aviation ||
-                    attackingForce.Governance?.CanContinue == false) continue;
+                    attackingForce.Governance?.CanContinue == false ||
+                    !GeneralStaff.StrikeAllowed(attackingForce.Council, date, _owners[battle.RegionId] == attacker)) continue;
                 var support = attacker == left ? battle.Line?.Left : battle.Line?.Right;
                 if (support is { Rest: > 0 } or { Fuel: < .15 } or { Ammunition: < .15 }) continue;
                 // A conventional alternative on an already contested front. No strategic
@@ -220,7 +221,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             {
                 var response = actor == campaign.Defender;
                 var force = forces[actor];
-                if (Cooling(actor, war) || DeploymentAuthorization.Restricted(war, actor) || DeploymentAuthorization.DefenceOnly(war, actor) ||
+                if (!GeneralStaff.StrikeAllowed(force.Council, date, false) || Cooling(actor, war) || DeploymentAuthorization.Restricted(war, actor) || DeploymentAuthorization.DefenceOnly(war, actor) ||
                     force.Governance?.CanAuthorize == false ||
                     force.Composition is not { } pool || force.Stores?.Availability < .25) continue;
                 double Draw(string key) => RandomEventCalendar.Sample(scenario.EventSeed, date, war.Id + "/" + actor, key);

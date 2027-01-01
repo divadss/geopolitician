@@ -129,9 +129,11 @@ export type StaffReport = { on: string; confirmedOn: string; reported: number; c
   shortages: number; overloaded: number; retreats: number; blackouts: number; advances: number; peakCommitment: number
   limited: boolean; assessment?: string | null }
 export type PeaceMode = 'automatic' | 'manual' | 'objective' | 'urgent'
-export type Motion = { limits?: CampaignLimits; peaceMode?: PeaceMode; counterparty?: string; plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
+export const preparationModes = ['automatic', 'immediate', 'rapid', 'standard', 'thorough', 'covert'] as const
+export type PreparationMode = typeof preparationModes[number]
+export type Motion = { preparation?: PreparationMode; warRegions?: string[]; limits?: CampaignLimits; peaceMode?: PeaceMode; counterparty?: string; plan?: ProgrammeTerm; region?: string; withdrawal?: { controller: string; battleId: string }; talks?: Talks; id: string; mandate: number; action: string; target: string | null; option: string | null; value: number
   filed: string; review: string; stage: string; authority: string; sponsor: string; cost: number; quality?: number; origin?: string; act?: string | null }
-export type Note = { limits?: CampaignLimits; peaceMode?: PeaceMode; counterparty?: string; motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
+export type Note = { preparation?: PreparationMode; warRegions?: string[]; limits?: CampaignLimits; peaceMode?: PeaceMode; counterparty?: string; motionId?: string; on: string; action: string; result: string; reason: string; authority: string; sponsor: string
   option?: string; region?: string; value?: number; quality?: number
   bill?: FiscalTerms
   chambers?: { lowerVotes: number; lowerRequired: number; upperVotes: number; upperRequired: number }
@@ -266,7 +268,21 @@ export type MaterialBrief = {
   strategicDays:number;target:number;quota:number;embargo?:string;emergency:boolean;triggered:boolean
   exported:number;extracted:number;mines:boolean;survey:boolean;foreign:boolean;paidSurvey:boolean;paidMine:boolean;takeover:boolean
 }
+type WarConsent = { basis: string; mission: string; status: string
+  votes: number; seats: number; upperVotes: number; upperSeats: number; reviewOn?: string }
+export type Council = {
+  emergency?: WarConsent; priority?: string; reportedLosses: number
+  commander: string; civilAuthority: string; canOrder: boolean; countersign: boolean; defensiveOnly: boolean
+  deployment?: string; chambers: string; presidentialParty?: string; appointment: string
+  planning: number; professionalism: number; loyalty: number; tension: number; met?: string; response?: string
+  orders: { posture: string; risk: string; protection: string; branch: string; bombing: string; tempo: string
+    delegation: string; reserve?: number; theatre?: string; pauseUntil?: string; lossLimit?: number }
+  advice?: { defence: string; foreign: string; treasury: string; intelligence: string }; limitReached: boolean
+  minutes?: { on: string; decision: string; basis: string; theatre?: string }[]
+  review: { goal: string; losses?: number; consent?: WarConsent }[]
+}
 export type Cabinet = {
+  council?: Council
   meetings?: Meeting[]
   briefing?: { communities?:import('../communities').PopulationProfile;faith?:import('../faith').FaithCabinet;commerce?:import('../commerce').CommerceBrief;rural?:RuralBrief;materials?:MaterialBrief[];tradingPartners?:string[];affairs?:PublicAffairs; drivers?:{energy?:number;harvest?:number;inputs?:number;employment:number;retrained:number;automated:number}; peers:{id:string;growth?:number;unemployment:number;inflation?:number;support:number}[];growth?:number;inflation?:number;unemployment:number;vacancies:number; workers:number; physical:number[];prices:number[];jobs:number[];factors:{name:string;points:number}[]; dates:{kind:string;on:string;peer:string}[];pacts:{id:string;members:string[]}[]; districts:{id:string;support:number}[]; guarded:boolean; referendum:boolean; dissolution:boolean; electoral:boolean; assembly:boolean; independent:boolean; transition:boolean; groups:{id:string;loyalty:number;influence:number}[] }
   clock?: { speed: number; paused: boolean; phase: number; branchId: string }
@@ -303,8 +319,14 @@ export type Cabinet = {
   }
   sheets?: Record<string, string>
   afterAction?: { id: string; sideA: string; sideB: string; peaceOn: string; briefing: StaffReport }[] | null
+  preparations?: { opponent: string; since: string; mode: PreparationMode; readiness: number; present: number; goal: string }[]
+  alerts?: { subject: string; on: string; confidence: number; sheet?: string; observation: {
+    region: string; personnel: number; equipment: number; supply: number; activity: string
+  } }[]
+  campaigns?: Record<string, { districts: string[]; historic: string[]; occupied: string[]; separable: string[] }>
+  settlement?: { sponsor: string; kind: string; since: string } | null
   wars: { limits?: CampaignLimits | null; briefing?: StaffReport | null; id: string; sideA: string; sideB: string; warSince: string; peaceMode?: PeaceMode | null; truce?: boolean; conference?: boolean
-    aim?: { goal: string; region?: string; progress: number } | null
+    aim?: { targets?: string[]; goal: string; region?: string; progress: number } | null
     districts?: { regionId: string; sovereign: string; controller: string; disrupted: boolean }[] }[]
   settlements?: { regionId: string; term: string; outcome?: string; respondedOn: string;
     settledOn?: string; effective?: string; partner: string }[]
@@ -319,6 +341,7 @@ export type Cabinet = {
 export type Career = { seat: string; country: string; branch: string; scenario: string; role: string
   availableOn: string | null; ready: boolean; reason: string | null }
 export type Appointment = {
+  council?: Council
   opinions?: Cabinet['opinions']
   settlement?: BudgetSettlement | null
   currency?: string; flagId?: string
@@ -337,6 +360,6 @@ export type Appointment = {
 export type Mine = { speed: number; phase: number; branchId: string; date: string; paused: boolean; revision: number; credits: number; enabled: boolean
   career?: Career | null; appointment?: Appointment | null
   available: boolean; story?: Story | null; claim: Claim | null; cabinet: Cabinet | null }
-export type Decision = { limits?: CampaignLimits; cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
+export type Decision = { preparation?: PreparationMode; warRegions?: string[]; limits?: CampaignLimits; cabinet?: InstructionEdit; action: string; peaceMode?: PeaceMode; plan?: ProgrammeTerm; coalition?: { members: CoalitionSeat[] }; talks?: Talks; region?: string; target?: string; option?: string; value?: number; quality?: number; lobby?: boolean; confirm?: boolean; policy?: Policy }
 export type Instruction = Decision & { id: string; branch: string; stateId: string; mandate: number }
 export type Response = { id: string; action: string; submitted: string; result: string; reason: string; review: string | null }

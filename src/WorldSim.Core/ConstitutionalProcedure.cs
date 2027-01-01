@@ -80,6 +80,12 @@ public sealed record ProcedureArticles(AssentRule? Assent = null, DissolutionRul
     WarChamber WarChamber = WarChamber.Assembly, int? RatificationDays = null, bool TerritorialDefence = false)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? DefensiveWarOnly { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? PresidentialCommand { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public InvestitureRule? Investiture { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

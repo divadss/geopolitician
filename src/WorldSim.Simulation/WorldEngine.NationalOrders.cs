@@ -43,6 +43,15 @@ public sealed partial class WorldEngine
         var result = "implemented";
         var reason = option;
         double? commitment = null;
+        if (GeneralStaff.Instruction(order.Action))
+        {
+            var army = security.Defense.First(d => d.CountryId == id);
+            var revisedStaff = GeneralStaff.Issue(country, army, security, order, world.Date);
+            var outcome = revisedStaff.Council!.Minutes!.Value[^1];
+            world = world with { Security = security with { Defense = security.Defense.Replace(army, revisedStaff) } };
+            return Minute(world, player, order, outcome.Decision == "refusal" ? "failed" : "implemented",
+                outcome.Basis, division);
+        }
         switch (order.Action)
         {
             case "nuclear":

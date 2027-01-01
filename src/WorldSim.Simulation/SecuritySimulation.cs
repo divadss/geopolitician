@@ -419,6 +419,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             state = state with { Occupations = revised.MoveToImmutable() };
         }
         var administration = (state.Occupations ?? []).ToLookup(o => o.Controller);
+        var integration = (state.Administration ?? []).Where(a => a.ResidualResistance > 0)
+            .ToLookup(a => a.Administrator, a => CampaignAims.Resistance(a, month));
         static IEnumerable<string> Participants(DisputeState war) => war.Members().Select(p => p.CountryId)
             .Append(war.SideA).Append(war.SideB);
         var campaigns = _field == null ? null : GroundCampaign.Current(state.Disputes, date.AddDays(-1));
@@ -600,7 +602,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (_industry != null)
             {
                 var zones = administration[item.CountryId];
-                var burden = Math.Min(1, zones.Sum(o =>
+                var burden = Math.Min(1, .32 * integration[item.CountryId].Sum() + zones.Sum(o =>
                 {
                     var scale = _field?.Capacity(o.RegionId) is { } capacity
                         ? Math.Min(1, capacity / Math.Max(1, .05 * (item.ActivePersonnel ?? 0))) : 1;
@@ -611,7 +613,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 var funding = (spending ?? 0) / Math.Max(.001, item.ApprovedMonthlyBudget ?? 0);
                 funding *= 1 - .55 * (treasury?.Delay(BudgetChapter.Defence) ?? 0);
                 var stores = CampaignEconomy.Stores(item, Math.Max(active, mobilization * .8), funding, government.Development?.InputCoverage ?? 1,
-                    burden, zones.Select(o => o.Resistance).DefaultIfEmpty().Max(),
+                    burden, zones.Select(o => o.Resistance).Concat(integration[item.CountryId]).DefaultIfEmpty().Max(),
                     NationalPlanning.Weight(government.Progress?.Course, "Security"));
                 // Earmark operating funds within the already posted appropriation.
                 var administrationCost = Math.Max(0, (spending ?? 0) - (next.LastPayroll ?? 0) - policyCost) * .35 * burden;
@@ -1371,10 +1373,22 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             else if (initiator is null && (dispute.AttitudeA + trustA > -60 - costA / 2 || dispute.AttitudeB + trustB > -60 - costB / 2 ||
                 ConflictCalendar.PoliticalBacking(sideA) < 50 || ConflictCalendar.PoliticalBacking(sideB) < 50 || !canAuthorize))
                 return Block(reasonBlocked);
+            if (dispute.DomesticOpposition == null && initiator != null &&
+                CampaignAims.Restricted(countries[initiator], initiator == dispute.SideA ? dispute.SideB : dispute.SideA))
+                return Block("Postwar settlement");
+            if (initiator != null && dispute.DomesticOpposition == null)
+            {
+                var other = initiator == dispute.SideA ? dispute.SideB : dispute.SideA;
+                if (CommandLaw.DefensiveOnly(countries[initiator])) return Block("Constitutional defence mandate");
+                if (security.Preparations?.Any(p => p.Country == initiator && p.Opponent == other) == true)
+                    return Block("Assembly and supplies");
+                if (PreparatoryReadiness.Deterred(security, initiator, other, date, 1.55))
+                    return Block("Attack deterred");
+            }
             if (coalitions?.Opposed(dispute.SideA, dispute.SideB) == true) return Block("Already opposing coalitions");
             if (initiator != null && dispute.DomesticOpposition == null &&
-                defense.GetValueOrDefault(initiator) is { Assembly: { } muster } preparing &&
-                muster.Opponent == (initiator == dispute.SideA ? dispute.SideB : dispute.SideA) &&
+                defense.GetValueOrDefault(initiator) is { } preparing &&
+                preparing.AssemblyFor(initiator == dispute.SideA ? dispute.SideB : dispute.SideA) is { } muster &&
                 date.DayNumber - muster.Since.DayNumber < 90 &&
                 (preparing.Readiness < 55 || muster.Ammunition < preparing.ActivePersonnel * .004))
                 return new(RecordBlock(dispute, date, "Assembly and supplies") with { Decision = "Waiting for assembly and supplies" }, []);
@@ -1446,6 +1460,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             date.DayNumber - dispute.WarSince!.Value.DayNumber >= 45 && dispute.Battles.Any(battle =>
                 battle.LocalParties == null && battle.ActiveDays >= 21 && !FinishedOrPaused(battle)) && dispute.Politics is { } politics &&
             politics.GoalA != "Seek a settlement" && politics.GoalB != "Seek a settlement" && politics.Pressure >= 72 &&
+            (dispute.Initiator == null || !GeneralStaff.Holding(defense.GetValueOrDefault(dispute.Initiator)?.Council, date)) &&
             CampaignCommand.CanExpand(dispute, dispute.Initiator == null ? null : defense.GetValueOrDefault(dispute.Initiator)))
         {
             var target = dispute.Initiator is { } actor ? WarStrategyCalendar.Target(dispute, actor) : null;

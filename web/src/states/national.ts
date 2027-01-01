@@ -5,6 +5,12 @@ import type { Note } from './model'
 import { incidentName } from './transitions'
 
 const actions: Record<string, [string, string]> = {
+  posture: ['War strategy', 'Strategie války'], riskPolicy: ['Acceptable risk', 'Přijatelné riziko'],
+  protection: ['Defence priority', 'Priorita ochrany'], serviceFocus: ['Service priority', 'Priorita složek armády'],
+  strikePolicy: ['Strike restrictions', 'Pravidla bombardování'], tempo: ['Operational tempo', 'Tempo operací'],
+  operationalReserve: ['Operational reserve', 'Operační záloha'], theatre: ['Priority war', 'Prioritní válka'],
+  staff: ['Chief of staff', 'Náčelník generálního štábu'], warDelegation: ['Standing instructions', 'Pokyny pro nepřítomnost'],
+  lossBrake: ['Loss threshold', 'Hranice ztrát'], operationPause: ['Operational pause', 'Operační přestávka'],
   levy: ['Taxes and contributions', 'Daně a odvody'],
   strategy: ['National priorities', 'Směřování země'],
   prevention: ['Disaster prevention', 'Prevence pohrom'],
@@ -28,6 +34,28 @@ const actions: Record<string, [string, string]> = {
   nuclear: ['Nuclear decision', 'Rozhodnutí o jaderném úderu'],
 }
 const names: Record<string, [string, string]> = {
+  offensive: ['Rapid offensive', 'Rychlá ofenziva'], attrition: ['War of attrition', 'Opotřebovací válka'],
+  elastic: ['Defence with withdrawal', 'Obrana s ústupem'], preserve: ['Preserve forces', 'Šetřit síly'],
+  hold: ['Hold positions', 'Držet pozice'], cautious: ['Avoid risky operations', 'Omezit riziko'],
+  bold: ['Accept greater risk', 'Přijmout vyšší riziko'], population: ['Population centres', 'Obydlené oblasti'],
+  infrastructure: ['Economic centres and infrastructure', 'Hospodářská centra a infrastruktura'],
+  land: ['Land forces', 'Pozemní síly'], air: ['Air force', 'Letectvo'], navy: ['Navy', 'Námořnictvo'],
+  restrict: ['Immediate threats at home only', 'Pouze přímé hrozby na vlastním území'],
+  militaryOnly: ['Exclude transport facilities', 'Vynechat dopravní infrastrukturu'], suspendStrikes: ['Suspend strikes', 'Zastavit údery'],
+  economize: ['Reduce intensity', 'Snížit intenzitu'], accelerate: ['Increase intensity', 'Zvýšit intenzitu'],
+  containment: ['Defend during crises', 'V krizi přejít do obrany'], initiative: ['Exploit favourable conditions', 'Využít výhodné situace'],
+  consult: ['Await political direction', 'Vyčkat na politické rozhodnutí'], professional: ['Appoint a professional', 'Jmenovat odborníka'],
+  loyalist: ['Appoint a loyalist', 'Jmenovat loajální vedení'], dismiss: ['Dismiss the chief', 'Odvolat náčelníka'],
+  concentrate: ['Allocate more resources', 'Přidělit více prostředků'], withhold: ['Keep in reserve', 'Ponechat v záloze'],
+  ceiling: ['Reported military deaths', 'Hlášení padlí'], regroup: ['Days to regroup', 'Dny na přeskupení'], resume: ['Resume operations', 'Obnovit operace'],
+  fallback: ['Reinforce threatened fronts', 'Posílit ohroženou obranu'], resupply: ['Replenish supplies', 'Doplnit zásoby'],
+  sustain: ['Maintain spending', 'Zachovat výdaje'], talks: ['Seek negotiations', 'Zahájit jednání'],
+  recon: ['Continue reconnaissance', 'Pokračovat v průzkumu'], monitor: ['Continue current operations', 'Pokračovat v operacích'],
+  exploit: ['Increase offensive pressure', 'Zvýšit tlak'], lossBrake: ['Loss threshold reached', 'Dosažena hranice ztrát'],
+  unfeasible: ['Resources or conditions are inadequate', 'Nedostatek sil nebo nevhodné podmínky'],
+  commandDispute: ['Constitutional dispute', 'Spor o pravomoci'],
+  approved: ['Approved', 'Schváleno'], denied: ['Denied', 'Zamítnuto'], ended: ['Ended', 'Ukončeno'],
+  unlawful: ['Outside the mandate', 'Mimo platný mandát'],
   automatic: ['Delegate to simulation', 'Ponechat na simulaci'],
   lawful: ['Declare only for a verified threat and respect renewal limits', 'Vyhlásit při doložené hrozbě a respektovat lhůty pro prodloužení'],
   standards: ['Strengthen building standards', 'Zpřísnit stavební normy'],
@@ -97,14 +125,24 @@ export function nationalDetail(m: Pick<Note, 'action' | 'region' | 'target' | 'v
     if (m.quality != null) parts.push(tx('Technology', 'Technologie') + ' ' + m.quality + '/100')
     parts.push(m.target === 'Infantry' ? tx('Local infantry', 'Místní pěchota') : tx('Unassigned personnel', 'Nepřidělení vojáci'))
   } else if (m.value != null && !['automatic', 'release'].includes(m.option)) {
+    if (m.action === 'operationPause' && m.option === 'regroup') parts.push(m.value + tx(' days', ' dní'))
+    if (m.action === 'lossBrake') parts.push(amount(m.value))
     if (m.action === 'alert') parts.push(m.value + '/3')
-    if (['levy', 'border', 'press', 'rationing', 'mobilization', 'recruitment', 'warEconomy', 'messaging'].includes(m.action)) parts.push(m.value + ' %')
+    if (['levy', 'border', 'press', 'rationing', 'mobilization', 'recruitment', 'warEconomy', 'messaging', 'operationalReserve'].includes(m.action)) parts.push(m.value + ' %')
   }
   return parts.join(' · ')
 }
 
 export function instructionHelp(action: string, option?: string) {
   switch (action) {
+    case 'warDelegation': return tx('Standing instructions apply while you are away. They cannot start another war or sign a treaty.',
+      'Pokyny platí i ve vaší nepřítomnosti. Neumožní rozpoutat další válku ani podepsat smlouvu.')
+    case 'lossBrake': return tx('Once new reported deaths reach this number, the staff switches to defence.',
+      'Jakmile počet nově hlášených padlých dosáhne hranice, štáb přejde do obrany.')
+    case 'operationPause': return tx('Defence continues. The staff resumes operations when the pause ends.', 'Obrana pokračuje. Po přestávce štáb obnoví operace.')
+    case 'staff': return tx('Expertise improves planning. Political loyalty can come at the cost of professional command.',
+      'Odbornost zlepšuje plánování. Politická loajalita může snížit profesionalitu velení.')
+    case 'operationalReserve': return tx('Share held back for unexpected developments.', 'Podíl sil ponechaný pro nenadálý vývoj.')
     case 'procurement':
       return tx('The order reserves a crew and monthly investment. Production needs a suitable plant. Imports also depend on export access.',
         'Zakázka rezervuje posádku a měsíční splátku z investic. Výroba vyžaduje vhodný závod. U dovozu záleží také na povolení vývozu.')

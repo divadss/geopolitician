@@ -229,7 +229,8 @@ public sealed partial class FoundingTests
                 $"government {gov != null} rules {gov?.Charter != null} national {definition.Charter != null} " +
                 $"term {live.GovernmentTerm} ministers {live.Politics?.Ministers.Length} lost {world.Constitution?.Order?.Status(country)?.Lost}");
             var offer = Assert.Single(available);
-            Assert.Equal(12, offer.Offices.Length);
+            Assert.Equal(13, offer.Offices.Length);
+            Assert.Single(offer.Offices, o => o.Role == GovernmentMarket.President);
             Assert.Equal(offer.Offices.Length, offer.Offices.Select(job => job.Credits).Distinct().Count());
             Assert.Equal(offer.Credits, offer.Offices[0].Credits);
             Assert.All(offer.Offices, job => Assert.Equal(0, job.Credits % 5));

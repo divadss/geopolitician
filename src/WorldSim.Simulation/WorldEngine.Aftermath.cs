@@ -20,6 +20,10 @@ public sealed partial class WorldEngine
             book[from] = book.GetValueOrDefault(from) - value;
             book[to] = book.GetValueOrDefault(to) + value;
         }
+        foreach (var client in world.Countries)
+            if (client.Settlement is { Kind: CampaignAims.Puppet } settlement && countries.ContainsKey(settlement.Sponsor) &&
+                client.Budget?.PaymentArrears is not > 0)
+                Transfer(payments, client.Id, settlement.Sponsor, .005 * Math.Max(0, client.Development?.Observation.NominalOutputUsd ?? 0));
         foreach (var p in registry.Agreements) Transfer(fees, p.Guest, p.Host, p.FeeUsd);
         // Only pay commitments already in force during the month being settled.
         var sent = new Dictionary<string, double>();

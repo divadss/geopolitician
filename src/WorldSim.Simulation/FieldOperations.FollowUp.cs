@@ -66,9 +66,17 @@ internal sealed partial class FieldOperations
 
         var targets = pursue ? land[rear!.RegionId] :
             scenario.Countries.First(c => c.Id == actor).Regions.SelectMany(r => land[r.Id]).Distinct();
+        if (pursue && policy.Primary.Targets != null)
+        {
+            // A salient can end at a coast. Continue from another supplied foothold.
+            targets = targets.Concat((state.Occupations ?? []).Where(o => o.Controller == actor &&
+                o.WarId == (war.ActiveWarId ?? war.Id) && !o.Disrupted && o.WithdrawalOn == null && Held(o.RegionId))
+                .SelectMany(o => land[o.RegionId])).Distinct();
+        }
         var focus = goal != null && owners.ContainsKey(goal) ? goal : latest.RegionId;
         foreach (var target in targets.Where(r => owners.ContainsKey(r) && owners[r] != actor && Clear(r))
-            .OrderByDescending(r => r == goal).ThenBy(r => war.Battles.Count(b => b.RegionId == r))
+            .OrderByDescending(r => r == goal).ThenByDescending(r => policy.Primary.Targets?.Contains(r) == true)
+            .ThenBy(r => war.Battles.Count(b => b.RegionId == r))
             .ThenBy(r => routes.Distance(r, focus)).ThenBy(r => r, StringComparer.Ordinal))
         {
             var host = owners[target];

@@ -154,6 +154,10 @@ internal static class MilitaryAccounting
             if (mobilizing && state.Governance?.CanContinue != false && payroll is > 0 && state.StandingPayroll is > 0)
             {
                 level = existential || conversion >= .45 ? 4 : effort >= .6 ? 3 : preparing ? 1 : 2;
+                // Emergency approval allows accelerated intake, never more than the funded,
+                // equipped and instructed pool. Immediate territorial defence remains available.
+                if (state.Council?.Emergency is { Permitted: true } && state.ActiveDaysThisMonth > 0)
+                    level = Math.Max(3, level);
                 var surge = state.Governance?.CanAuthorize == false || state.ActiveDaysThisMonth == 0 ? 0 :
                     Math.Max(conversion, ReserveSurge(campaignDays, effort));
                 if (surge > 0 && composition != null && available > 0)
@@ -188,7 +192,11 @@ internal static class MilitaryAccounting
                     limit = (int)Math.Min(int.MaxValue, limit * (1 + .35 * (state.Sustainment?.Officers ?? 1)));
                 else if (level == 1 && !existential && effort < .4)
                     limit = Math.Min(limit, policy.MonthlyCallups);
-                if (preparing) limit = Math.Min(limit, Math.Max(1, policy.MonthlyCallups / 4));
+                if (preparing)
+                {
+                    var alert = Math.Max(state.Assembly!.Alert, state.OtherAssemblies?.Max(a => a.Alert) ?? 0);
+                    limit = Math.Min(limit, Math.Max(1, (int)(policy.MonthlyCallups * (.25 + .45 * alert))));
+                }
                 var emergency = level == 4;
                 var instructors = Math.Max(1, serving - state.MobilizedPersonnel) * (.01 + .02 * state.Readiness / 100);
                 training = eligible == null ? limit : Math.Min(limit, (int)(instructors * (emergency ? 8 : 5) *

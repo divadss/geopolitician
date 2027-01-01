@@ -118,7 +118,8 @@ internal sealed partial class FormationTravel(Scenario scenario, FormationRoutes
         var permitted = forward || routes.Accessible(group.Branch, destination, stations);
         var staged = FormationDeployments.Staged(group);
         bool Open(string from, string to, string method) =>
-            (!staged || owners.GetValueOrDefault(to) == country &&
+            (!staged || to == destination && owners.TryGetValue(to, out var host) && host != country && day.StationAccess(country, host, to) ||
+                owners.GetValueOrDefault(to) == country &&
                 day.Controllers.GetValueOrDefault(to, country) == country && !day.Severed(country).Contains(to)) &&
                 OpenLeg(from, to, method, day);
         var accessible = permitted && path.Length > index + 1 && path[^1] == destination;

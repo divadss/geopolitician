@@ -75,6 +75,12 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var members = council.Members;
         foreach (var (index, member) in council.Members.Index())
         {
+            if (member.Left == null && member.Country == war.Initiator && member.Primary.Targets != null)
+            {
+                var updated = CampaignAims.Evaluate(war, state, member.Primary);
+                if (updated != member.Primary) members = members.SetItem(index, member with { Primary = updated });
+                continue;
+            }
             if (member.Left != null || member.Side != war.Initiator ||
                 member.Primary is not { Goal: "Territorial control" or "Unification" or "Resource access", Region: { } target } aim)
                 continue;
@@ -336,7 +342,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 var border = neighbours[id].Any(n => members.GetValueOrDefault(n) == enemy);
                 var lift = OverseasCalendar.CanLift(scenario, id);
                 var feasible = Assessment(id, enemy, border || main != null || naval || lift, state, forces, date, govt);
-                var existential = !attack && !partner && (Microstates.Invaded(war) ||
+                var existential = !attack && !partner && (CampaignAims.Existential(requested?.Goal ?? CampaignAims.Active(war)?.Goal) || Microstates.Invaded(war) ||
                     Strength(rival) > Math.Max(1, Strength(force)) * 6 && main != null);
                 var grievance = war.Politics?.Cause ?? "";
                 string objective = (partner && !joint, attack) switch
@@ -379,7 +385,11 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                         new(force?.ActivePersonnel ?? 0, Output(govt), Strength(rival),
                     Output(opponent), opponent.Politics?.Power?.Regime, Debt(govt), allies), govt.GovernmentTerm, regime,
                     new WarObjective(objective, goalRegion, priority, 0)
-                    { StartDays = history.Days, StartSeaDays = history.SeaContactDays },
+                    {
+                        StartDays = history.Days,
+                        StartSeaDays = history.SeaContactDays,
+                        Targets = id == war.Initiator ? requested?.Targets : null
+                    },
                     new(secondAim, null, priority * .55, 0), Points(.6 * govt.GovernmentSupport + (attack ? 24 : 38)),
                     Minimum: 50 + priority * .3, PrestigeCost: priority * .15)
                 {
@@ -427,6 +437,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var flank = side == war.SideA;
             double Progress(WarObjective goal)
             {
+                if (goal.Targets != null) return CampaignAims.Evaluate(war, state, goal).Progress;
                 var captured = latest.Where(b => (b.LocalParties == null ? !partner :
                     id == (side == war.SideA ? b.LocalParties.SideA : b.LocalParties.SideB)) &&
                     (war.Opposes(id, b.Administrator) || Contested(b) && b.ActiveDays > 0) &&
@@ -454,7 +465,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 });
             }
 
-            var primary = entry.Primary;
+            var primary = CampaignAims.Evaluate(war, state, entry.Primary);
             var secondary = entry.Secondary;
             // The defender can direct its own reserves to an invaded region.
             // A counterstroke reduces the threat without creating a claim.
@@ -495,6 +506,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var tempo = history.QuietDays >= 30 ? 0 : Math.Clamp((force?.Service?.ActiveDays ?? 0) / 18d, 0, 1);
             var threat = WarDynamics.Threat(exposure, invaded, weakening: 1 - (force?.ActivePersonnel ?? 0) /
                 Math.Max(1d, start.Personnel), survival: primary.Goal == "National survival", danger);
+            if (!attack && !partner && CampaignAims.Existential(requested?.Goal ?? CampaignAims.Active(war)?.Goal))
+                threat = Math.Max(threat, .75);
             pressure = CampaignModel.Endurance(pressure, entry.Support / 100, primary.Priority / 100d, CampaignTuning.Default);
             var fatigue = Points(entry.Exhaustion + (tempo > 0 ? (.045 + .065 * tempo) * pressure :
                 history.QuietDays >= 30 ? -1.5 : .018 * pressure));
@@ -604,7 +617,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var strain = Points(.5 * losses + .3 * shortage + 20 * (1 - coverage));
             var resist = !attack && DefendingClaim(war, id, support, fatigue, strain, entry.EconomicStrain, stalled);
             var victory = fought && perceived >= 85 && !contested && !resist &&
-                (attack ? revised.Region == null || progress >= 90 : danger < 10 && !invaded);
+                (attack ? revised.Region == null && revised.Targets == null || progress >= 90 : danger < 10 && !invaded);
             var sustain = force?.Sustainment;
             var attrition = sustain == null ? 0 : 1 - (sustain.ShellCoverage + sustain.FuelCoverage + sustain.PartsCoverage) / 3;
             var operationalCost = 9 * attrition + 7 * (sustain?.TransportLoad ?? 0) + 4 * (1 - (sustain?.Officers ?? 1));
@@ -884,7 +897,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         return requested * (battle.RegionId == target ? 1 + shift / focused : 1 - shift / (total - focused));
     }
 
-    internal static bool Secured(DisputeState war) => war.Initiator is { } id && Target(war, id) is { } target && !ContestedObjective(war, target) &&
+    internal static bool Secured(DisputeState war) => CampaignAims.Active(war) is { Targets: not null } campaign ?
+        campaign.Progress == 100 : war.Initiator is { } id && Target(war, id) is { } target && !ContestedObjective(war, target) &&
         war.Chronicle!.Strategy!.Members.Any(m => m.Country == id && m.Primary.Progress >= 90);
 
     // Historical accounts ask for the first mandate. Target selection asks
@@ -977,7 +991,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         if (war.Initiator == null || war.Chronicle?.Strategy is not { } strategy) return null;
         var aim = mandate.Primary;
         if (aim.Goal == "Protect ally") aim = strategy.Members.First(m => m.Country == mandate.Side).Primary;
-        return aim.Goal is "Territorial control" or "Unification" or "Resource access" ? aim.Region : null;
+        return aim.Targets != null || aim.Goal is "Territorial control" or "Unification" or "Resource access" ? aim.Region : null;
     }
 
     internal static bool Paused(DisputeState war) => war.Chronicle?.Strategy is { } strategy &&

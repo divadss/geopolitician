@@ -258,6 +258,13 @@ internal static class ForcePlanning
             var priority = (1 + urgency + .2 * missing / Math.Max(1, wanted)) *
                 ReservePriority(previous, areas.Any(f => f.Contact > 0)) * (defend ? 1.3 :
                     operation?.Command?.Members.Any(m => m.Country == id && !m.Priority) == true ? .78 : 1);
+            if (force.Council is { } staff)
+            {
+                if (staff.Orders.Theatre != null && group.Any(w => w.Id == staff.Orders.Theatre &&
+                    w.WarSince == staff.Orders.Episode)) priority *= 1.65;
+                if (!defend && GeneralStaff.Holding(staff, date)) priority *= .55;
+                if (defend && staff.Orders.Protection != "automatic") priority *= 1.2;
+            }
             needs.Add((new TheatreBudget(group.Key, band.Scale, wanted, 0, exhaustion, [], days, interruption)
             { Order = order, LogisticsDays = LogisticsDays(previous, force) }, priority, areas));
         }

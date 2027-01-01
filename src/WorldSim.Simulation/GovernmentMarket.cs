@@ -12,6 +12,16 @@ public static class GovernmentMarket
     // One executive seat, regardless of its constitutional title. Ministers
     // must actually sit in this cabinet. The seat belongs to a single term.
     public const string Executive = "executive";
+    public const string President = "presidency";
+
+    public static bool SeparatePresident(CountryState country) =>
+        country.Institutions?.Government is
+        {
+            Military: false, Suspended: false, Charter:
+            { Crown: null, Head: HeadSelection.Parliament or HeadSelection.Popular } charter
+        } &&
+        (charter.Executive == ExecutiveModel.Parliamentary ||
+            charter is { Executive: ExecutiveModel.Dual, Articles.PresidentialCommand: true });
 
     internal static GovernmentForm? Model(WorldState world, CountryState country, CountryDefinition definition)
     {
@@ -26,6 +36,13 @@ public static class GovernmentMarket
     internal static string? Party(CountryState country, string role)
     {
         var politics = country.Politics;
+        if (role == President)
+        {
+            if (!SeparatePresident(country)) return null;
+            var presidency = country.Institutions!.Government!.Presidency;
+            return PartyDisplay.PartyLabel(politics?.Parties.FirstOrDefault(p => p.Id == presidency?.Party)?.Name
+                ?? PartyDisplay.Nonpartisan);
+        }
         if (role != Executive)
             return politics?.Ministers.FirstOrDefault(m => m.Office == role) is { } member
                 ? PartyDisplay.PartyLabel(politics.MinistryParty(member)?.Name ?? PartyDisplay.Nonpartisan) : null;
@@ -36,6 +53,8 @@ public static class GovernmentMarket
 
     internal static bool Valid(GovernmentSeat seat, CountryState country, GovernmentForm? model) =>
         seat.Term == country.GovernmentTerm && model?.Id == seat.Form &&
+        (seat.Role != President || SeparatePresident(country) &&
+            !(country.Institutions?.Government?.Presidency?.Since > seat.Since)) &&
         Party(country, seat.Role) == seat.Party && (seat.Role == Executive || seat.Party != null);
 
     public static bool Valid(GovernmentSeat seat, WorldState world, CountryState country, CountryDefinition definition) =>
@@ -76,6 +95,9 @@ public static class GovernmentMarket
                 offices.Add(new(role, Party(country, role), share, price, busy));
             }
             Offer(Executive);
+            if (SeparatePresident(country))
+                offices.Add(new(President, Party(country, President), 52, 5 * (int)Math.Round(cost * 52 / 500d,
+                    MidpointRounding.AwayFromZero), existing?.Seats?.Any(s => s.Role == President) == true));
             foreach (var name in (country.Politics?.Ministers ?? []).Select(m => m.Office).Distinct())
                 Offer(name);
             yield return new(c.Id, c.Name, country.GovernmentTerm, model.Id, model.Role, cost, land.Length,
@@ -85,6 +107,7 @@ public static class GovernmentMarket
 
     public static bool Allows(string role, string action) => role switch
     {
+        President => action is "signature" or "mobilization" or "staff" or "posture" or "peace",
         Executive => action is "standing" or "tax" or "budget" or "prioritize" or "minister" or "audit" or "war" or "peace"
             or "treaty" or "intelligence" or "emergency" or "delegation" or "assent" or "clearance"
             or "plan" or "pledge" or "acknowledge" or "answer" or "reform" or "resign" or "coalition"
@@ -96,6 +119,8 @@ public static class GovernmentMarket
     {
         if (!Allows(role, order.Action)) return false;
         if (role == Executive) return true;
+        if (role == President) return !order.Lobby && order.Policy == null && order.Talks == null &&
+            (order.Action != "peace" || order.Option is "truce" or "fortnight" or "week");
         if (order.Lobby || order.Coalition != null ||
             order.Talks != null && (order.Action != "peace" || order.Talks is not { Offer: not null, Response: "accept" }) ||
             order.Plan != null || order.Action == "treaty" && order.Option is not ("sanctions" or "embargo" or "lift") ||

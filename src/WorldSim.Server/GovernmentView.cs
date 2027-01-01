@@ -315,6 +315,45 @@ internal static class GovernmentView
         };
     }
 
+    internal static object? Council(WorldState world, CountryState country)
+    {
+        if (world.Security?.Defense.FirstOrDefault(d => d.CountryId == country.Id) is not { ActivePersonnel: > 0 } force)
+            return null;
+        var government = country.Institutions?.Government;
+        var law = government?.Charter;
+        var staff = CommandLaw.Inspect(country, force, world.Date);
+        return new
+        {
+            Commander = CommandLaw.Commander(country),
+            CivilAuthority = force.Governance?.Authority.ToString() ?? (government?.Military == true ? "Military" : "Civilian"),
+            CanOrder = force.Governance?.CanAuthorize != false && country.Assembly?.Caretaker != true,
+            Countersign = CommandLaw.Countersign(country),
+            DefensiveOnly = CommandLaw.DefensiveOnly(country),
+            Deployment = law?.Procedure.Deployment.ToString(),
+            Chambers = (law?.Articles?.WarChamber ?? WarChamber.Assembly).ToString(),
+            PresidentialParty = GovernmentMarket.SeparatePresident(country) ?
+                GovernmentMarket.Party(country, GovernmentMarket.President) : null,
+            staff.Orders,
+            staff.Appointment,
+            staff.Planning,
+            staff.Professionalism,
+            staff.Loyalty,
+            staff.Tension,
+            staff.Met,
+            staff.Advice,
+            staff.Response,
+            staff.LimitReached,
+            staff.Minutes,
+            staff.ReportedLosses,
+            staff.Emergency,
+            Priority = world.Security.Disputes.Where(w => w.Id == staff.Orders.Theatre && w.WarSince == staff.Orders.Episode &&
+                w.Involves(country.Id)).Select(w => w.Opposes(country.Id, w.SideB) ? w.SideB : w.SideA).FirstOrDefault(),
+            Review = world.Security.Disputes.Where(w => w.Involves(country.Id) && w.WarSince != null && w.PeaceOn == null)
+                .SelectMany(w => w.Chronicle?.Strategy?.Members ?? []).Where(m => m.Country == country.Id && m.Left == null)
+                .Select(m => new { m.Primary.Goal, m.Consent, Losses = m.Briefing?.Reported })
+        };
+    }
+
     internal static object Private(WorldState world, PlayerState player, OfficeCheckpoint today, Scenario map, CabinetOptions? choices = null)
     {
         var c = world.Countries.First(x => x.Id == player.Id);
@@ -348,6 +387,7 @@ internal static class GovernmentView
             Reliability = player.Reliability.IsDefault ? [] : player.Reliability,
             Wings = c.Politics?.Parties.FirstOrDefault(p => p.Id == office.Party)?.Organization?.Wings
                 .Select(w => new { w.Name, w.Share, w.Loyalty }),
+            Council = player.InOffice && player.HasExecutive ? Council(world, c) : null,
             Defence = player.HasExecutive ? Defence(world, map, player.Id, true) : null,
             FlagId = player.Status == "Cabinet" ? map.At(world).Countries.First(x => x.Id == player.Id).Flag : null,
             Currency = map.At(world).Countries.First(x => x.Id == player.Id).CurrencyId,
@@ -362,6 +402,21 @@ internal static class GovernmentView
             },
             Today = today,
             Frontier = frontier,
+            Settlement = c.Settlement,
+            Preparations = player.InOffice ? security.Preparations?.Where(p => p.Country == c.Id)
+                .Select(p => new { p.Opponent, p.Since, p.Mode, p.Readiness, p.Present, p.Aim.Goal }) : null,
+            Alerts = service?.Reports.Where(r => r.On >= floor && r.On <= date && date.DayNumber - r.On.DayNumber < 14 &&
+                r.Concerned == c.Id && r.ConfirmedOn == null && r.Observation != null)
+                .OrderByDescending(r => r.On).DistinctBy(r => (r.Subject, r.Observation!.Region))
+                .Select(r => new
+                {
+                    r.Subject,
+                    r.On,
+                    r.Confidence,
+                    r.Observation,
+                    Sheet = ScenarioIndex.For(map).Owners.GetValueOrDefault(r.Observation!.Region)
+                }),
+            Campaigns = player.InOffice && powers.Any(p => p.Id == "war") ? CampaignAims.Options(map.At(world), world, c.Id) : null,
             Balance = player.InOffice ? ProgrammeBalance.Read(map, world, c, frontier) : null,
             Sheets = frontier.Districts.Select(d => d.Region).Concat(frontier.Borders.SelectMany(b => b.Across))
                 .Distinct(StringComparer.Ordinal).ToDictionary(id => id, id => ScenarioIndex.For(map).Owners.GetValueOrDefault(id)),

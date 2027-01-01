@@ -439,12 +439,19 @@ public sealed partial class WorldEngine
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
         if (effective._scenario.GlobalCalibration) next = effective.AdvanceDisasters(next);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
+        result = effective.ApplyCampaignSettlements(state, result);
         result = TerritorialControl.PreserveTitles(state, result);
         if (result.Date.Day == 1 && (effective._scenario.GlobalCalibration || result.PlayerStates != null))
             result = effective.For(result).ClosePublicAffairs(result);
         if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
+        // A stand-down or change of government approved today takes precedence over departure.
+        if (result.Security?.Preparations is { Length: > 0 })
+            result = effective.For(result).ReviewPreparations(result);
         if (effective._scenario.GlobalCalibration)
+        {
             result = WarAccountability.OnDeclaration(effective._scenario, result);
+            result = GeneralStaff.Review(result);
+        }
         if (effective._scenario.Id == "world-2000")
         {
             if (result.Date.Day == 1)
@@ -557,6 +564,12 @@ public sealed partial class WorldEngine
             ? SecurityModel.Close(securityState, month, state, defenseRegions, presence, events, yards) : default;
         var resistance = defense.State?.Occupations?.ToDictionary(o => o.RegionId,
             o => .04 * o.Resistance + (o.Disrupted ? .09 : 0));
+        foreach (var title in defense.State?.Administration ?? [])
+            if (CampaignAims.Resistance(title, month) is > 0 and var hostility)
+            {
+                resistance ??= [];
+                resistance[title.RegionId] = Math.Max(resistance.GetValueOrDefault(title.RegionId), hostility * .13);
+            }
         var collectionLoss = FieldOperations.CollectionLoss(defense.State);
         var mines = defense.State?.Clearance?.ToDictionary(h => h.Region, h => .055 * h.Hazard);
         var reviews = defense.State?.Defense.ToDictionary(f => f.CountryId, f => f.Industry?.Review);

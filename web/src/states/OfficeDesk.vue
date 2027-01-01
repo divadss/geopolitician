@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import WarCouncil from './WarCouncil.vue'
 import CountryField from '../CountryField.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { amount, chapter, dated, formName, place, tx } from './catalog'
-import { decisionReason, peaceLabel, term, topic } from './actions'
+import { decisionReason, peaceLabel, preparationLabel, term, topic } from './actions'
 import { explain } from './messages'
 import { officeName, portfolio } from './offices'
 import AgendaMotion from './AgendaMotion.vue'
@@ -18,9 +19,10 @@ import BudgetLedger from './BudgetLedger.vue'
 import DecisionValue from './DecisionValue.vue'
 import OfficeIcon from './OfficeIcon.vue'
 import PartnerOpinions from './PartnerOpinions.vue'
+import PreparationField from './PreparationField.vue'
 import PeaceModeField from './PeaceModeField.vue'
 import VoteThreshold from './VoteThreshold.vue'
-import { chapters, problem, stateApi, type Appointment, type Career, type Decision, type PeaceMode, type Response as Receipt } from './model'
+import { chapters, problem, stateApi, type Appointment, type Career, type Decision, type PeaceMode, type PreparationMode, type Response as Receipt } from './model'
 
 const props = defineProps<{ world: string; office: Appointment; career: Career; today: string }>()
 const emit = defineEmits<{ working: [boolean]; updated: []; refresh: []; locate: [id: string] }>()
@@ -28,6 +30,7 @@ const action = ref('')
 const target = ref('')
 const option = ref('')
 const limits = ref<import('./model').CampaignLimits>()
+const preparation = ref<PreparationMode>('automatic')
 const peaceMode = ref<PeaceMode>('automatic')
 const value = ref(0)
 const confirmed = ref(false)
@@ -58,6 +61,7 @@ function reset() {
   const office = props.office
   error.value = result.value = ''
   target.value = option.value = ''
+  preparation.value = 'automatic'
   peaceMode.value = 'automatic'
   limits.value = undefined
   value.value = 0
@@ -103,7 +107,7 @@ watch(choices, options => {
   if (action.value === 'treaty' && !options.includes(option.value)) option.value = options[0] ?? ''
 })
 watch(limits, () => { confirmed.value = false }, { deep: true })
-watch([action, target, option, value, peaceMode], () => { confirmed.value = false })
+watch([action, target, option, value, preparation, peaceMode], () => { confirmed.value = false })
 const requiresConfirmation = computed(() => ['war', 'minister', 'treaty'].includes(action.value))
 const incomplete = computed(() => {
   switch (action.value) {
@@ -130,6 +134,7 @@ async function submit(input?: Decision) {
     ? { action: action.value, policy: { ...props.office.policy, defence: option.value } }
     : { action: action.value, target: target.value || undefined, option: option.value || undefined,
       limits: action.value === 'war' ? limits.value : undefined,
+      preparation: action.value === 'war' ? preparation.value : undefined,
       peaceMode: action.value === 'war' ? peaceMode.value : undefined,
       value: value.value, confirm: confirmed.value })
   busy.value = true
@@ -162,6 +167,7 @@ async function submit(input?: Decision) {
         <OfficeIcon name="pin" />{{ t('Show on map') }}
       </button>
     </div>
+    <WarCouncil v-if="office.council" :council="office.council" :powers="office.powers" :busy="busy" @decide="fromLedger" />
     <div class="office-layout">
       <form ref="orderForm" class="office-order" @submit.prevent="submit()">
         <h3>{{ tx('New decision', 'Nové rozhodnutí') }}</h3>
@@ -181,8 +187,8 @@ async function submit(input?: Decision) {
           </div>
           <VoteThreshold v-if="power?.approval" :rule="power.approval" />
           <small v-if="countersign" class="minister-expiry">
-            {{ tx('The head of government has 14 game days to approve submission. Otherwise the proposal expires.',
-                  'Vedení vlády má na souhlas s předložením návrhu 14 herních dní. Bez souhlasu návrh vyprší.') }}
+            {{ tx('The head of government must approve the proposal by the deadline in the joint agenda.',
+                  'Vedení vlády musí návrh schválit do termínu uvedeného ve společném programu.') }}
           </small>
           <p v-if="power?.obstacle" class="state-note">{{ explain(power.obstacle) }}</p>
           <p v-else-if="!power">{{ tx('No current authority.', 'Momentálně nemáte žádné pravomoci.') }}</p>
@@ -229,6 +235,7 @@ async function submit(input?: Decision) {
             <label v-if="choices.length">{{ action === 'delegation' ? tx('Defence mandate', 'Mandát k obraně') : tx('Terms', 'Podmínky') }}
               <select v-model="option"><option v-for="id in choices" :key="id" :value="id">{{ term(id) }}</option></select>
             </label>
+            <PreparationField v-if="action === 'war'" v-model="preparation" />
             <PeaceModeField v-if="action === 'war'" v-model="peaceMode" v-model:limits="limits" />
             <template v-if="action === 'treaty'">
               <PartnerOpinions v-if="office.opinions?.[target]" :opinion="office.opinions[target]!" />
@@ -243,7 +250,7 @@ async function submit(input?: Decision) {
               <input v-model="confirmed" type="checkbox" required>
               <span v-if="(action === 'treaty' || action === 'war') && target">
                 {{ tx('I confirm', 'Potvrzuji') }} · <b>{{ place(target) }}</b> · {{ term(option) }}
-                <template v-if="action === 'war'"> · {{ peaceLabel(peaceMode) }}</template>
+                <template v-if="action === 'war'"> · {{ preparationLabel(preparation) }} · {{ peaceLabel(peaceMode) }}</template>
               </span>
               <span v-else>{{ tx('I confirm this decision', 'Potvrzuji toto rozhodnutí') }}</span>
             </label>

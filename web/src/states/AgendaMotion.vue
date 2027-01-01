@@ -92,6 +92,14 @@ function refusal() {
         {{ decimal(m.cost) }} {{ tx('million', 'mil.') }} {{ currency }}
       </template>
     </small>
+    <small v-if="m.stage === 'signature'">
+      {{ tx('After the deadline, the simulation reviews the proposal for the president.', 'Po uplynutí lhůty posoudí návrh za prezidenta simulace.') }}
+    </small>
+    <div v-if="m.stage === 'signature' && appointment?.role === 'presidency'" class="state-actions">
+      <button v-for="choice in ['sign', 'delay', 'decline']" :key="choice" type="button" :disabled="busy" @click="emit('submit', { action: 'signature', target: m.id, option: choice, confirm: true })">
+        {{ choice === 'sign' ? tx('Sign', 'Podepsat') : choice === 'delay' ? tx('Consult cabinet', 'Vrátit k jednání') : tx('Decline', 'Odmítnout') }}
+      </button>
+    </div>
     <div v-if="m.stage === 'clearance' && active" class="state-actions">
       <button type="button" class="primary" :disabled="busy" @click="emit('submit', { action: 'clearance', target: m.id, option: 'approve', confirm: true })">{{ tx('Approve submission', 'Schválit předložení') }}</button>
       <button type="button" :disabled="busy" @click="emit('submit', { action: 'clearance', target: m.id, option: 'reject', confirm: true })">{{ tx('Reject', 'Odmítnout') }}</button>

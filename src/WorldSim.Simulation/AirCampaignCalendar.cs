@@ -473,6 +473,8 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                     if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) || areas.UnderCeasefire(c) ||
                         (mandate?.Consent is { Permitted: false } || defensive && mandate?.Limits?.Response == "defend") &&
                         (controllers.GetValueOrDefault(c.Region) ?? _owners.GetValueOrDefault(c.Region)) != id) continue;
+                    if (!GeneralStaff.StrikeAllowed(wing.Force.Council, date,
+                        (controllers.GetValueOrDefault(c.Region) ?? _owners.GetValueOrDefault(c.Region)) == id, c.Target)) continue;
                     var freshness = AirCapabilities.Freshness(c, date);
                     if (!(freshness >= .16)) continue;
                     var score = Priority(c, war, goal) + .4 * freshness +

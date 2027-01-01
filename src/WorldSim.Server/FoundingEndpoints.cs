@@ -247,6 +247,8 @@ internal static class FoundingEndpoints
             Currency = definition.CurrencyId,
             FlagId = state.Status == "Cabinet" ? definition.Flag : null,
             Portfolio = Portfolio.For(member.Role),
+            Council = state.InOffice && member.Role is GovernmentMarket.President or "Defence"
+                ? GovernmentView.Council(world, country) : null,
             Defence = member.Role == "Defence" ? GovernmentView.Defence(world, scenario, state.Id, false) : null,
             Title = PlayerAuthority.Model(state).Role,
             office.Leader.Mandate,
@@ -254,7 +256,7 @@ internal static class FoundingEndpoints
             Settlement = member.Role == "Finance" ? GovernmentView.SettledBudget(country.PublicAccounts) : null,
             Powers = authorised,
             office.Policy,
-            Agenda = office.Agenda.Select(m => new { m.Id, m.Action, m.Stage, m.Review, m.Target, m.Option, m.Value, m.Quality, m.Region, m.Plan, m.Cost, m.Counterparty }),
+            Agenda = office.Agenda.Select(m => new { m.Id, m.Action, m.Stage, m.Review, m.Target, m.Option, m.Value, m.Quality, m.Region, m.Plan, m.Cost, m.Counterparty, m.Preparation, m.WarRegions, m.PeaceMode }),
             Minutes = office.Minutes.TakeLast(12).Reverse().Select(m => new { m.On, m.Action, m.Result, m.Reason }),
             Chapters = country.PublicAccounts?.Law.Current.Chapters.Select((line, i) => new { Id = ((BudgetChapter)i).ToString(), line.Total }),
             Opinions = member.Role == "Foreign affairs" ? GovernmentView.Opinions(world, state, map) : null,
@@ -268,7 +270,7 @@ internal static class FoundingEndpoints
                 .Select(w => new { w.Id, Opponent = w.SideA == state.Id ? w.SideB : w.SideA }),
             Executive = state.HasExecutive,
             Truces = (world.PlayerStates.Proposals ?? []).Where(p => p.Topic == "peace" && p.Region == null &&
-                p.Recipient.Country == state.Id && p.Expires > world.Date && GovernmentMarket.Allows(member.Role, "peace"))
+                p.Recipient.Country == state.Id && p.Expires > world.Date && member.Role != GovernmentMarket.President && GovernmentMarket.Allows(member.Role, "peace"))
                 .Select(p => new { p.Id, p.Clause, p.Dispute, p.Sender.Country, p.Expires }),
             Ministries = (country.Politics?.Ministers ?? []).Select(m => new
             {

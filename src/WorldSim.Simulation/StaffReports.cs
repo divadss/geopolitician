@@ -18,7 +18,15 @@ internal static class StaffReports
             {
                 var member = members[j];
                 if (member.Left < date || member.Briefing?.On >= date) continue;
-                members[j] = member with { Briefing = CloseMember(war, member, date) };
+                var report = CloseMember(war, member, date);
+                if (report.Reported > report.Confirmed &&
+                    state.Defense.FirstOrDefault(f => f.CountryId == member.Country)?.Council is { Distortion: > 0 } staff)
+                    report = report with
+                    {
+                        Reported = report.Confirmed +
+                        (long)Math.Round((report.Reported - report.Confirmed) * (1 - .55 * staff.Distortion))
+                    };
+                members[j] = member with { Briefing = report };
             }
             (changes ??= state.Disputes.ToBuilder())[i] = war with
             { Chronicle = war.Chronicle with { Strategy = council with { Members = members.MoveToImmutable() } } };

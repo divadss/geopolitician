@@ -21,7 +21,7 @@ export function decisionHistory(minutes: readonly Note[]) {
 }
 
 export type Goal = Office['goals'][number]
-export type Section = 'desk' | 'standing' | 'actions' | 'politics' | 'programme' | 'finance' | 'diplomacy' | 'intelligence' | 'history'
+export type Section = 'desk' | 'standing' | 'actions' | 'politics' | 'programme' | 'finance' | 'diplomacy' | 'intelligence' | 'council' | 'history'
 
 export function sections(dissolved: boolean): { id: Section; title: string; short: string }[] {
   const tabs: { id: Section; title: string; short: string }[] = [
@@ -32,6 +32,7 @@ export function sections(dissolved: boolean): { id: Section; title: string; shor
     { id: 'programme', title: t('Programme'), short: tx('Goals', 'Cíle') },
     { id: 'finance', title: tx('Budget', 'Rozpočet'), short: tx('Budget', 'Finance') },
     { id: 'diplomacy', title: t('Diplomacy'), short: tx('Relations', 'Vztahy') },
+    { id: 'council', title: tx('War council', 'Válečná rada'), short: tx('Council', 'Rada') },
     { id: 'intelligence', title: tx('Security', 'Bezpečnost'), short: tx('Security', 'Bezpečí') },
     { id: 'history', title: tx('Records', 'Záznamy'), short: tx('Record', 'Zápisy') },
   ]

@@ -213,6 +213,21 @@ internal sealed partial class FieldOperations
                 phase = "Cover";
             if (!home && phase == "Advance" && f.Condition?.Report?.Decision is "Resupply" or "Reorganize")
                 phase = "Resupply";
+            if (force.Council is { } council)
+            {
+                var policy = council.Orders;
+                if (home && policy.Protection == "population")
+                    utility += 24 * Math.Min(1, regions[f.RegionId].Population / Math.Max(1d, regions[hubs[id]].Population));
+                if (home && policy.Protection == "infrastructure") utility += 24 * Math.Min(1, value);
+                if (!home && phase == "Advance" && GeneralStaff.Holding(council, date)) phase = "Cover";
+                if (policy.Posture == "elastic" && f.Condition is { Routes: > 0, Stress: > .55 } &&
+                    f.RegionId != hubs[id] && (!home || value < .45)) phase = "Withdraw";
+                if (policy.Posture == "preserve" && f.Condition is { Delivery: < .35, Routes: > 0 } &&
+                    !home) phase = "Withdraw";
+                if (policy.Risk == "cautious" && !home && supply < .55 && phase == "Advance") phase = "Resupply";
+                if (policy.Posture == "attrition" && f.Condition?.Ammunition < .45 && phase == "Advance") phase = "Resupply";
+                if (!home) utility *= GeneralStaff.Tempo(council, date);
+            }
             var expansion = phase == "Advance" && confidence >= 20 ? Expansion(f, influence) : null;
             orders.Add(new(f.BattleId, f.RegionId, false, phase == "Withdraw" ? 0 : (int)Math.Clamp(utility, 1, 100),
                 confidence, pressure, phase, air && (pressure > 15 || f.Objective || !home), sea && f.Naval, 0, expansion));
@@ -233,7 +248,8 @@ internal sealed partial class FieldOperations
         return force with
         {
             Command = cycle,
-            Operations = new(date, Math.Clamp(.5 * (reserve + cycle.Reserve), .25, .4), approved.MoveToImmutable())
+            Operations = new(date, force.Council?.Orders.Reserve is { } keep ? keep / 100d :
+                Math.Clamp(.5 * (reserve + cycle.Reserve), .25, .4), approved.MoveToImmutable())
         };
 
         bool Current(ImmutableArray<FrontOrder> prior)

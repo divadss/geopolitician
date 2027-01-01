@@ -158,6 +158,21 @@ public sealed partial class WorldIntegrationTests
         Assert.Null(Obstacle(state, -100, Talks(demand with { Status = "Accepted", Deadline = date.AddMonths(-6) })));
     }
 
+    // Tests of coalition formation require a charter allowing a declaration.
+    // Keep every other rule (both chambers, support, review dates) unchanged.
+    private static WorldState AllowDeclaration(WorldState world, string id)
+    {
+        var c = world.Countries.Single(c => c.Id == id);
+        var g = c.Institutions!.Government!;
+        var charter = g.Charter!;
+        var amended = charter with { Articles = charter.Articles! with { DefensiveWarOnly = false } };
+        return world with
+        {
+            Countries = world.Countries.Replace(c, c with
+            { Institutions = c.Institutions with { Government = g with { Charter = amended } } })
+        };
+    }
+
     [Fact]
     public void DeploymentConsentAtMinusOneHundredStillRequiresALegalMandate()
     {
@@ -173,9 +188,13 @@ public sealed partial class WorldIntegrationTests
         Assert.DoesNotContain(denied.Security.Disputes, d => d.Opposes("CZE", "SVK"));
         var resolved = engine.ReviewCrises(denied);
         Assert.Same(denied, resolved);
-        var authorized = engine.ReviewCrises(WorldEngine.BeginCrisis(world with
-        { Countries = world.Countries.Replace(caretaker, before) }, "CZE", "SVK", null) with
+        world = world with { Countries = world.Countries.Replace(caretaker, before) };
+        WorldState Crisis(WorldState at) => engine.ReviewCrises(WorldEngine.BeginCrisis(at, "CZE", "SVK", null) with
         { Date = open.Date.AddDays(5) });
+        var constitutional = Crisis(world);
+        Assert.DoesNotContain(constitutional.Security!.Disputes, d => d.Opposes("CZE", "SVK"));
+        Assert.Contains(constitutional.Events, e => e.Type == "war_consent_denied" && e.CountryId == "CZE");
+        var authorized = Crisis(AllowDeclaration(world, "CZE"));
         var war = Assert.Single(authorized.Security!.Disputes, d => d.Opposes("CZE", "SVK"));
         Assert.Equal(ConsentStatus.Granted, war.OpeningConsent!.Status);
         Assert.Equal(war.OpeningConsent, WarStrategyCalendar.Mandate(war.Chronicle!.Strategy, "CZE")!.Consent);

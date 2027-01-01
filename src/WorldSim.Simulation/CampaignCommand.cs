@@ -37,7 +37,8 @@ internal static class CampaignCommand
         var grant = goal.Goal switch
         {
             "National survival" or "Defend territory" when invaded => 8,
-            "Territorial control" => -isolation * 32 - (op?.RivalClaim == true ? 6 : 0),
+            "Territorial control" or CampaignAims.Annex or CampaignAims.Several or CampaignAims.Historic or
+                CampaignAims.Partition or CampaignAims.Liberate => -isolation * 32 - (op?.RivalClaim == true ? 6 : 0),
             "Maritime dominance" => force == null || OverseasCalendar.Fleet(force) <= 0 ? -25 : 0,
             "Limited action" => 5 - isolation * 8,
             _ => -isolation * 15
@@ -79,6 +80,11 @@ internal static class CampaignCommand
         var staff = Math.Clamp(.28 * intel + .34 * force.Readiness / 100 + .28 * (resources?.Officers ?? .7) + .1 * practice, .1, 1);
         var command = Math.Clamp(.5 * (resources?.Officers ?? .6) + .4 * force.Readiness / 100 +
             .1 * (resources?.Training ?? 0), .1, 1);
+        if (force.Council is { } council)
+        {
+            staff = Math.Clamp(.75 * staff + .0025 * council.Planning - .001 * council.Tension, .1, 1);
+            command = Math.Clamp(.8 * command + .002 * council.Professionalism - .001 * council.Tension, .1, 1);
+        }
         var capacity = resources?.Capacity;
         command *= 1 - .3 * (capacity?.Friction ?? 0);
         // Retrain from the date of the order. The age of the previous doctrine

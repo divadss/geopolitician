@@ -4,6 +4,8 @@ import { t } from '../observer/locale'
 // The simulation returns the reason attached to the live condition. Keep
 // unfamiliar messages readable if a newer server adds another condition.
 const english: Record<string, string> = {
+  'Ústava připouští válku pouze při napadení nebo společné obraně.': 'The constitution allows war only in self-defence or collective defence.',
+  'Tento návrh už nelze spolupodepsat.': 'This proposal may no longer be signed.',
   'Potvrďte vyhlášení války a jeho následky.': 'Confirm the declaration of war and its consequences.',
   'Vyberte jiný existující stát.': 'Choose another existing country.',
   'S touto zemí už probíhá válka.': 'You are already at war with this country.',

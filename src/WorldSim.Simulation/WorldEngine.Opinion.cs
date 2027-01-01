@@ -66,6 +66,7 @@ public sealed partial class WorldEngine
         {
             var (a, b, since, id) = crisis;
             var state = world.Security!;
+            if (state.Preparations?.Any(p => p.Country == a && p.Opponent == b) == true) continue;
             var dispute = Pair(_scenario, state, a, b);
             if (state.Disputes.Any(d => d.Opposes(a, b))) continue;
             var relations = BilateralDiplomacy.Score(a, b, null, dispute, state.DiplomaticRelations);
@@ -87,16 +88,17 @@ public sealed partial class WorldEngine
                 var country = world.Countries[_countryIndex[a]];
                 var consent = DeploymentAuthorization.Decide(country, _scenario.Countries[_countryIndex[a]].Charter,
                     world.Date, DeploymentMission.Expedition, crisis: true);
-                if (consent is { Permitted: false })
+                if (consent is { Permitted: false } || CommandLaw.DefensiveOnly(country))
                 {
                     world = world with
                     {
                         Events = world.Events.Add(new(id + "-denied", "war_consent_denied", world.Date,
-                            a, null, "Deployment authorization denied", consent.Basis.ToString(), id, PartnerCountryId: b))
+                            a, null, "Deployment authorization denied", consent?.Permitted == false ? consent.Basis.ToString() : "Constitutional defence mandate", id, PartnerCountryId: b))
                     };
                     continue;
                 }
-                var reason = SecurityModel?.EscalationObstacle(country, b, relations.FromSecond, dispute, state, world.Date);
+                var reason = PreparatoryReadiness.Deterred(state, a, b, world.Date, 1.65) ? "Attack deterred" :
+                    SecurityModel?.EscalationObstacle(country, b, relations.FromSecond, dispute, state, world.Date);
                 if (reason != null)
                 {
                     world = world with
@@ -134,6 +136,7 @@ public sealed partial class WorldEngine
         if (For(world) is { } current && current != this)
             return current.Declare(world, a, b, cause, consent, mandate, objective);
         var state = world.Security!;
+        if (world.Countries.Any(c => c.Id == a && CampaignAims.Restricted(c, b))) return world;
         if (a == b || world.Countries.Any(c => (c.Id == a || c.Id == b) && c.Institutions?.HasState == false) ||
             world.Constitution?.Federations.Any(f => f.Members.Contains(a) && f.Members.Contains(b)) == true) return world;
         var dispute = Pair(_scenario, state, a, b);
@@ -163,7 +166,16 @@ public sealed partial class WorldEngine
                 dispute.Decision, dispute.Battles, dispute.Chronicle, dispute.Initiator, dispute.Councils, dispute.Campaign,
                 dispute.Partners, dispute.Terms, dispute.Refusals));
         var episode = FormattableString.Invariant($"opinion-{key}-{world.Date:yyyyMMdd}-{world.Revision}");
-        var opened = _securityMap!.Declaration(dispute.Id, world.Date, episode, a, b, objective?.Region);
+        // An inland strategic destination does not grant immediate military access.
+        // Use an open crossing, or wait for the expeditionary planners to obtain one.
+        var opening = objective?.Region;
+        if (objective?.Targets is { } targets)
+        {
+            var crossings = StateFrontier.Read(_scenario, world, a).With(b)?.TerritorialTargets ?? [];
+            opening = targets.FirstOrDefault(crossings.Contains) ?? crossings.FirstOrDefault();
+        }
+        var opened = objective?.Targets != null && opening == null ? [] :
+            _securityMap!.Declaration(dispute.Id, world.Date, episode, a, b, opening);
         var reason = $"{a} → {b} · {mandate ?? "−100"}";
         var war = dispute with
         {
@@ -207,7 +219,7 @@ public sealed partial class WorldEngine
             war.Partners == null ? reason : $"{string.Join(" + ", signatories)} → {b}", cause, PartnerCountryId: b));
         return world with
         {
-            Security = _securityMap.RefreshConnections(IntelligenceCalendar.OnDeclaration(
+            Security = _securityMap!.RefreshConnections(IntelligenceCalendar.OnDeclaration(
                 state with { Disputes = state.Disputes.Replace(dispute, war) }, world.Date), world.Date, events),
             Events = events.ToImmutable()
         };

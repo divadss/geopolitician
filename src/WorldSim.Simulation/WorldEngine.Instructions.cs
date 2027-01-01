@@ -361,7 +361,7 @@ public sealed partial class WorldEngine
                 (world, plan) = ExtendCabinetReplies(world, player.Id, plan, scheme.Responses);
                 office = office with
                 {
-                    Agenda = [.. office.Agenda.Select(m => m.Stage is "request" or "assent" or "clearance" &&
+                    Agenda = [.. office.Agenda.Select(m => m.Stage is "request" or "assent" or "clearance" or "signature" &&
                     m.Review < LimitDate(m.Filed, scheme.Responses) ? m with { Review = LimitDate(m.Filed, scheme.Responses) } : m)]
                 };
             }

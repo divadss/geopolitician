@@ -177,7 +177,52 @@ Při úpravě pravidel vlády zkontroluj vedle sazeb i částky. Volná hotovost
 
 ### Vyhlášení války a územní nároky
 
-Hráč vybere sousední kraj, do kterého vede použitelný přechod. Přesuny, dopravní kapacitu a zásobování řídí armáda. Válečný cíl zadaný při vyhlášení má po dobu mandátu stejnou váhu jako pozdější pokyn v přehledu války. Změna vlády, odvolané povolení k nasazení nebo odražená výprava mohou stav změnit. Zprostředkování nebo konzultace o podezření na porušení smlouvy mění ochotu k ústupkům. Samy o sobě při platném pokynu nestačí k ukončení bojů. Naléhavá mezinárodní krize může otevřít mírová jednání i za této situace. Ani platný pokyn nezabrání kapitulaci či ztrátě schopnosti bojovat.
+V Kanceláři vlády vyberte protivníka, způsob zahájení války, politický cíl a pravidlo pro ukončení války. Vedle omezené akce, snížení hrozby a nároku na jeden sousední kraj s použitelným přechodem má vláda dalších deset možností.
+
+| Cíl | Podmínky a důsledky |
+| --- | --- |
+| Úplné dobytí a anexe | Vyžaduje kontrolu všech cílových regionů a podepsanou bezpodmínečnou kapitulaci protivníka. Obránce jedná v režimu národního přežití. Po anexi má místní odpor ještě několik let dopad na výrobu a výdaje na vojenskou správu. |
+| Dobytí několika regionů | Vyberte nejméně dva regiony a ponechte protivníkovi alespoň jeden. V běžné mírové dohodě lze požadovat převod po ovládnutí celého výběru. |
+| Obnovení historických hranic | Nárok se odvozuje z počáteční mapy, změn svrchovanosti a odtržení území v dané hře. |
+| Bezpodmínečná kapitulace | Rozhoduje podepsaná kapitulace protivníka. Sama o sobě nezakládá územní nárok. |
+| Svržení vlády | Po bezpodmínečné kapitulaci přebírá správu přechodný kabinet. |
+| Dosazení spřátelené vlády | Nová vláda má lepší vzájemné vztahy s vítězem a do konce svého mandátu proti němu nemůže zahájit válku. |
+| Loutkový stát | Vítěz po bezpodmínečné kapitulaci vymění vládu, poskytuje obranný závazek a dostává odvody ve výši 0,5 % měsíčního výkonu, pokud stát nemá platební nedoplatky. Závislý stát nemůže samostatně vyhlásit válku. |
+| Protektorát | Po bezpodmínečné kapitulaci zachovává vládu, přenáší odpovědnost za obranu na vítěze a omezuje samostatné války. |
+| Rozdělení státu | Po bezpodmínečné kapitulaci vytvoří vybrané obsazené regiony jeden nový stát s částečným uznáním. Zbytek původního státu pokračuje. |
+| Osvobození | Cílem je odchod okupačních sil ze všech cizích území, která protivník při vyhlášení okupuje a u nichž nebyl sjednán převod. Svrchovanost zůstává původním státům. |
+
+Rozsah cíle se ověřuje i při schválení rozkazu. Výběr vnitrozemí neotevře frontu uvnitř cizí země. K postupu musí existovat přístup přes hranici nebo zajištěné předmostí. Podepsaná ujednání o konkrétním regionu mají přednost. Převody svrchovanosti a daňové správy jsou účinné k prvnímu dni měsíce.
+
+Přesuny, dopravní kapacitu a zásobování řídí armáda. Válečný cíl zadaný při vyhlášení má po dobu mandátu stejnou váhu jako pozdější pokyn v přehledu války. Změna vlády, odvolané povolení k nasazení nebo odražená výprava mohou stav změnit. Zprostředkování nebo konzultace o podezření na porušení smlouvy mění ochotu k ústupkům. Samy o sobě při platném pokynu nestačí k ukončení bojů. Naléhavá mezinárodní krize může otevřít mírová jednání i za této situace. Ani platný pokyn nezabrání kapitulaci či ztrátě schopnosti bojovat.
+
+#### Příprava před vyhlášením
+
+Po schválení se armáda řídí zvoleným způsobem zahájení. Datum vyhlášení závisí na skutečném stavu armády. V **Bezpečnosti** uvidíte počet vojáků na místě, připravenost, cíl a datum zahájení příprav. Dokud válka nezačala, můžete navrhnout odvolání příprav. I tento pokyn podléhá schválení.
+
+| Volba | Co udělá štáb |
+| --- | --- |
+| Podle vyhodnocení štábu | Počká na připravenost a může útok odvolat, pokud průzkum zjistí příliš silnou obranu. Výchozí volba. |
+| Okamžitě | Vyhlásí válku po schválení. Jednotky začínají tam, kde právě jsou, s dostupnými zásobami. |
+| Rychlé soustředění | Vyžaduje menší počet vojáků a nižší připravenost. |
+| Standardní příprava | Soustředí jednotky a zásoby podle cíle. Vyhodnocení vojenské převahy ponechá vládě. |
+| Důkladná příprava | Vyžaduje vyšší připravenost a soustřeďuje větší síly. Dlouhá pohotovost stojí peníze a unavuje jednotky. |
+| Utajená příprava | Menší přesuny a pomalejší zásobování snižují pravděpodobnost odhalení. |
+
+Schválené přípravy nedovolují překročit nepřátelskou hranici. Štáb vybírá přístup k cíli a u zámořské výpravy počítá s provozuschopnými letišti, přístavy a přepravní kapacitou. Více souběžných příprav se dělí o jednotky a dopravu. Pokud se síly nepodaří připravit včas, cíl přestane platit nebo vláda ztratí mandát, přípravy skončí. Starší rozkazy bez volby zahájení zachovávají okamžité vyhlášení.
+
+Zpravodajská služba a spojenci mohou odhalit soustředění vojáků, techniky a zásob. U čerstvého hlášení v **Bezpečnosti** můžete rozbalit mapu a zkontrolovat datum a věrohodnost. Cvičení lze zaměnit za přípravu útoku. Reakce může zahrnovat protest, preventivní omezení vývozu energií, mobilizaci záloh, opevnění, rozptýlení letectva a pohotovost protivzdušné obrany. Spojenec potřebuje k rozmístění v cizí zemi platné povolení. Po odeznění hrozby se jednotky vracejí a záložníci odcházejí podle pravidel své služby.
+
+#### Válečná rada
+
+V Kanceláři vlády otevřete **Válečnou radu**. Nahoře je uvedeno, kdo má vrchní velení, kdo povoluje nasazení a kdo řídí operace. Pod tím najdete připravené pokyny, poslední hlášení a zápisy. Čísla o padlých vycházejí z hlášení štábu. Na bojišti se mohou potvrdit další ztráty i po zastavení ofenzivy.
+
+- **Prezident** může být v parlamentní republice jiný hráč než předseda vlády. V českém modelu smí navrhnout mobilizaci, personální změnu, strategii nebo příměří. Vláda návrh projedná. U povolání záloh a výměny vedení štábu přichází na řadu i prezidentský podpis. Návrh lze podepsat, odmítnout nebo na sedm herních dní vrátit ke konzultaci. Nevyřízený podpis přebírá po uplynutí lhůty simulace. Spor oslabuje politický kapitál a důvěru armády.
+- **Napadení** spouští okamžitou obranu. Válečný stav se schvaluje zvlášť. Umožňuje rychlejší doplňování jednotek, pokud je z čeho zaplatit, vycvičit a vyzbrojit zálohy. Zahraniční operace a pomoc spojencům mají vlastní mandát a přezkum. Ústavní zákaz útočné války platí i při nejhorších vztazích se sousedem.
+- **Strategie** určuje, kolik rizika štáb přijme, které válce a složce armády dá přednost a jakou část sil ponechá v záloze. Pokyn k mobilizaci určuje počet povolávaných záložníků. Operační záloha určuje podíl sil, který velitelé ponechají pro případ potřeby. O trasách a konkrétních jednotkách rozhoduje štáb.
+- **Přestávka** pozastaví nové útoky na zvolený počet dní. Protivník může dál útočit. Po uplynutí přestávky zůstávají v platnosti ostatní omezení včetně pravidel pro letecké útoky a hranice ztrát.
+- **Během nepřítomnosti** vyhodnocuje štáb situaci každých čtrnáct herních dní a při ohrožení fronty nebo dosažení hranice ztrát. V režimu konzultace ponechá změnu strategie na vládě. Závazný limit padlých platí i tehdy. Zápis uchovává posledních 24 rozhodnutí včetně výhrad štábu.
+- **Společná hranice ztrát** sčítá přírůstky hlášených padlých od vydání pokynu přes všechny souběžné války. Uzavření jednoho míru již započtené ztráty nesmaže. Po dosažení hranice přejde armáda do obrany. Nový pokyn spustí nové sčítání. Po skončení všech válek začíná příští konflikt s čistým počítadlem. Změnou vlády pokyny pozbývají platnosti.
 
 #### Meze války
 
@@ -213,6 +258,21 @@ Párové testy drží shodný výchozí svět a čas. Při kontrole účelu výd
 - `WorldIntegrationTests.Cabinet*.cs` pokrývají reálné uzávěrky, povolení a odvolání pokynů, volná místa, školení, zdanění, obranu, objednávky, smlouvy a přístup ke službám.
 - `FoundingTests.DecisionEffects.cs` ověřuje posouzení obsahu návrhů, kontinuitu zpravodajství a zákaz překryvu nouzových programů.
 - `web/tests/offices.spec.mjs`, `national.spec.mjs` a `states.spec.mjs` používají server a oddělené účty. Sledují mimo jiné průchod jediného přesunu od ministra ke schválení, zobrazení uzávěrky a omezená oprávnění.
+
+### Kontrola pokynů válečné rady
+
+Po první měsíční uzávěrce převezme hráč českou vládu převratem a ihned vyhlásí Slovensku válku s cílem úplné anexe. Oba běhy používají stejný výchozí svět, ruční ukončení války, omezení úderů na vojenské cíle a přechod do obrany při 250 nově hlášených padlých. Po vydání pokynů se svět vyvíjí 100 dní bez dalších zásahů.
+
+```sh
+WORLDSIM_COUNCIL_DAYS=100 dotnet tests/WorldSim.Tests/bin/Release/net11.0/WorldSim.Tests.dll -diagnostics -method 'WorldSim.Tests.WorldIntegrationTests.WarCouncil*'
+```
+
+| Pokyny | Operační záloha | Dní v režimu obrany kvůli ztrátám | Padlí české armády |
+| --- | ---: | ---: | ---: |
+| Rychlá ofenziva, vyšší intenzita | 20 % | 50 | 974 |
+| Zachování sil, nižší intenzita | 45 % | 26 | 550 |
+
+V obou bězích konflikt pokračoval i po změně strategie. Hranice se vztahuje na ztráty oznámené vládě. I po přechodu do obrany vojáci čelí útokům. Srovnání ověřuje společný účinek tří pokynů v jednom scénáři. Samostatný vliv jednotlivých pokynů ani typickou ztrátovost v jiných válkách z něj nelze určit.
 
 ### Kontrola zastupování a celého světa
 

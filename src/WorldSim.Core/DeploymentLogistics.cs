@@ -47,7 +47,15 @@ public sealed record DeploymentSupply(ImmutableArray<RegionalDeploymentSupply> R
 }
 
 public sealed record AssemblyPlan(string Opponent, DateOnly Since, ImmutableArray<string> Sites,
-    int Stores, int Equipment, int Ammunition);
+    int Stores, int Equipment, int Ammunition)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Alert { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Works { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int LiftReady { get; init; }
+}
 
 public sealed record ForceBudget(int Home, int Strategic, int OtherMissions, int CommandLimit,
     ImmutableArray<TheatreBudget> Theatres, int MovementCapacity = 0, int MovementUsed = 0)

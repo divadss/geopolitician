@@ -195,6 +195,8 @@ public sealed record CountryState(
     // also requires explicit consent for voluntary territorial changes.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DeploymentMandate { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ImposedGovernment? Settlement { get; init; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DefenceInstruction { get; init; }

@@ -2,6 +2,7 @@ import { role, tx } from './catalog'
 
 export function officeName(id: string, form: string, title: string) {
   switch (id) {
+    case 'presidency': return tx('President of the republic', 'Prezident republiky')
     case 'executive': return role({ id: form, role: title })
     case 'Finance': return tx('Minister of finance', 'Ministr financí')
     case 'Defence': return tx('Minister of defence', 'Ministr obrany')
@@ -20,6 +21,8 @@ export function officeName(id: string, form: string, title: string) {
 
 export function portfolio(id: string) {
   switch (id) {
+    case 'presidency': return tx('Propose defence measures and review military decisions requiring your signature.',
+      'Navrhujete obranná opatření a posuzujete vojenská rozhodnutí, která vyžadují váš podpis.')
     case 'executive': return tx('Lead the cabinet, appoint ministers, set priorities and direct foreign and defence policy.',
       'Vedete vládu, jmenujete ministry, určujete priority a řídíte zahraniční a obrannou politiku.')
     case 'Finance': return tx('Propose tax rates, contributions and transfers of up to 20% between budget chapters.',

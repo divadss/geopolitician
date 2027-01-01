@@ -9,10 +9,13 @@ internal static class WarAccountability
 {
     internal static double Severity(string goal, bool occupied, bool assuranceBreach)
     {
-        if (occupied || goal is "Restore borders" or "Protect ally" or "Defend territory" or "National survival")
+        if (occupied && !CampaignAims.Existential(goal) || goal is CampaignAims.Liberate or "Restore borders" or "Protect ally" or "Defend territory" or "National survival")
             return 0;
         var severity = goal switch
         {
+            CampaignAims.Annex or CampaignAims.Several or CampaignAims.Partition or CampaignAims.Puppet => 1,
+            CampaignAims.Surrender or CampaignAims.Protectorate or CampaignAims.Friendly or CampaignAims.Overthrow => .92,
+            CampaignAims.Historic => .78,
             "Territorial control" or "Unification" or "Resource access" => 1,
             "Regime change" or "Capitulation" => .88,
             "Limited action" or "Reduce threat" => .5,
@@ -139,7 +142,7 @@ internal static class WarAccountability
                 // The attack also compromises the credibility of a defensive pact.
                 // Its members face a stronger incentive to distance themselves.
                 var exposure = exposed.Contains(c.Id) && severity >= .8 ? .16 * checks / 80 : 0;
-                var opposition = Math.Clamp(.22 + checks * .006 + alignment * .005 + (ally ? .32 : exposure)
+                var opposition = Math.Clamp(.22 + (CampaignAims.Existential(goal) ? .18 : 0) + checks * .006 + alignment * .005 + (ally ? .32 : exposure)
                     - .25 * (c.Politics?.Direction?.Isolation ?? 0), 0, 1);
                 if (opposition < .12) continue;
                 Protest(c.Id, actor, severity * (4 + 30 * opposition));

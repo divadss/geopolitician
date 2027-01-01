@@ -20,6 +20,7 @@ public static class WarTermination
 
     private static bool Achieved(DisputeState war, SecurityState security, WarObjective goal)
     {
+        if (goal.Targets != null) return CampaignAims.Evaluate(war, security, goal).Progress >= 100;
         if (goal.Region is not { } target) return goal.Progress >= 100;
         // A promising battle report is not actual possession. A renewed contest
         // withdraws the offer until the claim is secured again.

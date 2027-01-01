@@ -1,9 +1,9 @@
 import { durationLabel } from '../format'
 import { officeName } from './offices'
 import { t } from '../observer/locale'
-import { nationalAction, nationalDetail } from './national'
+import { nationalAction, nationalDetail, nationalOption } from './national'
 import { chapter, dated, decimal, formName, place, tx } from './catalog'
-import type { Cabinet, FiscalTerms, Motion, PeaceMode, Response as Receipt } from './model'
+import type { Cabinet, FiscalTerms, Motion, PeaceMode, PreparationMode, Response as Receipt } from './model'
 
 const topics: Record<string, string> = {
   supplies: 'Secure essential supplies', inspection: 'Review public procurement', corridor: 'Open a transit corridor',
@@ -35,6 +35,15 @@ const labels: Record<string, string> = {
   term: 'Term of office', health: 'Health', approval: 'Government support', economy: 'Economy', food: 'Food', power: 'Power',
   services: 'Public services', deputy: 'Constitutional deputy', social: 'Social', liberal: 'Liberal', conservative: 'Conservative',
   regional: 'Regional', law: 'Passed law', override: 'Bypass parliament', funds: 'Insufficient funds', capital: 'Political capital',
+  presidency: 'President', commandDispute: 'Constitutional dispute', consultation: 'Presidential consultation', signature: 'Awaiting presidential signature', standDown: 'Stand down', annex: 'Full annexation',
+  territories: 'Selected territories',
+  historic: 'Historic frontiers',
+  liberate: 'Liberation',
+  partition: 'Partition',
+  overthrow: 'Overthrow government',
+  friendly: 'Friendly government',
+  puppet: 'Puppet state',
+  protectorate: 'Protectorate',
   limited: 'Limited action', contain: 'Reduce threat', territory: 'Territorial control',
   week: '7-day ceasefire', fortnight: '14-day ceasefire', truce: '30-day ceasefire',
   return: 'Restore sovereign control', civil: 'Transfer civil administration', cede: 'Transfer sovereignty',
@@ -50,7 +59,7 @@ const labels: Record<string, string> = {
   claim: 'Territorial claim', agreement: 'Signed agreement', control: 'Territorial control', response: 'Response',
   pressure: 'Diplomatic pressure', stability: 'Stability', legitimacy: 'Legitimacy', war: 'At war',
   intervention: 'Military intervention', blockade: 'Blockade', accepted: 'Accepted', negotiations: 'Negotiations',
-  assent: 'Awaiting assent', reconsider: 'Returned for a new vote', signed: 'Signed into law',
+  assent: 'Awaiting assent', reconsider: 'Returned for a new vote', signed: 'Signed',
   request: 'Awaiting your decision', filed: 'Submitted', enacted: 'Passed, awaiting effect', rejected: 'Rejected',
   offered: 'Offer sent', countered: 'Counterproposal sent', counterReceived: 'Counterproposal received', lending: 'Loan granted', provider: 'Guarantee provided',
   expired: 'Expired', implemented: 'Implemented', cancelled: 'Cancelled', delegated: 'Submitted by cabinet',
@@ -62,7 +71,7 @@ const labels: Record<string, string> = {
   withdrawal: 'Withdrawal agreed', isolation: 'Insufficient diplomatic support', loyalty: 'Insufficient domestic support',
   prioritySet: 'Newer budget instruction', heir: 'Heir', changed: 'Conditions changed', partner: 'Partner withheld consent', duplicate: 'Already in force',
   recognition: 'No diplomatic channel', otherGovernment: 'Partner must authorise this agreement', deployment: 'Deployment authority',
-  talks: 'Negotiations', routine: 'Routine business', signature: 'Signature required', emergency: 'Emergency authority',
+  talks: 'Negotiations', routine: 'Routine business', emergency: 'Emergency authority',
   open: 'In progress', kept: 'Fulfilled', missed: 'Missed', review: 'Review', delivery: 'Delivered services',
   investigation: 'Investigation opened', cleared: 'Cleared', conflict: 'Conflict of interest', transfer: 'Budget transfer',
   staff: 'Insufficient staff', seats: 'Insufficient seats', caretaker: 'Caretaker government', president: 'Presidential veto',
@@ -87,8 +96,11 @@ export function peaceLabel(mode: PeaceMode) {
     case 'urgent': return tx('As soon as possible', 'Co nejrychleji')
   }
 }
-export function decisionReason(entry: { result: string; reason: string }) {
+export function decisionReason(entry: { result: string; reason: string; action?: string; option?: string | null }) {
+  if (entry.action && nationalAction(entry.action) && (entry.reason === entry.option || entry.reason === 'unlawful'))
+    return nationalOption(entry.reason)
   const { result, reason } = entry
+  if (result === 'cancelled' && ['Attack deterred', 'Mandate lost', 'Insufficient readiness'].includes(reason)) return t(reason)
   if (reason === 'cabinet') {
     if (result === 'expired') return tx('Cabinet approval did not arrive in time', 'Vláda návrh včas neprojednala')
     if (result === 'rejected') return tx('Cabinet declined the proposal', 'Vláda návrh odmítla')
@@ -122,11 +134,23 @@ const reformLabels: Record<string, string> = {
 }
 export const amendmentName = (id: string) => t(reformLabels[id] ?? id)
 
-export function decisionDetail(m: { action: string; option?: string | null; target: string | null; value?: number; region?: string; quality?: number; peaceMode?: PeaceMode }, cabinet?: Cabinet) {
+export function preparationLabel(mode: PreparationMode) {
+  return {
+    immediate: tx('Immediate', 'Okamžitě'),
+    rapid: tx('Rapid assembly', 'Rychlé soustředění'),
+    standard: tx('Standard preparation', 'Standardní příprava'),
+    thorough: tx('Full preparation', 'Důkladná příprava'),
+    covert: tx('Covert preparation', 'Utajená příprava'),
+    automatic: tx('At the discretion of the staff', 'Podle vyhodnocení štábu'),
+  }[mode]
+}
+
+export function decisionDetail(m: { preparation?: PreparationMode; warRegions?: string[]; action: string; option?: string | null; target: string | null; value?: number; region?: string; quality?: number; peaceMode?: PeaceMode }, cabinet?: Cabinet) {
   const { action, option, value } = m
   if (nationalAction(action)) return nationalDetail(m)
   if (action === 'intelligence' && value != null) return tx('Monthly allocation', 'Měsíční částka') + ' · ' + decimal(value / 100) + ' %'
   if (!option) return ''
+  if (action === 'war' && option === 'standDown') return tx('Stand down', 'Ukončení příprav')
   if (action === 'minister') {
     const party = cabinet?.people.parties?.find(p => p.id === option)
     return party ? t(party.name) : ''
@@ -136,7 +160,7 @@ export function decisionDetail(m: { action: string; option?: string | null; targ
   if (action === 'reform' && option === 'law') return tx('Legislative procedure', 'Zákonný postup')
   if (action === 'reform') return option === 'override' ? term(option) : amendmentName(option)
   if (['treaty', 'peace', 'war', 'party', 'succession'].includes(action))
-    return [term(option), m.region && place(m.region), m.peaceMode && peaceLabel(m.peaceMode)].filter(Boolean).join(' · ')
+    return [term(option), m.region && place(m.region), m.warRegions?.map(id => place(id)).join(', '), m.preparation && preparationLabel(m.preparation), m.peaceMode && peaceLabel(m.peaceMode)].filter(Boolean).join(' · ')
   return ''
 }
 
@@ -181,7 +205,7 @@ export function subject(cabinet: Cabinet, target?: string | null, action?: strin
   const party = cabinet.people.parties?.find(p => p.id === target)
   const war = cabinet.wars.find(w => w.id === target)
   if (war) return [place(war.sideA), place(war.sideB)].join(' / ')
-  if (['objective', 'peace', 'front', 'nuclear'].includes(action ?? '')) return ''
+  if (['objective', 'peace', 'front', 'nuclear', 'theatre'].includes(action ?? '')) return ''
   if (party) return party.name
   if (labels[target]) return term(target)
   if (cabinet.finances.chapters?.some(c => c.id === target)) return chapter(target)

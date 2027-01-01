@@ -83,13 +83,13 @@ internal static class DeploymentAuthorization
         if (mission == DeploymentMission.Defence)
             return new(c.Id, rule, mission, ConsentStatus.Defence,
                 (c.DeploymentMandate ?? c.DefenceInstruction) == "guard" ? ConsentBasis.DomesticGuard : ConsentBasis.SelfDefence, date, null, term);
-        if (!imposed && !executiveOrder && previous == null && (c.DeploymentMandate ?? c.DefenceInstruction) is { } mandate &&
+        if (mission != DeploymentMission.WarEmergency && !imposed && !executiveOrder && previous == null && (c.DeploymentMandate ?? c.DefenceInstruction) is { } mandate &&
             (mission == DeploymentMission.Expedition || mandate != "collective"))
             return Reject(ConsentBasis.NoAuthority);
         if (c.Institutions?.HasState == false || g is { Suspended: true, Military: false } ||
             g is { NewConstitution: true, PartyTerms: 0, Military: false })
             return Reject(ConsentBasis.NoAuthority);
-        if (!imposed && law?.Articles?.TerritorialDefence == true && g?.Military != true)
+        if (mission != DeploymentMission.WarEmergency && !imposed && law?.Articles?.TerritorialDefence == true && g?.Military != true)
             return Reject(ConsentBasis.TerritorialLimit);
         if (previous == null && imposed)
             return new(c.Id, rule, mission, ConsentStatus.Provisional, ConsentBasis.Scenario, date, Ratification(), term);
@@ -102,7 +102,7 @@ internal static class DeploymentAuthorization
             ? date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber)) : next;
 
         var life = c.Politics;
-        var defence = mission == DeploymentMission.CollectiveDefence;
+        var defence = mission is DeploymentMission.CollectiveDefence or DeploymentMission.WarEmergency;
         var popular = support ?? c.GovernmentSupport;
         var authority = g?.Influence;
         var credibility = authority?.Trust.Cabinet ?? life?.Trust ?? 50;

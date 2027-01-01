@@ -154,7 +154,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
     {
         if (WarStrategyCalendar.Paused(d) || d.Campaign?.Theatre != null || d.Initiator is not { } attacker || d.WarSince is not { } since || d.PeaceOn != null ||
             d.DomesticOpposition != null || d.Battles.IsEmpty || date.DayNumber - since.DayNumber < 7 ||
-            DeploymentAuthorization.Restricted(d, attacker) || DeploymentAuthorization.DefenceOnly(d, attacker)) return d;
+            DeploymentAuthorization.Restricted(d, attacker) || DeploymentAuthorization.DefenceOnly(d, attacker) ||
+            GeneralStaff.Holding(security.Defense.FirstOrDefault(f => f.CountryId == attacker)?.Council, date)) return d;
         var defender = attacker == d.SideA ? d.SideB : d.SideA;
         var target = WarStrategyCalendar.Target(d, attacker);
         var battle = d.Battles.OrderByDescending(b => b.RegionId == target).FirstOrDefault(b => b.LocalParties == null && b.ClosedOn == null &&
@@ -973,6 +974,9 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                 var candidates = Departures(c);
                 var sites = failedSites.Count == 0 ? candidates as CivilTerminal[] ?? candidates.ToArray() :
                     candidates.OrderBy(site => failedSites.Contains((c.Id, site.Id))).ToArray();
+                if (sites.Length > 1 && force.AssemblyFor(c.Defender) is { LiftReady: > 0 } preparedLift)
+                    sites = sites.OrderBy(site => failedSites.Contains((c.Id, site.Id)))
+                        .ThenByDescending(site => preparedLift.Sites.Contains(site.RegionId)).ToArray();
                 if (sites.Length == 0) day.BlockDispatch(id, c.LandingBattle ?? c.Id, "No open departure terminal");
                 var reserve = force.Operations?.Reserve ?? .25;
                 // Replacements can use follow-up waves. Evaluate readiness against

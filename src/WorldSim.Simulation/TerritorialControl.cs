@@ -92,6 +92,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         foreach (var peace in state.Disputes.Where(d => d.PeaceOn == date && d.DomesticOpposition == null &&
             d.Decision != SecuritySimulation.ExpiredMandate))
         {
+            if (CampaignAims.Active(peace)?.Targets != null) continue;
             var eligible = occupations.Values.Where(o => o.DisputeId == peace.Id && o.WarId == (peace.ActiveWarId ?? peace.Id)
                 && governments?.GetValueOrDefault(o.Sovereign)?.DeploymentMandate == null
                 && o.CessionOn == null && !peace.Battles.Any(b => b.Id == o.BattleId && b.Line?.LimitedTheatre == true)
@@ -187,6 +188,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                         s.Regions.Contains(region) && s.Since <= current.WarSince);
                 var term = current.Decision == SecuritySimulation.ExpiredMandate || local != null && negotiated is not { Accepted: true } ? TerritorialTerm.ReturnControl :
                     negotiated is { Accepted: true } ? negotiated.Term :
+                    CampaignAims.Term(current, state, occupation) is { } imposed ? imposed :
                     reclaimed ? TerritorialTerm.Cede :
                     governments?.GetValueOrDefault(occupation.Sovereign)?.DeploymentMandate != null && defenderExhaustion < 95 ?
                         TerritorialTerm.ReturnControl :
@@ -238,7 +240,11 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             if (decision.CessionOn is not { } cession || cession > date) continue;
             occupations.Remove(region);
             administration[region] = new(region, openingOwners[region], occupation.Controller, occupation.Controller,
-                occupation.WarId, date, RegionalAdministration.CessionBasis, occupation.Controller);
+                occupation.WarId, date, RegionalAdministration.CessionBasis, occupation.Controller)
+            {
+                ResidualResistance = CampaignAims.Active(current) is { Goal: CampaignAims.Annex } &&
+                    current.Initiator == occupation.Controller ? Math.Max(.55, occupation.Resistance) : 0
+            };
             Publish(occupation, date, events, "territorial_cession_effective", "Region transferred under the peace agreement",
                 "The new sovereignty and fiscal authority take effect.", decision.SettlementEventId);
         }

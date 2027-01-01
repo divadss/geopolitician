@@ -505,7 +505,7 @@ public sealed partial class WorldIntegrationTests
     {
         var world = CoalitionWorld(["POL", "CZE", "CAN"], ("POL", "CAN", 100), ("POL", "CZE", -100), ("CAN", "CZE", -100));
         var engine = new WorldEngine(Scenario);
-        world = engine.Advance(WorldEngine.BeginCrisis(world, "POL", "CZE", null), true);
+        world = engine.Advance(WorldEngine.BeginCrisis(AllowDeclaration(world, "POL"), "POL", "CZE", null), true);
         var opening = Assert.Single(world.Events, e => e.Type == "coalition_consultation" && e.CountryId == "POL");
         var crisis = Assert.Single(world.Security!.OpinionCrises!.Value, c => c.Country == "POL");
         Assert.Contains("CAN", crisis.Invited!.Value);
@@ -522,6 +522,7 @@ public sealed partial class WorldIntegrationTests
     {
         var engine = new WorldEngine(Scenario);
         var world = CoalitionWorld(["CZE", "SVK", "CAN"], ("CZE", "CAN", 100), ("CZE", "SVK", -100), ("CAN", "SVK", -100));
+        world = AllowDeclaration(world, "CZE");
         var since = world.Date.AddDays(-5);
         world = world with
         {

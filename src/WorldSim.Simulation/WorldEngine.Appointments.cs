@@ -222,8 +222,11 @@ public sealed partial class WorldEngine
             security.Defense.FirstOrDefault(d => d.CountryId == player.Id) is { Orders: { } orders } force)
         {
             DefenceOrders? remaining = orders;
-            if (orders.Term != country.GovernmentTerm || mandate == null && !defence)
+            if (orders.Term != country.GovernmentTerm)
                 remaining = null;
+            else if (mandate == null && !defence)
+                remaining = Held(GovernmentMarket.President) && orders.ReservePercent is { } call
+                    ? new DefenceOrders(country.GovernmentTerm, call) : null;
             else
             {
                 if (mandate == null && orders.Alert != null) remaining = remaining with { Alert = null };

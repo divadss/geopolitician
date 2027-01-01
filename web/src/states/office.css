@@ -174,7 +174,7 @@
   }
   .government-window .state-office-content { flex-direction: column }
   .government-window .state-desk-tabs {
-    width: 100%; padding: 0; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
+    width: 100%; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr));
     border-right: 0; border-bottom: 1px solid var(--line); overflow: visible;
   }
   .government-window .state-desk-tabs.office-archive { grid-template-columns: repeat(3, minmax(0, 1fr)) }
@@ -216,9 +216,9 @@
   .office-stat meter { height: 4px }
 }
 @media (max-width: 665px) {
-  .government-window .state-desk-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .government-window .state-desk-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)) }
   :root .state-panel.government-window .state-desk-tabs button[data-section] {
-    flex-direction: row; gap: .34em; font-size: .9em; min-height: 43px;
+    flex-direction: column; gap: .12em; font-size: .82em; min-height: 45px; padding-inline: 1px;
   }
   .state-desk-tabs b { top: 2px; left: auto; right: 3px }
   .state-desk-tabs .office-icon { width: 1.19em; height: 1.19em }

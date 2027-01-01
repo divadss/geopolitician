@@ -17,7 +17,7 @@ internal static class WarDynamics
         if (war.Campaign != null || actors.Any(m => m.Country != m.Side)) mode |= WarCharacter.Intervention;
         else if (lines.Length <= 1 && history.FrontDays < 90) mode |= WarCharacter.Border;
         if (actors.Any(m => m.Primary.Region != null)) mode |= WarCharacter.Territorial;
-        if (actors.Any(m => m.Primary.Goal == "Regime change")) mode |= WarCharacter.Ideological;
+        if (actors.Any(m => m.Primary.Goal == "Regime change" || CampaignAims.Political(m.Primary.Goal))) mode |= WarCharacter.Ideological;
         if (actors.Any(m => m.Threat >= .65 || m.Primary.Goal == "National survival")) mode |= WarCharacter.Existential;
         if (strategy.Scale == "Total war") mode |= WarCharacter.Total;
         var strengths = actors.GroupBy(m => m.Side).Select(g => g.Sum(m => (double)m.Entry.Personnel)).ToArray();

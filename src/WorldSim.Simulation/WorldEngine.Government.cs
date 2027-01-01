@@ -165,12 +165,26 @@ public sealed partial class WorldEngine
             case "treaty":
                 return NegotiateStatus(world, player, motion, division);
             case "war":
+                if (motion.Option == "standDown")
+                {
+                    var pendingCampaign = world.Security!.Preparations!.Value.Single(p => p.Country == player.Id && p.Opponent == target);
+                    return Minute(EndPreparation(world, pendingCampaign, null), player, motion, "implemented", "deployment", division);
+                }
                 var consent = DeploymentAuthorization.Decide(country, country.Institutions?.Government?.Charter ??
                     (country.Institutions?.Government?.NewConstitution == true ? null : _scenario.Countries[index].Charter),
                     date, DeploymentMission.Expedition, executiveOrder: true);
-                if (consent?.Permitted == false) return Denied("deployment");
+                if (consent?.Permitted == false || CommandLaw.DefensiveOnly(country)) return Denied("deployment");
+                if (motion.Preparation is { } mode && mode != "immediate")
+                {
+                    var aim = RequestedAim(world, player.Id, motion) ?? new WarObjective("Limited action", null, 36, 0);
+                    var campaignPlan = new WarPreparation(player.Id, target!, country.GovernmentTerm, date,
+                        mode, motion, aim);
+                    var security = world.Security!;
+                    world = world with { Security = security with { Preparations = (security.Preparations ?? []).Add(campaignPlan) } };
+                    return Minute(world, player, motion, "implemented", "deployment", division);
+                }
                 var beforeDeclaration = world;
-                world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády", RequestedAim(motion));
+                world = Declare(world, player.Id, target!, player.PreviousEvent, consent, "Rozhodnutí vlády", RequestedAim(world, player.Id, motion));
                 var declared = world.Security!.Disputes.FirstOrDefault(d => d.Opposes(player.Id, target!));
                 if (declared == null) return Denied("deployment");
                 if (motion.PeaceMode is "manual" or "objective" or "urgent" || motion.Limits != null)

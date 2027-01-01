@@ -7,6 +7,7 @@ export const paths = {
   programme: 'M5 22V3m0 1c6-4 9 4 16 0v10c-7 4-10-4-16 0',
   finance: 'M4 20V10m5 10V4m5 16v-7m5 7V7M2 20h20',
   diplomacy: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-6 4-6 16 0 20 6-4 6-16 0-20Z',
+  council: 'M12 2 3 6v6l9 10 9-10V6zM8 12l4-5 4 5m-8 4 4-5 4 5',
   intelligence: 'M12 2 3.5 5v6c0 6 6 10 8.5 11 2.5-1 8.5-5 8.5-11V5zM12 6v11',
   history: 'M5 4H3v16h18V4h-2M6 2h12v5H6zM8 11h8m-8 4h5',
   calendar: 'M3 5h18v16H3zM8 3v4m8-4v4M3 10h18m-14 4h1m4 0h1m4 0h.1M7 17h1',

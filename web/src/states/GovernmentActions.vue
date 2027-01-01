@@ -5,9 +5,10 @@ import { durationLabel } from '../format'
 import { computed, nextTick, onActivated, onDeactivated, ref, watch } from 'vue'
 import { t } from '../observer/locale'
 import { chapter, dated, decimal, formName, place, powerName, ratio, tx } from './catalog'
+import PreparationField from './PreparationField.vue'
 import PeaceModeField from './PeaceModeField.vue'
-import { amendmentName, danger, peaceLabel, term, topic } from './actions'
-import { chapters, type Cabinet, type CoalitionSeat, type Decision, type PeaceMode, type ProgrammeProposal } from './model'
+import { amendmentName, danger, peaceLabel, preparationLabel, term, topic } from './actions'
+import { preparationModes, type PreparationMode, chapters, type Cabinet, type CoalitionSeat, type Decision, type PeaceMode, type ProgrammeProposal } from './model'
 import { explain } from './messages'
 import ProgrammeEditor from './ProgrammeEditor.vue'
 import CoalitionEditor from './CoalitionEditor.vue'
@@ -38,6 +39,7 @@ watch([query, readyOnly], () => choicesPanel.value?.scrollTo(0, 0))
 const target = ref('')
 const option = ref('')
 const limits = ref<import('./model').CampaignLimits>()
+const preparation = ref<PreparationMode>('automatic')
 const peaceMode = ref<PeaceMode>('automatic')
 const timing = computed(() => action.value === 'peace' && option.value === 'timing')
 const value = ref(0)
@@ -67,6 +69,31 @@ const timed = computed(() => action.value === 'treaty' && ['transit', 'embassy',
 const region = ref('')
 const border = computed(() => c.value.frontier?.borders.find(b => b.country === target.value))
 const warTargets = computed(() => border.value?.territorialTargets ?? [])
+const campaign = computed(() => c.value.campaigns?.[target.value])
+const warRegions = ref<string[]>([])
+const selecting = computed(() => action.value === 'war' && ['territories','partition'].includes(option.value))
+const candidates = computed(() => (option.value === 'partition' ? campaign.value?.separable : campaign.value?.districts) ?? [])
+const automaticAreas = computed(() => option.value === 'historic' ? campaign.value?.historic :
+  option.value === 'liberate' ? campaign.value?.occupied : undefined)
+const maximum = computed(() => Math.min(128, candidates.value.length, (campaign.value?.districts.length ?? 1) - 1))
+const minimum = computed(() => option.value === 'partition' ? 1 : 2)
+const invalidCampaign = computed(() => (selecting.value && (warRegions.value.length < minimum.value ||
+  warRegions.value.length > maximum.value || warRegions.value.some(id => !candidates.value.includes(id)))) ||
+  (['historic','liberate'].includes(option.value) && !automaticAreas.value?.length))
+const aimHint = computed(() => ({
+  annex: tx('Requires control of the whole country and unconditional surrender. Expect resistance and costly administration.',
+    'Vyžaduje kontrolu celé země a bezpodmínečnou kapitulaci. Po anexi přetrvává odpor a náklady na správu.'),
+  territories: tx('Claim the selected regions in a peace settlement.', 'Požadovat postoupení vybraných regionů při uzavření míru.'),
+  partition: tx('After unconditional surrender the selected regions form a new state.', 'Po bezpodmínečné kapitulaci vytvoří vybrané obsazené regiony nový stát.'),
+  historic: tx('Recover former territory recorded in this game.', 'Získat zpět území, které státu dříve patřilo v této hře.'),
+  liberate: tx('Return occupied regions to their sovereign states.', 'Vrátit okupované regiony jejich původním státům.'),
+  surrender: tx('Force the enemy to surrender without changing borders.', 'Vynutit kapitulaci bez změny hranic.'),
+  overthrow: tx('An interim government takes office after surrender.', 'Po kapitulaci převezme moc přechodná vláda.'),
+  friendly: tx('Install a friendly cabinet until the next change of government.', 'Po kapitulaci dosadit spřátelený kabinet do další změny vlády.'),
+  puppet: tx('Replace the government, control declarations of war and collect payments.', 'Po kapitulaci vyměnit vládu, omezit její vojenskou samostatnost a vybírat odvody.'),
+  protectorate: tx('Guarantee defence and restrict independent wars. The cabinet stays in office.', 'Po kapitulaci převzít ochranu státu a omezit vyhlašování válek. Vláda zůstává.'),
+} as Record<string,string>)[option.value])
+const assembling = computed(() => c.value.preparations?.some(p => p.opponent === target.value))
 const pendingWar = computed(() => action.value === 'war' && c.value.office.agenda.find(m => m.action === 'war' && m.stage !== 'request'))
 const opponentBlocked = (id: string) => c.value.state.federalMembers?.includes(id) ||
   c.value.frontier?.borders.some(b => b.country === id && b.atWar)
@@ -155,7 +182,7 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
   (mustConfirm.value && !confirm.value) || invalidAmendment.value ||
   (action.value === 'tax' && (!Number.isInteger(value.value) || value.value < 0 || value.value > 65 ||
     Math.abs(value.value - 100 * c.value.finances.incomeTaxRate) < .005)) ||
-  (action.value === 'war' && (!selected.value || !option.value || selected.value.basis === 'war' || opponentBlocked(target.value))) ||
+  (action.value === 'war' && (assembling.value || invalidCampaign.value || !selected.value || !option.value || selected.value.basis === 'war' || opponentBlocked(target.value))) ||
   (action.value === 'peace' && !peaceChoices.value.includes(option.value)) ||
   (timing.value && peaceMode.value === war.value?.peaceMode &&
     limits.value?.scope === war.value?.limits?.scope && limits.value?.response === war.value?.limits?.response &&
@@ -280,7 +307,7 @@ function choose(id: string, context = '') {
       break
     case 'reform': option.value = 'law'; target.value = eligible.value[0]?.id ?? ''; break
     case 'succession': option.value = 'deputy'; break
-    case 'war': limits.value = undefined; option.value = 'limited'; peaceMode.value = 'automatic'; break
+    case 'war': preparation.value = 'automatic'; limits.value = undefined; option.value = 'limited'; peaceMode.value = 'automatic'; break
     case 'peace': target.value = context || state.wars[0]?.id || ''; option.value = peaceChoices.value[0] ?? ''; break
     case 'treaty': target.value = context || state.state.parent || partners.value[0]?.country || ''; option.value = choices.value[0] ?? ''; break
   }
@@ -301,8 +328,10 @@ watch([timing, target, () => war.value?.peaceMode], () => {
     peaceMode.value = war.value?.peaceMode ?? 'automatic'
   }
 }, { flush: 'sync' })
+watch([target, option, action], () => { warRegions.value = [] }, { flush: 'sync' })
+watch([warRegions, () => automaticAreas.value?.join(',')], () => { confirm.value = false })
 watch(limits, () => { confirm.value = false }, { deep: true })
-watch([target, option, value, region, years, share, lobby, peaceMode, () => war.value?.warSince, () => war.value?.peaceMode, () => ministry.value?.occupied, () => ministry.value?.party], () => { confirm.value = false })
+watch([target, option, value, region, years, share, lobby, preparation, peaceMode, () => war.value?.warSince, () => war.value?.peaceMode, () => ministry.value?.occupied, () => ministry.value?.party], () => { confirm.value = false })
 watch(() => c.value.office.policy, (current, previous) => {
   // Retain local edits across a live update without reverting unrelated decisions.
   if (action.value === 'delegation') {
@@ -333,8 +362,8 @@ function changeSubject() {
 }
 const editable = ['budget','tax','prioritize','emergency','levy','intelligence','minister','treaty','delegation','peace','war','pledge']
 function saveDraft() {
-  emit('save',JSON.stringify({ action:action.value, target:target.value, option:option.value,
-    value:value.value, peaceMode:peaceMode.value, limits:limits.value, policy:policy.value }))
+  emit('save',JSON.stringify({ warRegions:warRegions.value, action:action.value, target:target.value, option:option.value,
+    value:value.value, preparation:preparation.value, peaceMode:peaceMode.value, limits:limits.value, policy:policy.value }))
 }
 function loadDraft() {
   try {
@@ -346,6 +375,9 @@ function loadDraft() {
     option.value=d.option
     target.value=d.target
     value.value=d.value
+    if(selecting.value && Array.isArray(d.warRegions))
+      warRegions.value=candidates.value.filter(id=>d.warRegions.includes(id)).slice(0,maximum.value)
+    if (preparationModes.includes(d.preparation)) preparation.value = d.preparation
     if(['automatic','manual','objective','urgent'].includes(d.peaceMode)) peaceMode.value=d.peaceMode
     if(d.limits && typeof d.limits === 'object') limits.value={...d.limits}
     if(d.action==='delegation' && d.policy && typeof d.policy==='object') policy.value={...policy.value,...d.policy}
@@ -363,8 +395,10 @@ function submit() {
   emit('submit', { action: action.value, target: amend ? c.value.model.id : target.value || undefined,
     coalition: action.value === 'coalition' ? { members: coalition.value.map(s => ({ ...s })) } : undefined,
     talks: timed.value ? { years: years.value } : option.value === 'loan' ? { share: share.value } : undefined,
+    warRegions: selecting.value ? [...warRegions.value] : undefined,
     region: selectable.value.length ? region.value : undefined,
     limits: action.value === 'war' || timing.value ? limits.value : undefined,
+    preparation: action.value === 'war' ? preparation.value : undefined,
     peaceMode: action.value === 'war' || timing.value ? peaceMode.value : undefined,
     option: option.value || undefined, value: value.value, lobby: !!approval.value && lobby.value,
     confirm: confirm.value, policy: action.value === 'delegation' ? { ...policy.value } : undefined })
@@ -438,6 +472,7 @@ function submit() {
       <p v-if="descriptions[action]">{{ descriptions[action] }}</p>
       <div v-if="pendingWar" class="state-note">
         <b>{{ place(pendingWar.target) }} · {{ term(pendingWar.option) }}<template v-if="pendingWar.region"> · {{ place(pendingWar.region) }}</template></b>
+        <p v-if="pendingWar.preparation">{{ preparationLabel(pendingWar.preparation) }}</p>
         <p v-if="pendingWar.peaceMode">{{ peaceLabel(pendingWar.peaceMode) }}</p>
         <p>{{ term(pendingWar.stage) }} · {{ t('Decision due') }} {{ dated(pendingWar.review) }}</p>
       </div>
@@ -593,19 +628,36 @@ function submit() {
           </small>
           <PartnerOpinions v-if="cabinet.opinions?.[target]" :opinion="cabinet.opinions[target]!" />
           <template v-if="action === 'war'">
+            <p v-if="assembling" class="state-note">{{ tx('Preparations are already in progress. See Security.', 'Přípravy už probíhají. Přehled najdete v sekci Bezpečnost.') }}</p>
+            <PreparationField v-model="preparation" />
             <label>Political objective
               <select v-model="option" data-testid="war-aim" required>
                 <option value="limited">{{ term('limited') }}</option>
                 <option value="contain">{{ term('contain') }}</option>
                 <option value="territory" :disabled="!warTargets.length">{{ term('territory') }}</option>
+                <option value="territories" :disabled="(campaign?.districts.length ?? 0) < 3">{{ term('territories') }}</option>
+                <option value="historic" :disabled="!campaign?.historic.length">{{ term('historic') }}</option>
+                <option value="liberate" :disabled="!campaign?.occupied.length">{{ term('liberate') }}</option>
+                <option value="annex">{{ term('annex') }}</option>
+                <option value="partition" :disabled="!campaign?.separable.length || campaign.districts.length < 2">{{ term('partition') }}</option>
+                <option v-for="key in ['surrender','overthrow','friendly','puppet','protectorate']" :key="key" :value="key">{{ term(key) }}</option>
               </select>
             </label>
-            <small v-if="target && !warTargets.length">{{ border?.across.length ?
+            <small v-if="aimHint">{{ aimHint }}</small>
+            <small v-else-if="target && !warTargets.length">{{ border?.across.length ?
               tx('No open crossing to a border region. Check occupation and control on both sides.', 'Žádný přechod do pohraničí není volný. Zkontrolujte okupaci a správu na obou stranách hranice.') :
-              tx('A territorial objective requires a shared land border.', 'Územní cíl vyžaduje společnou pozemní hranici.') }}</small>
+              tx('A single border claim requires a shared land border.', 'Nárok na jeden pohraniční region vyžaduje společnou pozemní hranici.') }}</small>
             <small v-else>{{ option === 'territory' ? 'The mandate concerns the selected region. A peace agreement decides sovereignty.'
               : option === 'contain' ? 'Progress measures the reduction in the opposing military threat.'
                 : 'A limited campaign seeks concessions without claiming territory.' }}</small>
+            <fieldset v-if="selecting" class="campaign-regions">
+              <legend>{{ tx('Regions', 'Regiony') }} · {{ warRegions.length }} / {{ maximum }} · {{ tx('minimum', 'nejméně') }} {{ minimum }}</legend>
+              <label v-for="id in candidates" :key="id" class="state-check">
+                <input v-model="warRegions" type="checkbox" :value="id" :disabled="warRegions.length >= maximum && !warRegions.includes(id)">
+                {{ place(id) }}
+              </label>
+            </fieldset>
+            <small v-if="automaticAreas?.length">{{ automaticAreas.map(id => place(id)).join(' · ') }}</small>
           </template>
           <small v-if="selected?.sanctions || selected?.embargo" class="state-negative">
             {{ tx('Restrictions in force', 'Platná omezení') }} · {{ [selected.sanctions && term('sanctions'), selected.embargo && term('embargo')].filter(Boolean).join(' · ') }}
@@ -656,7 +708,7 @@ function submit() {
         </template>
         <PeaceModeField
           v-if="action === 'war' || timing" v-model="peaceMode" v-model:limits="limits"
-          :current="timing ? war?.peaceMode : null" :territorial="timing ? !!war?.aim?.region : option === 'territory'"
+          :current="timing ? war?.peaceMode : null" :territorial="timing ? !!war?.aim?.region : ['territory','territories','historic','liberate','partition','annex'].includes(option)"
         />
         <template v-if="selectable.length">
           <label>{{ option === 'guarantee' ? 'Covered region' : 'Region' }}
@@ -698,8 +750,8 @@ function submit() {
           <input v-model="confirm" type="checkbox" required>
           <span v-if="action === 'war' && selected">
             {{ tx('I confirm the declaration of war against', 'Potvrzuji vyhlášení války proti zemi') }}
-            <b>{{ selected.label }}</b> · {{ term(option) }}<template v-if="option === 'territory' && region"> · {{ place(region) }}</template>
-            · {{ peaceLabel(peaceMode) }}
+            <b>{{ selected.label }}</b> · {{ term(option) }}<template v-if="selecting"> · {{ warRegions.map(id => place(id)).join(', ') }}</template><template v-if="option === 'territory' && region"> · {{ place(region) }}</template>
+            · {{ preparationLabel(preparation) }} · {{ peaceLabel(peaceMode) }}
           </span>
           <span v-else-if="timing && war">
             {{ tx('I confirm', 'Potvrzuji') }} · {{ place(war.sideA) }} / {{ place(war.sideB) }} · {{ peaceLabel(peaceMode) }}
@@ -725,3 +777,15 @@ function submit() {
     </form>
   </div>
 </template>
+
+<style scoped>
+.campaign-regions {
+  margin: 0;
+  min-width: 0;
+  max-height: 15rem;
+  overflow: auto;
+  border: 1px solid currentColor;
+  padding: .5rem .75rem;
+}
+.campaign-regions label { min-height: 2rem; }
+</style>

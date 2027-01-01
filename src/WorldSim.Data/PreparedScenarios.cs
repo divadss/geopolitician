@@ -43,10 +43,16 @@ public static class PreparedScenarios
         IReadOnlyDictionary<string, EnergyOrigin> Energy, IReadOnlyList<IndustrialTradeLink> Trade,
         HashSet<string>? Seismic, HashSet<string>? Volcanic,
         IReadOnlyDictionary<string, EquipmentEstimate>? Estimates,
-        IReadOnlyDictionary<string, ImmutableArray<BilateralRelationship>>? Relationships)
+        IReadOnlyDictionary<string, ImmutableArray<BilateralRelationship>>? Relationships,
+        IReadOnlyDictionary<string, string> PopulationAreas)
     {
         public Scenario Restore() => Model with
         {
+            Countries = [.. Model.Countries.Select(c => c with
+            {
+                Regions = [.. c.Regions.Select(r => PopulationAreas.TryGetValue(r.Id, out var area)
+                    ? r with { PopulationArea = area } : r)]
+            })],
             Civil = Civil,
             FoodMarket = Model.FoodMarket is { } market && Food is not null ? Food.Restore(market) : Model.FoodMarket,
             RandomEvents = Events,
@@ -111,7 +117,8 @@ public static class PreparedScenarios
             var data = JsonSerializer.SerializeToUtf8Bytes(new Catalog(s, s.Civil, FoodInputs.Capture(s.FoodMarket),
                 s.RandomEvents, s.OpeningEvidence, s.OriginalRegionalOutput, s.OriginalEnergyRouteCount, s.Tariffs, s.EnergyOrigins, s.IndustrialTrade,
                 s.SeismicRegions?.ToHashSet(), s.VolcanicRegions?.ToHashSet(), s.Security.EquipmentEstimates,
-                s.Security.OpeningRelationships), ScenarioLoader.JsonOptions);
+                s.Security.OpeningRelationships, s.Countries.SelectMany(c => c.Regions)
+                    .Where(r => r.PopulationArea != null).ToDictionary(r => r.Id, r => r.PopulationArea!)), ScenarioLoader.JsonOptions);
             using (var stream = File.Open(temp, FileMode.CreateNew, FileAccess.Write))
             {
                 stream.Write(key);

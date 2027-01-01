@@ -28,9 +28,25 @@ internal sealed class TradePolicy
         var opening = measures.Length;
         var date = world.Date;
         var countries = world.Countries.ToDictionary(c => c.Id);
+        foreach (var service in security.Intelligence ?? [])
+            foreach (var report in service.Reports)
+            {
+                if (report is not { Kind: "warning", Observation.Activity: "Concentration", Confidence: >= 80, ConfirmedOn: null } ||
+                    date.DayNumber - report.On.DayNumber is < 0 or >= 14 || service.CountryId != report.Concerned &&
+                    security.DefensePacts?.Any(p => p.Owes(service.CountryId, report.Concerned)) != true ||
+                    countries.GetValueOrDefault(service.CountryId)?.Institutions?.HasState != true ||
+                    countries.GetValueOrDefault(report.Subject)?.Institutions?.HasState != true ||
+                    !_energy.Contains((service.CountryId, report.Subject)) ||
+                    measures.Any(x => x.Restriction.Issuer == service.CountryId &&
+                        x.Restriction.Target == report.Subject && x.Restriction.EndsOn > date)) continue;
+                var id = $"precaution-{service.CountryId}-{report.Subject}-{date:yyyyMMdd}";
+                measures = measures.Add(new(new EnergySanction(id, service.CountryId, report.Subject, date,
+                    date.AddDays(1), date.AddDays(15), date.AddDays(30), .08, "Preventive export restriction", Instrument: SanctionInstrument.Energy), null));
+            }
         foreach (var dispute in security.Disputes.Where(d => d.PeaceOn == null && d.WarSince != null))
         {
-            if (WarAccountability.Severe(dispute) && dispute.Chronicle?.FirstContact <= date)
+            if (WarAccountability.Severe(dispute) && (dispute.Chronicle?.FirstContact <= date ||
+                CampaignAims.Existential(dispute.Responsibility?.Goal)))
                 foreach (var issuer in dispute.Responsibility!.Coalition)
                     if (!dispute.Involves(issuer)) Consider(issuer, dispute.Responsibility.Attacker, coordinated: true);
             foreach (var response in dispute.Politics?.Responses ?? [])

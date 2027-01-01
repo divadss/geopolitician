@@ -197,6 +197,7 @@ internal static class WartimeDiplomacy
                 var opponent = recipient == w.SideA ? w.SideB : w.SideA;
                 var response = w.Responsibility;
                 var defensive = response?.Defender == recipient && response.Severity >= .5;
+                var survival = defensive && CampaignAims.Existential(response!.Goal);
                 var aggressor = response?.Attacker == recipient && response.Severity >= .5;
                 var client = Book(recipient);
                 if (forces[recipient].ActivePersonnel is not > 0 || client.InTraining > .035 * forces[recipient].ActivePersonnel) continue;
@@ -212,7 +213,7 @@ internal static class WartimeDiplomacy
                         (!aggressor || !response!.Coalition.Contains(x.Force.CountryId) && x.Ties >= 45 &&
                             x.Rival <= -40 && x.Force.CountryId != response.Defender) &&
                         (x.Ally && x.Ties >= 0 || defensive && response!.Coalition.Contains(x.Force.CountryId) &&
-                            (x.Ties >= 30 || x.Ties >= 0 && Adjacent(x.Force.CountryId, recipient)) &&
+                            (x.Ties >= (survival ? 15 : 30) || x.Ties >= 0 && Adjacent(x.Force.CountryId, recipient)) &&
                             x.Ties + 20 >= x.Rival ||
                             x.Ties >= 42 && x.Rival < -15 || x.Rival <= -65 && x.Ties >= 10))
                     .OrderByDescending(x => (x.Ally ? 40 : 0) + x.Ties - x.Rival + x.Force.Readiness * .25 +
@@ -226,7 +227,7 @@ internal static class WartimeDiplomacy
                     if (donor.Alert >= 2 && !cooperating[id].Contains(recipient) || donor.ReserveKits < 100 || donor.Stock.SmallArms < .35 * donor.Target.SmallArms) continue;
                     var proxy = !c.Ally && c.Rival <= -40;
                     if (RandomEventCalendar.Sample(scenario.EventSeed, date, key, "sponsor/" + id + recipient) >
-                        (proxy ? .57 : c.Ally ? .66 : defensive ? .48 : .23) * (1 - .16 * client.Alert)) continue;
+                        (survival ? .78 : proxy ? .57 : c.Ally ? .66 : defensive ? .48 : .23) * (1 - .16 * client.Alert)) continue;
                     var adjacent = Adjacent(id, recipient);
                     var strain = Math.Clamp(.22 * load.GetValueOrDefault(id) + .36 * donor.TransportLoad +
                         .18 * missions.Count(m => m.Donor == id && !m.Delivered), 0, .90);

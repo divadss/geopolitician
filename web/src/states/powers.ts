@@ -34,6 +34,8 @@ export function groupPowers(powers: Legal[], query = '', available = false) {
     ['emergency', 'rationing', 'prevention', 'disasterResponse', 'emergencyRule', 'border', 'press', 'intelligence'])
   add('foreign', tx('Diplomacy & trade', 'Diplomacie a obchod'), 'diplomacy', ['treaty', 'admission', 'tradeCase'])
   add('military', tx('Defence', 'Obrana'), 'intelligence', ['service', 'mobilization', 'recruitment', 'doctrine', 'procurement'])
+  add('council', tx('War council', 'Válečná rada'), 'council', ['posture', 'riskPolicy', 'protection', 'serviceFocus', 'strikePolicy', 'tempo',
+    'operationalReserve', 'theatre', 'staff', 'warDelegation', 'lossBrake', 'operationPause'])
   add('war', tx('War & peace', 'Válka a mír'), 'programme', ['war', 'peace', 'objective', 'front', 'warEconomy', 'messaging'])
   add('nuclear', tx('Nuclear policy', 'Jaderná politika'), 'alert', ['nuclearPolicy', 'alert', 'nuclear'])
   add('career', tx('Party & career', 'Strana a kariéra'), 'politics',

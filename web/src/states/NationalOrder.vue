@@ -69,6 +69,8 @@ const capacity = computed(() => {
 const guidance = computed(() => instructionHelp(action.value, choice.value?.option))
 const numberLabel = computed(() => {
   if (!choice.value || choice.value.max == null) return ''
+  if (action.value === 'operationPause') return durationLabel(value.value, 'day')
+  if (action.value === 'lossBrake') return amount(value.value)
   return weapons.value ? amount(value.value) + tx(' units', ' ks') :
     value.value + (action.value === 'alert' ? '/3' : ' %')
 })
@@ -198,6 +200,10 @@ function submit() {
     <label v-if="weapons && choice?.max != null">
       {{ tx('Quantity', 'Počet kusů') }} <template v-if="site">· {{ tx('Available', 'Lze objednat') }} {{ amount(capacity) }}</template>
       <input v-model.number="value" data-testid="national-value" type="number" :min="choice.min" :max="site ? capacity : choice.max" required>
+    </label>
+    <label v-else-if="choice?.max != null && ['operationPause', 'lossBrake'].includes(action)">
+      {{ nationalOption(choice.option) }}
+      <input v-model.number="value" data-testid="national-value" type="number" :min="choice.min" :max="choice.max" required>
     </label>
     <DecisionValue
       v-else-if="choice?.max != null" v-model="value" test-id="national-value" :min="choice.min" :max="choice.max"

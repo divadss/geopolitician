@@ -143,7 +143,9 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
             var conflict = acceptedThisRound.Any(p => p.Ally == offer.Ally ? Opposed(p.Id, id) : Incompatible(p.Id, id));
             var willing = !conflict && offer.Score + (offer.Draw - .5) * 32 >= 64;
             var cabinet = countries[id];
-            var accepted = willing && DeploymentAuthorization.Decide(cabinet,
+            // An invitation to join the aggressor cannot bypass the constitutional mandate.
+            var accepted = willing && (offer.Ally != war.Initiator || !CommandLaw.DefensiveOnly(cabinet)) &&
+                DeploymentAuthorization.Decide(cabinet,
                 cabinet.Institutions?.Government == null ? scenario.Countries.FirstOrDefault(c => c.Id == id)?.Charter : null,
                 date, offer.Ally == war.Initiator ? DeploymentMission.Expedition : DeploymentMission.CollectiveDefence)
                 is not { Permitted: false };

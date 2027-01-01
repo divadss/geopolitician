@@ -31,6 +31,8 @@ public sealed partial record SecurityState
 public sealed record RegionalAdministration(string RegionId, string RecognizedTerritory, string Administrator,
     string AccountingAuthority, string AgreementId, DateOnly EffectiveOn, string Basis, string? Sovereign = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ResidualResistance { get; init; }
     public const string CessionBasis = "Ratified territorial clause of the peace agreement.";
     [global::System.Text.Json.Serialization.JsonIgnore]
     public bool Unilateral => AgreementId.StartsWith("unilateral-", StringComparison.Ordinal);

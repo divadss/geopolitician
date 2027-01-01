@@ -29,7 +29,7 @@ internal static class NationalDecisions
         battle.ClosedOn == null && !battle.Suspended && !(battle.CeasefireUntil > date) &&
         (battle.LocalParties is not { } pair || pair.SideA == id || pair.SideB == id);
 
-    internal static bool IsAction(string action) => action is "mobilization" or "service" or "recruitment" or "doctrine"
+    internal static bool IsAction(string action) => GeneralStaff.Instruction(action) || action is "mobilization" or "service" or "recruitment" or "doctrine"
         or "objective" or "front" or "alert" or "nuclear" or "nuclearPolicy" or "procurement" or "levy"
         or "strategy" or "border" or "rationing" or "press" or "tradeCase"
         or "prevention" or "disasterResponse" or "emergencyRule" or "warEconomy" or "messaging";
@@ -112,6 +112,8 @@ internal static class NationalDecisions
         if (force?.ActivePersonnel is not > 0) yield break;
         var authority = force.Governance?.CanAuthorize == false || country.Assembly?.Caretaker == true
             ? "Vláda nemá oprávnění vydat nový vojenský rozkaz." : null;
+        foreach (var direction in GeneralStaff.Agenda(country, force, security, powers, authority, world.Date))
+            yield return direction;
         var policy = scenario?.Security?.Defense.FirstOrDefault(f => f.CountryId == id);
         if (policy?.Mobilization != null || scenario == null && force.ServiceSystem != null)
         {

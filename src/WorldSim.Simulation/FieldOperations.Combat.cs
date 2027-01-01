@@ -372,9 +372,12 @@ internal sealed partial class FieldOperations
         var n = Math.Max(1, committed);
         var prepared = 0;
         if (old == null && day.OpeningStores is { } stocks)
+        {
+            var rival = flank == ConflictSide.A ? battle.LocalParties?.SideB ?? war.SideB : battle.LocalParties?.SideA ?? war.SideA;
             foreach (var member in side)
-                if (member.ActorName == null && stocks.TryGetValue(member.CountryId, out var issue))
+                if (member.ActorName == null && stocks.TryGetValue(OpeningKey(member.CountryId, rival), out var issue))
                     prepared += issue.For(battle.Id);
+        }
         var openingStock = Unit(prepared / (double)n);
         // A truce does not consume combat stocks. Credit rest only on resumption
         // and replenish at the lower of the last and current delivery rates.
@@ -715,6 +718,11 @@ internal sealed partial class FieldOperations
             defending is { Isolation: 0, Rest: 0, Engaged: > 0, Fatigue: < .7, Delivery: >= .4 };
         var counterPush = counter && WarEffort.Offensive(defending, battle.ActiveDays, false);
         if (counterPush) intensity = Math.Max(intensity, .55 + .3 * defending!.Delivery);
+        if (!domestic && forces.GetValueOrDefault(homeA ? localB : localA)?.Council is { } staff)
+        {
+            if (GeneralStaff.Holding(staff, date)) push = preparing = false;
+            if (!counterPush) intensity = Unit(intensity * GeneralStaff.Tempo(staff, date));
+        }
         var batteries = DefensiveFire(war, battle, date, security.StrategicHistory ?? []);
         FieldForce Build(ConflictSide side, out double strain)
         {
@@ -785,6 +793,8 @@ internal sealed partial class FieldOperations
             prior = prior with { Sectors = Subdivide(prior.Sectors) };
         var count = prior?.Sectors.Length ?? Math.Clamp((int)(3 + width / 32 + density * 2), 3, 16);
         var prepared = .1 + .2 * urban;
+        if (prior == null && !domestic && forces.GetValueOrDefault(battle.Administrator)?.AssemblyFor(homeA ? localB : localA)
+            is { Works: > 0 } defences && defences.Sites.Contains(region.Id)) prepared += defences.Works;
         var initial = homeA ? new ContactSector(1, 0, prepared, 0) : new ContactSector(0, 1, 0, prepared);
         // A contested part of a region can already be split when the first contact occurs.
         if (prior == null && war.Initiator != null && !domestic &&

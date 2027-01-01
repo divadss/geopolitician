@@ -14,6 +14,10 @@ public sealed partial class WorldEngine
             order.Coalition != null && order.Action != "coalition" ||
             order.Talks != null && order.Action is not ("treaty" or "peace") ||
             order.Quality != null && order.Action != "procurement" ||
+            order.Preparation != null && (order.Action != "war" || order.Preparation is not
+                ("immediate" or "rapid" or "standard" or "thorough" or "covert" or "automatic")) ||
+            order.WarRegions is { } warRegions && (order.Action != "war" || warRegions.Length is < 1 or > 128 ||
+                warRegions.Any(id => string.IsNullOrWhiteSpace(id) || id.Length > 128)) ||
             order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan" or "restore" or "objective" or "front" or "procurement") ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded" or "Cabinet", Office: { } office } player ||
@@ -33,10 +37,13 @@ public sealed partial class WorldEngine
                 !GovernmentMarket.Valid(member, world, country, _scenario.Countries[_countryIndex[country.Id]]) ||
                 !GovernmentMarket.Permitted(member.Role, order, office.Policy))
                 throw new InvalidOperationException("Tato funkce k rozhodnutí neopravňuje.");
+            if (order.Action == "signature" && member.Role == GovernmentMarket.President)
+                return PresidentialDecision(world, player, country, order);
             minister = member.Role != GovernmentMarket.Executive;
         }
         else if (player.Retired || player.Status != "Founded")
             throw new InvalidOperationException("Zakladatel už nemá mandát.");
+        if (order.Action == "signature") throw new InvalidOperationException("Rozhodnutí vyžaduje prezidenta.");
         if (order.Cabinet is { Kind: "opposition" } && !minister)
             return OppositionCampaign(world, player, order);
         if (order.Action == "standing") return InstructCabinet(world, player, country, order, minister);
@@ -105,6 +112,8 @@ public sealed partial class WorldEngine
             Quality = order.Quality,
             PeaceMode = order.PeaceMode,
             Limits = order.Limits,
+            WarRegions = order.WarRegions,
+            Preparation = order.Preparation,
             // Retain the country for the history after a case or war closes.
             // Resolve it from the authorized choice, never the submitted text.
             Counterparty = order.Action == "peace" &&
@@ -112,7 +121,7 @@ public sealed partial class WorldEngine
                     ? war.SideA == player.Id ? war.SideB : war.SideA
                     : rule.Choices?.FirstOrDefault(c => c.Target == order.Target && c.Option == order.Option &&
                         c.Region == order.Region)?.Partner,
-            WarSince = timing || order.Action is "objective" or "front" or "nuclear"
+            WarSince = timing || order.Action is "theatre" or "objective" or "front" or "nuclear"
                 ? world.Security?.Disputes.FirstOrDefault(w => w.Id == order.Target)?.WarSince : null
         };
         if (order.Action == "restore" && rule.ReturnRegions is { } regions)
@@ -328,7 +337,8 @@ public sealed partial class WorldEngine
                 continue;
             }
             var bypass = request.Action == "reform" && request.Option == "override";
-            var ballot = enacted || bypass ? new Division(true, enacted ? "law" : "override") :
+            var ballot = request.Stage is "signature" or "signed" or "consultation" ? new Division(true, "cabinet") :
+                enacted || bypass ? new Division(true, enacted ? "law" : "override") :
                 PlayerAuthority.Decide(state, country, request);
             if (!ballot.Approved)
             {
@@ -339,6 +349,29 @@ public sealed partial class WorldEngine
                 }
                 world = Minute(world, state, request, "rejected", ballot.Reason, ballot);
                 continue;
+            }
+            if (request.Stage != "signed" && CommandLaw.NeedsSignature(country, request))
+            {
+                if (request.Stage == "filed" && state.Seats?.Any(s => s.Role == GovernmentMarket.President &&
+                    GovernmentMarket.Valid(s, world, country, _scenario.Countries[_countryIndex[stateId]])) == true)
+                {
+                    var waiting = request with { Stage = "signature", Review = LimitDate(world.Date, ResponseDays(office)) };
+                    world = Minute(world, state with { Office = office with { Agenda = office.Agenda.Add(waiting) } },
+                        request, "signature", "presidency", ballot);
+                    continue;
+                }
+                if (CommandLaw.Objects(country, request))
+                {
+                    if (request.Stage == "consultation")
+                        world = CommandDispute(world, state, request);
+                    else
+                    {
+                        var delayed = request with { Stage = "consultation", Review = LimitDate(world.Date, 3) };
+                        world = Minute(world, state with { Office = office with { Agenda = office.Agenda.Add(delayed) } },
+                            request, "consultation", "presidency", ballot);
+                    }
+                    continue;
+                }
             }
             var awaitingSignature = request.Stage == "filed" && authority?.MayReturn == true;
             var enactmentDays = awaitingSignature ? authority!.EnactmentDays : PlayerAuthority.EnactmentDelay(request.Action);
@@ -385,6 +418,8 @@ public sealed partial class WorldEngine
             Quality = item.Quality,
             PeaceMode = item.PeaceMode,
             Limits = item.Limits,
+            WarRegions = item.WarRegions,
+            Preparation = item.Preparation,
             Chambers = division?.Chambers,
             Bill = item.Action is "tax" or "budget" or "plan"
                 ? new(item.Value, item.Option, item.Plan, item.Region) : null

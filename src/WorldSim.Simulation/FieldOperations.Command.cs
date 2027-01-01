@@ -80,6 +80,15 @@ internal sealed partial class FieldOperations
                 continue;
             var occupied = held[id].Select(x => x.RegionId).ToHashSet(StringComparer.Ordinal);
             var landArea = scenario.Countries.Single(c => c.Id == id).Regions;
+            if (state.Administration is { Length: > 0 } titles)
+            {
+                var map = ScenarioIndex.For(scenario);
+                var legal = titles.Where(a => a.EffectiveOn <= date && a.Sovereign != null)
+                    .ToDictionary(a => a.RegionId, a => a.Sovereign!);
+                landArea = [.. landArea.Where(r => legal.GetValueOrDefault(r.Id, id) == id),
+                    .. legal.Where(pair => pair.Value == id && map.Owners.GetValueOrDefault(pair.Key) != id &&
+                        map.Regions.ContainsKey(pair.Key)).Select(pair => map.Regions[pair.Key])];
+            }
             var lost = landArea.Where(r => occupied.Contains(r.Id)).ToArray();
             var area = landArea.Sum(r => (double)r.AreaKm2);
             var territory = area > 0 ? lost.Sum(r => (double)r.AreaKm2) / area : 0;
@@ -91,7 +100,8 @@ internal sealed partial class FieldOperations
                 countries.GetValueOrDefault(p.CountryId)?.GovernmentSupport >= 30);
             var exhaustion = war.Battles.Where(b => b.LocalParties == null)
                 .Select(b => id == war.SideA ? b.ExhaustionA : b.ExhaustionB).DefaultIfEmpty().Max();
-            var noRear = limited && !backed && lost.Length == landArea.Length &&
+            var noRear = (limited || war.Initiator != id && CampaignAims.Active(war)?.Targets != null) &&
+                !backed && landArea.Length > 0 && lost.Length == landArea.Length &&
                 held[id].All(o => !o.Disrupted) && war.Battles.All(b => b.ClosedOn != null);
             var kind = Capitulation(territory, population, force.Readiness, government.GovernmentSupport, exhaustion,
                 noRear || force.Governance?.CanContinue == false || force.ActivePersonnel == 0 ||

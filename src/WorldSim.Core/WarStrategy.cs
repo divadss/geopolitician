@@ -2,9 +2,14 @@ using System.Collections.Immutable;
 
 namespace WorldSim.Core;
 
+public sealed record ImposedGovernment(string Sponsor, string Kind, DateOnly Since, string Episode, int Term);
+
 // Per-episode observations and adopted positions. Progress is a percentage of the stated objective.
 public sealed record WarObjective(string Goal, string? Region, double Priority, double Progress)
 {
+    // The mandate stays fixed while Region follows the current operational focus.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ImmutableArray<string>? Targets { get; init; }
     public int StartDays { get; init; }
     public int StartSeaDays { get; init; }
     public double StartWeakening { get; init; }

@@ -21,6 +21,8 @@ public sealed class CivilCalibrationTests
             file.Refresh();
             Assert.Equal(2000, file.LastWriteTimeUtc.Year);
 
+            Assert.Equal(fresh.Countries.SelectMany(c => c.Regions).Select(r => (r.Id, r.PopulationArea)),
+                cached.Countries.SelectMany(c => c.Regions).Select(r => (r.Id, r.PopulationArea)));
             var food = Assert.IsType<FoodMarketDefinition>(fresh.FoodMarket);
             var market = Assert.IsType<FoodMarketDefinition>(cached.FoodMarket);
             Assert.Contains(food.Links, link => link.FlexibleImport);

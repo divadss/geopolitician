@@ -9,9 +9,21 @@ public sealed partial class WorldEngine
         if (motion.Target is not { } partner || partner == player.Id ||
             !world.Countries.Any(c => c.Id == partner && c.Institutions?.HasState == true) ||
             world.Constitution?.Order?.Status(partner)?.Lost == true) return "Vyberte jiný existující stát.";
+        var pending = world.Security!.Preparations?.FirstOrDefault(p => p.Country == player.Id && p.Opponent == partner);
+        if (motion.Option == "standDown")
+            return pending != null && motion.Region == null && motion.WarRegions == null && motion.Preparation == null &&
+                motion.PeaceMode == null && motion.Limits == null ? null : "Tuto přípravu nelze ukončit.";
+        if (pending != null && pending.Motion.Id != motion.Id) return "Přípravy proti této zemi už probíhají.";
+        if (CommandLaw.DefensiveOnly(world.Countries[_countryIndex[player.Id]]))
+            return "Ústava připouští válku pouze při napadení nebo společné obraně.";
+        if (CampaignAims.Restricted(world.Countries.First(c => c.Id == player.Id), partner))
+            return "Poválečná dohoda omezuje samostatné vyhlašování války.";
         if (world.Security!.Disputes.Any(d => d.Opposes(player.Id, partner))) return "S touto zemí už probíhá válka.";
         if (world.Constitution?.Federations.Any(f => f.Members.Contains(player.Id) && f.Members.Contains(partner)) == true)
             return "Nelze vyhlásit válku členu vlastní federace.";
+        if (CampaignAims.Goal(motion.Option) != null)
+            return CampaignAims.Validate(_scenario, world, player.Id, partner, motion);
+        if (motion.WarRegions != null) return "Tento cíl nepřipouští seznam regionů.";
         if (motion.Option is null or "limited" or "contain")
             return motion.Region == null ? null : "Region lze vybrat jen pro územní cíl.";
         if (motion.Option != "territory") return "Vyberte platný válečný cíl.";
@@ -22,8 +34,9 @@ public sealed partial class WorldEngine
             "K vybranému regionu nevede volný přechod. Ověřte okupaci, správu a sporná území na obou stranách hranice.";
     }
 
-    private static WarObjective? RequestedAim(OfficialMotion motion) => motion.Option switch
+    private WarObjective? RequestedAim(WorldState world, string actor, OfficialMotion motion) => motion.Option switch
     {
+        _ when CampaignAims.Goal(motion.Option) != null => CampaignAims.Create(_scenario, world, actor, motion),
         "territory" => new("Territorial control", motion.Region, 74, 0),
         "contain" => new("Reduce threat", null, 55, 0),
         "limited" => new("Limited action", null, 36, 0),

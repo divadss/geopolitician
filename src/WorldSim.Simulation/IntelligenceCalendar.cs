@@ -96,7 +96,9 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
     {
         var weekly = state.Intelligence == null || (date.DayNumber - scenario.Start.DayNumber) % 7 == 3;
         var fresh = (state.OpinionCrises ?? []).Where(c => c.Since == date.AddDays(-1)).ToArray();
-        var review = weekly || date.Day == 2 || fresh.Length != 0;
+        var inspect = weekly || state.Defense.Any(f => f.Assembly != null) &&
+            (date.DayNumber - scenario.Start.DayNumber) % 3 == 0;
+        var review = weekly || date.Day == 2 || fresh.Length != 0 || inspect;
         var wars = new WarOpposition(state, date);
         bool AtWar(string a, string b) => wars.Since(a, b) != null;
         var services = countries.Values.OrderBy(c => c.Id, StringComparer.Ordinal).Select(c =>
@@ -135,7 +137,12 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
 
         // Only the last closed monthly national account is available for activity briefs.
         var activity = state.Defense.Where(f => f.Travel?.LastMonth.Total > 0).Select(f => f.CountryId).ToHashSet();
+        var protests = new List<(string Observer, string Actor)>();
         var assessed = new HashSet<(string Subject, string Concerned, DateOnly? Month)>();
+        if (inspect)
+            foreach (var signal in Concentrations(state, date, weekly))
+                if (!AtWar(signal.Actor, signal.Concerned))
+                    Assess(signal.Actor, signal.Concerned, null, signal);
         foreach (var crisis in fresh)
             if (!AtWar(crisis.Country, crisis.Partner))
                 Assess(crisis.Country, crisis.Partner, null);
@@ -168,7 +175,10 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
                 Consider(a, b, score.FromFirst, 0);
                 Consider(b, a, score.FromSecond, 0);
             }
-        UpdateAssessments(state, countries, date, services, partners, files, fresh, currencies);
+        if (weekly || date.Day == 2 || fresh.Length != 0)
+            UpdateAssessments(state, countries, date, services, partners, files, fresh, currencies);
+        foreach (var (observer, actor) in protests)
+            state = Protest(state, observer, actor);
         return state with
         {
             Intelligence = [.. services.Select(s => s with
@@ -192,7 +202,7 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
             if (attitude <= -70 || pressure >= 40 && attitude <= -15) Assess(subject, concerned, null);
         }
 
-        void Assess(string subject, string concerned, DateOnly? month)
+        void Assess(string subject, string concerned, DateOnly? month, Signal? signal = null)
         {
             if (subject == concerned || !countries.ContainsKey(subject) || levels.GetValueOrDefault(concerned) == 0) return;
             if (!assessed.Add((subject, concerned, month))) return;
@@ -204,10 +214,21 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
             {
                 var key = $"{source}/{subject}/{concerned}";
                 var quality = levels[source];
-                if (RandomEventCalendar.Sample(scenario.EventSeed, date, kind, key) >= .08 + .0085 * quality) continue;
+                var chance = .08 + .0085 * quality;
+                if (signal != null) chance *= .35 + .9 * signal.Visibility;
+                if (RandomEventCalendar.Sample(scenario.EventSeed, date, kind, key) >= Math.Min(.97, chance)) continue;
                 var confidence = (int)Math.Round(24 + .62 * quality +
                     15 * RandomEventCalendar.Sample(scenario.EventSeed, date, "confidence-" + kind, key));
-                originals.Add(new(subject, concerned, kind, date, date, confidence, source, null, ActivityMonth: month));
+                BorderObservation? observation = null;
+                if (signal != null)
+                {
+                    confidence = Math.Min(98, confidence + (int)(signal.Visibility * 16));
+                    observation = Interpret(signal.Region, signal.Troops, signal.Equipment, signal.Supply,
+                        signal.Defensive, signal.Routine, quality / 100d,
+                        RandomEventCalendar.Sample(scenario.EventSeed, date, "classification", key), signal.Transfer);
+                }
+                originals.Add(new(subject, concerned, kind, date, date, confidence, source, null, ActivityMonth: month)
+                { Observation = observation });
             }
 
             // Select from originals only. A copy cannot be passed to another alliance.
@@ -228,9 +249,20 @@ internal sealed partial class IntelligenceCalendar(Scenario scenario)
                 }
                 if (best == null) continue;
                 var list = files[recipient];
-                var previous = list.Find(r => r.Subject == subject && r.Concerned == concerned && r.Kind == kind);
+                if (best.Observation?.Activity is "Exercise" or "Routine transfer" or "Defensive deployment") best = best with { Kind = "observation" };
+                var previous = list.Find(r => r.Subject == subject && r.Concerned == concerned && r.Kind == best.Kind);
+                if (previous?.Observation != null && best.Observation == null &&
+                    date.DayNumber - previous.On.DayNumber < 14) continue;
                 if (previous != null) list.Remove(previous);
-                var prepare = recipient == concerned && best.Confidence >= 55;
+                var prepare = recipient == concerned && best.Kind != "observation" && best.Confidence >= 55;
+                if (recipient == concerned && best.Observation is { Activity: "Concentration" } observation &&
+                    best.Confidence >= 72 && previous?.Observation == null)
+                {
+                    protests.Add((concerned, subject));
+                    events?.Add(new($"{date:yyyyMMdd}/protest/{concerned}/{subject}", "diplomatic_protest", date,
+                        concerned, observation.Region, "Diplomatic protest", "Military concentration detected",
+                        null, PartnerCountryId: subject));
+                }
                 best = best with
                 {
                     FirstOn = previous?.FirstOn ?? date,

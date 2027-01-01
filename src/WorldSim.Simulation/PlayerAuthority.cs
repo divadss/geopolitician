@@ -250,7 +250,9 @@ public static partial class PlayerAuthority
                 OrganizationPolicy.Roster(scenario, world, "UN").Count == 0) ? "Chybí mezinárodní status státu." :
             state.Diplomacy?.UnitedNations is { } vote && world.Date.DayNumber - vote.On.DayNumber < 180
                 ? "Po neúspěšné žádosti platí půlroční lhůta." : null);
-        Add("war", powers.War, "defence", state.Charter.Alignment == "neutral" ?
+        Add("war", powers.War, "defence", CommandLaw.DefensiveOnly(country) ?
+            "Ústava připouští válku pouze při napadení nebo společné obraně." :
+            state.Charter.Alignment == "neutral" ?
             "Neutralita nepřipouští útočnou válku." :
             world.Security?.Defense.Any(d => d.CountryId == state.Id && d.ActivePersonnel > 0) != true ?
                 "Země nemá dostupné ozbrojené síly." : null);
