@@ -2,6 +2,7 @@
 import BalanceBars from './BalanceBars.vue'
 import CreditButton from './CreditButton.vue'
 import { computed } from 'vue'
+import { copy } from './folio'
 import { durationLabel, numberFormat, periodLabel } from './format'
 import type { Country } from './api'
 import { t } from './observer/locale'
@@ -12,6 +13,13 @@ const carrier = defineModel<number | null>('carrier', { required: true })
 defineEmits<{map:[Indicator]}>()
 const p = computed(() => props.energy.physical)
 const origin = computed(() => props.energy.origin!)
+const nuclear = computed(() => p.value?.nuclear)
+const nuclearFleet = computed(() => p.value?.plants[3])
+const nuclearShortfall = computed(() => {
+  const fleet = nuclearFleet.value
+  return fleet ? Math.max(0, fleet.capacity - fleet.offline - fleet.output) : 0
+})
+const localStations = computed(() => nuclear.value?.stations.filter(s => !props.region || s.region === props.region) ?? [])
 const grid = computed(() => p.value?.regions.find(r=>r.region === props.region))
 const last = computed(() => p.value?.history.at(-1))
 const mix = computed(() => p.value?.plants.map(x=>x.output) ?? origin.value.generation)
@@ -48,6 +56,9 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
       <p>Net transfer · {{ num(grid.netIn) }} TWh</p>
       <p>Grid capacity · {{ num(grid.capacity) }} TWh<CreditButton metric="grid" /> · Electricity shortfall · {{ num(grid.unserved) }} TWh</p>
       <p>Electricity price · {{ num(grid.price) }}</p>
+      <p v-for="(s,i) in localStations" :key="i">{{ s.name || t('Nuclear power') }} · {{ num(s.output) }} TWh
+        <span v-if="s.recoveryMonths" class="alert">{{ copy('Emergency shutdown','Nouzové odstavení') }} · {{ copy('Evacuated','Evakuováno') }} {{ num(s.evacuated) }}</span>
+      </p>
       <template v-if="intertie && (intertie.capacityMw || intertie.buildingMw)">
         <p>{{ t('Grid connection') }} ↔ {{ location(intertie.other) }}
           <span v-if="intertie.capacityMw"> · {{ num(intertie.capacityMw) }} MW</span>
@@ -189,6 +200,44 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
               <p v-if="g.building">Under construction · {{ num(g.building) }} TWh · {{ durationLabel(g.progress,'month') }}</p>
             </article>
           </template>
+        </details>
+        <details v-if="nuclear">
+          <summary>
+            {{ copy('Nuclear power and fuel','Jaderná energie a palivo') }} · {{ nuclear.stations.length }}
+            <span v-if="nuclear.emergencyUsd" class="alert"> · {{ copy('Emergency shutdown','Nouzové odstavení') }}</span>
+            <span v-else-if="nuclearShortfall > 1e-8" class="alert"> · {{ copy('Fuel shortage','Nedostatek paliva') }}</span>
+          </summary>
+          <p v-if="nuclearShortfall > 1e-8" class="alert">{{ copy('Generation lost to fuel shortages','Nevyrobeno kvůli nedostatku paliva') }} · {{ num(nuclearShortfall) }} TWh</p>
+          <p v-if="nuclearFleet?.building">{{ copy('Capacity under construction','Kapacita ve výstavbě') }} · {{ num(nuclearFleet.building) }} TWh</p>
+          <div class="line"><span>{{ copy('Technical expertise','Technologická úroveň') }}</span><b>{{ pct(nuclear.expertise) }}</b></div>
+          <div class="line"><span>{{ copy('Qualified staff','Odborné personální zajištění') }}</span><b>{{ pct(nuclear.staffing) }}</b></div>
+          <template v-if="nuclear.stations.length || nuclear.legacyTonnes || nuclear.fuel.closing || nuclear.fuel.contract || nuclear.fuel.pending">
+            <p v-if="nuclear.legacyTonnes">{{ copy('Long-term uranium stocks','Dlouhodobé zásoby uranu') }} · {{ num(nuclear.legacyTonnes) }} t</p>
+            <p v-if="nuclear.releasedTonnes">{{ copy('Drawn from long-term stocks','Čerpání dlouhodobých zásob') }} · {{ num(nuclear.releasedTonnes) }} t</p>
+            <p>{{ copy('Finished fuel in storage','Zásoba hotového paliva') }} · {{ num(nuclear.fuel.closing) }} TWh</p>
+            <small>{{ copy('Fuel volumes in equivalent electricity output','Množství paliva v přepočtu na výrobu elektřiny') }}</small>
+            <p>{{ copy('Processed / consumed','Zpracováno / spotřebováno') }} · {{ num(nuclear.fuel.processed) }} / {{ num(nuclear.fuel.used) }} TWh</p>
+            <p>{{ copy('Imports / exports','Dovoz / vývoz') }} · {{ num(nuclear.fuel.imports) }} / {{ num(nuclear.fuel.exports) }} TWh</p>
+            <p v-if="nuclear.fuel.salesUsd">{{ copy('Fuel service revenue','Příjem za zpracování paliva') }} · {{ num(nuclear.fuel.salesUsd) }} M USD</p>
+            <p v-if="nuclear.fuel.feed">{{ copy('New material for processing','Nová surovina ke zpracování') }} · {{ num(nuclear.fuel.feed) }} TWh</p>
+            <p v-if="nuclear.fuel.pending">{{ copy('Awaiting processing','Čeká na zpracování') }} · {{ num(nuclear.fuel.pending) }} TWh</p>
+            <article v-if="nuclear.fuel.contract">
+              <strong>{{ copy('Fuel supplier','Dodavatel paliva') }} · {{ location(nuclear.fuel.contract.supplier) }}</strong>
+              <p>{{ copy('Delivered / contracted','Dodáno / sjednáno') }} · {{ num(nuclear.fuel.contract.delivered) }} / {{ num(nuclear.fuel.contract.volume) }} TWh</p>
+              <p>{{ copy('Processing fees paid','Zaplaceno za zpracování') }} · {{ num(nuclear.fuel.contract.delivered * nuclear.fuel.contract.price) }} M USD</p>
+              <small>{{ copy('Contract term remaining','Do konce smlouvy') }} · {{ durationLabel(nuclear.fuel.contract.remaining,'month') }}</small>
+            </article>
+          </template>
+          <p v-if="nuclear.extensionUsd">{{ copy('Life extensions','Prodloužení životnosti') }} · {{ num(nuclear.extensionUsd) }} M USD</p>
+          <p v-if="nuclear.decommissionUsd">{{ copy('Decommissioning','Vyřazení z provozu') }} · {{ num(nuclear.decommissionUsd) }} M USD</p>
+          <p v-if="nuclear.emergencyUsd" class="alert">{{ copy('Emergency response','Řešení havárie') }} · {{ num(nuclear.emergencyUsd) }} M USD</p>
+          <article v-for="(s,i) in nuclear.stations" :key="i">
+            <div class="line"><strong>{{ s.name || t('Nuclear power') }}</strong>{{ location(s.region) }}</div>
+            <p>{{ num(s.output) }} / {{ num(s.capacity) }} TWh · {{ durationLabel(s.age,'year') }}</p>
+            <small v-if="s.recoveryMonths" class="alert">{{ copy('Emergency shutdown','Nouzové odstavení') }} · {{ copy('Evacuated','Evakuováno') }} {{ num(s.evacuated) }}</small>
+            <small v-else-if="s.refuelling">{{ copy('Refuelling outage','Odstávka pro výměnu paliva') }}</small>
+            <small v-else-if="s.life > 54">{{ copy('Extended service life','Prodloužená životnost') }}</small>
+          </article>
         </details>
         <details v-if="last">
           <summary>Prices and history</summary>

@@ -19,6 +19,8 @@ jobs:
           python3 scripts/test-fiscal-opening.py
           python3 scripts/test-primary-land.py
           python3 scripts/world-autonomy.py --base "$BASE"
+      - name: Verify regional population profiles
+        run: python3 scripts/test-communities.py
       - name: Test paired simulation comparisons
         run: python3 scripts/test-check-performance.py
       - uses: actions/setup-dotnet@v6.1.0

@@ -1,0 +1,134 @@
+# district	source	language (%)	affiliation (%)
+CA-AB	ca01	francouzština2.1 angličtina81.5	-
+CA-BC	ca01	francouzština1.5 angličtina73.6	-
+CA-MB	ca01	francouzština4.2 angličtina75.4	-
+CA-NB	ca01	francouzština33.3 angličtina65	-
+CA-NL	ca01	francouzština0.5 angličtina98.4	-
+CA-NS	ca01	francouzština3.9 angličtina93	-
+CA-NT	ca01	francouzština2.7 angličtina77.8	-
+CA-NU	ca01	francouzština1.5 angličtina26.9 inuktitut71.5	Inuité85
+CA-ON	ca01	francouzština4.5 angličtina71.3	-
+CA-PE	ca01	francouzština4.4 angličtina94	-
+CA-QC	ca01	francouzština81.4 angličtina8.3	-
+CA-SK	ca01	francouzština1.9 angličtina85.4	-
+CA-YT	ca01	francouzština3.3 angličtina86.8	-
+CUW	an01	papiamento81.2 angličtina2.9 nizozemština8 španělština4	-
+CZ-10	cz01	čeština94.56303 slovenština1.87452 polština0.16988 němčina0.25146 romština0.19978	Češi93.13219 Moravané0.21957 Slováci1.6487 Poláci0.12711 Němci0.15319 Romové0.05585
+CZ-20	cz01	čeština96.04984 slovenština1.61245 polština0.22085 němčina0.20008 romština0.22891	Češi95.71366 Moravané0.13684 Slováci1.3619 Poláci0.19101 Němci0.09889 Romové0.12615
+CZ-31	cz01	čeština95.86656 slovenština1.68423 polština0.12052 němčina0.29485 romština0.21587	Češi95.15807 Moravané0.21079 Slováci1.44338 Poláci0.07341 Němci0.22758 Romové0.09804
+CZ-32	cz01	čeština95.75009 slovenština1.6518 polština0.10789 němčina0.3932 romština0.21989	Češi95.22561 Moravané0.1598 Slováci1.41151 Poláci0.05938 Němci0.37045 Romové0.10877
+CZ-41	cz01	čeština89.80825 slovenština4.19794 polština0.16207 němčina2.21005 romština0.34352	Češi87.41913 Moravané0.14425 Slováci4.62603 Poláci0.1173 Němci2.93255 Romové0.24742
+CZ-42	cz01	čeština93.45942 slovenština2.68642 polština0.2337 němčina0.95244 romština0.30933	Češi92.1221 Moravané0.13167 Slováci2.7083 Poláci0.20299 Němci1.15555 Romové0.23226
+CZ-51	cz01	čeština94.37131 slovenština2.1541 polština0.44526 němčina0.74838 romština0.24889	Češi93.3984 Moravané0.13382 Slováci2.04188 Poláci0.44934 Němci0.86925 Romové0.14363
+CZ-52	cz01	čeština95.60435 slovenština1.75601 polština0.34507 němčina0.4644 romština0.23384	Češi95.10808 Moravané0.13364 Slováci1.54669 Poláci0.33483 Němci0.47229 Romové0.1311
+CZ-53	cz01	čeština96.69945 slovenština1.44793 polština0.16956 němčina0.20968 romština0.2054	Češi96.23456 Moravané0.61619 Slováci1.16707 Poláci0.13319 Němci0.11864 Romové0.09385
+CZ-63	cz01	čeština96.86438 slovenština1.11467 polština0.09752 němčina0.17258 romština0.17197	Češi91.66871 Moravané5.03553 Slováci0.71878 Poláci0.04969 Němci0.06144 Romové0.04969
+CZ-64	cz01	čeština96.10865 slovenština1.69088 polština0.10875 němčina0.17857 romština0.17114	Češi78.12645 Moravané17.61584 Slováci1.42137 Poláci0.06713 Němci0.07981 Romové0.05595
+CZ-71	cz01	čeština95.8257 slovenština1.93546 polština0.15195 němčina0.31635 romština0.23118	Češi87.75261 Moravané7.73122 Slováci1.75689 Poláci0.11355 Němci0.26917 Romové0.13576
+CZ-72	cz01	čeština96.48503 slovenština1.57673 polština0.11561 němčina0.15006 romština0.1863	Češi85.38293 Moravané10.93225 Slováci1.29628 Poláci0.07328 Němci0.03664 Romové0.07378
+CZ-80	cz01	čeština91.36556 slovenština3.25166 polština2.71352 němčina0.38736 romština0.26252	Češi87.1717 Moravané2.27907 Slováci3.43743 Poláci3.06491 Němci0.33518 Romové0.14156
+HKG	hk01	kantonština89.2	-
+IN-AP	in01	telugština83.9	-
+IN-BR	in01	hindština73.1	-
+IN-DL	in01	hindština80.9	-
+IN-GA	in01	konkánština57.1	-
+IN-GJ	in01	gudžarátština84.4	-
+IN-HR	in01	hindština87.3	-
+IN-KA	in01	kannadština65.9	-
+IN-KL	in01	malajálamština96.7	-
+IN-MH	in01	maráthština68.8	-
+IN-MP	in01	hindština87.3	-
+IN-PB	in01	pandžábština91.7	-
+IN-RJ	in01	hindština91	-
+IN-TG	in01	telugština83.9	-
+IN-TN	in01	tamilština89.4	-
+NL-BQ1	an01	papiamento74.7 angličtina2.8 nizozemština8.8 španělština11.8	-
+NL-BQ2	an01	papiamento0.5 angličtina88.3 nizozemština1.5 španělština5.3	-
+NL-BQ3	an01	papiamento1.5 angličtina82.7 nizozemština4.2 španělština5.8	-
+SK-BC	sk01	slovenština83.65012 maďarština11.74936 romština2.33537 čeština0.6887 rusínština0.02235	Slováci83.65012 Maďaři11.74936 Romové2.33537 Češi0.6887 Rusíni0.02235
+SK-BL	sk01	slovenština91.26399 maďarština4.57985 romština0.12604 čeština1.60113 rusínština0.08781	Slováci91.26399 Maďaři4.57985 Romové0.12604 Češi1.60113 Rusíni0.08781
+SK-KI	sk01	slovenština81.81934 maďarština11.15061 romština3.89067 čeština0.64607 rusínština0.26161	Slováci81.81934 Maďaři11.15061 Romové3.89067 Češi0.64607 Rusíni0.26161
+SK-NI	sk01	slovenština70.05125 maďarština27.55858 romština0.66454 čeština0.63441 rusínština0.01191	Slováci70.05125 Maďaři27.55858 Romové0.66454 Češi0.63441 Rusíni0.01191
+SK-PV	sk01	slovenština90.69241 maďarština0.10342 romština4.00687 čeština0.47774 rusínština2.67732	Slováci90.69241 Maďaři0.10342 Romové4.00687 Češi0.47774 Rusíni2.67732
+SK-TA	sk01	slovenština73.90994 maďarština23.72764 romština0.57404 čeština0.86715 rusínština0.01307	Slováci73.90994 Maďaři23.72764 Romové0.57404 Češi0.86715 Rusíni0.01307
+SK-TC	sk01	slovenština97.31861 maďarština0.17471 romština0.25546 čeština1.04346 rusínština0.01437	Slováci97.31861 Maďaři0.17471 Romové0.25546 Češi1.04346 Rusíni0.01437
+SK-ZI	sk01	slovenština97.46278 maďarština0.09533 romština0.40371 čeština0.8844 rusínština0.01863	Slováci97.46278 Maďaři0.09533 Romové0.40371 Češi0.8844 Rusíni0.01863
+SXM	an01	papiamento2.2 angličtina67.5 nizozemština4.2 španělština12.9	-
+UA-05	ua01	ukrajinština94.8 ruština4.7	Ukrajinci94.9 Rusové3.8
+UA-07	ua01	ukrajinština97.3 ruština2.5	Ukrajinci96.9 Rusové2.4
+UA-09	ua01	ukrajinština30 ruština68.8	Ukrajinci58 Rusové39
+UA-12	ua01	ukrajinština67 ruština32	Ukrajinci79.3 Rusové17.6
+UA-14	ua01	ukrajinština24.1 ruština74.9	Ukrajinci56.9 Rusové38.2
+UA-18	ua01	ukrajinština93 ruština6.6	Ukrajinci90.3 Rusové5
+UA-21	ua01	ukrajinština81 ruština2.9	Ukrajinci80.5 Rusové2.5
+UA-23	ua01	ukrajinština50.2 ruština48.2	Ukrajinci70.8 Rusové24.7
+UA-26	ua01	ukrajinština97.8 ruština1.8	Ukrajinci97.5 Rusové1.8
+UA-30	ua01	ukrajinština72.1 ruština25.3	Ukrajinci82.2 Rusové13.1
+UA-32	ua01	ukrajinština92.3 ruština7.2	Ukrajinci92.5 Rusové6
+UA-35	ua01	ukrajinština88.9 ruština10	Ukrajinci90.1 Rusové7.5
+UA-40	ua01	ukrajinština6.8 ruština90.6	Ukrajinci22.4 Rusové71.6
+UA-43	ua01	ukrajinština10.1 ruština77	Ukrajinci24.3 Rusové58.3
+UA-46	ua01	ukrajinština95.3 ruština3.8	Ukrajinci94.8 Rusové3.6
+UA-48	ua01	ukrajinština69.2 ruština29.3	Ukrajinci81.9 Rusové14.1
+UA-51	ua01	ukrajinština46.3 ruština41.9	Ukrajinci62.8 Rusové20.7
+UA-53	ua01	ukrajinština89.9 ruština9.5	Ukrajinci91.4 Rusové7.2
+UA-56	ua01	ukrajinština97 ruština2.7	Ukrajinci95.9 Rusové2.6
+UA-59	ua01	ukrajinština84 ruština15.6	Ukrajinci88.8 Rusové9.4
+UA-61	ua01	ukrajinština98.3 ruština1.2	Ukrajinci97.8 Rusové1.2
+UA-63	ua01	ukrajinština53.8 ruština44.3	Ukrajinci70.7 Rusové25.6
+UA-65	ua01	ukrajinština73.2 ruština24.9	Ukrajinci82 Rusové14.1
+UA-68	ua01	ukrajinština95.2 ruština4.1	Ukrajinci93.9 Rusové3.6
+UA-71	ua01	ukrajinština92.5 ruština6.7	Ukrajinci93.1 Rusové5.4
+UA-74	ua01	ukrajinština89 ruština10.3	Ukrajinci93.5 Rusové5
+UA-77	ua01	ukrajinština75.6 ruština5.3	Ukrajinci75 Rusové4.1
+US-AK	us00	angličtina85.72498 španělština2.87612 čínština0.22338 francouzština0.37896 němčina0.61648 filipínština1.54104 vietnamština0.1304	Mexičané2.07337 původní_Američané15.62998
+US-AL	us00	angličtina96.08689 španělština2.16096 čínština0.12694 francouzština0.32888 němčina0.35896 filipínština0.04099 vietnamština0.10984	Mexičané1.01192 původní_Američané0.49472
+US-AR	us00	angličtina95.03432 španělština3.30892 čínština0.10148 francouzština0.29339 němčina0.29869 filipínština0.06528 vietnamština0.13911	Mexičané2.28208 původní_Američané0.6734
+US-AZ	us00	angličtina74.13616 španělština19.51292 čínština0.36003 francouzština0.32956 němčina0.52818 filipínština0.21144 vietnamština0.21038	Mexičané20.77568 původní_Američané4.98928
+US-CA	us00	angličtina60.52487 španělština25.80005 čínština2.5954 francouzština0.42992 němčina0.45094 filipínština1.99385 vietnamština1.29587	Mexičané24.96457 původní_Američané0.98311
+US-CO	us00	angličtina84.92321 španělština10.52521 čínština0.28288 francouzština0.45042 němčina0.76939 filipínština0.12513 vietnamština0.31198	Mexičané10.48593 původní_Američané1.02302
+US-CT	us00	angličtina81.66398 španělština8.41711 čínština0.49559 francouzština1.34862 němčina0.44936 filipínština0.1582 vietnamština0.20719	Mexičané0.67528 původní_Američané0.2936
+US-DC	us00	angličtina83.2455 španělština9.16525 čínština0.53979 francouzština1.68347 němčina0.49939 filipínština0.25127 vietnamština0.29834	Mexičané0.87413 původní_Američané0.34965
+US-DE	us00	angličtina90.50586 španělština4.73663 čínština0.48868 francouzština0.55176 němčina0.46697 filipínština0.17532 vietnamština0.07414	Mexičané1.65816 původní_Američané0.38265
+US-FL	us00	angličtina76.90803 španělština16.46233 čínština0.23313 francouzština0.85829 němčina0.59597 filipínština0.25554 vietnamština0.20582	Mexičané2.27756 původní_Američané0.33788
+US-GA	us00	angličtina90.10547 španělština5.61085 čínština0.31354 francouzština0.57184 němčina0.43159 filipínština0.09623 vietnamština0.36436	Mexičané3.35939 původní_Američané0.26875
+US-HI	us00	angličtina73.36583 španělština1.6591 čínština2.58853 francouzština0.2918 němčina0.35139 filipínština5.37462 vietnamština0.72905	Mexičané1.65017 původní_Američané0.33003
+US-IA	us00	angličtina94.15658 španělština2.90272 čínština0.18956 francouzština0.273 němčina0.63035 filipínština0.05291 vietnamština0.22574	Mexičané2.08476 původní_Američané0.30759
+US-ID	us00	angličtina90.65177 španělština6.70467 čínština0.12166 francouzština0.2795 němčina0.47343 filipínština0.0935 vietnamština0.10135	Mexičané6.1051 původní_Američané1.39104
+US-IL	us00	angličtina80.76884 španělština10.85668 čínština0.56507 francouzština0.35343 němčina0.54874 filipínština0.54009 vietnamština0.14278	Mexičané9.21169 původní_Američané0.24962
+US-IN	us00	angličtina93.60032 španělština3.27999 čínština0.17519 francouzština0.31929 němčina0.78019 filipínština0.07098 vietnamština0.08388	Mexičané2.51645 původní_Američané0.26316
+US-KS	us00	angličtina91.25506 španělština5.48909 čínština0.25888 francouzština0.2636 němčina0.67274 filipínština0.08947 vietnamština0.41566	Mexičané5.50595 původní_Američané0.93006
+US-KY	us00	angličtina96.06822 španělština1.85532 čínština0.12203 francouzština0.33099 němčina0.47396 filipínština0.05482 vietnamština0.07992	Mexičané0.76695 původní_Američané0.22266
+US-LA	us00	angličtina90.79388 španělština2.53262 čínština0.13798 francouzština4.67847 němčina0.19375 filipínština0.0803 vietnamština0.56162	Mexičané0.71604 původní_Američané0.55941
+US-MA	us00	angličtina81.2643 španělština6.21423 čínština1.19935 francouzština1.41889 němčina0.33638 filipínština0.0957 vietnamština0.51056	Mexičané0.34651 původní_Američané0.23626
+US-MD	us00	angličtina87.40731 španělština4.66789 čínština0.84697 francouzština0.86628 němčina0.48121 filipínština0.37401 vietnamština0.30113	Mexičané0.75529 původní_Američané0.28323
+US-ME	us00	angličtina92.19658 španělština0.79815 čínština0.10455 francouzština5.28499 němčina0.33268 filipínština0.06403 vietnamština0.07565	Mexičané0.23529 původní_Američané0.54902
+US-MI	us00	angličtina91.56976 španělština2.66149 čínština0.29081 francouzština0.41984 němčina0.56497 filipínština0.12857 vietnamština0.12705	Mexičané2.22379 původní_Američané0.58362
+US-MN	us00	angličtina91.50629 španělština2.87632 čínština0.27394 francouzština0.3429 němčina0.76385 filipínština0.07987 vietnamština0.35943	Mexičané1.95162 původní_Američané1.11811
+US-MO	us00	angličtina94.94298 španělština2.11924 čínština0.22256 francouzština0.37403 němčina0.58706 filipínština0.08888 vietnamština0.18025	Mexičané1.3941 původní_Američané0.44683
+US-MS	us00	angličtina96.38373 španělština1.91239 čínština0.09487 francouzština0.40985 němčina0.20826 filipínština0.07591 vietnamština0.18611	Mexičané0.77329 původní_Američané0.42179
+US-MT	us00	angličtina94.76835 španělština1.52863 čínština0.06231 francouzština0.38921 němčina1.11121 filipínština0.04968 vietnamština0.02667	Mexičané1.33038 původní_Američané6.20843
+US-NC	us00	angličtina91.96721 španělština5.04371 čínština0.20894 francouzština0.4419 němčina0.3796 filipínština0.08679 vietnamština0.18094	Mexičané3.0687 původní_Američané1.24239
+US-ND	us00	angličtina93.70326 španělština1.37007 čínština0.07246 francouzština0.2648 němčina2.47568 filipínština0.05472 vietnamština0.04825	Mexičané0.62305 původní_Američané4.82866
+US-NE	us00	angličtina92.12052 španělština4.86957 čínština0.15106 francouzština0.22769 němčina0.5559 filipínština0.08221 vietnamština0.37361	Mexičané4.14962 původní_Američané0.87668
+US-NH	us00	angličtina91.71898 španělština1.60703 čínština0.28164 francouzština3.40857 němčina0.41264 filipínština0.06533 vietnamština0.12488	Mexičané0.40453 původní_Američané0.24272
+US-NJ	us00	angličtina74.52111 španělština12.31808 čínština1.0736 francouzština0.60111 němčina0.52219 filipínština0.85093 vietnamština0.16942	Mexičané1.22415 původní_Američané0.22581
+US-NM	us00	angličtina63.49133 španělština28.74003 čínština0.17652 francouzština0.25634 němčina0.46576 filipínština0.09486 vietnamština0.1493	Mexičané18.14184 původní_Američané9.51072
+US-NV	us00	angličtina76.9128 španělština16.18081 čínština0.63586 francouzština0.42682 němčina0.55661 filipínština1.5901 vietnamština0.20542	Mexičané14.31431 původní_Američané1.3013
+US-NY	us00	angličtina72.03848 španělština13.61266 čínština2.11068 francouzština1.01869 němčina0.52233 filipínština0.36907 vietnamština0.11408	Mexičané1.37542 původní_Američané0.43212
+US-OH	us00	angličtina93.88212 španělština2.01083 čínština0.24249 francouzština0.4207 němčina0.68535 filipínština0.07993 vietnamština0.08492	Mexičané0.80155 původní_Američané0.2114
+US-OK	us00	angličtina92.58231 španělština4.38658 čínština0.19943 francouzština0.2568 němčina0.4181 filipínština0.08981 vietnamština0.35233	Mexičané3.85396 původní_Američané7.91075
+US-OR	us00	angličtina87.85152 španělština6.80188 čínština0.4846 francouzština0.36998 němčina0.57512 filipínština0.1932 vietnamština0.55652	Mexičané6.28471 původní_Američané1.3154
+US-PA	us00	angličtina91.58426 španělština3.0873 čínština0.3703 francouzština0.41309 němčina0.59428 filipínština0.08311 vietnamština0.22396	Mexičané0.44785 původní_Američané0.14657
+US-RI	us00	angličtina80.0419 španělština8.06377 čínština0.39404 francouzština1.96765 němčina0.28837 filipínština0.1555 vietnamština0.10211	Mexičané0.57252 původní_Američané0.4771
+US-SC	us00	angličtina94.76003 španělština2.93518 čínština0.15067 francouzština0.50978 němčina0.40534 filipínština0.11994 vietnamština0.10062	Mexičané1.32104 původní_Američané0.34895
+US-SD	us00	angličtina93.52462 španělština1.42821 čínština0.08084 francouzština0.17845 němčina1.90702 filipínština0.06493 vietnamština0.07857	Mexičané0.7947 původní_Američané8.21192
+US-TN	us00	angličtina95.17457 španělština2.51943 čínština0.14094 francouzština0.33027 němčina0.38125 filipínština0.0637 vietnamština0.12463	Mexičané1.35349 původní_Američané0.26367
+US-TX	us00	angličtina68.76154 španělština26.99986 čínština0.47553 francouzština0.32364 němčina0.42677 filipínština0.20782 vietnamština0.63673	Mexičané24.32381 původní_Američané0.56589
+US-UT	us00	angličtina87.48692 španělština7.42358 čínština0.35047 francouzština0.39059 němčina0.59762 filipínština0.13257 vietnamština0.25703	Mexičané6.09046 původní_Američané1.34348
+US-VA	us00	angličtina88.89316 španělština4.77808 čínština0.45076 francouzština0.60606 němčina0.49456 filipínština0.50758 vietnamština0.4822	Mexičané1.04535 původní_Američané0.29665
+US-VT	us00	angličtina94.07228 španělština1.00741 čínština0.13604 francouzština2.544 němčina0.45439 filipínština0.02435 vietnamština0.14126	Mexičané0.1642 původní_Američané0.32841
+US-WA	us00	angličtina85.98745 španělština5.84379 čínština0.88085 francouzština0.4069 němčina0.72167 filipínština0.75752 vietnamština0.72398	Mexičané5.59891 původní_Američané1.57788
+US-WI	us00	angličtina92.65817 španělština3.36072 čínština0.15832 francouzština0.29808 němčina0.96392 filipínština0.0626 vietnamština0.06392	Mexičané2.36764 původní_Američané0.87621
+US-WV	us00	angličtina97.31126 španělština1.03414 čínština0.09573 francouzština0.33352 němčina0.29527 filipínština0.05683 vietnamština0.02765	Mexičané0.22124 původní_Američané0.22124
+US-WY	us00	angličtina93.62912 španělština4.02023 čínština0.11063 francouzština0.3496 němčina0.51468 filipínština0.07346 vietnamština0.01059	Mexičané4.04858 původní_Američané2.22672

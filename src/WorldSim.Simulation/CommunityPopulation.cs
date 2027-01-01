@@ -15,7 +15,7 @@ internal static class CommunityPopulation
             if (line.Length > 0 && line[0] != '#') yield return line.Split('\t');
     }
     private static string Label(string key) => key.Replace('_', ' ');
-    private static GroupShare[] Parse(string text)
+    private static GroupShare[] Parse(string text, bool regional = false)
     {
         var groups = new List<GroupShare>();
         foreach (var pair in text.Split(' '))
@@ -24,32 +24,42 @@ internal static class CommunityPopulation
             groups.Add(new(Label(pair[..n]), double.Parse(pair.AsSpan(n), CultureInfo.InvariantCulture) / 100));
         }
         var rest = 1 - groups.Sum(x => x.Share);
+        if (regional)
+        {
+            if (Math.Abs(rest) > 1e-8 || groups.Any(x => !double.IsFinite(x.Share) || x.Share <= 0))
+                throw new InvalidDataException(text);
+            return [.. groups];
+        }
         if (rest < -1e-10) throw new InvalidDataException(text);
         if (rest > 1e-10) groups.Add(new(Other, rest));
         return [.. groups];
     }
     private static readonly Dictionary<string, Baseline> Origins = Rows("communities-2000.tsv")
         .ToDictionary(r => r[0], r => new Baseline([.. r[1].Split(' ').Select(Label)], Parse(r[2]), Parse(r[3])));
-    private static readonly Dictionary<(string Region, string Group), double> Factors = Rows("communities-regions.tsv")
-        .SelectMany(r => from id in r[2].Split(' ')
-                         from key in r[1].Split(',')
-                         select (id, name: Label(key), weight: double.Parse(r[0], CultureInfo.InvariantCulture)))
-        .ToDictionary(x => (x.id, x.name), x => x.weight);
+    private static readonly Dictionary<string, (GroupShare[] Native, GroupShare[] Nations)> Districts = Rows("communities-regions.tsv")
+        .ToDictionary(r => r[0], r => (Parse(r[1], true), Parse(r[2], true)));
 
     internal static ImmutableArray<string> Official(string id) => Origins.GetValueOrDefault(id)?.Official ?? [];
 
     // Iterative proportional fitting preserves both country totals and district
-    // populations. Weak urban concentration only where there is no local evidence.
-    private static ImmutableArray<GroupShare>[] Allocate(RegionDefinition[] areas, GroupShare[] target)
+    // populations when the scenario adjusts the opening population weights.
+    // The geographic overlay and initial fitting run offline only.
+    private static ImmutableArray<GroupShare>[] Allocate(RegionDefinition[] areas, GroupShare[] target, bool native)
     {
         var total = areas.Sum(r => Math.Max(1L, r.Population));
         var matrix = new double[areas.Length][];
         for (var i = 0; i < areas.Length; i++)
         {
             var r = areas[i];
-            var urban = Math.Clamp(r.OpeningUrban ?? Math.Log10(1 + r.Population / Math.Max(1, r.AreaKm2)) / 4, 0, 1);
-            matrix[i] = target.Select(x => x.Share * Factors.GetValueOrDefault((r.Id, x.Name),
-                Math.Exp(.4 * urban * (1 - x.Share)))).ToArray();
+            var profile = Districts[r.Id];
+            var prior = native ? profile.Native : profile.Nations;
+            if (prior.Length != target.Length) throw new InvalidDataException(r.Id);
+            var row = matrix[i] = new double[target.Length];
+            for (var k = 0; k < row.Length; k++)
+            {
+                if (prior[k].Name != target[k].Name) throw new InvalidDataException(r.Id);
+                row[k] = prior[k].Share;
+            }
         }
         var totals = new double[target.Length];
         for (var step = 0; step < 1000; step++)
@@ -80,8 +90,8 @@ internal static class CommunityPopulation
         {
             var baseline = Origins[group.Key];
             var regions = group.ToArray();
-            var native = Allocate(regions, baseline.Native);
-            var nations = Allocate(regions, baseline.Nationalities);
+            var native = Allocate(regions, baseline.Native, true);
+            var nations = Allocate(regions, baseline.Nationalities, false);
             for (var i = 0; i < regions.Length; i++)
             {
                 var j = index[regions[i].Id];

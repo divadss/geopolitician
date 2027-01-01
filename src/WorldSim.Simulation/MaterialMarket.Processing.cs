@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 internal static partial class MaterialMarket
 {
     private readonly record struct Works(double Industry, double Metals, double Vehicles, double Construction,
-        double Machinery, double Electronics, double Farms, double Armaments, double Power, double Skill, double Damage)
+        double Machinery, double Electronics, double Farms, double Armaments, double Uranium, double Skill, double Damage)
     {
         internal static Works Read(WorldState world, CountryState c, DefenseState? force, double damage)
         {
@@ -31,9 +31,11 @@ internal static partial class MaterialMarket
             var scale = industrial / Math.Max(.000001, total);
             var military = force?.Industry;
             var arms = military == null ? 0 : Math.Max(0, .5 * (military.Domestic + military.Exports) + .5 * military.Firms.Sum(f => f.Capacity));
-            var power = world.Power?.Countries.GetValueOrDefault(c.Id)?.Plants;
+            var grid = world.Power?.Countries.GetValueOrDefault(c.Id);
+            var fuel = grid?.Plants is { Length: > 3 } plants ? plants[3].FuelRequirement : 0;
+            if (grid is { Nuclear: null, Plants.Length: > 3 }) fuel = Math.Max(fuel, grid.Plants[3].Output * 14);
             return new(industrial, metals * scale, cars * scale, building * scale, equipment * scale, chips * scale,
-                Math.Max(0, (point?.Real ?? 0) * farming / Math.Max(.000001, point?.Nominal ?? 0)), arms, power is { Length: > 3 } ? Math.Max(power[3].Output, power[3].FuelRequirement / 14) : 0,
+                Math.Max(0, (point?.Real ?? 0) * farming / Math.Max(.000001, point?.Nominal ?? 0)), arms, fuel,
                 Math.Clamp((c.Development?.Education ?? .55) + .025 * (c.Development?.Milestones.Length ?? 0), .1, 1.3), damage);
         }
 
@@ -68,7 +70,7 @@ internal static partial class MaterialMarket
     {
         double need = 0, filled = 0;
         foreach (var m in c?.Progress?.Minerals ?? [])
-            if (m.Processing is { DefenceDemand: > 0 } p)
+            if (m.Mineral != "Uranium" && m.Processing is { DefenceDemand: > 0 } p)
             {
                 var weight = 1 + Math.Min(1, p.ShortageMonths / 9d);
                 need += weight;

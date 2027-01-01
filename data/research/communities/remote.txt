@@ -1,0 +1,21 @@
+# Remote areas without a reliable permanent-resident split. Use neutral opening shares.
+AUS+00?
+ATC
+CSI
+HMD
+PFA+00?
+COL+99?
+CLP
+ATF
+SGS
+KIR+99?
+BVT+00?
+NZL-5477
+NZL-5479
+NZL-5478
+NZL-5471
+NZL-5476
+PGA
+RUS+99?
+UMI
+VEN+99?

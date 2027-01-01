@@ -72,7 +72,13 @@ internal static partial class MaterialMarket
                 var rule = policy[i];
                 var w = works[i];
                 var military = w.Armaments * arms * factor;
-                var gross = k == 4 ? w.Power * 14 : demand[i] * factor + military;
+                // Abstract strategic procurement competes for the same upstream supply.
+                // No finished civil fuel is diverted. Opening inventories are not reseeded.
+                if (k == 4 && world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(country.Id) is { } nuclear &&
+                    nuclear.Programme?.Policy is not ("freeze" or "reduce") &&
+                    (nuclear.Doctrine?.Reserve > 0 || nuclear.Programme?.Status is "Programme" or "Inputs"))
+                    military = Math.Min(1, w.Armaments / Math.Max(1, w.Industry));
+                var gross = (k == 4 ? w.Uranium : demand[i] * factor) + military;
                 // Fertiliser is purchased for a growing season, not exclusively during the harvest.
                 if (k is 7 or 21 && before is { Demand: > 0 }) gross = .82 * before.Demand + .18 * gross;
                 var automatic = world.PlayerStates?.Find(country.Id)?.HasExecutive != true;
@@ -122,8 +128,8 @@ internal static partial class MaterialMarket
                         initial += shaft.Initial;
                         cost += ore.Cost * shaft.Annual;
                     }
-                    cost /= Math.Max(1e-12, annual);
-                    deposit = new(annual, initial, quality / Math.Max(1e-12, annual), mines.All(m => m.Finite));
+                    cost = annual > 0 ? cost / annual : mines.Average(s => ore.Cost / s.Grade);
+                    deposit = new(annual, initial, annual > 0 ? quality / annual : 1, mines.All(m => m.Finite));
                 }
                 stocks[i] = opening + extracted;
                 var refill = ratio <= 1.06 || emergency ? Math.Min(Math.Max(0, days * gross / 30d - process.StrategicStock), gross * (emergency ? .35 : .10)) : 0;

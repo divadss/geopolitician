@@ -592,7 +592,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (policies is not null && policies.TryGetValue(item.CountryId, out var position))
             {
                 if (factory != null)
-                    position = _nuclear!.Programme(position, government, next, state, date, navalRates![country.CurrencyId], events);
+                    position = _nuclear!.Programme(position, government, next, state, date, navalRates![country.CurrencyId], events,
+                        world.Power?.Countries.GetValueOrDefault(item.CountryId)?.Nuclear);
                 policyCost = _nuclear!.Expense(next, position);
                 policies[item.CountryId] = position with { PolicySpending = policyCost };
             }

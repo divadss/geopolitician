@@ -124,11 +124,56 @@ internal sealed partial class PowerMarket
             Math.Max(0, capacity - (b.TerminalSites?.Sum(amount) ?? 0)) * ports + (sites?.Sum(amount) ?? 0);
         var receive = Divide(b.LngImportCapacity, t => t.Receive);
         var liquefy = Divide(b.LngExportCapacity, t => t.Liquefy);
+        // Follow the physical sites. Dividing every nuclear station by population
+        // would duplicate refuelling, closures and evacuations across both states.
+        var nuclear = b.Nuclear;
+        var unit = b.Plants[3];
+        if (nuclear != null)
+        {
+            var nuclearSites = nuclear.Stations.Where(s => ids.Contains(s.Region) == child).ToArray();
+            var capacity = nuclearSites.Sum(s => s.Capacity);
+            var part = unit.Capacity > 0 ? capacity / unit.Capacity : share;
+            var here = ids.Contains(unit.Region) == child;
+            var output = nuclearSites.Sum(s => s.Output);
+            var f = nuclear.Fuel;
+            var usedShare = f.Used > 0 ? output / f.Used : part;
+            // Allocate the opening stock consumed by each site first, then
+            // divide the unused stock and monthly fabrication by capacity.
+            var opening = (f.Opening - f.Used) * part + f.Used * usedShare;
+            var contract = f.Contract;
+            nuclear = nuclear with
+            {
+                Stations = nuclearSites,
+                LegacyTonnes = nuclear.LegacyTonnes * part,
+                ReleasedTonnes = nuclear.ReleasedTonnes * part,
+                ExtensionUsd = nuclear.ExtensionUsd * part,
+                DecommissionUsd = nuclear.DecommissionUsd * part,
+                EmergencyUsd = nuclear.EmergencyUsd * part,
+                Fuel = new(opening, f.Feed * part, f.Processed * part, f.Imports * part,
+                    f.Exports * part, output, f.Closing * part, f.Pending * part, f.SalesUsd * part,
+                    contract == null || part == 0 ? null : contract with
+                    { Volume = contract.Volume * part, Delivered = contract.Delivered * part })
+            };
+            unit = unit with
+            {
+                Region = here ? unit.Region : nuclearSites.FirstOrDefault()?.Region ?? regions[0].Region,
+                Capacity = capacity,
+                Output = output,
+                Jobs = capacity * 510 + (here ? unit.Building * 1550 : 0),
+                Age = capacity > 0 ? nuclearSites.Sum(s => s.Age * s.Capacity) / capacity : 0,
+                Offline = unit.Offline * part,
+                Retired = unit.Retired * part,
+                Building = here ? unit.Building : 0,
+                Progress = here ? unit.Progress : 0,
+                FuelRequirement = unit.FuelRequirement * part
+            };
+        }
         return b with
         {
             Regions = regions,
             History = [],
-            Plants = b.Plants.Select(p => p with
+            Nuclear = nuclear,
+            Plants = b.Plants.Select((p, index) => index == 3 && nuclear != null ? unit : p with
             {
                 Region = ids.Contains(p.Region) == child ? p.Region : regions[0].Region,
                 Capacity = p.Capacity * share,
@@ -198,6 +243,7 @@ internal sealed partial class PowerMarket
             Imports = new double[5], Exports = new double[5], Target = new double[5], Deposit = new double[4],
             Discovery = new double[4], Capacity = new double[4], Prices = new double[5], Sectors = new double[5];
         internal readonly FuelBook[] Fuels = new FuelBook[4];
+        internal CivilNuclear Nuclear = null!;
         internal readonly GeneratorFleet[] Plants = new GeneratorFleet[8];
         internal readonly List<PowerFlow> Purchases = [];
         internal readonly List<EnergyContract> Contracts = [];
@@ -276,6 +322,7 @@ internal sealed partial class PowerMarket
             }
             books.Add(b.Id, b);
         }
+        SettleFuel(books, world, month, wars);
         var disputes = BilateralDiplomacy.IndexDisputes(world.Security?.Disputes ?? [], new HashSet<string>());
         var bans = EnergyRestrictions(world, month);
         bool Permitted(string a, string b)
@@ -510,7 +557,8 @@ internal sealed partial class PowerMarket
             b.Reservoir = reserve + store - release;
             b.Runoff = (inflow + release - store) / normal;
         }
-        Invest(b, month, prices, winter, wind, world, wars, parameters.GridPlanning);
+        b.Nuclear = Learn(b, state, world.Security?.NuclearAffairs?.Countries.GetValueOrDefault(d.Id)?.Programme);
+        Invest(b, month, prices, winter, wind, world, wars, parameters.GridPlanning, events);
         // Split primary demand into power station fuel and direct end uses, then refine crude once.
         var fuel = new[] { 2, 1, 0 };
         for (var k = 0; k < 3; k++)

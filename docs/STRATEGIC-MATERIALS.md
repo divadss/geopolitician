@@ -8,6 +8,8 @@ Váhy odvětví vycházejí z reálného průmyslového výkonu a poměru přida
 
 Každý vstup má instalovanou zpracovatelskou kapacitu. Dostupná kapacita závisí na dodávce elektřiny a škodách. Sekundární suroviny vycházejí ze zpracování v předchozím období. Náhrady materiálů závisejí na technologiích, ceně a délce nedostatku. Jde o ekvivalent uspokojené potřeby. Recyklace ani náhrady nevytvářejí novou rudu. Účty jednotlivých odvětví používají indexy pokrytí, takže opakované uvedení stejného kovu v technologických postupech neznamená opakovaný odpis ze skladu.
 
+Výchozí těžbu, zásoby a rozdělení uranu mezi odběratele popisuje [jaderná energetika](NUCLEAR-ENERGY.md).
+
 ## Ložiska a hranice (16–25)
 
 Základ tvoří národní těžba a konečné nebo odvozené zásoby. Při prvním otevření se rozloží mezi těžební oblasti. Pro významné pánve používáme konkrétní regiony scénáře, například Antofagastu, Katangu, Saskatchewan, Západní Austrálii nebo Vnitřní Mongolsko. U nedoloženého rozdělení se zohlední plocha, těžební specializace a průmysl. Každý bod mapy sčítá zásoby všech dolů v daném regionu.

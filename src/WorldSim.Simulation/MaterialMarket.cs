@@ -14,7 +14,7 @@ internal static partial class MaterialMarket
         new("Copper", 13.2e6, 1050, 29, "USA CAN CHN PER RUS IDN POL ZMB KAZ MEX COD"),
         new("Lithium", 13200, 2400, 55, "CHL AUS ARG CHN ZWE PRT BRA CAN"),
         new("Nickel", 1.25e6, 4600, 35, "RUS CAN IDN FRA CHN CUB DOM COL PHL FIN BWA"),
-        new("Uranium", 35500, 19000, 55, "CAN AUS NER NAM RUS KAZ UZB USA UKR ZAF CHN"),
+        new("Uranium", 36112, 19000, 55, ""),
         new("Gold", 2580, 7.4e6, 22, "ZAF USA AUS CHN CAN RUS PER IDN UZB GHA BRA PNG MEX"),
         new("Rare earths", 84000, 4100, 82, "CHN USA IND MYS BRA"),
         new("Phosphate rock", 132e6, 25, 60, ""),
@@ -310,6 +310,53 @@ internal static partial class MaterialMarket
         [(25, "CHN")] = (28755, null),
         [(25, "IRN")] = (2000, null),
         [(25, "KAZ")] = (2159, null),
+        // NEA/IAEA Uranium 2001, Tables 9 and 2. Add 2000 production back to end-year RAR.
+        [(4, "AUS")] = (7579, 704579),
+        [(4, "BRA")] = (80, 162080),
+        [(4, "CAN")] = (10683, 325243),
+        [(4, "CHN")] = (700, null),
+        [(4, "CZE")] = (507, 2877),
+        [(4, "FRA")] = (296, 486),
+        [(4, "DEU")] = (28, 3028),
+        [(4, "HUN")] = (10, null),
+        [(4, "IND")] = (207, null),
+        [(4, "KAZ")] = (1870, 596700),
+        [(4, "NAM")] = (2715, 177815),
+        [(4, "NER")] = (2911, 32511),
+        [(4, "PAK")] = (23, null),
+        [(4, "PRT")] = (14, 7464),
+        [(4, "ROU")] = (86, 4636),
+        [(4, "RUS")] = (2760, 140760),
+        [(4, "ZAF")] = (838, 291838),
+        [(4, "ESP")] = (255, 5175),
+        [(4, "UKR")] = (1000, 82000),
+        [(4, "USA")] = (1522, 349522),
+        [(4, "UZB")] = (2028, 117378),
+        // Identified RAR without recorded mine output. No installed capacity at opening.
+        [(4, "DZA")] = (0, 26000),
+        [(4, "ARG")] = (0, 7080),
+        [(4, "BGR")] = (0, 7830),
+        [(4, "CAF")] = (0, 16000),
+        [(4, "COD")] = (0, 1800),
+        [(4, "DNK")] = (0, 27000),
+        [(4, "FIN")] = (0, 1500),
+        [(4, "GAB")] = (0, 4830),
+        [(4, "GRC")] = (0, 1000),
+        [(4, "IDN")] = (0, 6800),
+        [(4, "ITA")] = (0, 4800),
+        [(4, "IRN")] = (0, 490),
+        [(4, "JPN")] = (0, 6600),
+        [(4, "MWI")] = (0, 11700),
+        [(4, "MEX")] = (0, 1700),
+        [(4, "MNG")] = (0, 61600),
+        [(4, "PER")] = (0, 1790),
+        [(4, "SVN")] = (0, 2200),
+        [(4, "SOM")] = (0, 6600),
+        [(4, "SWE")] = (0, 4000),
+        [(4, "THA")] = (0, 10),
+        [(4, "TUR")] = (0, 9130),
+        [(4, "VNM")] = (0, 1340),
+        [(4, "ZWE")] = (0, 1800),
         [(25, "KGZ")] = (250, null),
         [(25, "MNG")] = (1336, null),
         [(25, "UZB")] = (348, null),
@@ -493,7 +540,7 @@ internal static partial class MaterialMarket
     ];
 
     internal static ImmutableArray<SupplyChain> Chains(CountryState country, ImmutableArray<MineralAccount> minerals,
-        Dictionary<string, CountryState> suppliers, NationalIndustry? survey = null)
+        Dictionary<string, CountryState> suppliers, NationalIndustry? survey = null, PowerAccount? grid = null)
     {
         var contracts = country.EconomyReport?.Suppliers ?? [];
         var ordered = contracts.Sum(r => r.OrderedUsd);
@@ -506,6 +553,13 @@ internal static partial class MaterialMarket
                 if (k >= minerals.Length) continue; // Pre-phosphate saves.
                 var m = minerals[k];
                 if (m.Demand > 0) raw = Math.Min(raw, sector is "Energy" or "Fertiliser" ? Essential(m) : m.CivilCoverage);
+            }
+            // A missed ore delivery need not curtail generation while fuel is in store.
+            if (sector == "Energy" && grid?.Nuclear != null)
+            {
+                var plant = grid.Plants[3];
+                var missing = Math.Max(0, plant.Capacity - plant.Offline - plant.Output);
+                raw = 1 - missing / Math.Max(.000001, grid.Generation + missing);
             }
             if (sector == "Construction" && country.Primary is { } forestry)
                 raw *= .82 + .18 * forestry.Timber.Coverage;

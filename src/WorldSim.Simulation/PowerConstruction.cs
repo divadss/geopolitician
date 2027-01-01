@@ -108,9 +108,20 @@ internal sealed class PowerConstruction
                 continue;
             }
             var capacity = plant.Capacity + plant.Building;
+            if (index == 3 && power.Countries[country].Nuclear is { } sector)
+            {
+                var station = new NuclearStation("", plant.Region, plant.Building, 0, 54);
+                power.Countries[country] = power.Countries[country] with
+                {
+                    Nuclear = sector with { Stations = [.. sector.Stations, station] }
+                };
+            }
             plants[index] = plant with
             {
                 Capacity = capacity,
+                // Construction clears after dispatch. The first operating month
+                // is next month, so commissioning is not a fuel shortfall.
+                Offline = plant.Offline + (index == 3 ? plant.Building : 0),
                 Age = plant.Age * plant.Capacity / capacity,
                 Progress = 0,
                 Building = 0,
