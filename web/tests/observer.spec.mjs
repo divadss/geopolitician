@@ -507,6 +507,24 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
   await expect(arrivals.getByRole('listitem')).toHaveCount(1)
   await expect(arrivals.getByRole('listitem')).toContainText('Emergency purchase')
   await expect(arrivals.getByRole('listitem')).toContainText('Halifax')
+  const desktop = page.viewportSize()
+  await page.setViewportSize({ width:320, height:568 })
+  await arrivals.getByRole('button', { name:/Filters/ }).click()
+  const status = arrivals.getByLabel('Route status')
+  await expect(status).toHaveValue('emergency')
+  await status.evaluate(el => el.scrollIntoView({ block:'center' }))
+  await expect(page.getByRole('button', { name:'Back to top' })).toBeVisible()
+  for (const select of [status, page.getByLabel('Jump to section', { exact:true })]) {
+    // Native controls do not expose clipped option text via scrollWidth.
+    await expect.poll(() => select.evaluate(el => {
+      const style = getComputedStyle(el)
+      const context = document.createElement('canvas').getContext('2d')
+      context.font = [style.fontWeight,style.fontSize,style.fontFamily].join(' ')
+      return el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        - context.measureText(el.selectedOptions[0].text).width
+    })).toBeGreaterThanOrEqual(20) // dropdown arrow
+  }
+  await page.setViewportSize(desktop)
   await expect(national.getByText('Regional food shortages')).toBeVisible()
   await expect(national.locator('dl div').filter({ hasText: 'Unavailable locally' }).first()).toContainText('3 food units')
   await expect(national.locator('dl div').filter({ hasText: 'Unaffordable food' }).first()).toContainText('1 food unit')

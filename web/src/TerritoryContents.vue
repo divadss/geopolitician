@@ -273,7 +273,7 @@ function keydown(event: KeyboardEvent) {
 :root .folio-nav > button.find-section { color:var(--muted); justify-content:flex-start; margin-right:auto }
 :root .folio-nav > :is(button,h3) ~ button.find-section { margin-left:auto; margin-right:0; justify-content:center }
 :root .folio-nav select {
-  flex:0 0 auto; width:clamp(92px,23cqi,124px); min-height:34px; padding:4px 8px;
+  flex:0 0 auto; width:clamp(calc(4.5em + 36px),23cqi,124px); min-height:34px; padding:4px 8px;
   font:500 var(--copy)/1.2 var(--body); border:1px solid var(--ruling); background-color:var(--raised); color:var(--text)
 }
 .folio-nav .section-search { position:relative; flex:1; display:flex; align-items:center; gap:5px; min-width:0 }
@@ -310,7 +310,9 @@ function keydown(event: KeyboardEvent) {
   :root .folio-nav .go-food { flex-shrink:0; padding-inline:1px }
   .folio-nav .go-food span { display:none }
   .folio-nav .chapter-query::placeholder { font-size:13px }
-  :root .folio-nav:has(.section-top) select { width:82px; padding-inline:4px }
+  /* Allow for the native arrow even when the back-to-top button appears. */
+  :root .folio-nav select { width:calc(4.5em + 30px); padding-inline:4px }
+  :root .folio-nav select:lang(cs) { width:max(82px,3.2em + 30px) }
   .folio-nav .match-position { font-size:11px }
   .folio-nav .section-search { gap:3px }
 }

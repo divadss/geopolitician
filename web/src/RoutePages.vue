@@ -106,15 +106,17 @@ function turn(delta:number) {
 .route-footer { justify-content:space-between; margin-block:10px; font-size:14px }
 .route-footer button { min-height:40px }
 .route-reader .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
-@container (max-width:460px) {
+@container (max-width:530px) {
   .route-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .route-filters select:last-child:not(:nth-child(3)) { grid-column:1/-1 }
+}
+@container (max-width:460px) {
   .route-pages { gap:3px }
   .route-reader .route-toolbar [role=status] { flex:1 1 124px }
 }
-@container (max-width:340px) {
+@container (max-width:350px) {
   .route-toolbar .route-pages { flex:1 1 100%; justify-content:center }
-  .route-filters select { font-size:13px }
+  .route-filters select { grid-column:1/-1 }
 }
 @media (pointer:coarse) {
   .route-filters :is(input[type=search],select),.route-pages :is(button,input),.route-toolbar .text-button { min-height:42px }
