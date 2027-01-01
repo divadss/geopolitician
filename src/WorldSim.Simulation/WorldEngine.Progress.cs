@@ -80,7 +80,7 @@ public sealed partial class WorldEngine
             var care = SouthernAfrica.Care(c, world.Date.AddMonths(-1));
             var people = Math.Max(1L, o.Population);
             var chains = MaterialMarket.Chains(c, minerals[i], partners,
-                _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(c.Id) : null);
+                _scenario.Id == "world-2000" ? IndustrialAccounts.Survey(c.Id) : null, world.Power?.Countries.GetValueOrDefault(c.Id));
             var help = programs[c.Id];
             // These are transfers already settled in the external accounts. Use the
             // humanitarian share first, then the earmarked part of development aid.

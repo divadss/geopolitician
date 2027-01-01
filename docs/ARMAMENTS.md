@@ -19,6 +19,8 @@ Model pracuje s typy a počty kusů. Stát má pro každou kategorii nejvýše j
 
 ## Strategický program
 
+Vazby na surovinovou bilanci, odborné zázemí a mezinárodní dohled popisuje [jaderná energetika](NUCLEAR-ENERGY.md).
+
 Politické vedení může ponechat rozhodování vládě, program rozvíjet, pozastavit nebo snižovat zásoby. Bez potřebného mandátu, prostředků a splnění smluvních podmínek stát program nerozvine. Nový držitel může vzniknout až po dlouhodobém financování. Zahraniční reakce ovlivňují obavy dalších vlád a dostupnost obchodních partnerů. Politické rozhodnutí o použití zůstává samostatné.
 
 Program čerpá část existujících provozních výdajů. Náhrada staršího kusu současně zvyšuje výrobu i počet vyřazených kusů. Čistý přírůstek zvyšuje zásobu. Účet kontroluje rovnost počátečního stavu a výroby se součtem rezervy, vyřazených, ztracených a použitých kusů. Rezerva zahrnuje i uzavřené zásoby a kusy v přesunu.

@@ -118,4 +118,6 @@ public sealed record PowerAccount(FuelBook[] Fuels, GeneratorFleet[] Plants, Pow
     public double GasSupportUsd { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public PowerRestrictions? Restrictions { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public CivilNuclear? Nuclear { get; init; }
 }

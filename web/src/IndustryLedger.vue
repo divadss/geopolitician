@@ -25,6 +25,7 @@ function label(key:string) {
     NavalMissiles:copy('Naval missiles','Námořní střely'), LandMissiles:copy('Land missiles','Pozemní střely'),
     Domestic:copy('Domestic','Domácí'), Import:copy('Import','Dovoz'), License:copy('Under licence','V licenci'),
     Cabinet:copy('Government order','Vládní zakázka'), Programme:copy('Programme in progress','Program probíhá'),
+    Inputs:copy('Insufficient materials or capacity','Chybí materiál nebo odborné kapacity'),
     Renewal:copy('Renewal','Obnova'), Suspended:copy('Suspended','Pozastaveno'), Treaty:copy('Treaty restriction','Omezení dohodou'),
     Established:copy('Established','Zavedení do služby'), Reduction:copy('Reduction','Snižování'),
     automatic:copy('Government discretion','Rozhoduje vláda'), strategic:copy('Development','Rozvoj'),
@@ -90,6 +91,9 @@ function label(key:string) {
       <dl>
         <div><dt>{{ copy('Policy','Politika vlády') }}</dt><dd>{{ label(programme.policy) }}</dd></div>
         <div><dt>{{ copy('Operating funds used','Čerpání provozních prostředků') }}</dt><dd>{{ money(programme.spending) }}</dd></div>
+        <div v-if="programme.requiredMonths && ['Programme','Inputs'].includes(programme.status)"><dt>{{ copy('Funded months','Financované měsíce') }}</dt><dd>{{ programme.fundedMonths }} / {{ programme.requiredMonths }}</dd></div>
+        <div v-if="programme.materialAccess != null"><dt>{{ copy('Material supply','Dostupnost materiálu') }}</dt><dd>{{ ratio.format(programme.materialAccess) }}</dd></div>
+        <div v-if="programme.scrutiny"><dt>{{ copy('International scrutiny','Mezinárodní dohled') }}</dt><dd>{{ ratio.format(programme.scrutiny) }}</dd></div>
         <div v-if="programme.withdrawn"><dt>{{ copy('Programme reductions','Vyřazeno v rámci programu') }}</dt><dd>{{ count.format(programme.withdrawn) }}</dd></div>
         <div><dt>{{ copy('International pressure','Mezinárodní tlak') }}</dt><dd>{{ ratio.format(programme.pressure) }}</dd></div>
         <div><dt>{{ copy('Replaced / added since opening','Obnoveno / přidáno od začátku') }}</dt><dd>{{ count.format(programme.renewed) }} / {{ count.format(programme.added) }}</dd></div>

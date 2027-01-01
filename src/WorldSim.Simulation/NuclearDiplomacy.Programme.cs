@@ -20,7 +20,8 @@ internal sealed partial class NuclearDiplomacy
     }
 
     internal NuclearPosition Programme(NuclearPosition position, CountryState government, DefenseState force,
-        SecurityState state, DateOnly on, double rate, ImmutableArray<WorldEvent>.Builder events)
+        SecurityState state, DateOnly on, double rate, ImmutableArray<WorldEvent>.Builder events,
+        CivilNuclear? sector = null)
     {
         var id = position.CountryId;
         var old = position.Programme;
@@ -33,6 +34,15 @@ internal sealed partial class NuclearDiplomacy
         var added = old?.Added ?? 0;
         var withdrawn = old?.Withdrawn ?? 0;
         var cost = 0d;
+        var scrutiny = (old?.Scrutiny ?? 0) * .94;
+        var mineral = government.Progress?.Minerals.FirstOrDefault(m => m.Mineral == "Uranium");
+        var delivery = mineral?.Processing is { DefenceDemand: > 0 } allocation
+            ? Math.Clamp(allocation.DefenceDelivered / allocation.DefenceDemand, 0, 1)
+            : mineral is { Demand: > 0 } ? mineral.Coverage : mineral?.Inventory > 0 ? 1 : 0;
+        var access = old is { RequiredMonths: > 0 } ? .75 * old.MaterialAccess + .25 * delivery : delivery;
+        var capability = sector == null ? .75 : Math.Min(sector.Expertise, sector.Staffing);
+        var industry = MaterialMarket.MilitarySupply(government);
+        var required = (int)Math.Round(84 + 48 * (.75 - capability) + 24 * Math.Max(0, .9 - industry));
         var support = position.DisarmamentSupport / 100;
         var authority = government.Institutions is { HasState: true, UsesMoney: true } &&
             government.Assembly?.Caretaker != true && !Fragmented(government) && force.Governance?.CanAuthorize != false;
@@ -57,18 +67,28 @@ internal sealed partial class NuclearDiplomacy
         {
             var bound = position.Treaties.Any(t => t.Id == "npt" && Binding(t));
             var political = mandate == "strategic" || deter >= .55 && support < .61 &&
-                position.Posture != "Seek agreements" && (months > 0 || Roll(id, "programme", on) < .02);
+                position.Posture != "Seek agreements" && (months > 0 || old?.Status == "Inputs" || Roll(id, "programme", on) < .02);
             if (mandate == "reduce" || !political || bound || force.Industry is not { Domestic: > 0 } || operating / rate < 4)
             {
                 if (old == null) return position;
                 months = Math.Max(0, months - 1);
                 return Finish(bound ? "Treaty" : "Suspended");
             }
-            cost = Fund(.045);
-            if (cost < .9 * operating * .045) return Finish("Suspended");
+            var share = .045 * (1.35 - .5 * capability);
+            cost = Fund(share);
+            if (cost < .9 * operating * share) return Finish("Suspended");
+            scrutiny = Math.Min(1, scrutiny + .12);
+            pressure = Math.Max(pressure, .5 + .45 * scrutiny);
+            if (scrutiny >= .65 && old?.Scrutiny is not >= .65)
+                Announce("review", "International review of strategic programme");
+            if (access < .55 || industry < .5 || capability < .32)
+            {
+                cost *= .25;
+                return Finish("Inputs");
+            }
             if (++months == 1) Announce("opened", "Strategic programme authorised");
             pressure = Math.Max(pressure, .85);
-            if (months >= 84 && _countries.TryGetValue(id, out var home))
+            if (months >= required && _countries.TryGetValue(id, out var home))
             {
                 var occupied = ArmyFormations.Controllers(state);
                 var site = home.Regions.FirstOrDefault(r => r.Population > 1 && occupied.GetValueOrDefault(r.Id, id) == id &&
@@ -88,8 +108,10 @@ internal sealed partial class NuclearDiplomacy
         if (policy.Inventory.Stores.All(s => s.Blocked || s.Available == 0)) return Finish("Suspended");
         var reduce = mandate == "reduce" || mandate == "automatic" && policy.Reserve > 1000 && deter < .75;
         var enlarge = !reduce && !constrained && policy.InspectionMonths == 0 &&
+            capability >= .32 && access >= .55 && industry >= .5 &&
             (mandate == "strategic" || deter >= .5 && support < .7 && policy.Reserve < 500);
-        cost = Fund(enlarge ? .032 : .012);
+        if (enlarge) scrutiny = Math.Min(1, scrutiny + .06);
+        cost = Fund((enlarge ? .032 : .012) * (1.2 - .25 * capability));
         if (cost <= 0 || cost < operating * .01) return Finish("Suspended");
         months++;
         if (months % 12 == 0)
@@ -107,6 +129,7 @@ internal sealed partial class NuclearDiplomacy
             {
                 var growth = enlarge ? Math.Min(Math.Max(1, (int)Math.Ceiling(policy.Reserve * .05)),
                     (int)Math.Min(25, 12 * cost / rate)) : 0;
+                count = (int)Math.Floor(count * Math.Min(access, industry) + 1e-8);
                 policy = Renew(policy, inventory, count, growth, on);
                 renewed += count;
                 added += growth;
@@ -129,9 +152,10 @@ internal sealed partial class NuclearDiplomacy
 
         NuclearPosition Finish(string status) => position with
         {
-            Programme = new(mandate, status, months, cost, renewed, added, withdrawn, pressure, on),
+            Programme = new(mandate, status, months, cost, renewed, added, withdrawn, pressure, on)
+            { RequiredMonths = policy?.Inventory == null ? required : 12, MaterialAccess = access, Scrutiny = scrutiny },
             Doctrine = policy,
-            ApprovalChange = position.ApprovalChange - pressure * support * .08
+            ApprovalChange = position.ApprovalChange - (pressure + scrutiny) * support * .08
         };
     }
 

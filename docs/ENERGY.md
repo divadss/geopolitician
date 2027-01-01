@@ -6,6 +6,8 @@ V části **Obchod s energiemi a trasy** je výchozí volbou **Pouze seznam**. V
 
 Žebříčky obsahují výrobu a přeshraniční přenosy elektřiny, spotřebu na osobu, cenu, soběstačnost, náročnost na jednotku reálného produktu, podíl jádra a obnovitelných zdrojů, nedodanou elektřinu, těžbu tří paliv a energetickou chudobu. Nižší hodnota energetické náročnosti znamená úspornější výrobu. Údaje z výchozího roku se do uzavřených měsíců nezapočítávají. Starší uložené hry otevřou fyzické účty při další uzávěrce.
 
+Podrobnosti o palivu, jednotlivých elektrárnách a stavbě prvního jaderného zdroje uvádí [jaderná energetika](NUCLEAR-ENERGY.md).
+
 ## Historické podklady
 
 - [Our World in Data Energy Data](https://github.com/owid/energy-data) a [popis jednotlivých řad a jejich původu](https://github.com/owid/energy-data/blob/master/owid-energy-codebook.csv). Použit je pouze rok 2000. Zdrojový [CSV](https://raw.githubusercontent.com/owid/energy-data/master/owid-energy-data.csv) měl při zpracování SHA-256 `266f2e2baad7975351bc9bb4aa061d22b1da9fe4c47d51d2ac6071e01e171f76`. Obsah průběžně aktualizovaného zdroje se může změnit.

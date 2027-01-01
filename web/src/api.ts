@@ -1635,6 +1635,12 @@ export interface PowerAccount {
   gasBuildMonths?: number
   wholesalePrice?:number; gasPrice?:number; lngImportCapacity?:number; lngExportCapacity?:number
   restrictions?: { stage:number; industry:number; households:number; essential:number }
+  nuclear?: {
+    expertise:number; staffing:number; legacyTonnes?:number; releasedTonnes?:number; extensionUsd:number; decommissionUsd:number; emergencyUsd:number
+    stations:{name:string;region:string;capacity:number;age:number;life:number;output:number;recoveryMonths:number;evacuated:number;refuelling:boolean}[]
+    fuel:{opening:number;feed:number;processed:number;imports:number;exports:number;used:number;closing:number;pending:number;salesUsd:number
+      contract?:{supplier:string;remaining:number;volume:number;delivered:number;price:number}|null}
+  }
   plants:{maintenanceBacklog?:number;region:string;output:number;capacity:number;age:number;offline:number;retired:number;building:number;progress:number;cost:number;jobs:number}[]
   fuels:{opening:number;production:number;imports:number;exports:number;demand:number;used:number;closing:number;reserveDays:number;targetStock?:number;released?:number;inTransit?:number;deposit:number;discovery:number;capacity:number
     wells?:{capacity:number;fundedMonths:number;duration:number}}[]
@@ -2045,7 +2051,7 @@ export interface NuclearAffairs {
   settledMonth: string | null
   marketShock: number
   position: {
-    programme?: { policy:string; status:string; fundedMonths:number; spending:number; renewed:number; added:number; withdrawn:number; pressure:number; reviewed:string }
+    programme?: { policy:string; status:string; fundedMonths:number; requiredMonths?:number; materialAccess?:number; scrutiny?:number; spending:number; renewed:number; added:number; withdrawn:number; pressure:number; reviewed:string }
     countryId: string; posture: string; concern: number; disarmamentSupport: number; assuranceConfidence: number
     approvalChange: number; demonstrations: boolean; policySpending: number; reliefContribution: number; lastDecision: string | null
     treaties: { id: string; name: string; status: string; changedOn: string | null }[]

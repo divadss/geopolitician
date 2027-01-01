@@ -334,7 +334,7 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
             var openness = axes?.InternationalOpenness ?? 50;
             var platform = PartyPlatform.ForGovernment(definition, government, date)?.SocialProgress ?? axes?.SocialProgress ?? 50;
             var burden = emergencies.Where(item => item.CountryId == id).Sum(item => item.Burden);
-            burden += previous.CustodyPressure;
+            burden += previous.CustodyPressure + .24 * (previous.Programme?.Scrutiny ?? 0);
             if (report?.Concerns(id) == true) burden += .1;
             var breach = (reports ?? []).Any(r => r.On >= month && r.On < date &&
                 r.Action is { Breach: true } action && action.Actor == id);
@@ -342,7 +342,8 @@ internal sealed partial class NuclearDiplomacy(Scenario scenario, SecurityDefini
             var foreignAlert = state.Defense.Where(f => f.Sustainment?.Alert > 0 &&
                 state.Disputes.Any(w => w.Opposes(id, f.CountryId))).Select(f => f.Sustainment!.Alert).DefaultIfEmpty().Max();
             var reaction = state.Disputes.Where(w => w.Involves(id) && w.PeaceOn == null)
-                .Select(w => old.Countries.GetValueOrDefault(w.SideA == id ? w.SideB : w.SideA)?.Programme?.Pressure ?? 0)
+                .Select(w => old.Countries.GetValueOrDefault(w.SideA == id ? w.SideB : w.SideA)?.Programme is { } p
+                    ? p.Pressure + .5 * p.Scrutiny : 0)
                 .DefaultIfEmpty().Max();
             var concern = Blend(previous.Concern, 10 + 12 * reaction + 7 * foreignAlert + pressures.GetValueOrDefault(id) + 60 * burden + shock * 200, .38);
             var support = Blend(previous.DisarmamentSupport, 23 + openness * .22 + liberty * .18 + concern * .5 + platform * .17, .2);

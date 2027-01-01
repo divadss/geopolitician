@@ -821,6 +821,12 @@ public sealed partial class WorldEngine
             var regionalIndexes = movedRegions?[index] ?? openingRegions;
             var powerBook = power?.Countries.GetValueOrDefault(definition.Id);
             var energyTrade = powerBook?.Trade;
+            if (energyTrade != null && powerBook?.Nuclear?.Fuel is { } fuel)
+                energyTrade = energyTrade with
+                {
+                    PurchasesUsd = energyTrade.PurchasesUsd + (fuel.Contract?.Price ?? 0) * fuel.Imports,
+                    SalesUsd = energyTrade.SalesUsd + fuel.SalesUsd
+                };
             var levy = _scenario.Id == "world-2000" && powerBook != null
                 ? ResourceFinance.Assessment(power!, powerBook, definition.Id, previous.EconomyReport?.Petroleum,
                     previous.PublicAccounts?.Law.Taxes.ResourceRate) : (double?)null;
@@ -885,6 +891,11 @@ public sealed partial class WorldEngine
                 var pensions = pensionPerResident * pensionBasis * eligible / fiscalRate;
                 pensionPopulation += pensionBasis;
                 var constraints = RegimeCalendar.ProductionConstraints(previous, region.Id, pressure.ProductionLoss);
+                var emergencyLoss = 0d;
+                if (powerBook?.Nuclear is { EmergencyUsd: > 0 } plantEmergency)
+                    foreach (var station in plantEmergency.Stations)
+                        if (station.Region == region.Id && station.RecoveryMonths > 0)
+                            emergencyLoss += .09 * station.RecoveryMonths / 36 + station.Evacuated / Math.Max(1d, region.Population);
                 var labour = constraints.Labour;
                 if (extraction.Share > 0 && workingAgeChange > 0 && region.Population > 0)
                 {
@@ -898,7 +909,7 @@ public sealed partial class WorldEngine
                     definition.IncomeTaxRate, ratio * (1 - collectionLoss.GetValueOrDefault(region.Id)), salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], civilFunding[regionIndex], hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, foodAid?[regionIndex] ?? default, investmentRisk,
-                    ProductionLoss(constraints.Loss, regionIndex), workingAgeChange, pressure.CapitalDamageShare,
+                    ProductionLoss(Math.Min(1, constraints.Loss + emergencyLoss), regionIndex), workingAgeChange, pressure.CapitalDamageShare,
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
                     pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,

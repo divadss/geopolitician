@@ -9,7 +9,8 @@ internal static partial class MaterialMarket
     private static readonly string[] Districts =
     [
         "AU-WA BR-PA BR-MG IN-OR US-MN ZA-NC KZ-KUS SE-BD", "CL-AN CL-AT US-AZ AU-QLD ZM-08 PL-DS CD-KA CA-ON",
-        "CL-AN AU-WA", "RU-KYA RU-MUR CA-ON CA-MB AU-WA ID-SN ID-SG ZA-NW", "CA-SK AU-NT NE-1 NA-ER US-WY",
+        "CL-AN AU-WA", "RU-KYA RU-MUR CA-ON CA-MB AU-WA ID-SN ID-SG ZA-NW", "AU-NT AU-SA BR-BA CA-SK CN-JX CN-XJ CZ-63 CZ-51 FR-87 DE-SN DE-TH HU-BA IN-JH KZ-YUZ KZ-KZY NA-ER NE-1 PK-PB PT-18 RO-SV RU-ZAB ZA-NW ZA-GT ES-SA UA-35 US-WY US-NE US-TX UZ-NW " +
+        "DZ-11 AR-U BG-16 CF-BK CD-KA GRL FI-13 GA-2 GR-A ID-KB IT-BG IR-25 JP-33 MW-RU MX-CHH MN-061 PE-PUN SI-NORTHWEST SO-GA SE-O TH-54 TR-66 VN-27 ZW-MC",
         "US-NV AU-WA CN-SD CA-ON", "CN-NM CN-JX", "MA-09 US-FL", "ZA-NW ZA-LP RU-KYA CA-ON",
         "ZA-NW ZA-LP IN-OR", "ZA-NC AU-NT IN-OR", "RU-SA AU-WA ZA-NC",
         "CD-KA ZM-08 RU-KYA CA-ON AU-WA", "AU-QLD AU-WA GN-BK BR-PA IN-OR", "CN-SD", "CN-JX",
@@ -79,7 +80,7 @@ internal static partial class MaterialMarket
                 // A settled empty ledger means that a mine was lost, not a fresh historical opening.
                 if (old?.Processing != null) continue;
                 var deposit = old?.Deposit ?? Surveys[k].GetValueOrDefault(c.Id).Deposit;
-                if (deposit is not { AnnualTonnes: > 0 } || !Origins.TryGetValue(c.Id, out var origin)) continue;
+                if (deposit is not { InitialTonnes: > 0 } || !Origins.TryGetValue(c.Id, out var origin)) continue;
                 var candidates = origin.Regions.Where(r => Regions.ContainsKey(r.Id)).ToArray();
                 var locations = candidates.Where(r => Districts[k].Split(' ').Contains(r.Id)).ToArray();
                 if (locations.Length == 0)
@@ -144,6 +145,14 @@ internal static partial class MaterialMarket
         cost = ore.Cost * (.79 + .72 * depth + .12 * (1 - water) + .11 * resistance) /
             (tech * s.Grade * (1 + .18 * modern) * (.75 + .25 * logistics));
         var (losses, staffed) = MineShifts(s.LossMonths, price, cost);
+        // A surveyed deposit with no mine requires a financed opening. Assign
+        // design throughput once, but no output until construction has finished.
+        if (s.Annual == 0 && s.Economic > 0 && !occupied && world.Date > scenario.Start.AddMonths(1) &&
+            (directive?.ExpansionUsd > 0 || price > 1.15 * Math.Max(cost, ore.Cost) && s.Economic > 1000))
+        {
+            var design = Math.Min(ore.WorldTonnes * .025, s.Economic / 35);
+            s = s with { Annual = design, BuildMonths = 43, Project = design / 12 };
+        }
         var baseCapacity = s.Annual / 12;
         var capital = Math.Max(1e-6, s.Annual * ore.Cost / 1e6 * sites);
         var paid = Math.Min(1, (directive?.ExpansionUsd ?? 0) / capital * 5);
@@ -163,7 +172,7 @@ internal static partial class MaterialMarket
         }
         var profitable = Math.Clamp((price / cost - .94) * 2 + .18 * s.ForeignShare, 0, 1);
         if (months > 0 && paid > 0) project += baseCapacity * .14 * paid;
-        if (!occupied && months == 0 && s.Economic + discovery > capacity * 12 &&
+        if (!occupied && baseCapacity > 0 && months == 0 && s.Economic + discovery > capacity * 12 &&
             (paid > 0 || (price > ore.Cost * 1.04 || capacity == 0) && test < .14 * funds * profitable))
         {
             months = capacity <= 0 ? 42 : 24;

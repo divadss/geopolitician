@@ -105,7 +105,7 @@ internal sealed partial class PowerMarket
     }
 
     private void Invest(Book b, DateOnly month, double[] prices, double winter, double wind, WorldState world,
-        IReadOnlySet<string> wars, double gridPlanning)
+        IReadOnlySet<string> wars, double gridPlanning, ImmutableArray<WorldEvent>.Builder events)
     {
         var old = b.Old;
         var years = Math.Max(0, month.Year - _scenario.Start.Year);
@@ -167,7 +167,9 @@ internal sealed partial class PowerMarket
                 existing += firm * DependableOutput(i, old.Plants[i], coverage);
             }
             if (coverage <= 0 || old?.Plants[i].Building > 0) continue;
-            if (i is 3 or 4 or 7 && b.Origin.Generation[i] == 0) continue;
+            if (i is 4 or 7 && b.Origin.Generation[i] == 0) continue;
+            if (i == 3 && ((old?.Plants[3].Capacity ?? b.Origin.Generation[3]) == 0 ||
+                b.Nuclear.Staffing < .4 || b.Finance < .6)) continue;
             var score = costs[i] * (i < 3 ? 1 + .65 * b.Green : i is 5 or 6 ? 1 - .5 * b.Green : 1) / coverage;
             if (b.Id == "DNK" && i == 4) continue;
             // Existing mine-mouth supply favours coal. Early wind integration
@@ -202,6 +204,8 @@ internal sealed partial class PowerMarket
             var pending = old.Plants[5].Building + old.Plants[6].Building;
             gap = Math.Max(gap, .25 * shortfall * normal - pending);
         }
+        if (world.Countries[b.Index].Institutions is { HasState: true, UsesMoney: true } &&
+            NewNuclearProject(b, old, gap, month, _scenario.EventSeed)) best = 3;
         var sites = b.Country.Regions.OrderByDescending(r => r.EnergyProduction + r.MonthlyOutputMillions * .0001).ToArray();
         for (var i = 0; i < 8; i++)
         {
@@ -225,6 +229,7 @@ internal sealed partial class PowerMarket
                 capacity += hydro.AddedCapacity;
             }
             var retired = capacity * Math.Clamp((age / Life[i] - .65) * .013, 0, .018);
+            if (i == 3) retired = 0; // station-specific retirement and extension
             var project = last?.Building ?? 0;
             var progress = last?.Progress ?? 0;
             var duration = BuildMonths(i);
@@ -240,6 +245,7 @@ internal sealed partial class PowerMarket
             {
                 var limit = i is 5 or 6 ? Math.Min(.042 * target, connections) : target * (fastGrid ? .16 : .075);
                 project = Math.Min(gap, Math.Min(limit, b.Gdp * (fastGrid ? .016 : .006) * duration / (costs[i] * 110))) * b.Finance;
+                if (i == 3) project = project < .1 ? 0 : Math.Min(project, 2.4);
             }
             capacity -= retired;
             if (project > 0)
@@ -289,12 +295,11 @@ internal sealed partial class PowerMarket
             // Other renewables include biomass. Constrain only the wood-fired share.
             if (i == 7 && world.Countries[b.Index].Primary is { } primary)
                 potential = .75 * potential + Math.Min(.25 * potential, .31 * primary.Bioenergy);
-            var fuelRequirement = i == 3 ? potential * 14 : 0;
-            if (i == 3 && world.Countries[b.Index].Progress?.Minerals.FirstOrDefault(m => m.Mineral == "Uranium") is { } uranium)
-                potential *= MaterialMarket.Essential(uranium);
             b.Plants[i] = new(site, capacity, potential, age, capacity * outage, retired, project, progress, costs[i],
                 capacity * (i is 5 or 6 ? 265 : 510) + project * 1550)
-            { MaintenanceBacklog = backlog, FuelRequirement = fuelRequirement };
+            { MaintenanceBacklog = backlog };
+            if (i == 3 && (capacity > 0 || b.Nuclear.Stations.Length != 0))
+                b.Plants[i] = OperateStations(b, world, month, b.Plants[i], events);
         }
         if (b.Id is "BRA" or "PRY" && b.Origin.Generation[4] > 0) DispatchBasins(b, world, month);
         var planned = Math.Max(b.Need[4], b.Origin.Generation.Sum() / 12);
@@ -398,7 +403,11 @@ internal sealed partial class PowerMarket
                 if (b.Output[4] > 0)
                 {
                     for (var k = 0; k < shares.Length; k++)
-                        generation[i] += b.Plants[k].Output * shares[k];
+                        // Keep the observed opening dispatch. Subsequent monthly
+                        // weights follow each station's actual availability.
+                        generation[i] += k == 3 && b.Old != null && b.Nuclear.Stations.Length != 0
+                            ? b.Nuclear.Stations.Where(s => s.Region == region.Id).Sum(s => s.Output)
+                            : b.Plants[k].Output * shares[k];
                     if (b.WindWeights != null)
                         generation[i] += b.Plants[5].Output * (b.WindWeights[region.Id] - shares[5]);
                     generation[i] *= covered / b.Output[4];
@@ -521,7 +530,16 @@ internal sealed partial class PowerMarket
             if (b.GenerationWeights == null && !isolated && mainlandProduction > 0)
                 share = .75 * weight + .25 * connected * r.EnergyProduction / mainlandProduction;
             if (b.GenerationWeights == null && !isolated && mainlandPlants > 0)
-                share = .95 * share + .05 * connected * b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output) / mainlandPlants;
+            {
+                var local = b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output);
+                if (b.Nuclear.Stations.Length > 0)
+                {
+                    if (b.Plants[3].Region == r.Id) local -= b.Plants[3].Output;
+                    foreach (var s in b.Nuclear.Stations)
+                        if (s.Region == r.Id) local += s.Output;
+                }
+                share = .95 * share + .05 * connected * local / mainlandPlants;
+            }
             var previous = prior?.GetValueOrDefault(r.Id);
             // The opening grid can carry the observed regional imbalance at normal load.
             var initial = Math.Max(.36 * weight + .16 * share, b.Profile == null && EconomicHistory.Development(b.Id)?.PowerSales is not > 0 ? 0 : Math.Abs(weight - share));
@@ -643,6 +661,7 @@ internal sealed partial class PowerMarket
             [.. (old?.History ?? []).TakeLast(59), point], new(b.Paid, b.Earned, b.Fees), [.. b.Lines],
             [.. b.Contracts], b.Prices[1], b.Wholesale, b.Receive, b.Liquefy)
         {
+            Nuclear = b.Nuclear,
             Restrictions = SouthernAfrica.Sacu(b.Id) || b.Id is "ZMB" or "ZWE" or "MOZ"
                 ? PowerRestrictions.Allocate(outage) : null,
             ReservoirTwh = b.Reservoir,

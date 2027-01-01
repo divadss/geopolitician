@@ -73,7 +73,12 @@ public sealed record NuclearDoctrine(string Posture, DateOnly Since, int Reserve
 
 // A political commitment and an appropriation, with no technical production model.
 public sealed record StrategicProgramme(string Policy, string Status, int FundedMonths, double Spending,
-    int Renewed, int Added, int Withdrawn, double Pressure, DateOnly Reviewed);
+    int Renewed, int Added, int Withdrawn, double Pressure, DateOnly Reviewed)
+{
+    public int RequiredMonths { get; init; }
+    public double MaterialAccess { get; init; }
+    public double Scrutiny { get; init; }
+}
 
 public sealed record NuclearPosition(string CountryId, string Posture, double Concern, double DisarmamentSupport,
     double AssuranceConfidence, double ApprovalChange, bool Demonstrations, ImmutableArray<TreatyParticipation> Treaties,
