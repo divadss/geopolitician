@@ -471,6 +471,7 @@ export interface PublicAccounts {
   taxes?: {
     month: string; incomeRate: number; standardRate: number; assessed: number; collected: number; relief: number
     recovered: number; writtenOff: number; outstanding: number; households: number; firms: number; byFifth: number[]; transferred?: number
+    insuredHealth?: number | null
   } | null
   talks?: { opened: string; phase: string; lead: string; partners: string[]; dispute: string; rounds: number } | null
   promiseGap: number; monthsLate: number

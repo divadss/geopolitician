@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
 using WorldSim.Core;
 
 namespace WorldSim.Server;
@@ -8,7 +9,9 @@ namespace WorldSim.Server;
 // The country inspector receives only totals and completed transactions.
 internal sealed record CollectionsView(DateOnly Month, double IncomeRate, double StandardRate,
     double Assessed, double Collected, double Relief, double Recovered, double WrittenOff,
-    double Outstanding, double Households, double Firms, ImmutableArray<double> ByFifth, double Transferred);
+    double Outstanding, double Households, double Firms, ImmutableArray<double> ByFifth, double Transferred,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    double? InsuredHealth);
 
 internal sealed record PublicAccountsView(FiscalMandate Law, FiscalPeriod? ToDate,
     ImmutableArray<FiscalPeriod> Months, FiscalPeriod? Trailing, ImmutableArray<FiscalYear> Archive,
@@ -40,7 +43,9 @@ internal sealed record PublicAccountsView(FiscalMandate Law, FiscalPeriod? ToDat
         };
         var taxes = book.Taxes is not { } t ? null : new CollectionsView(t.Month, t.IncomeRate, t.StandardRate,
             t.Assessed, t.Collected, t.Relief, t.Recovered, t.WrittenOff, t.Outstanding,
-            t.Claims.Sum(item => item.Households), t.Claims.Sum(item => item.Firms), t.ByFifth, t.Transferred);
+            t.Claims.Sum(item => item.Households), t.Claims.Sum(item => item.Firms), t.ByFifth, t.Transferred,
+            collectionsOnly && book.Law.Insurance is { HealthShare: > 0 } && book.Months is [.., var last] &&
+                last.First == t.Month ? last.InsuredHealth : null);
         if (collectionsOnly)
             return new(Law(book.Law), null, [], null, [], taxes, null, book.PromiseGap, book.MonthsLate);
         var talks = book.Talks is not { } n ? null : n with

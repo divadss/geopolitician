@@ -13,6 +13,16 @@ const marginalRate = (rate: number) => {
   return percentLabel(Math.min(.75, rate * (reference ? props.rate / reference : 1)))
 }
 const taxes = computed(() => props.ledger.taxes)
+const insurance = computed(() => props.ledger.law.insurance)
+const separateHealth = computed(() => (insurance.value?.healthShare ?? 0) > 0)
+const healthPayment = computed(() => {
+  // The tax view sends only the payment for the current collection period.
+  const current = taxes.value
+  if (current?.insuredHealth != null) return { date: current.month, amount: current.insuredHealth }
+  const last = props.ledger.months.at(-1)
+  if (last?.insuredHealth != null) return { date: last.first, amount: last.insuredHealth }
+  return null
+})
 const money = (x: number) => shortMoney(x, props.currency)
 const rates = computed(() => {
   const s = schedule.value
@@ -37,8 +47,18 @@ const rates = computed(() => {
         <div><dt>Tax-free share of average earnings</dt><dd>{{ percentLabel(schedule.allowance) }}</dd></div>
         <div v-for="[label, value] in rates" :key="label"><dt>{{ label }}</dt><dd>{{ percentLabel(value) }}</dd></div>
       </template>
-      <div><dt>Social insurance</dt><dd>{{ percentLabel(schedule.social) }}</dd></div>
-      <div><dt>Health insurance</dt><dd>{{ percentLabel(schedule.health) }}</dd></div>
+      <div><dt>Social contributions to the state budget</dt><dd>{{ percentLabel(schedule.social) }}</dd></div>
+      <div v-if="insurance?.premium"><dt>Separate pension premium on wages</dt><dd>{{ percentLabel(insurance.premium) }}</dd></div>
+      <div v-if="!separateHealth || schedule.health">
+        <dt>Health contributions to the state budget</dt><dd>{{ percentLabel(schedule.health) }}</dd>
+      </div>
+      <template v-if="separateHealth">
+        <div><dt>Health insurance</dt><dd>Separate fund</dd></div>
+        <div v-if="healthPayment">
+          <dt><span>Care paid by health insurance</span> · {{ periodLabel(healthPayment.date) }}</dt>
+          <dd>{{ money(healthPayment.amount) }}</dd>
+        </div>
+      </template>
       <div v-if="schedule.resourceRate"><dt>Public share of fuel production</dt><dd>{{ percentLabel(schedule.resourceRate) }}</dd></div>
       <div v-if="schedule.reduced"><dt>Reduced sales tax</dt><dd>{{ percentLabel(schedule.reduced) }}</dd></div>
       <div><dt>Corporate tax</dt><dd>{{ percentLabel(schedule.company) }}</dd></div>
