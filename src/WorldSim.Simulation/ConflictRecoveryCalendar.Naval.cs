@@ -11,14 +11,14 @@ internal sealed partial class ConflictRecoveryCalendar
     // Only fixed home ports contribute to these minima. Foreign access is checked weekly.
     private readonly System.Collections.Concurrent.ConcurrentDictionary<(string Actor, string Region), double> homeDistances = new();
 
-    private double HomeDistance(string actor, string region, CivilTerminal[] ports)
+    private double HomeDistance(SecurityState state, string actor, string region, CivilTerminal[] ports)
     {
         // The permanent cache assumes every national port is still available.
-        if (!ReferenceEquals(ports, _portsByCountry[actor]))
+        if (state.NavalGates is { Count: > 0 } || !ReferenceEquals(ports, _portsByCountry[actor]))
         {
             var nearest = double.PositiveInfinity;
             foreach (var port in ports)
-                nearest = Math.Min(nearest, _patrolRoutes!.SailingDistance(port.RegionId, region));
+                nearest = Math.Min(nearest, SeaPassages.Sailing(scenario, _patrolRoutes!, state, actor, port.RegionId, region));
             return nearest;
         }
         return homeDistances.GetOrAdd((actor, region), static (key, self) =>
@@ -121,7 +121,7 @@ internal sealed partial class ConflictRecoveryCalendar
                 // Coastal forces cannot spend their screen on a remote treaty member
                 // while fighting the adjacent principal in their home waters.
                 var local = principal != null && home[principal].Any(b =>
-                    HomeDistance(actor, b.RegionId, home[actor]) < 1600);
+                    HomeDistance(state, actor, b.RegionId, home[actor]) < 1600);
                 Raid(actor, local ? principal! : enemies[(int)(pick * enemies.Length)]);
             }
             void Raid(string actor, string target)
@@ -136,19 +136,25 @@ internal sealed partial class ConflictRecoveryCalendar
                 var bases = access?.GetValueOrDefault(actor);
                 double Distance(CivilTerminal t)
                 {
-                    var km = HomeDistance(actor, t.RegionId, home[actor]);
+                    var km = HomeDistance(state, actor, t.RegionId, home[actor]);
                     foreach (var site in bases ?? [])
-                        if (site.Host != actor) km = Math.Min(km, _patrolRoutes.SailingDistance(site.Region, t.RegionId));
+                        if (site.Host != actor) km = Math.Min(km, SeaPassages.Sailing(scenario, _patrolRoutes, state, actor, site.Region, t.RegionId));
                     return km;
                 }
+                // Concentrate naval pressure on the contested coastal approach
+                // only when the council has assigned that objective.
+                var objective = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, actor, active: true)?.Primary;
+                var gate = objective?.Goal == "Control passage"
+                    ? SeaPassages.Channels.Values.FirstOrDefault(c => c.Banks.Contains(objective.Region!)) : null;
                 var port = home[target].MinBy(t => Distance(t) + (t.SmallLanding ? 2500 : 0) -
-                    75 * Math.Log(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy))!;
+                    75 * Math.Log(1 + t.MonthlyCapacity.Food + t.MonthlyCapacity.Energy) -
+                    (gate?.Banks.Contains(t.RegionId) == true ? 1200 : 0))!;
                 var km = Distance(port);
                 if (!double.IsFinite(km)) return;
                 var nearby = km < 1600;
                 var limited = nearby && war.Chronicle?.Strategy?.Scale == "Limited war" &&
                     war.Battles.Any(b => b.ClosedOn == null && !b.Suspended) ? .12 : 0;
-                var forward = km + 1 < HomeDistance(actor, port.RegionId, home[actor]);
+                var forward = km + 1 < HomeDistance(state, actor, port.RegionId, home[actor]);
                 var cycle = work.GetValueOrDefault(actor);
                 var rotation = Math.Clamp((force.FleetWear - .48) * 1.65, 0, .8);
                 var reach = Reach(km, own, force.Sustainment?.FuelCoverage ?? 1) * (1 - rotation);

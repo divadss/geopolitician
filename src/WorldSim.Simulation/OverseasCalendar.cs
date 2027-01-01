@@ -470,10 +470,14 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
             var key = (port.RegionId, target);
             itineraries ??= [];
             if (itineraries.TryGetValue(key, out var route)) return route;
-            return itineraries[key] = Voyage(port.RegionId, target, ProjectionToday(), day.NavalSites(day.Security.Stations, id, date));
+            return itineraries[key] = Voyage(port.RegionId, target, ProjectionToday(), day.NavalSites(day.Security.Stations, id, date), day.Security, id);
         }
+        double Sailing(CivilTerminal from, CivilTerminal to) =>
+            _routes == null ? 0 : SeaPassages.Sailing(scenario, _routes, day.Security, id, from.RegionId, to.RegionId);
+        int CrossingDays(CivilTerminal from, CivilTerminal? to, string? destination) =>
+            to != null && from.Mode == "port" && _routes != null ? SailingDays(Sailing(from, to)) : TravelDays(from, to, destination);
         int Outbound(OverseasCampaign c, CivilTerminal from, CivilTerminal? to = null) =>
-            to == null && Itinerary(c, from) is { } route ? route.Days : TravelDays(from, to, c.Destination ?? c.Theatre?.Coast);
+            to == null && Itinerary(c, from) is { } route ? route.Days : CrossingDays(from, to, c.Destination ?? c.Theatre?.Coast);
         double Deck(OverseasCampaign c, CivilTerminal port)
         {
             if (Itinerary(c, port) is not { } route) return shipping.Available;
@@ -920,8 +924,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     return ranked[key] = [.. RankedDepartures(usable.Where(t => t.Mode == gateway.Terminal.Mode && t.RegionId != gateway.Terminal.RegionId &&
                             t.RegionId != c.Destination && CapacityAt(t) > 0 &&
                             (t.Mode != "airport" || aircraft.Room(Flight(t, gateway.Terminal, null, false)) > 0) &&
-                            (t.Mode != "port" || fleet > 0 && !t.Caspian)),
-                        t => (TravelDays(t, gateway.Terminal, null) + 1000d / CapacityAt(t), 0))];
+                            (t.Mode != "port" || fleet > 0 && !t.Caspian && double.IsFinite(Sailing(t, gateway.Terminal)))),
+                        t => (CrossingDays(t, gateway.Terminal, null) + 1000d / CapacityAt(t), 0))];
                 }
                 // The busiest port can be on a detached island. Try other
                 // reachable berths before declaring a transport shortage.
@@ -1206,7 +1210,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     var routeLoad = 0d;
                     if (bridge)
                     {
-                        routeLoad = BridgeTransport.Load(home.Mobility, TravelDays(site, receiving, null), 0) *
+                        routeLoad = BridgeTransport.Load(home.Mobility, CrossingDays(site, receiving, null), 0) *
                             (flying ? aircraft.Cost(Flight(site, receiving, null, true)) : 1);
                         count = Math.Min(count, bridgeLift.Room(flying, routeLoad));
                         if (count < 1)
@@ -1228,7 +1232,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         road = [.. Enumerable.Repeat(receiving.RegionId, days)];
                     }
                     int Journey(CivilTerminal from, CivilTerminal? to) =>
-                        road == null ? Outbound(c, from, to) : TravelDays(from, to, null) + road.Value.Length;
+                        road == null ? Outbound(c, from, to) : CrossingDays(from, to, null) + road.Value.Length;
                     var cargo = Math.Max(1, count / (home.Mobility == GroundMobility.Mechanized ? 2 : 4));
                     EquipmentConvoy? freight = null;
                     if (c.Theatre == null && c.LandingBattle != null && c.Site == null)

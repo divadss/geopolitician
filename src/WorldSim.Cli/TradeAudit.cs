@@ -16,12 +16,18 @@ internal static class TradeAudit
     {
         if (args.Length != 5 || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var months) ||
             months is < 1 or > 600 || !int.TryParse(args[3], CultureInfo.InvariantCulture, out var seed) ||
-            args[4] is not ("world" or "stress" or "control") && !Tests.Contains(args[4]))
+            args[4] is not ("world" or "stress" or "control" or "passages") && !Tests.Contains(args[4]))
         {
-            Console.Error.WriteLine("trade-audit <world-2000.json> <months> <seed> world|control|stress|" + string.Join('|', Tests));
+            Console.Error.WriteLine("trade-audit <world-2000.json> <months> <seed> world|control|stress|passages|" + string.Join('|', Tests));
             return 2;
         }
         var scenario = ScenarioLoader.Load(args[1]) with { EventSeed = seed };
+        if (args[4] == "passages")
+        {
+            Console.WriteLine("seed,month,passage,operator,status,capacity,available,used,waitDays,feesUsd,loss,mines,blockade,escort,damage,water,customers,tonnes,fuelTonnes");
+            Episode(scenario, args[4], months);
+            return 0;
+        }
         Console.WriteLine("scenario,seed,month,countries,gdp,imports,exports,reserves,approved,bought,services,transit,reexport,arrears,unmet,days,price,concentration,focus,warDays,error,ms" +
             (args[4] == "control" ? "," + string.Join(',', Tests) : ""));
         foreach (var test in args[4] == "stress" ? Tests : [args[4]]) Episode(scenario, test, months);
@@ -68,6 +74,38 @@ internal static class TradeAudit
                 if (test is "chips" or "war" && WorldEngine.Pair(scenario, world.Security!, test == "chips" ? "CHN" : "RUS",
                     test == "chips" ? "TWN" : "USA") is { WarSince: not null, PeaceOn: null }) warDays++;
                 world = engine.Advance(world, true);
+            }
+            if (test == "passages")
+            {
+                var sea = world.CivilTransport?.Maritime ?? throw new InvalidDataException("Missing maritime ledger");
+                if (Math.Abs(sea.Passages.Sum(p => p.FeesUsd) - sea.Shipments.Sum(s => s.FeesUsd)) > .00001)
+                    throw new InvalidDataException($"Unbalanced tolls in {sea.Month}");
+                var loads = new Dictionary<string, (double Total, double Fuel)>();
+                foreach (var shipment in sea.Shipments)
+                {
+                    if (!double.IsFinite(shipment.BookedTonnes) || shipment.BookedTonnes < 0 ||
+                        (shipment.ValueUsd + shipment.DivertedUsd > 0) != (shipment.BookedTonnes > 0))
+                        throw new InvalidDataException($"Invalid cargo weight in {sea.Month}");
+                    var fuel = shipment.Traffic is "oil" or "crude" or "coal" or "lng" or "products";
+                    for (var i = shipment.RebookedFrom ?? 0; i < shipment.Via.Length; i++)
+                    {
+                        var id = shipment.Via[i];
+                        var load = loads.GetValueOrDefault(id);
+                        loads[id] = (load.Total + shipment.BookedTonnes, load.Fuel + (fuel ? shipment.BookedTonnes : 0));
+                    }
+                }
+                foreach (var p in sea.Passages)
+                {
+                    var (tonnes, fuelTonnes) = loads.GetValueOrDefault(p.Id);
+                    if (Math.Abs(p.Used * SeaPassages.TonnesPerUnit - tonnes) > .01)
+                        throw new InvalidDataException($"Unbalanced cargo for {p.Id} in {sea.Month}");
+                    if (p.Channel is not { } c || !double.IsFinite(p.Used) || p.Used > p.Available + .00001 ||
+                        p.Used < 0 || p.Available > p.Capacity || c.Exposure.Any(e => e.Share is < 0 or > 1.00001))
+                        throw new InvalidDataException($"Invalid passage report for {p.Id} in {sea.Month}");
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"{scenario.EventSeed},{sea.Month:yyyy-MM},{p.Id},{c.Operator},{c.Status},{p.Capacity:F2},{p.Available:F2},{p.Used:F2},{p.WaitDays:F3},{p.FeesUsd:F4},{p.RestrictedShare:F4},{c.Mines:F4},{c.Blockade:F4},{c.Escort:F4},{c.Damage:F4},{c.Water:F4},{c.Exposure.Length},{tonnes:F2},{fuelTonnes:F2}"));
+                }
+                continue;
             }
             var countries = world.Countries.Where(c => c.EconomyReport?.Merchandise != null).ToArray();
             if (countries.Length < 180) throw new InvalidDataException($"Missing accounts {countries.Length}");

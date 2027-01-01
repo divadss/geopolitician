@@ -168,19 +168,15 @@ public sealed partial class WorldEngine
                     q.Via = inland ? b.Gateway ?? a.Gateway : null;
                     q.Room = 2 * value * (inland ? Math.Min(a.Gate, b.Gate) : 1);
                     q.Days = (inland ? 7 : 3) + (int)(q.Lane.Km / 680);
-                    foreach (var name in q.Lane.Via)
-                    {
-                        if (passages?.GetValueOrDefault(name) is not { } p) continue;
-                        if (p.RestrictedShare > .01) q.Via ??= name;
-                        if (p.RestrictedShare >= .99 && name == "Hormuz") q.Room = 0;
-                        else if (p.RestrictedShare >= .99) { q.Days += 14; q.Room *= .76; }
-                        else q.Room *= 1 - .75 * p.RestrictedShare;
-                        q.Days += (int)Math.Min(10, p.WaitDays);
-                    }
+                    var seaAccess = SeaPassages.Quote(q.Lane.Origin, q.Lane.Destination, seller.Id, buyer.Id, passages);
+                    q.Via ??= seaAccess.Via;
+                    q.Room *= seaAccess.Fraction;
+                    q.Days += (int)Math.Ceiling(seaAccess.Delay);
+                    q.FreightRate = seaAccess.Toll;
                 }
                 if (Blocked(q.Via)) q.Room = 0;
                 q.Days += delay;
-                q.FreightRate = Math.Clamp(BaseFreight(q.Days) * multiplier, .004, .35);
+                q.FreightRate = Math.Clamp(q.FreightRate + BaseFreight(q.Days) * multiplier, .004, .35);
                 if (trains != null && trains.TryGetValue((j, i), out var trip) && !Blocked(trip.Via))
                 {
                     // A train is an early dispatch. A full train does not

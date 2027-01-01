@@ -81,11 +81,13 @@ internal static class Livelihoods
             for (var i = shipment.RebookedFrom ?? 0; i < shipment.Via.Length; i++)
             {
                 var route = shipment.Via[i];
-                var operatorId = route switch { "Suez" => "EGY", "Panama" => "PAN", _ => null };
-                if (operatorId is null || !passages.TryGetValue(route, out var p) || p.Used <= 0) continue;
+                if (!passages.TryGetValue(route, out var p) || p.Used <= 0 || p.FeesUsd <= 0) continue;
+                // Old invoices predate recording the authority at the time of booking.
+                var operatorId = p.Channel?.Operator ?? route switch { "Suez" => "EGY", "Panama" => "PAN", _ => null };
+                if (operatorId == null) continue;
                 // Do not count the same cargo twice at a port and its own canal.
                 service(operatorId, buyer, loaded && operatorId == origin.CountryId ? 0 : booked,
-                    p.FeesUsd * slots / p.Used);
+                    slots * (p.Channel?.Fee ?? p.FeesUsd / p.Used) * (p.Channel?.Policy == "expandPassage" ? .75 : 1));
             }
         }
     }

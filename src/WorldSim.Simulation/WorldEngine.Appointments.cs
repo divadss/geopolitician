@@ -201,6 +201,7 @@ public sealed partial class WorldEngine
                         Conversion = null,
                         Messaging = null,
                         Settlement = null,
+                        Channels = null,
                         UnrestStrategy = null,
                         UnrestOnce = null,
                         Curfew = null

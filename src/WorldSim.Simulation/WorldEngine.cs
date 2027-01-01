@@ -1425,6 +1425,12 @@ public sealed partial class WorldEngine
             settledTransport, currencies, state.Constitution) : null;
         if (settledTransport?.Maritime is { } maritime)
         {
+            if (settledSecurity != null)
+                settledSecurity = settledSecurity with
+                {
+                    NavalGates = maritime.Passages.Where(p => p.RestrictedShare > 0 || p.Channel?.NavalBans.Length > 0)
+                        .ToImmutableDictionary(p => p.Id, p => new NavalGate(p.Id, p.RestrictedShare, p.Channel?.NavalBans ?? []))
+                };
             foreach (var group in maritime.Shipments.Where(s => s.Rerouted || s.HeldUsd > 0).GroupBy(s => s.From))
             {
                 var port = maritime.Ports.First(p => p.TerminalId == group.Key);

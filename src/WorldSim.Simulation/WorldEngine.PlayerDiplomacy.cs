@@ -201,6 +201,7 @@ public sealed partial class WorldEngine
         var office = player.Diplomacy!;
         var borders = StateFrontier.Read(_scenario, world, player.Id).Borders.Where(b => b.Passage)
             .Select(b => b.Country).ToHashSet(StringComparer.Ordinal);
+        SeaPassages.AddTransitPartners(world, player.Id, borders);
         ImmutableArray<ForeignPosition>.Builder? changes = null;
         foreach (var (i, p) in office.Positions.Index())
         {
@@ -263,6 +264,7 @@ public sealed partial class WorldEngine
             var government = world.Countries[_countryIndex[state.Id]];
             var passages = StateFrontier.Read(_scenario, world, state.Id).Borders
                 .Where(b => b.Passage).Select(b => b.Country).ToHashSet(StringComparer.Ordinal);
+            SeaPassages.AddTransitPartners(world, state.Id, passages);
             var contacts = ImmutableArray.CreateBuilder<ForeignPosition>();
             foreach (var other in world.Countries)
             {
@@ -293,6 +295,7 @@ public sealed partial class WorldEngine
         var prior = status.Recognition.ToHashSet(StringComparer.Ordinal);
         var frontier = StateFrontier.Read(_scenario, world, state.Id);
         var neighbors = frontier.Borders.Where(b => b.Passage).Select(b => b.Country).ToHashSet(StringComparer.Ordinal);
+        SeaPassages.AddTransitPartners(world, state.Id, neighbors);
         var wars = world.Security!.Disputes.Where(d => d.Involves(state.Id)).ToArray();
         var channel = "recognition/" + state.Region;
         var control = frontier.Districts.Any(r => r.Sovereign == state.Id && r.Open);

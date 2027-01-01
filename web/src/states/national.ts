@@ -15,6 +15,7 @@ const actions: Record<string, [string, string]> = {
   strategy: ['National priorities', 'Směřování země'],
   prevention: ['Disaster prevention', 'Prevence pohrom'],
   disasterResponse: ['Disaster response', 'Zásah při pohromě'],
+  seaPassage: ['Straits & canals', 'Průlivy a průplavy'],
   unrestStrategy: ['Standing protest policy', 'Trvalá strategie při nepokojích'],
   unrestOnce: ['Next protest review', 'Jednorázová reakce na nepokoje'],
   curfew: ['Local curfews', 'Zákaz vycházení v regionech'],
@@ -37,6 +38,14 @@ const actions: Record<string, [string, string]> = {
   nuclear: ['Nuclear decision', 'Rozhodnutí o jaderném úderu'],
 }
 const names: Record<string, [string, string]> = {
+  guardPassage: ['Exclude enemy warships', 'Zakázat průjezd nepřátelským válečným lodím'],
+  escortPassage: ['Escort convoys & clear mines', 'Doprovázet konvoje a odminovat cestu'],
+  closePassage: ['Restrict all passage', 'Omezit veškerý průjezd'],
+  denyFleet: ['Deny naval passage', 'Odepřít průjezd válečným lodím'],
+  denyPassage: ['Deny all passage', 'Odepřít průjezd všem lodím státu'],
+  minePassage: ['Mine in wartime', 'Za války zaminovat'],
+  expandPassage: ['Expand canal', 'Rozšířit průplav'],
+  passageFee: ['Toll relative to base rate', 'Mýtné vůči základní sazbě'],
   offensive: ['Rapid offensive', 'Rychlá ofenziva'], attrition: ['War of attrition', 'Opotřebovací válka'],
   elastic: ['Defence with withdrawal', 'Obrana s ústupem'], preserve: ['Preserve forces', 'Šetřit síly'],
   hold: ['Hold positions', 'Držet pozice'], cautious: ['Avoid risky operations', 'Omezit riziko'],
@@ -114,6 +123,7 @@ const names: Record<string, [string, string]> = {
   'Limited action': ['Limited action', 'Omezená operace'], 'Maritime dominance': ['Maritime dominance', 'Námořní převaha'],
   'Regional influence': ['Regional influence', 'Regionální vliv'], 'Weaken opponent': ['Weaken opponent', 'Oslabit protivníka'],
   'Reduce threat': ['Reduce threat', 'Omezit hrozbu'], 'Protect ally': ['Protect ally', 'Ochránit spojence'],
+  'Control passage': ['Control passage', 'Ovládnout námořní průjezd'],
   'Restore borders': ['Restore borders', 'Obnovit hranice'], 'Territorial control': ['Territorial control', 'Ovládnout území'],
   'Economic concessions': ['Economic concessions', 'Vynutit hospodářské ústupky'], Capitulation: ['Capitulation', 'Vynutit kapitulaci'],
   'Defence in depth': ['Defence in depth', 'Hloubková obrana'], 'Light infantry': ['Light infantry', 'Lehká pěchota'],
@@ -134,6 +144,8 @@ export function nationalDetail(m: Pick<Note, 'action' | 'region' | 'target' | 'v
   if (!m.option || !nationalAction(m.action)) return ''
   const parts = [nationalOption(m.option)]
   if (m.region) parts.push(place(m.region))
+  if (m.action === 'seaPassage' && m.target) parts.push(place(m.target))
+  if (m.option === 'passageFee') parts.push(m.value + ' %')
   if (m.action === 'procurement') {
     if (m.value != null) parts.push(amount(m.value) + tx(' units', ' ks'))
     if (m.quality != null) parts.push(tx('Technology', 'Technologie') + ' ' + m.quality + '/100')
@@ -149,6 +161,19 @@ export function nationalDetail(m: Pick<Note, 'action' | 'region' | 'target' | 'v
 
 export function instructionHelp(action: string, option?: string) {
   switch (action) {
+    case 'seaPassage':
+      if (option === 'passageFee') return tx('100% restores the standard toll. Higher fees encourage detours.',
+        '100 % obnoví základní sazbu. Vyšší poplatky motivují dopravce k objížďce.')
+      if (option === 'expandPassage') return tx('Invest a quarter of toll receipts in additional capacity and larger ships.',
+        'Čtvrtina vybraného mýtného půjde na vyšší kapacitu a průjezd větších lodí.')
+      if (option === 'minePassage') return tx('Mines also impede neutral traffic and raise insurance costs after the war.',
+        'Miny omezí i neutrální lodě a zdraží pojištění i po válce.')
+      if (option === 'closePassage') return tx('One bank can only restrict shared waters. Closures cost tolls and strain diplomatic ties.',
+        'Jeden břeh sdílený průliv uzavře jen částečně. Uzávěra omezuje příjmy z mýtného a zhoršuje vztahy.')
+      if (option === 'denyFleet' || option === 'denyPassage') return tx('Selective restrictions strain relations with the selected state.',
+        'Zákaz průjezdu zhorší vztahy s vybraným státem.')
+      return tx('Automatic protection responds to conflict and piracy. Existing transit agreements remain in effect.',
+        'Automatická ochrana reaguje na konflikty a pirátství. Platné dohody o průjezdu zůstávají v účinnosti.')
     case 'unrestStrategy':
     case 'unrestOnce':
       if (option === 'militaryAid') return tx('Requires severe unrest, authority and army consent. Police may step in if the army cannot.',

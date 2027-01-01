@@ -27,7 +27,7 @@ internal sealed class FreightManifest(DateOnly month, int previousSize = 0)
     }
 
     private readonly record struct Key(CargoOrder Order, DateOnly Loaded, string From, string To,
-        Path Path, int Passed, bool Rerouted, bool AtBerth, CargoTurn? Turn);
+        Path Path, int Passed, bool Rerouted, bool AtBerth, CargoTurn? Turn, double? SmallHullShare);
     private readonly record struct Lane(string Traffic, string From, string To, string? Seller, string? Buyer,
         Path Path, bool Rerouted, bool Held, int? RebookedFrom);
 
@@ -109,7 +109,7 @@ internal sealed class FreightManifest(DateOnly month, int previousSize = 0)
         Account(part.Order, 0, part.Quantity);
         if (_comparison) return;
         var key = new Key(part.Order, part.Loaded, part.From, part.To, new(part.Via),
-            part.Passed, part.Rerouted, part.Sailed >= part.Days, part.Turn);
+            part.Passed, part.Rerouted, part.Sailed >= part.Days, part.Turn, part.SmallHullShare);
         ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_batches, key, out _);
         if (entry is { } other)
         {
@@ -164,6 +164,7 @@ internal sealed class FreightManifest(DateOnly month, int previousSize = 0)
             var explicitArrivals = first.ArrivedUsd.HasValue;
             var days = first.Days;
             var slots = first.Slots;
+            var tonnes = first.BookedTonnes;
             var fees = first.FeesUsd;
             var insurance = first.InsuranceUsd;
             var held = first.HeldUsd;
@@ -180,6 +181,7 @@ internal sealed class FreightManifest(DateOnly month, int previousSize = 0)
                 var weight = sent > 0 ? s.ValueUsd / sent : arrived > 0 ? (s.ArrivedUsd ?? 0) / arrived : 0;
                 days += weight * (s.Days - days);
                 slots += s.Slots;
+                tonnes += s.BookedTonnes;
                 fees += s.FeesUsd;
                 insurance += s.InsuranceUsd;
                 held += s.HeldUsd;
@@ -191,6 +193,7 @@ internal sealed class FreightManifest(DateOnly month, int previousSize = 0)
                 ArrivedUsd = explicitArrivals ? arrived : null,
                 Days = days,
                 Slots = slots,
+                BookedTonnes = tonnes,
                 FeesUsd = fees,
                 InsuranceUsd = insurance,
                 HeldUsd = held,

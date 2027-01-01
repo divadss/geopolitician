@@ -222,7 +222,7 @@ export type Office = {
   checkpoint: Checkpoint; nextReview: string | null; emergency: string | null; emergencyUntil: string | null; monthlyEmergency: number
 }
 export type Approval = { body: string; members: number; required: number; upperMembers: number | null; upperRequired: number | null }
-export type DecisionChoice = { option: string; target?: string; region?: string; partner?: string; current?: number; observed?: number; instruction?: number
+export type DecisionChoice = { option: string; passage?: string; target?: string; region?: string; partner?: string; current?: number; observed?: number; instruction?: number
   standing?: boolean; active?: boolean; max?: number; min: number }
 export type Defence = {
   activePersonnel: number; mobilizedPersonnel: number; reserves?: number; lastCallups: number; lastReleases: number

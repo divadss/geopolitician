@@ -18,7 +18,7 @@ internal static class FreightCourse
         return data.ToDictionary(p => p.Key, p => new Point(p.Value[0], p.Value[1]));
     }
 
-    internal static bool IsCanal(Point point) => point == Waypoints["Panama"] || point == Waypoints["Suez"];
+    internal static bool IsCanal(Point point) => point == Waypoints["Panama"] || point == Waypoints["Suez"] || point == Waypoints["Kiel"];
 
     // A dock in the same grid square as the canal is connected to its
     // own side. Only the passage itself can be approached from both.
@@ -26,7 +26,7 @@ internal static class FreightCourse
     {
         static bool Across(Point p, Point a, Point b) => Math.Floor(a.Longitude) == Math.Floor(p.Longitude) &&
             Math.Floor(a.Latitude) == Math.Floor(p.Latitude) && (a.Latitude < p.Latitude) != (b.Latitude < p.Latitude);
-        return Across(Waypoints["Panama"], dock, sea) || Across(Waypoints["Suez"], dock, sea);
+        return Across(Waypoints["Panama"], dock, sea) || Across(Waypoints["Suez"], dock, sea) || Across(Waypoints["Kiel"], dock, sea);
     }
 
     internal static double Distance(Point a, Point b)

@@ -9,6 +9,8 @@ public sealed record DecisionChoice(string Option, string? Target = null, string
     int? Current = null, int? Max = null, int Min = 0)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Passage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Instruction { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Observed { get; init; }
@@ -32,7 +34,7 @@ internal static class NationalDecisions
     internal static bool IsAction(string action) => GeneralStaff.Instruction(action) || action is "mobilization" or "service" or "recruitment" or "doctrine"
         or "objective" or "front" or "alert" or "nuclear" or "nuclearPolicy" or "procurement" or "levy"
         or "strategy" or "border" or "rationing" or "press" or "tradeCase"
-        or "prevention" or "unrestStrategy" or "unrestOnce" or "curfew" or "disasterResponse" or "emergencyRule" or "warEconomy" or "messaging";
+        or "seaPassage" or "prevention" or "unrestStrategy" or "unrestOnce" or "curfew" or "disasterResponse" or "emergencyRule" or "warEconomy" or "messaging";
 
     private static ImmutableArray<DecisionChoice> Options(params string[] ids) => [.. ids.Select(x => new DecisionChoice(x))];
     private static DecisionChoice Automatic(bool inForce) => new("automatic") { Standing = inForce };
@@ -94,6 +96,8 @@ internal static class NationalDecisions
                 yield return new("curfew", powers.Cabinet, "interior",
                     Instructions(directives?.Curfew, null, "allowCurfew", "noCurfew"));
             }
+            var passages = SeaPassages.Choices(scenario, world, country, directives).ToImmutableArray();
+            if (passages.Length > 0) yield return new("seaPassage", powers.Cabinet, "cabinet", passages);
             yield return new("prevention", powers.Cabinet, "interior",
                 Instructions(directives?.Prevention, null, "standards", "warning", "barriers"));
             yield return new("disasterResponse", powers.Cabinet, "interior",
@@ -190,6 +194,7 @@ internal static class NationalDecisions
                     .Select(b => b.RegionId).Distinct())
                 {
                     Aim("Territorial control", district);
+                    if (SeaPassages.Channels.Values.Any(c => c.Banks.Contains(district))) Aim("Control passage", district);
                     Aim("Resource access", district);
                 }
             }

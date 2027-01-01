@@ -96,6 +96,7 @@ public sealed partial class WorldEngine
                 break;
             case "strategy":
             case "prevention":
+            case "seaPassage":
             case "unrestStrategy":
             case "unrestOnce":
             case "curfew":
@@ -112,6 +113,7 @@ public sealed partial class WorldEngine
                 {
                     "strategy" => domestic with { Strategy = automatic ? null : option },
                     "prevention" => domestic with { Prevention = automatic ? null : option },
+                    "seaPassage" => SeaPassages.Issue(domestic, order.Region!, option, order.Target, value),
                     "unrestStrategy" => domestic with { UnrestStrategy = automatic ? null : option },
                     "unrestOnce" => domestic with { UnrestOnce = automatic ? null : option },
                     "curfew" => domestic with { Curfew = automatic ? null : option },

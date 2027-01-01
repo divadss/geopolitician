@@ -70,7 +70,7 @@ internal sealed partial class MaritimeTrade
                 _risk[id] = Math.Max(_risk.GetValueOrDefault(id), WarEffort.Pressure(war) * (raids ? .035 : .009));
             }
         }
-        _passages = new(month, restrictions, scenario.EventSeed, world.International);
+        _passages = new(month, restrictions, scenario.EventSeed, world.International, scenario, world);
         var rates = world.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var regions = world.Regions.ToDictionary(r => r.Id);
         var owners = ArmyFormations.RegionOwners(scenario);
@@ -156,13 +156,30 @@ internal sealed partial class MaritimeTrade
     internal bool Connects(string exporter, string importer) =>
         _byOwner.ContainsKey(exporter) && _byOwner.ContainsKey(importer);
 
+    // Pick the least loaded quay after including the next consignment.
+    // The fallback order stays stable, including in the counterfactual.
+    private static IEnumerable<Port> Gateways(Port[] ports, double value)
+    {
+        var best = ports[0];
+        var load = double.PositiveInfinity;
+        foreach (var p in ports)
+        {
+            if (p.Capacity <= 0 || p.Site.SmallLanding || p.Area == SeaPassages.Basin.Arctic) continue;
+            var ratio = (Math.Max(p.Used, p.Reserved) + value / 20) / p.Capacity;
+            if (ratio < load) (best, load) = (p, ratio);
+        }
+        yield return best;
+        foreach (var p in ports)
+            if (p != best) yield return p;
+    }
+
     internal double Fuel(string exporter, string importer, string traffic, double volume, double price, string seller, string buyer)
     {
         if (!Connects(exporter, importer) || volume <= 0 || price <= 0) return 0;
         var remaining = volume * price;
-        foreach (var a in _byOwner[exporter])
+        foreach (var a in Gateways(_byOwner[exporter], remaining))
         {
-            foreach (var b in _byOwner[importer])
+            foreach (var b in Gateways(_byOwner[importer], remaining))
             {
                 if (a.Used >= a.Capacity || b.Used >= b.Capacity) continue;
                 remaining -= Ship(a, b, traffic, remaining, false, false, new(traffic, seller, buyer), price);
@@ -210,12 +227,12 @@ internal sealed partial class MaritimeTrade
         // normal non-maritime share. The same goods cannot use both modes.
         var remaining = Math.Min(value - overland, value * (nearby ? .20 : .80));
         var start = _shipments.Count;
-        foreach (var a in origins)
+        foreach (var a in Gateways(origins, remaining))
         {
-            foreach (var b in destinations)
+            foreach (var b in Gateways(destinations, remaining))
             {
                 if (remaining < 1e-9) break;
-                var alternate = a != origins[0] || b != destinations[0];
+                var alternate = _shipments.Count > start;
                 remaining -= Ship(a, b, "industry", remaining, alternate, false, new("industry", exporter, importer, region));
             }
             if (remaining < 1e-9) break;
@@ -243,8 +260,8 @@ internal sealed partial class MaritimeTrade
         if (order is { Traffic: "food" }) slots = Math.Min(slots, a.FreeFood * price / 10);
         if (a == b) slots = Math.Min(slots, .5 * (a.Capacity - a.Used));
         var sent = 0d;
-        SeaPassages.Voyage? trip = order == null ? null : new(Point(a), Point(b), traffic);
-        foreach (var booking in _passages.Book(a.Area, b.Area, slots, trip))
+        SeaPassages.Voyage? trip = order == null ? null : new(Point(a), Point(b), traffic, price);
+        foreach (var booking in _passages.Book(a.Area, b.Area, slots, trip, order?.Seller ?? a.Owner, order?.Buyer ?? b.Owner))
         {
             a.Used += booking.Slots;
             b.Reserved += booking.Slots;
@@ -261,6 +278,7 @@ internal sealed partial class MaritimeTrade
             _shipments.Add(new(traffic, a.Site.Id, b.Site.Id, booking.Slots * 10, booking.Slots,
                 booking.Via, days, booking.Fees, rerouted, 0, booking.Insurance + booking.Slots * 10 * insurance)
             {
+                BookedTonnes = booking.Tonnes,
                 ArrivedUsd = arrived,
                 Seller = order?.Seller != a.Owner ? order?.Seller : null,
                 Buyer = order?.Buyer != b.Owner ? order?.Buyer : null

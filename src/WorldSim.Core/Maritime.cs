@@ -20,7 +20,30 @@ public sealed record MaritimeMonth(DateOnly Month, ImmutableArray<PassageReport>
     public ImmutableArray<CargoBatch>? Afloat { get; init; }
 }
 public sealed record PassageReport(string Id, double Capacity, double Available, double Used, double FeesUsd,
-    double WaitDays, double RestrictedShare);
+    double WaitDays, double RestrictedShare)
+{
+    public ChannelStatus? Channel { get; init; }
+}
+
+public sealed record PassageOrder(string Passage, string Mode, string? Target, int Tariff);
+public sealed record PassageMonth(DateOnly Month, string Status, double Used, double FeesUsd, double Loss);
+public sealed record PassageExposure(string Country, double Share, double CargoUsd);
+public sealed record ChannelStatus(string? Operator, ImmutableArray<string> Shores, string Regime,
+    string Policy, string? Target, double Fee, double Draft, double Beam, double Improvement,
+    double Damage, double Mines, double Blockade, double Escort, double Water, double WaterUsed,
+    string Status, ImmutableArray<PassageMonth> History, ImmutableArray<PassageExposure> Exposure,
+    ImmutableArray<string> NavalBans, ImmutableArray<string> TradeBans)
+{
+    public ImmutableArray<PassageDetour> Detours { get; init; } = [];
+}
+public sealed record PassageDetour(ImmutableArray<string> Via, double CargoUsd);
+
+public sealed partial record SecurityState
+{
+    // A compact snapshot for daily naval planning, without the freight history.
+    public ImmutableDictionary<string, NavalGate>? NavalGates { get; init; }
+}
+public sealed record NavalGate(string Id, double Loss, ImmutableArray<string> Denied);
 public sealed record PortReport(string TerminalId, string CountryId, double Capacity, double Handled, double Waiting,
     double WaitDays, double ReceiptsUsd, int Jobs, Shipyard? Yard)
 {
@@ -32,6 +55,9 @@ public sealed record SeaFreight(string Traffic, string From, string To, double V
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     double InsuranceUsd = 0)
 {
+    // Current booking only. For a diversion this applies from RebookedFrom.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double BookedTonnes { get; init; }
     // Null means the entire dispatch was received (including legacy saves).
     // A prior-month receipt has no new dispatch, slot purchase or invoice.
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]

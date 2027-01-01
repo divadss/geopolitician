@@ -279,7 +279,7 @@ internal sealed partial class AirCampaignCalendar
         {
             "Maritime dominance" => Maritime(item.Target),
             "Defend territory" => item.Target is StrikeTarget.Transport or StrikeTarget.Landing or StrikeTarget.Column,
-            "Territorial control" or CampaignAims.Annex or CampaignAims.Several or CampaignAims.Historic or
+            "Territorial control" or "Control passage" or CampaignAims.Annex or CampaignAims.Several or CampaignAims.Historic or
                 CampaignAims.Partition or CampaignAims.Liberate => item.Target is StrikeTarget.FieldArmy or StrikeTarget.Depot or StrikeTarget.TransportLink,
             "Weaken opponent" => item.Target is StrikeTarget.Airfield or StrikeTarget.Port or StrikeTarget.Assembly,
             _ => false

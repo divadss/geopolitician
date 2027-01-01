@@ -162,26 +162,27 @@ internal sealed partial class InternationalReview
         effects[id] = e with { Disruption = Math.Min(.15, e.Disruption + loss), ConfidenceLoss = Math.Min(18, e.ConfidenceLoss + trust) };
     }
 
-    private static readonly (string Passage, string[] Coast)[] Routes =
-    [
-        ("Bab-el-Mandeb", ["YEM", "SOM", "DJI", "ERI"]), ("Hormuz", ["IRN", "OMN", "ARE"]),
-        ("Suez", ["EGY"]), ("Malacca", ["IDN", "MYS", "SGP"]), ("Bosporus & Dardanelles", ["TUR", "RUS", "UKR"]),
-        ("Gibraltar", ["ESP", "MAR"]), ("Panama", ["PAN"]), ("Danish straits", ["DNK", "SWE"])
-    ];
-
     private ImmutableArray<SeaRisk> Sea(ImmutableArray<Faction> factions)
     {
         var shipping = ImmutableArray.CreateBuilder<SeaRisk>();
-        foreach (var (passage, coast) in Routes)
+        var controls = ArmyFormations.Controllers(security);
+        foreach (var (passage, channel) in SeaPassages.Channels)
         {
+            var coast = SeaPassages.Holders(ScenarioIndex.For(scenario), controls, channel);
             var last = old?.Shipping.FirstOrDefault(s => s.Passage == passage);
             var host = coast.Where(Live).OrderByDescending(Threat).FirstOrDefault();
             if (host == null) continue;
             var risk = Threat(host);
             var raid = Draw("piracy", passage) < .12 * risk;
             var threat = Unit(.8 * (last?.Threat ?? 0) + .13 * risk + (raid ? .32 : 0));
-            if (threat < .01) continue;
-            var protection = threat > .18 ? Deploy("escort", host, naval: true) : 0;
+            var disruption = world.CivilTransport?.Maritime?.Passages.FirstOrDefault(p => p.Id == passage)?.Channel;
+            var relief = disruption is { Blockade: > .3 } or { Mines: > .3 };
+            if (disruption is { History.Length: > 0 } && disruption.History[^1].Loss >= .6 &&
+                disruption.Status != "ice" && (disruption.History.Length == 1 || disruption.History[^2].Loss < .6))
+                News("maritime_delay", host, "Maritime trade disrupted", "Major loss of passage capacity.",
+                    region: channel.Banks[0]);
+            if (threat < .01 && !relief) continue;
+            var protection = threat > .18 || relief ? Deploy("escort", host, naval: true) : 0;
             if (raid) News("sea_raid", host, "Shipping under threat", "Insurance premiums and shipping delays increased on this route.");
             shipping.Add(new(passage, threat, protection));
 

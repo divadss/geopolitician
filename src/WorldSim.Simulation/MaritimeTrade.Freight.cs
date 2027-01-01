@@ -21,7 +21,8 @@ internal sealed partial class MaritimeTrade
             var value = booking.Slots * 10 * share;
             if (order.Traffic == "food") b.DeferredFood += value / price;
             _manifest.Keep(new(order, _month, a.Site.Id, b.Site.Id, booking.Via, value / price, value,
-                duration, sailed, 0, rerouted), relief);
+                duration, sailed, 0, rerouted)
+            { SmallHullShare = booking.SmallHullShare }, relief);
         }
         var landed = booking.Slots * (1 - share);
         if (order.Traffic == "food")
@@ -58,20 +59,24 @@ internal sealed partial class MaritimeTrade
         if (batch.Sailed < batch.Days && _passages.Affected(batch) && _ports.TryGetValue(batch.From, out var origin))
         {
             var (position, passed) = FreightCourse.Locate(Point(origin), Point(port), batch);
-            var (at, blocked) = _passages.Locate(origin.Area, batch.Via, passed);
+            var (at, blocked) = _passages.Locate(origin.Area, batch.Via, passed, batch.Order);
             if (blocked)
             {
                 var left = batch.ValueUsd / 10;
-                var trip = new SeaPassages.Voyage(position, Point(port), batch.Order.Traffic);
-                foreach (var route in _passages.Book(at, port.Area, left, trip))
+                var trip = new SeaPassages.Voyage(position, Point(port), batch.Order.Traffic,
+                    batch.Quantity > 0 ? batch.ValueUsd / batch.Quantity : 0, Point(origin), batch.SmallHullShare);
+                var light = batch.SmallHullShare * left;
+                foreach (var route in _passages.Book(at, port.Area, left, trip, batch.Order.Seller, batch.Order.Buyer))
                 {
                     var share = route.Slots * 10 / batch.ValueUsd;
                     left -= route.Slots;
+                    light -= route.Slots * (route.SmallHullShare ?? 0);
                     var changed = batch with
                     {
                         Quantity = batch.Quantity * share,
                         ValueUsd = route.Slots * 10,
                         Passed = passed,
+                        SmallHullShare = route.SmallHullShare,
                         Turn = new(position.Longitude, position.Latitude, passed, batch.Sailed),
                         Via = [.. batch.Via.Take(passed), .. route.Via],
                         // A ship already under way does not load a second time.
@@ -81,6 +86,7 @@ internal sealed partial class MaritimeTrade
                     _shipments.Add(new(batch.Order.Traffic, batch.From, batch.To, 0, 0, changed.Via, changed.Days,
                         route.Fees, true, 0, route.Insurance)
                     {
+                        BookedTonnes = route.Tonnes,
                         DivertedUsd = changed.ValueUsd,
                         RebookedFrom = passed,
                         Seller = batch.Order.Seller != origin.Owner ? batch.Order.Seller : null,
@@ -92,6 +98,7 @@ internal sealed partial class MaritimeTrade
                     _manifest.Keep(batch with
                     {
                         Passed = passed,
+                        SmallHullShare = light.HasValue ? Math.Clamp(light.Value / left, 0, 1) : null,
                         Quantity = batch.Quantity * (left * 10 / batch.ValueUsd),
                         ValueUsd = left * 10,
                         WaitDays = batch.WaitDays + time

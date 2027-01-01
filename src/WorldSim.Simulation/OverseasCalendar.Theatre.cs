@@ -373,7 +373,7 @@ internal sealed partial class OverseasCalendar
                 var stops = bases?.GetValueOrDefault(country) ?? [];
                 double Approach(string region, double nearest)
                 {
-                    var km = ApproachKm(ports, region, deck, stops, current == null ? nearest : 0);
+                    var km = ApproachKm(ports, region, deck, stops, current == null ? nearest : 0, state, country);
                     return Math.Min(3500, Math.Sqrt(Guard(region)) * 12) +
                         800 * km / Math.Max(1, deck.RangeKm);
                 }
@@ -391,7 +391,9 @@ internal sealed partial class OverseasCalendar
                 };
                 OverseasCampaign Reposition(string target, double balance)
                 {
-                    var days = target == region ? 7 : 2 + (int)Math.Ceiling(_routes!.SailingDistance(region, target) / 550);
+                    var km = SeaPassages.Sailing(scenario, _routes!, state, country, region, target);
+                    if (!double.IsFinite(km)) return Wait("Blockade");
+                    var days = target == region ? 7 : 2 + (int)Math.Ceiling(km / 550);
                     reserved.Add(target);
                     return plan with
                     {

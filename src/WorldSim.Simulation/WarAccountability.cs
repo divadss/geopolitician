@@ -16,7 +16,7 @@ internal static class WarAccountability
             CampaignAims.Annex or CampaignAims.Several or CampaignAims.Partition or CampaignAims.Puppet => 1,
             CampaignAims.Surrender or CampaignAims.Protectorate or CampaignAims.Friendly or CampaignAims.Overthrow => .92,
             CampaignAims.Historic => .78,
-            "Territorial control" or "Unification" or "Resource access" => 1,
+            "Territorial control" or "Control passage" or "Unification" or "Resource access" => 1,
             "Regime change" or "Capitulation" => .88,
             "Limited action" or "Reduce threat" => .5,
             _ => .65

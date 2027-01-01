@@ -38,9 +38,10 @@ internal sealed partial class OverseasCalendar
 
     // Reach depends on the longest unsupported leg. The convoy must still
     // sail the whole itinerary, including the detour and the call at port.
-    internal Passage Voyage(string origin, string coast, Projection deck, Station[] bases)
+    internal Passage Voyage(string origin, string coast, Projection deck, Station[] bases, SecurityState? security = null, string? actor = null)
     {
-        var direct = _routes!.SailingDistance(origin, coast);
+        double Distance(string a, string b) => SeaPassages.Sailing(scenario, _routes!, security, actor, a, b);
+        var direct = Distance(origin, coast);
         var best = new Passage(direct, direct, SailingDays(direct));
         if (direct < 1200 || deck.CanApproach(direct)) return best;
         var viable = false;
@@ -49,9 +50,9 @@ internal sealed partial class OverseasCalendar
             var stop = station.Region;
             if (station.Condition < .5 || stop == origin || stop == coast ||
                 !_coast.Contains(stop) && !Harbour(stop)) continue;
-            var first = _routes.SailingDistance(origin, stop);
+            var first = Distance(origin, stop);
             if (first >= direct) continue;
-            var second = _routes.SailingDistance(stop, coast);
+            var second = Distance(stop, coast);
             var longest = Math.Max(first, second);
             if (longest >= direct) continue;
             var enough = deck.CanApproach(longest);
@@ -66,9 +67,9 @@ internal sealed partial class OverseasCalendar
         return best;
     }
 
-    private static int SailingDays(double km) => 2 + (int)Math.Ceiling(km / 650);
+    private static int SailingDays(double km) => !double.IsFinite(km) ? 3650 : 2 + (int)Math.Ceiling(km / 650);
 
-    internal double ApproachKm(string[] ports, string coast, Projection deck, Station[] bases, double nearest)
+    internal double ApproachKm(string[] ports, string coast, Projection deck, Station[] bases, double nearest, SecurityState? security = null, string? actor = null)
     {
         // Great-circle distance is only a lower bound. Even with one call
         // at a base, at least one of the two legs covers half that distance.
@@ -77,7 +78,7 @@ internal sealed partial class OverseasCalendar
         foreach (var port in ports)
         {
             if (port == coast || double.IsFinite(shortest) && _routes!.Distance(port, coast) >= shortest) continue;
-            var route = Voyage(port, coast, deck, bases);
+            var route = Voyage(port, coast, deck, bases, security, actor);
             if (deck.CanApproach(route.Longest)) shortest = Math.Min(shortest, route.Distance);
         }
         return shortest;
@@ -107,7 +108,7 @@ internal sealed partial class OverseasCalendar
             ? MovementDay.NavalAccess(register, controllers, date, state).GetValueOrDefault(actor) ?? [] : [];
         var deck = Projection.For(NavalCapabilities.Read(scenario.Security!, force, date), force.Sustainment, 1);
         return targets.Any(t => _coast.Contains(t) && double.IsFinite(
-            ApproachKm(ports, t, deck, stops, ports.Min(p => _routes.Distance(p, t)))));
+            ApproachKm(ports, t, deck, stops, ports.Min(p => _routes.Distance(p, t)), state, actor)));
     }
 
     private bool DeparturePort(CivilTerminal port, string country, IReadOnlyDictionary<string, string> controllers) =>
@@ -124,13 +125,13 @@ internal sealed partial class OverseasCalendar
         {
             if (!DeparturePort(port, country, day?.Controllers ?? _owners) ||
                 day != null && (day.Blocked(port.RegionId) || day.Contested.Contains(port.RegionId))) continue;
-            shortest = Math.Min(shortest, _routes.SailingDistance(port.RegionId, coast));
+            shortest = Math.Min(shortest, SeaPassages.Sailing(scenario, _routes, day?.Security, country, port.RegionId, coast));
         }
         if (day != null)
             foreach (var site in day.NavalSites(day.Security.Stations, country, day.Date))
                 if ((_coast.Contains(site.Region) || Harbour(site.Region)) &&
                     !day.Blocked(site.Region) && !day.Contested.Contains(site.Region))
-                    shortest = Math.Min(shortest, _routes.SailingDistance(site.Region, coast));
+                    shortest = Math.Min(shortest, SeaPassages.Sailing(scenario, _routes, day.Security, country, site.Region, coast));
         return shortest;
     }
 }

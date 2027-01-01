@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { passageName } from './passage-name'
 import { computed } from 'vue'
 import { numberFormat, percentLabel, periodLabel } from './format'
 import type { MaritimeMonth } from './api'
@@ -90,7 +91,7 @@ const cargo = (s: Shipment) => t(cargoNames[s.traffic as FreightFilter] ?? s.tra
       <summary><span>Passages used by this port</span> · {{ passages.length }}</summary>
       <p class="comparison-note">Loads to and from this port. A shipment can use several passages.</p>
       <div v-for="[passage,loads] in passages" :key="passage" class="partner">
-        <b>{{ t(passage) }}</b><span>{{ n(loads) }}</span>
+        <b>{{ passageName(passage) }}</b><span>{{ n(loads) }}</span>
       </div>
     </details>
     <p v-else class="comparison-note">No shipments used a recorded passage this month.</p>
@@ -98,7 +99,7 @@ const cargo = (s: Shipment) => t(cargoNames[s.traffic as FreightFilter] ?? s.tra
       <summary>Global passage traffic</summary>
       <p class="comparison-note">Loads used / available.</p>
       <article v-for="p in month.passages" :key="p.id">
-        <b>{{ t(p.id) }} · {{ n(p.used) }} / {{ n(p.available) }}</b>
+        <b>{{ passageName(p.id) }} · {{ n(p.used) }} / {{ n(p.available) }}</b>
         <p v-if="p.restrictedShare">Capacity unavailable · {{ n(p.restrictedShare*100) }}%</p>
         <small>{{ n(p.waitDays) }} d · Passage fees · {{ cash(p.feesUsd) }}</small>
       </article>

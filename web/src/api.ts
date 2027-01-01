@@ -1555,7 +1555,13 @@ export interface NavyLedger {
 }
 export interface MaritimeMonth {
   month: string
-  passages: { id: string; capacity: number; available: number; used: number; feesUsd: number; waitDays: number; restrictedShare: number }[]
+  passages: { id: string; capacity: number; available: number; used: number; feesUsd: number; waitDays: number; restrictedShare: number
+    channel?: { operator?: string; shores: string[]; regime: string; policy: string; target?: string; fee: number
+      draft: number; beam: number; improvement: number; damage: number; mines: number; blockade: number; escort: number
+      water: number; waterUsed: number; status: string; navalBans: string[]; tradeBans: string[]
+      detours?: { via: string[]; cargoUsd: number }[]
+      history: { month: string; status: string; used: number; feesUsd: number; loss: number }[]
+      exposure: { country: string; share: number; cargoUsd: number }[] } }[]
   ports: { terminalId: string; countryId: string; capacity: number; handled: number; waiting: number
     waitDays: number; receiptsUsd: number; jobs: number; yard: Shipyard | null; congestedMonths?: number }[]
   shipments: { traffic: string; from: string; to: string; valueUsd: number; slots: number; via: string[]

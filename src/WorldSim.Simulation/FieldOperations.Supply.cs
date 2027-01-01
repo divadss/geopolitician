@@ -14,7 +14,7 @@ internal sealed partial class FieldOperations
 
     // The sea leg ends at the receiving port. The remaining road has its own
     // access and travel time. A refuelling stop splits the endurance requirement.
-    internal double? SupplyPassage(OverseasLift route, string coast)
+    internal double? SupplyPassage(OverseasLift route, string coast, SecurityState? security = null, string? actor = null)
     {
         if (!terminals.TryGetValue(route.Terminal, out var from) || from.Mode != "port") return null;
         if (route.ReceivingTerminal is { } terminal)
@@ -23,9 +23,9 @@ internal sealed partial class FieldOperations
             coast = to.RegionId;
         }
         if (!regions.ContainsKey(from.RegionId) || !regions.ContainsKey(coast)) return null;
-        if (route.Refuelling is not { } stop) return routes.SailingDistance(from.RegionId, coast);
+        if (route.Refuelling is not { } stop) return SeaPassages.Sailing(scenario, routes, security, actor, from.RegionId, coast);
         if (!regions.ContainsKey(stop.Region)) return null;
-        return Math.Max(routes.SailingDistance(from.RegionId, stop.Region), routes.SailingDistance(stop.Region, coast));
+        return Math.Max(SeaPassages.Sailing(scenario, routes, security, actor, from.RegionId, stop.Region), SeaPassages.Sailing(scenario, routes, security, actor, stop.Region, coast));
     }
 
     // Use the people actually issued to this front. A single arriving squad
@@ -48,7 +48,7 @@ internal sealed partial class FieldOperations
             else if (lift.Mode == "port")
             {
                 bySea += slot.People;
-                if (route == null || SupplyPassage(route, mission.RegionId) is not { } km) continue;
+                if (route == null || SupplyPassage(route, mission.RegionId, day.Security, force.CountryId) is not { } km || !double.IsFinite(km)) continue;
                 var reach = ConflictRecoveryCalendar.Reach(km, fleet ??= day.Fleet(force), force.Sustainment?.FuelCoverage ?? 1);
                 delivered += slot.People * (route.Landing?.Delivery ?? 1) * (.45 + .55 * reach);
             }

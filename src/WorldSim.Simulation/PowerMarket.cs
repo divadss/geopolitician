@@ -300,6 +300,9 @@ internal sealed partial class PowerMarket
             .90 + .16 * (before[0] - 1) + .04 * (c.EconomyReport?.Funding?.Stress ?? 0)
             - .02 * (1 - (c.GovernmentSupport / 100))).Order().ToArray();
         var wars = WarCoalition.HostilePairs(world.Security);
+        var dependency = (world.CivilTransport?.Maritime?.Passages ?? [])
+            .SelectMany(p => p.Channel?.Exposure ?? []).Where(e => e.Share > .35 && e.CargoUsd > 1)
+            .GroupBy(e => e.Country).ToDictionary(g => g.Key, g => g.Max(e => e.Share));
         var opening = month == _scenario.Start ? OpeningPurchases(month) : null;
         var quota = proposals.Length < 2 ? 0 : Math.Clamp(proposals[proposals.Length / 2], .72, 1);
         foreach (var (index, country) in _scenario.Countries.Index())
@@ -310,6 +313,9 @@ internal sealed partial class PowerMarket
             Prepare(b, world, wars, world.Countries[index], month, before, producers.Contains(b.Id) ? quota : 0, events, transport?[index] ?? default, parameters ?? CalibrationParameters.Default);
             for (var k = 0; k < 4; k++)
             {
+                // Exposed importers buy a buffer on the same market as ordinary fuel.
+                if (b.Output[k] < b.Need[k] && dependency.TryGetValue(b.Id, out var share))
+                    b.Target[k] += .35 * share * (b.Need[k] - b.Output[k]);
                 // Older saves record just the aggregate LNG on its way.
                 // A standalone power market can also run without port history.
                 if (shipping != null && world.CivilTransport?.Maritime?.Afloat != null)

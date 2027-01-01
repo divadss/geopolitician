@@ -121,6 +121,36 @@ internal sealed partial class InternationalReview
                 shifts[key] = shifts.GetValueOrDefault(key) + shift;
             }
         }
+        var vulnerable = new HashSet<string>();
+        foreach (var p in world.CivilTransport?.Maritime?.Passages ?? [])
+        {
+            if (p.Channel is { History.Length: > 1 } route)
+                foreach (var e in route.Exposure)
+                    if (e.Share >= .6 && e.CargoUsd > 100 && route.History[^1].Loss > .15 &&
+                        route.History[^2].Loss <= .15 && vulnerable.Add(e.Country))
+                        News("maritime_delay", e.Country, "Concentrated maritime trade",
+                            "A disrupted passage carries most of this country's maritime trade.", route.Operator,
+                            SeaPassages.Channels.GetValueOrDefault(p.Id)?.Banks[0]);
+            if (p.Channel is not { Operator: { } actor } c || !Live(actor) ||
+                c.Policy is not ("denyFleet" or "denyPassage" or "minePassage" or "closePassage")) continue;
+            // Under a general closure traffic disappears. Include partners with
+            // standing diplomatic channels as well as today's affected coasts.
+            var former = c.Target != null ? new[] { c.Target } :
+                c.Shores.Concat(c.Exposure.Where(e => e.Share > .2).Select(e => e.Country))
+                    .Concat(channels.Where(d => d.A == actor || d.B == actor)
+                        .Select(d => d.A == actor ? d.B : d.A)).Distinct();
+            foreach (var partner in former)
+            {
+                if (partner == actor || !Live(partner) || War(actor, partner)) continue;
+                var (a, b) = string.CompareOrdinal(actor, partner) < 0 ? (actor, partner) : (partner, actor);
+                var key = Key(a, b);
+                var guaranteed = world.PlayerStates?.Find(actor)?.Diplomacy?.Active("transit", partner, date) == true;
+                var penalty = guaranteed ? -2.5 : c.Target != null ? -1.2 : c.Regime is "neutralCanal" or "locks" ? -.55 : -.25;
+                var baseline = BilateralDiplomacy.Opening(scenario.Security, a, b);
+                relations[key] = BilateralDiplomacy.Score(a, b, baseline, null, relations).Shift(penalty);
+                shifts[key] = shifts.GetValueOrDefault(key) + penalty;
+            }
+        }
         var disputes = security.Disputes.ToBuilder();
         for (int i = 0; i < disputes.Count; i++)
         {

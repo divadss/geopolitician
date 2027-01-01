@@ -82,7 +82,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 continue;
             }
             if (member.Left != null || member.Side != war.Initiator ||
-                member.Primary is not { Goal: "Territorial control" or "Unification" or "Resource access", Region: { } target } aim)
+                member.Primary is not { Goal: "Territorial control" or "Control passage" or "Unification" or "Resource access", Region: { } target } aim)
                 continue;
             var last = war.Battles.LastOrDefault(b => b.RegionId == target && (b.LocalParties == null
                 ? member.Country == member.Side
@@ -103,7 +103,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
 
     internal static bool BlockedClaim(bool attacking, WarObjective aim, DateOnly joined, DateOnly date, double progress,
         bool deploying, bool activeFront) =>
-        attacking && aim is { Goal: "Territorial control", Region: not null } &&
+        attacking && aim is { Goal: "Territorial control" or "Control passage", Region: not null } &&
         date.DayNumber - joined.DayNumber >= 30 && progress < 5 && !deploying && !activeFront;
 
     internal static double LimitedProgress(int contact, double weakening, double captured, WarObjective goal) =>
@@ -243,7 +243,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         // cadence across saves and catch up if a review was missed during a pause.
         var routine = date.Day == 1;
         if (prior != null && prior.Members.Any(m => m.Left == null &&
-            (m.Primary.Goal == "Territorial control" || m.Revisions > 0)))
+            (m.Primary.Goal is "Territorial control" or "Control passage" || m.Revisions > 0)))
         {
             var interval = (prior.Reviewed <= war.WarSince.Value ? 30 : 24) +
                 (int)(13 * Draw(war.ActiveWarId ?? war.Id, prior.Reviewed, "mandate interval"));
@@ -353,6 +353,9 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     (true, _) => "Protect ally",
                     (_, false) => existential ? "National survival" : "Defend territory",
                     _ when feasible < 22 => "Limited action",
+                    _ when !partner && main != null && state.NavalGates?.Values.Any(g =>
+                        (g.Loss > .6 || g.Denied.Contains(id)) && SeaPassages.Channels.TryGetValue(g.Id, out var gate) &&
+                        gate.Banks.Contains(main.RegionId)) == true => "Control passage",
                     _ when !partner && MaterialMarket.ResourceObjective(govt, opponent, region) => "Resource access",
                     _ when grievance.Contains("economic", StringComparison.OrdinalIgnoreCase) => "Economic concessions",
                     _ when partner && border => "Regional influence",
@@ -373,7 +376,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 };
                 double priority = existential ? 100 : partner && !joint ? 57 :
                     objective == "Limited action" ? 36 : major ? (attack ? 85 : 94) : naval ? 54 : attack ? 68 : 82;
-                var goalRegion = objective is "Territorial control" or "Resource access" or "Unification" ? region : null;
+                var goalRegion = objective is "Territorial control" or "Control passage" or "Resource access" or "Unification" ? region : null;
                 if (requested != null && id == war.Initiator)
                 {
                     objective = requested.Goal;
@@ -450,7 +453,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                     "Restore borders" when goal.Region != null => latest.Where(b => b.RegionId == goal.Region)
                         .Select(b => Control(b, side)).DefaultIfEmpty(alliedControl).Max(),
                     "Protect ally" or "Restore borders" => alliedControl,
-                    "Territorial control" or "Unification" or "Resource access" =>
+                    "Territorial control" or "Control passage" or "Unification" or "Resource access" =>
                         ContestedObjective(war, goal.Region) ? Math.Min(80, captured) : captured,
                     "Regime change" => ChangedRegime(start.EnemyRegime, opponent.Politics?.Power?.Regime) ? 100 : weakening,
                     "Capitulation" => war.Surrender?.Country == enemy && war.Surrender.SignedOn != null ? 100 : captured * .7,
@@ -535,7 +538,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             // Revision starts a fresh progress clock. Preserve the political
             // consequence of a failed offensive before resetting its counters.
             var repulsed = attack && history.QuietDays >= 180 && stalled >= 6 && progress < 10 &&
-                primary is { Goal: "Territorial control", Region: not null } &&
+                primary is { Goal: "Territorial control" or "Control passage", Region: not null } &&
                 war.Campaign == null && war.Battles.All(b => b.ClosedOn != null) &&
                 territory.Any(b => b.RegionId == primary.Region && b.ActiveDays > 0 &&
                     b.Score == (side == war.SideA ? -100 : 100));
@@ -544,7 +547,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 revised = new("National survival", null, 100, 0);
             else if (invaded && partner && primary.Goal == "Protect ally")
                 revised = new("Defend territory", null, 94, 0);
-            else if (!invaded && primary.Goal == "Territorial control" && progress < 5 &&
+            else if (!invaded && primary.Goal is "Territorial control" or "Control passage" && progress < 5 &&
                 operation is { RivalClaim: true, Role: "Supply", IdleDays: >= 30 } && support < 65)
                 revised = new("Limited action", null, 40, 0);
             else if (attack && primary.Goal != "National survival" && progress < 65 && primary.Priority > 45 && (fatigue >= 55 ||
@@ -943,7 +946,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             "Restore borders" => 85,
             "Capitulation" => 82,
             "Regime change" => 76,
-            "Territorial control" => 74,
+            "Territorial control" or "Control passage" => 74,
             "Limited action" => 36,
             _ => 55
         };
@@ -991,7 +994,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         if (war.Initiator == null || war.Chronicle?.Strategy is not { } strategy) return null;
         var aim = mandate.Primary;
         if (aim.Goal == "Protect ally") aim = strategy.Members.First(m => m.Country == mandate.Side).Primary;
-        return aim.Targets != null || aim.Goal is "Territorial control" or "Unification" or "Resource access" ? aim.Region : null;
+        return aim.Targets != null || aim.Goal is "Territorial control" or "Control passage" or "Unification" or "Resource access" ? aim.Region : null;
     }
 
     internal static bool Paused(DisputeState war) => war.Chronicle?.Strategy is { } strategy &&

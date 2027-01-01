@@ -19,14 +19,19 @@ public sealed class MaritimeTests
     [InlineData(35, 32.82, "Mediterranean")] // Haifa
     [InlineData(36.35, 41.3, "Black")] // Samsun
     [InlineData(10.13, 54.32, "Baltic")] // Kiel
-    [InlineData(9.92, 53.54, "Atlantic")] // Hamburg
-    [InlineData(11.97, 57.7, "Atlantic")] // Gothenburg
+    [InlineData(9.92, 53.54, "NorthSea")] // Hamburg
+    [InlineData(11.97, 57.7, "NorthSea")] // Gothenburg
     [InlineData(-79.57, 8.95, "PacificAmerica")] // Balboa
     [InlineData(-79.92, 9.35, "Atlantic")] // Cristóbal
     [InlineData(-99.93, 16.85, "PacificAmerica")] // Acapulco
     [InlineData(-96.13, 19.2, "Atlantic")] // Veracruz
     [InlineData(-87.17, 12.48, "PacificAmerica")] // Corinto
     [InlineData(-71.6, 10.63, "Atlantic")] // Maracaibo
+    [InlineData(129.055, 35.106, "JapanSea")] // Busan
+    [InlineData(129.4, 35.45, "JapanSea")] // Ulsan
+    [InlineData(126.62, 37.47, "EastAsia")] // Incheon
+    [InlineData(139.05, 37.92, "JapanSea")] // Niigata
+    [InlineData(139.75, 35.67, "EastAsia")] // Tokyo
     [InlineData(-149.58, -17.53, "EastAsia")] // Papeete
     public void PortsKeepTheSameCoastRegardlessOfWhoOperatesThem(double longitude, double latitude, string coast)
     {
@@ -44,7 +49,7 @@ public sealed class MaritimeTests
         Assert.Contains(split, s => s.Via.Contains("Suez") && !s.Rerouted);
         Assert.Contains(split, s => s.Via.Contains("Cape of Good Hope") && s.Rerouted);
         var report = open.Report();
-        Assert.Equal(8, report.Length);
+        Assert.Equal(19, report.Length);
         Assert.Equal(split.Sum(s => s.Fees), report.Sum(p => p.FeesUsd), 7);
         Assert.All(report, p => Assert.InRange(p.Used, 0, p.Available));
         Assert.Equal(1400, report.Single(p => p.Id == "Suez").Used);

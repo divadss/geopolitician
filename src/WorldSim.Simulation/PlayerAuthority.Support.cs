@@ -138,6 +138,13 @@ public static partial class PlayerAuthority
             "press" or "messaging" => Match(100 - p.Liberties),
             "border" => Match(100 - (option == "entry" ? p.Migration : p.Liberties)),
             "rationing" => Match((p.Welfare + 100 - p.Market) / 2),
+            "seaPassage" => option switch
+            {
+                "minePassage" or "closePassage" => .7 * security,
+                "denyFleet" or "guardPassage" => security,
+                "denyPassage" => .85 * security,
+                _ => 50
+            },
             "unrestOnce" or "unrestStrategy" => option switch
             {
                 "dialogue" => p.Liberties,

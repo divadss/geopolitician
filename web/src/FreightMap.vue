@@ -8,6 +8,8 @@ import { t } from './observer/locale'
 import { localPlace, localTerritory } from './observer/place-names'
 import { displayCountry, prefs, motionLimited } from './observer/preferences'
 import { portPoint } from './port-points'
+import { passageCargo, passageName } from './passage-name'
+import PassageDetail from './PassageDetail.vue'
 import FreightPortRow from './FreightPortRow.vue'
 import { borderLink, passages, type Point, type Sailing } from './freight-course'
 import { drawFreight, freightHits, installFreight, removeFreight } from './freight-drawing'
@@ -104,7 +106,7 @@ const total = computed(() => {
     waiting: sum('waiting'), held: sum('held'), diverted: sum('diverted') }
 })
 const restrictions = computed(() => inland.value ? [] :
-  props.report?.passages.filter(p => p.waitDays >= 1 || p.restrictedShare > 0 || p.id === passage.value) ?? [])
+  props.report?.passages.filter(p => tab.value === 'passages' || p.waitDays >= 1 || p.restrictedShare > 0 || p.id === passage.value) ?? [])
 const focusPassage = computed(() => restrictions.value.find(p => p.id === passage.value))
 const laneIndex = computed(() => {
   const slowed = new Set(restrictions.value.filter(p => p.waitDays >= 1 || !p.available).map(p => p.id))
@@ -215,7 +217,7 @@ function anchor(id: string): Point | undefined {
   const c = entry?.region ?? entry?.country
   return c && [c.longitude, c.latitude]
 }
-const names = { port, country, region: localTerritory, passage: (id: string) => t(id) }
+const names = { port, country, region: localTerritory, passage: passageName }
 function render() {
   if (!mounted) return
   drawFreight(props.map, visible.value, courses.value, ports.value, selected.value, prefs.theme !== 'light',
@@ -326,7 +328,7 @@ function hit(at: MapMouseEvent['point']) {
   }
   if (match.properties.passage) {
     const p = restrictions.value.find(p => p.id === match.properties.passage)
-    if (p) return { passage: p.id, title: t(p.id) + ' · ' +
+    if (p) return { passage: p.id, title: passageName(p.id) + ' · ' +
       (p.available ? percent(p.used / p.available) + ' · ' + days(p.waitDays) : t('Closed')) }
   }
   const lane = visible.value.find(l => laneId(l) === match.properties.id)
@@ -502,9 +504,9 @@ onBeforeUnmount(() => {
             <b>{{ percent(active.progress ?? 0) }}</b>
           </div>
           <p v-if="active.afloat && active.sailingDays" class="hint">{{ t('Average sailing time so far') }} · {{ days(active.sailingDays) }}</p>
-          <p v-if="!active.direct && active.via.length" class="via">{{ active.via.map(name => t(name)).join(' · ') }}</p>
+          <p v-if="!active.direct && active.via.length" class="via">{{ active.via.map(passageName).join(' · ') }}</p>
           <p v-for="p in restrictions.filter(p => active?.via.includes(p.id) && p.waitDays >= 1)" :key="p.id" class="warn">
-            {{ t(p.id) }} · {{ t('Waiting time') }} · {{ days(p.waitDays) }}
+            {{ passageName(p.id) }} · {{ t('Waiting time') }} · {{ days(p.waitDays) }}
           </p>
           <p v-if="active.diverted" class="via">{{ t('Rerouted') }}</p>
           <p v-if="active.held" class="warn">{{ t('Awaiting dispatch') }} · {{ cash(active.held) }}</p>
@@ -591,7 +593,7 @@ onBeforeUnmount(() => {
           </template>
           <div v-if="focusPassage" class="passage">
             <button type="button" class="link" :title="t('Locate on map')" @click="locate(passages[passage])">
-              {{ t(focusPassage.id) }}
+              {{ passageName(focusPassage.id) }}
             </button>
             <b>{{ focusPassage.available ? percent(focusPassage.used / focusPassage.available) + ' · ' + days(focusPassage.waitDays) : t('Closed') }}</b>
             <button type="button" class="link" :aria-label="t('Clear passage filter')" @click="passage=''">×</button>
@@ -605,6 +607,7 @@ onBeforeUnmount(() => {
             <button type="button" :aria-pressed="tab==='ports'" @click="switchTab('ports')">{{ t('Ports') }}</button>
           </div>
           <div v-if="tab==='routes'" class="drawer">
+            <PassageDetail v-if="focusPassage?.channel" :key="focusPassage.id" :channel="focusPassage.channel" :country="country" :focus="report.country" />
             <button v-if="otherMode" type="button" class="link mode" @click="switchMode">
               {{ t(otherMode.text) }} · {{ t('Routes') }} {{ otherMode.count }} <span aria-hidden="true">→</span>
             </button>
@@ -723,17 +726,21 @@ onBeforeUnmount(() => {
           <div v-if="tab==='passages'" class="drawer">
             <p class="hint">{{ t('Global traffic · capacity used and delays') }}</p>
             <button v-for="p in capacity" :key="p.id" class="row" :title="t('Show routes through this passage')" @click="openPassage(p.id)">
-              <span>{{ t(p.id) }}<small v-if="p.restrictedShare > 0">{{ t('Capacity lost') }} · {{ percent(p.restrictedShare) }}</small></span>
+              <span>{{ passageName(p.id) }}
+                <small v-if="p.channel">{{ passageCargo(p.used) }}</small>
+                <small v-if="report.country && p.channel?.exposure.some(e => e.country === report?.country && e.share >= .5)" class="warn">{{ t('High dependence') }}</small>
+                <small v-if="p.restrictedShare > 0">{{ t('Capacity lost') }} · {{ percent(p.restrictedShare) }}</small></span>
               <b :class="{warn:p.restrictedShare>0}">{{ p.available ? percent(p.used/p.available) : t('Closed') }} · {{ days(p.waitDays) }}</b>
             </button>
           </div>
           <p v-if="!inland && alerts && !tab" class="hint">
             {{ t('Only delays and detours') }} <button class="link" @click="alerts=false">{{ t('Show all') }}</button>
           </p>
-          <p v-else-if="!total.count && !tab" class="hint">
+          <div v-else-if="!total.count && !tab" class="hint">
             {{ t('No matching routes this month.') }}
+            <PassageDetail v-if="focusPassage?.channel" :key="focusPassage.id" :channel="focusPassage.channel" :country="country" :focus="report.country" />
             <button v-if="otherMode" type="button" class="link" @click="openRoutes">{{ t(otherMode.text) }} →</button>
-          </p>
+          </div>
         </template>
         <p v-if="failed" class="warn">
           {{ t('Route drawing failed.') }}

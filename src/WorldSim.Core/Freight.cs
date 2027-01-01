@@ -18,6 +18,10 @@ public sealed record CargoBatch(CargoOrder Order, DateOnly Loaded, string From, 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public CargoTurn? Turn { get; init; }
 
+    // Retain the fraction carried on smaller bulk vessels across diversions.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? SmallHullShare { get; init; }
+
     // One day each for loading and discharge. A ship changing course on
     // the open sea has already loaded, so only the discharge remains.
     public double SailingProgress()

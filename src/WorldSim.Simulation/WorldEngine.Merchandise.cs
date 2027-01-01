@@ -21,13 +21,14 @@ public sealed partial class WorldEngine
         internal readonly double Km, Share;
         internal double Language;
         internal readonly double[]? Mix;
-        internal readonly ImmutableArray<string> Via;
+        internal readonly SeaPassages.Basin Origin, Destination;
         internal Lane(string from, string to, RegionDefinition a, RegionDefinition b)
         {
             const double r = Math.PI / 180;
             Km = 6371 * Math.Acos(Math.Clamp(Math.Sin(a.Latitude * r) * Math.Sin(b.Latitude * r)
                 + Math.Cos(a.Latitude * r) * Math.Cos(b.Latitude * r) * Math.Cos((a.Longitude - b.Longitude) * r), -1, 1));
-            Via = SeaPassages.Corridor(SeaPassages.Area(a.Longitude, a.Latitude), SeaPassages.Area(b.Longitude, b.Latitude));
+            Origin = SeaPassages.Area(a.Longitude, a.Latitude);
+            Destination = SeaPassages.Area(b.Longitude, b.Latitude);
             if (Route(from, to) is not { } row) return;
             var size = row.Take(Goods).Sum();
             Share = size / Math.Max(1, Profile(to).Size);

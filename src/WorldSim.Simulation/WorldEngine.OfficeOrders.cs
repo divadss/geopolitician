@@ -18,7 +18,7 @@ public sealed partial class WorldEngine
                 ("immediate" or "rapid" or "standard" or "thorough" or "covert" or "automatic")) ||
             order.WarRegions is { } warRegions && (order.Action != "war" || warRegions.Length is < 1 or > 128 ||
                 warRegions.Any(id => string.IsNullOrWhiteSpace(id) || id.Length > 128)) ||
-            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan" or "restore" or "objective" or "front" or "procurement") ||
+            order.Region?.Length > 128 || order.Region != null && order.Action is not ("treaty" or "war" or "peace" or "plan" or "restore" or "objective" or "front" or "procurement" or "seaPassage") ||
             order.Service != null && (order.Action != "intelligence" || !order.Confirm) ||
             order.Option?.Length > 60 || order.Target?.Length > 128 ||
             world.PlayerStates?.Find(order.StateId) is not { Status: "Founded" or "Cabinet", Office: { } office } player ||

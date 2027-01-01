@@ -38,6 +38,12 @@ Základ za vedení země používá níže uvedený regionální vzorec. Před u
 
 Limity přesunů se počítají ze zdrojové kapitoly, mimořádné výdaje z měsíčních výdajů. Částky za ministerstva se zaokrouhlují po pěti kreditech. Dolní sazbu použije hra při povinném souhlasu vedoucího hráče, při předkládání návrhu nebo při vyjednávání. U hlavní pravomoci vyžadující spolurozhodování přičte jeden procentní bod, při přímém rozhodování dva. Jde o herní nastavení ceny. Vlády s pevně daným složením zachovávají vlastní seznam křesel. Ve starších běžných kabinetech přebírají rozdělené resorty stranickou příslušnost původní agendy.
 
+### Průlivy a průplavy
+
+V **Kanceláři vlády → Diplomacie a obchod → Průlivy a průplavy** najdeš průjezdy, u kterých stát právě ovládá pobřeží nebo správu průplavu. V nabídce **Obecné pokyny** můžeš svěřit ochranu štábu, posílit doprovod a odminování nebo omezit provoz. Výběrem jiného státu zpřístupníš zákaz pro jeho válečné lodě nebo i obchod. Správce průplavu může změnit mýtné a financovat rozšíření. Pokyny platí i během nepřítomnosti do změny nebo konce mandátu.
+
+Na mapě zásobovacích tras otevři **Průlivy** a zvol průjezd. Uvidíš, kolik provozu jím prochází, kdo je na něm závislý a kde se zásilky odklonily. Podíl země se vztahuje k hodnotě její námořní přepravy. Detaily popisují [pravidla průjezdu a uzávěrek](calibration/sea-passages.md).
+
 ### Reakce na nepokoje
 
 V **Kanceláři vlády → Vnitřní věci** může vedení státu zvolit vyjednávání, ústupky, policejní zásah nebo žádost o nasazení armády. Automatické řízení přenechává rozhodnutí vládě.

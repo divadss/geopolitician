@@ -39,7 +39,7 @@ internal static partial class MaterialMarket
             var security = (world.Security?.Defense ?? []).ToDictionary(f => f.CountryId);
             var sea = world.CivilTransport?.Maritime;
             var reports = (sea?.Ports ?? []).ToDictionary(p => p.TerminalId);
-            var restrictions = (sea?.Passages ?? []).ToDictionary(p => p.Id, p => p.RestrictedShare);
+            var restrictions = sea?.Passages.ToDictionary(p => p.Id);
             var ports = new (CivilTerminal? Site, double Capacity, double Access)[ids.Count];
             foreach (var t in scenario.CivilTransport?.Terminals ?? [])
             {
@@ -97,9 +97,9 @@ internal static partial class MaterialMarket
                         wars.Contains(BilateralDiplomacy.Key(a, world.Countries[gateway[j]].Id))) return default;
                     route = "sea";
                     access = ports[i].Access * ports[j].Access;
-                    foreach (var link in SeaPassages.Corridor(SeaPassages.Area(origin.Longitude, origin.Latitude),
-                        SeaPassages.Area(destination.Longitude, destination.Latitude)))
-                        access *= Math.Clamp(1 - restrictions.GetValueOrDefault(link), 0, 1);
+                    var path = SeaPassages.Quote(SeaPassages.Area(origin.Longitude, origin.Latitude),
+                        SeaPassages.Area(destination.Longitude, destination.Latitude), a, b, restrictions);
+                    access *= path.Fraction / (1 + path.Delay / 30 + path.Toll);
                 }
                 else if (contracts.ContainsKey((i, j))) (route, access) = ("transit", .75);
                 else return default;

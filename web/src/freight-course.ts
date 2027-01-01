@@ -58,7 +58,7 @@ export function shippingCourses({ scale, runs }: Water) {
 
   // Only a leg ending at the lock may use the cut through the isthmus.
   // This includes the visibility and arc checks when smoothing the path.
-  const locks = [locate(passages.Panama!), locate(passages.Suez!)]
+  const locks = [locate(passages.Panama!), locate(passages.Suez!), locate(passages.Kiel!)]
   const approaches = new Map<number, number>()
   function approach(p: Point) {
     const a = locate(p)

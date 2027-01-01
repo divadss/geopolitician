@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onDeactivated, ref, watch } from 'vue'
 import CountryField from '../CountryField.vue'
+import { passageName } from '../passage-name'
 import { durationLabel } from '../format'
 import ProtestReport from './ProtestReport.vue'
 import DecisionValue from './DecisionValue.vue'
@@ -22,7 +23,7 @@ const source = ref('Unallocated')
 const quality = ref(50)
 const action = computed(() => props.law.id)
 const key = (o: DecisionChoice) => JSON.stringify([o.option, o.target, o.region, o.partner])
-const label = (o: DecisionChoice) => [o.partner && place(o.partner), o.region && place(o.region), nationalOption(o.option)]
+const label = (o: DecisionChoice) => [o.partner && place(o.partner), o.passage ? passageName(o.passage) : o.region && place(o.region), nationalOption(o.option)]
   .filter(Boolean).join(' · ')
 const options = computed(() => props.law.choices?.map(row => {
   const branch = action.value === 'procurement' ? props.defence?.offers.find(o => o.type === row.option)?.branch : undefined
@@ -33,10 +34,13 @@ const options = computed(() => props.law.choices?.map(row => {
 const partner = ref('')
 const partners = computed(() => [...new Set(options.value.flatMap(o => o.row.partner ? [o.row.partner] : []))]
   .map(id => ({ id, name: place(id) })).sort((a, b) => a.name.localeCompare(b.name)))
-const visible = computed(() => partner.value ? options.value.filter(o => o.row.partner === partner.value) : options.value)
+const visible = computed(() => action.value === 'seaPassage'
+  ? options.value.filter(o => (o.row.partner ?? '') === partner.value)
+  : partner.value ? options.value.filter(o => o.row.partner === partner.value) : options.value)
 const choice = computed(() => visible.value.find(o => o.id === selected.value)?.row)
 const active = computed(() => options.value.find(o => o.row.active)?.row)
-const standing = computed(() => options.value.find(o => o.row.standing)?.row)
+const standing = computed(() => options.value.find(o => o.row.standing &&
+  (!choice.value?.passage || o.row.passage === choice.value.passage))?.row)
 const unchanged = computed(() => {
   const c = choice.value
   return !!c && (c.standing || c.instruction === value.value || (action.value === 'levy' && c.observed === value.value))
@@ -137,11 +141,15 @@ function submit() {
     <label v-if="partners.length > 1">{{ tx('Country', 'Stát') }}
       <CountryField>
         <select v-model="partner" :aria-label="tx('Country', 'Stát')" data-testid="national-country">
-          <option value="">{{ tx('All countries', 'Všechny státy') }}</option>
+          <option value="">{{ action === 'seaPassage' ? tx('General policy', 'Obecné pokyny') : tx('All countries', 'Všechny státy') }}</option>
           <option v-for="p in partners" :key="p.id" :value="p.id">{{ p.name }}</option>
         </select>
       </CountryField>
     </label>
+    <small v-if="action === 'seaPassage'">
+      {{ tx('Select a country for a targeted ban. Staff apply the policy monthly until changed or this government leaves office.',
+            'Pro cílený zákaz vyberte stát. Správa uplatňuje pokyn měsíčně i ve vaší nepřítomnosti do změny nebo konce mandátu.') }}
+    </small>
     <ProtestReport v-if="publicOrder && ['unrestStrategy', 'unrestOnce', 'curfew'].includes(action)" :order="publicOrder" />
     <small v-if="action === 'unrestStrategy'">{{ tx('Applies while you are away until changed or this government leaves office.',
                                                     'Platí i ve vaší nepřítomnosti do změny pokynu nebo konce mandátu vlády.') }}</small>

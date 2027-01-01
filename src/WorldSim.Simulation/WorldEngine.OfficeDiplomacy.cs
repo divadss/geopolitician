@@ -81,7 +81,7 @@ public sealed partial class WorldEngine
             "embassy" => position.Embassy,
             "banking" => position.Settlement && !measures.Sanctions,
             "loan" => position.Credit && !measures.Sanctions && office.Active("banking", partner, date),
-            "transit" => border?.Passage == true && ties > -55 && !measures.Embargo,
+            "transit" => (border?.Passage == true || position.Transit) && ties > -55 && !measures.Embargo,
             "settlement" => partner == player.Parent && ties > -55 && player.Late == 0 &&
                 (interest >= 40 || date.DayNumber - player.Effective.DayNumber >= 180),
             "guarantee" => position.Recognition && hasBorders && player.Charter.Alignment != "neutral" &&
@@ -101,7 +101,7 @@ public sealed partial class WorldEngine
         {
             var possible = action switch
             {
-                "transit" => border?.Passage == true && !measures.Embargo,
+                "transit" => (border?.Passage == true || position.Transit) && !measures.Embargo,
                 "embassy" => true,
                 "banking" => !measures.Sanctions,
                 "loan" => !measures.Sanctions && office.Active("banking", partner, date) && country.Budget?.PaymentArrears <= 0,

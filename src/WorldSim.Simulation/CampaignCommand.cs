@@ -37,7 +37,7 @@ internal static class CampaignCommand
         var grant = goal.Goal switch
         {
             "National survival" or "Defend territory" when invaded => 8,
-            "Territorial control" or CampaignAims.Annex or CampaignAims.Several or CampaignAims.Historic or
+            "Territorial control" or "Control passage" or CampaignAims.Annex or CampaignAims.Several or CampaignAims.Historic or
                 CampaignAims.Partition or CampaignAims.Liberate => -isolation * 32 - (op?.RivalClaim == true ? 6 : 0),
             "Maritime dominance" => force == null || OverseasCalendar.Fleet(force) <= 0 ? -25 : 0,
             "Limited action" => 5 - isolation * 8,

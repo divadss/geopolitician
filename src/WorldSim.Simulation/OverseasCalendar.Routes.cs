@@ -72,6 +72,10 @@ internal sealed partial class OverseasCalendar
             if (campaign.StagingCountry is { } host && day.Permission(country, host, false, null, campaign.LandingBattle) == null)
                 return false;
             var terminal = equipment == null ? lift.ReceivingTerminal : equipment.ReceivingTerminal;
+            if (lift.Mode == "port" && _routes != null && _terminals.TryGetValue(lift.Terminal, out var from) &&
+                (terminal != null && _terminals.TryGetValue(terminal, out var arrival) ? arrival.RegionId :
+                    campaign.Theatre?.Coast ?? campaign.Destination) is { } coast &&
+                !double.IsFinite(SeaPassages.Sailing(scenario, _routes, day.Security, country, from.RegionId, coast))) return false;
             if (terminal == null)
             {
                 if (equipment == null && campaign.Operation is "Transit" or "Airlift" or "Sealift") return false;
