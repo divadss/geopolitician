@@ -61,7 +61,7 @@ internal static partial class JournalViews
             or "public_construction_started" or "labour_dispute" => "Economy",
         "Blackout" or "regional_energy_recovery" or "regional_energy_shortage" or "government_energy_response"
             or "energy_export_restricted" => "Energy",
-        "war_protest" or "nuclear_demonstration" or "regional_unrest" or "disaster_damage" or "health_crisis"
+        "war_protest" or "nuclear_demonstration" or "regional_unrest" or "regional_hazard" or "restoration_complete" or "disaster_damage" or "health_crisis"
             or "healthcare_connection_restricted" => "Society",
         "supply_chain" or "business_cycle" or "funding_squeeze" or "debt_distress" or "currency_float"
             or "financial_stress" or "fund_program" => "Economy",
@@ -104,7 +104,8 @@ internal static partial class JournalViews
         "territorial_cession_effective" => 5,
         "tariff_dispute" or "opinion_crisis" => 4,
         "opinion_crisis_closed" or "agreement_disclosed" or "claim_challenged" => 3,
-        "business_cycle" or "player_intervention" or "intelligence_warning" => 2,
+        "regional_hazard" or "disaster_damage" => 3,
+        "business_cycle" or "player_intervention" or "intelligence_warning" or "restoration_complete" => 2,
         "negotiation" or "coalition_consultation" => 1,
         _ when e.Type.Contains("peace", StringComparison.Ordinal) ||
             e.Type.Contains("war_", StringComparison.Ordinal) => 3,

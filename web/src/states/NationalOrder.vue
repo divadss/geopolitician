@@ -161,8 +161,12 @@ function submit() {
                                                 'Pro všechny probíhající války. Po začátku bojů se výroba mění po etapách podle zásobování, financí a podpory veřejnosti.') }}</small>
     <small v-if="action === 'messaging'">{{ tx('Applies to all active wars. The effect on support depends on the fighting and casualties.',
                                                'Platí pro všechny probíhající války. Účinek na podporu veřejnosti závisí na intenzitě bojů a ztrátách.') }}</small>
-    <small v-if="action === 'emergencyRule'">{{ tx('Reviewed monthly. A declaration requires an invasion, civil conflict, food shortage or severe unrest.',
-                                                   'Vyhodnocuje se měsíčně. Podmínkou vyhlášení je invaze, občanský konflikt, nedostatek jídla nebo vážné nepokoje.') }}</small>
+    <small v-if="action === 'prevention'">{{ tx('Prioritise one type of protection in public investment. Funding depends on cash reserves.',
+                                                'Vyberte prioritu veřejných investic. Financování závisí na hotovostních rezervách.') }}</small>
+    <small v-if="action === 'disasterResponse'">{{ tx('Standing instructions apply while you are away. Automatic response draws on reserves when needed. A constitutional emergency is reviewed separately.',
+                                                      'Pokyn platí i ve vaší nepřítomnosti. Automatická reakce podle potřeby čerpá rezervy. O nouzovém stavu se rozhoduje samostatně.') }}</small>
+    <small v-if="action === 'emergencyRule'">{{ tx('Reviewed monthly. A declaration requires an invasion, civil conflict, food shortage, major disaster or severe unrest.',
+                                                   'Vyhodnocuje se měsíčně. Podmínkou vyhlášení je invaze, občanský konflikt, nedostatek jídla, rozsáhlá pohroma nebo vážné nepokoje.') }}</small>
     <small v-if="action === 'front'">{{ tx('Staff direct available forces to the selected front subject to supply and access.',
                                            'Štáb upřednostní vybraný úsek při rozdělování dostupných sil. Zohlední dostupnost cest a zásobování.') }}</small>
     <template v-if="weapons && defence">

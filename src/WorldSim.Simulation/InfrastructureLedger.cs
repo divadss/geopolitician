@@ -11,7 +11,7 @@ internal static class InfrastructureLedger
     {
         var old = before.Infrastructure;
         var repairs = accounts.CapitalRecovery;
-        var loss = accounts.ConflictCapitalLoss;
+        var loss = accounts.ConflictCapitalLoss + accounts.DisasterCapitalLoss;
         if (repairs is null && loss == 0 && reports.IsEmpty) return old;
         var restored = repairs?.Restored ?? 0;
         var spent = repairs?.SettledSpending ?? 0;
@@ -56,6 +56,12 @@ internal static class InfrastructureLedger
         var months = last is { } whenLost
             ? (month.Year - whenLost.Year) * 12 + month.Month - whenLost.Month : 12;
         var access = 1 - .5 * (Transport(region) + Power(region));
+        if (region.District is { Damage: > 0 })
+        {
+            var labour = Math.Clamp(.55 + .45 * region.Employment - .3 * (region.Hazard?.Care ?? 0), .25, 1);
+            var supplies = Math.Clamp(.55 + .45 * region.EnergyCoverage - .2 * (region.Hazard?.Port ?? 0), .25, 1);
+            access *= Math.Min(labour, supplies);
+        }
         var outstanding = region.Accounts?.CapitalRecovery?.Unrestored ?? 0;
         var backlog = Math.Clamp(outstanding / Math.Max(.001, capital * .1), 0, 1);
         var bottleneck = 1 - .35 * backlog * Math.Clamp(1 - months / 36d, 0, 1);
@@ -69,9 +75,9 @@ internal static class InfrastructureLedger
         return Math.Min(.5, amount * multiplier / Math.Max(.000001, accounts.ProductiveCapital + repair.Unrestored));
     }
 
-    internal static double Power(RegionState r) => Loss(r, r.Infrastructure?.Power ?? 0, 16);
-    internal static double Transport(RegionState r) => Loss(r, r.Infrastructure?.Transport ?? 0, 12);
-    internal static double Services(RegionState r) => Loss(r, r.Infrastructure?.Services ?? 0, 10);
+    internal static double Power(RegionState r) => Math.Max(r.Hazard?.Power ?? 0, Loss(r, r.Infrastructure?.Power ?? 0, 16));
+    internal static double Transport(RegionState r) => Math.Max(((r.Hazard?.Road ?? 0) + (r.Hazard?.Rail ?? 0)) * .5, Loss(r, r.Infrastructure?.Transport ?? 0, 12));
+    internal static double Services(RegionState r) => Math.Max(r.Hazard?.Communications ?? 0, Loss(r, r.Infrastructure?.Services ?? 0, 10));
     internal static double Industry(RegionState r) => Loss(r, r.Infrastructure?.Industry ?? 0, 8);
     internal static double Relief(RegionState r) => Math.Min(.01, .5 * (r.Infrastructure?.CapitalShare ?? 0));
 }

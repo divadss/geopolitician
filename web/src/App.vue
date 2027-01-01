@@ -708,7 +708,7 @@ function chooseIndicator(key:Metric) {
   if (regionOnly(key)) level.value = 'region'
   metric.value = key
 }
-function locateRecovery(key: 'learningGap' | 'returnRisk') {
+function locateRecovery(key: 'learningGap' | 'returnRisk' | 'hazardRisk' | 'hazardImpact') {
   chooseOverlays('none')
   chooseIndicator(key)
   locateTerritory()

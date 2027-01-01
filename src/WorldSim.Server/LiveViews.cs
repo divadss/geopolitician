@@ -607,7 +607,7 @@ internal static class RegionalIndicators
     }
 
     public static bool Supported(string metric) => metric is "livingCost" or "realIncome" or "industryGroup" or "density" or "migration" or "gdp" or "unemployment"
-        or "learningGap" or "returnRisk" or "damage" or "industryTechnology" or "servicesTechnology" or "educationCoverage" or "healthcareCoverage"
+        or "hazardRisk" or "hazardImpact" or "learningGap" or "returnRisk" or "damage" or "industryTechnology" or "servicesTechnology" or "educationCoverage" or "healthcareCoverage"
         or "tourismNights" or "tourismOccupancy" or "tourismReceipts" or "tourismShare";
 
     public static double? Value(RegionView r, string metric) => metric switch
@@ -620,6 +620,8 @@ internal static class RegionalIndicators
         "gdp" => r.GdpPerCapita,
         "unemployment" => 1 - r.Employment,
         "damage" => r.DamageShare,
+        "hazardRisk" => r.HazardRisk,
+        "hazardImpact" => r.HazardImpact,
         "learningGap" => r.LearningGap,
         "returnRisk" => r.ReturnRisk,
         "industryTechnology" when r.TechnologyProgress is { Frontier.Industry: > 0 } t => t.InUse.Industry / t.Frontier.Industry,

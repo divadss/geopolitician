@@ -124,6 +124,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
 {
     // Only the explicit regional-metrics projection includes these fields.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LearningGap { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? HazardRisk { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? HazardImpact { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? ReturnRisk { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? LivingCost { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? RealIncome { get; init; }
@@ -156,7 +158,8 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RuralConditions? Rural = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool HasAppropriation = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PublicAccountsView? PublicAccounts = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanSetPolicyRate = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanSetPolicyRate = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DisasterImpact[]? Disasters = null);
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -355,6 +358,12 @@ internal static class WorldViews
     private static readonly ConditionalWeakTable<Scenario, AtlasIndex> Indexes = new();
     private sealed class AtlasIndex(Scenario scenario)
     {
+        public readonly Lazy<Dictionary<string, double>> Risks = new(() =>
+        {
+            var definitions = scenario.Countries.SelectMany(c => c.Regions).ToArray();
+            var cells = new DisasterAtlas(scenario, definitions).Cells;
+            return definitions.Index().ToDictionary(x => x.Item.Id, x => Math.Round(cells[x.Index].Risk, 1));
+        });
         public readonly HashSet<string>? FoodRegions = scenario.FoodMarket?.Regions
             .Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
         public readonly Dictionary<string, CivilTerminal>? Terminals = scenario.CivilTransport?.Terminals
@@ -1069,6 +1078,11 @@ internal static class WorldViews
                         local.Delivery
                     } : null)
                 {
+                    HazardRisk = scenario.GlobalCalibration && (regionalMetrics || selected) ? atlas.Risks.Value.GetValueOrDefault(value.Id) : null,
+                    HazardImpact = scenario.GlobalCalibration && (regionalMetrics || selected) ?
+                        value.Hazard is { } h && h.Until >= world.Date
+                            ? Math.Round(100 * Math.Max(.01, Math.Max(Math.Max(h.Production, h.Care),
+                                Math.Max(h.Water, Math.Max(h.Road, h.Harvest)))), 1) : 0 : null,
                     LearningGap = regionalMetrics && value.District?.Treasury != null ? value.District.Recovery?.PupilGap ?? 0 : null,
                     ReturnRisk = regionalMetrics && value.District?.Treasury != null ? (value.District.Recovery?.Insecurity ?? 0) * 100 : null,
                     LivingCost = livingCost,
@@ -1155,6 +1169,9 @@ internal static class WorldViews
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) with
                     { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
+                Disasters: selected && world.Disasters != null
+                    ? [.. world.Disasters.History.Where(h => h.Country == state.Id && (territoryId == state.Id || h.Region == territoryId))
+                        .Reverse()] : null,
                 CanSetPolicyRate: selected && usesMoney && isState && InterventionMarket.CanSetPolicyRate(scenario, world, definition.Id),
                 HasAppropriation: territoryId == definition.Id && isState && usesMoney && state.PublicAccounts != null,
                 PublicAccounts: territoryId == definition.Id && isState && usesMoney && panel is null or "economy" or "tax"

@@ -175,6 +175,8 @@ export interface TechnologyProgress {
 
 export interface Territory {
   industryGroup?: number
+  hazardRisk?: number
+  hazardImpact?: number
   learningGap?: number
   returnRisk?: number
   livingCost?: number
@@ -1220,6 +1222,13 @@ export interface CountryProgress {
       principalUsd: number; interestUsd: number; grantUsd: number; months: number; arrears: number }[]
   }
 }
+export interface DisasterImpact {
+  incident: string; date: string; region: string; kind: string; strength: number
+  deaths: number; injured: number; evacuated: number; homeless: number
+  damage: number; assetsUsd: number; response: number; waterLoss: number
+  emergency: boolean; industrialAccident: boolean; rescuers: number
+}
+
 export interface Country extends Territory {
   separatePopulation?: number
   rural?: {
@@ -1234,6 +1243,7 @@ export interface Country extends Territory {
     gateway?: string | null
     transitAvailability: number
   }
+  disasters?: DisasterImpact[]
   progress?: CountryProgress
   blocs?: { id:string; name?:string; members:string[]; former:string[]; cohesion:number; fractureYears:number; dissolved?:string|null }[]
   ageBands?: number[]

@@ -32,7 +32,7 @@ internal static class NationalDecisions
     internal static bool IsAction(string action) => action is "mobilization" or "service" or "recruitment" or "doctrine"
         or "objective" or "front" or "alert" or "nuclear" or "nuclearPolicy" or "procurement" or "levy"
         or "strategy" or "border" or "rationing" or "press" or "tradeCase"
-        or "emergencyRule" or "warEconomy" or "messaging";
+        or "prevention" or "disasterResponse" or "emergencyRule" or "warEconomy" or "messaging";
 
     private static ImmutableArray<DecisionChoice> Options(params string[] ids) => [.. ids.Select(x => new DecisionChoice(x))];
     private static DecisionChoice Automatic(bool inForce) => new("automatic") { Standing = inForce };
@@ -83,6 +83,13 @@ internal static class NationalDecisions
         if (country.Politics != null && country.Institutions?.Government is { Charter: not null, Suspended: false })
             yield return new("emergencyRule", powers.Cabinet, "interior",
                 Instructions(directives?.Emergency, null, "lawful", "noEmergency"));
+        if (scenario?.GlobalCalibration == true && country.Institutions?.HasState == true)
+        {
+            yield return new("prevention", powers.Cabinet, "interior",
+                Instructions(directives?.Prevention, null, "standards", "warning", "barriers"));
+            yield return new("disasterResponse", powers.Cabinet, "interior",
+                Instructions(directives?.DisasterResponse, null, "local", "emergency", "reserves"));
+        }
         if (country.Access != null || country is { Development: not null, EconomyReport: not null, Politics: not null })
         {
             var access = country.CivicAccess;

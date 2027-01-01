@@ -75,7 +75,7 @@ internal static partial class PrimarySector
             var past = r.RuralLand ?? b.District;
             var district = Landscape(past, b, r, definitions[j], x, month, scenario.EventSeed, occupied.Contains(r.Id),
                 weather?.GetValueOrDefault(j).LostShare ?? 0,
-                events?.Get("production", j).Cause?.Contains("/forest_fire_disruption/", StringComparison.Ordinal) == true);
+                r.Hazard?.Fire == true || events?.Get("production", j).Cause?.Contains("/forest_fire_disruption/", StringComparison.Ordinal) == true);
             var land = district.Land;
             var farm = district.Farm;
             var forest = district.Forest;

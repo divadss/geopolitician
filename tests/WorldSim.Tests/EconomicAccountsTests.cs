@@ -123,13 +123,13 @@ public sealed class EconomicAccountsTests
                     var goodsInvestment = accounts.Expenditure.PrivateInvestment - serviceInvestment + accounts.CapitalRenewal;
                     var additions = goodsInvestment / past.NextPrices.Industry + serviceInvestment / past.NextPrices.Services;
                     CloseEnough(past.ProductiveCapital + (past.PendingCapital?.Total ?? 0) + additions + accounts.DirectCapital
-                        - accounts.Depreciation - accounts.ConflictCapitalLoss,
+                        - accounts.Depreciation - accounts.ConflictCapitalLoss - accounts.DisasterCapitalLoss,
                         accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0));
                     if (scenario.GlobalCalibration)
                     {
                         var immediate = Math.Min(additions, accounts.Depreciation + (accounts.CapitalRecovery?.Restored ?? 0));
                         var commissioned = (past.PendingCapital?.EquipmentDue ?? 0) + (past.PendingCapital?.ServicesDue ?? 0);
-                        CloseEnough(past.ProductiveCapital - accounts.Depreciation - accounts.ConflictCapitalLoss
+                        CloseEnough(past.ProductiveCapital - accounts.Depreciation - accounts.ConflictCapitalLoss - accounts.DisasterCapitalLoss
                             + immediate + commissioned + accounts.DirectCapital, accounts.ProductiveCapital);
                     }
                 }

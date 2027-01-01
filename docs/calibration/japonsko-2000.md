@@ -82,10 +82,10 @@ rezervy a dlouhé smlouvy na LNG využívá také Jižní Korea.
 - Záložní výroba spotřebuje dostupné zásoby plynu a ropy, respektuje odstávky
   a výkon. U LNG mají nové dlouhé smlouvy modelovou dobu deseti let.
   Výrobu porovnáváme s řadou [OWID](https://github.com/owid/energy-data/blob/master/owid-energy-data.csv).
-- Zemětřesení, tsunami, sopky a sezónní tajfuny mají odhadovanou četnost
+- Zemětřesení, tsunami, sopky a sezónní tajfuny používají [společný světový model](disasters.md), který odhaduje četnost
   a závažnost. Zásah je reprodukovatelný podle měsíce a náhodného semene.
   Škody snižují výrobu a kvalitu dopravy, zasahují dodavatele a důvěru ve vládu.
-  Pojistná rezerva je vyčleněná část úspor obyvatel. Plnění je omezené její
+  Pojistnou rezervu kryjí úspory obyvatel a část hotovosti podniků. Plnění je omezené její
   výší a urychluje opravy. Historické katastrofy se nevynucují.
 - Potraviny zůstávají jednou komoditou. Při zahájení pokrývá domácí produkce
   40 % roční poptávky. Část výroby je průběžná, sklizeň má dvě sezónní špičky.

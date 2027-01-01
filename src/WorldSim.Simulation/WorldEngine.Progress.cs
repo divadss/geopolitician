@@ -145,21 +145,18 @@ public sealed partial class WorldEngine
                     d.Ages.InitialChildShare) + .3 * (rent - .23) - .3 * (urban - (def.OpeningUrban ?? urban));
                 size = Math.Clamp(size + .006 * (target - size), 1.6, Math.Max(7, openingSize));
                 var shock = shocks[r.Id].MaxBy(x => Damage(x.Type));
-                var loss = Damage(shock?.Type) * (1.2 - .4 * (r.Community?.Delivery ?? .5));
-                var priorDamage = before?.Damage ?? 0;
+                var catalogueLoss = _scenario.GlobalCalibration
+                    ? shocks[r.Id].Where(x => x.Type == "random_inland_windstorm").Sum(x => Damage(x.Type))
+                    : shocks[r.Id].Sum(x => Damage(x.Type));
                 var delivery = r.Community?.Delivery ?? .5;
-                DisasterCover? insurance = null;
-                if (c.Id == "JPN" && _scenario.Id == "world-2000")
-                {
-                    var hazard = loss == 0 ? PacificHazards.Draw(_scenario.EventSeed, world.Date.AddMonths(-1), r.Id) : default;
-                    loss = (loss + hazard.Loss) * (1 - .5 * (before?.Insurance?.Protection ?? .58));
-                    insurance = PacificHazards.Settle(before?.Insurance, r.Accounts?.HouseholdSavings ?? 0,
-                        r.NominalOutput, loss, d.InvestmentShare, delivery);
-                    disasterPenalty += 95 * loss * (1 - delivery) * population[j] / people;
-                    if (hazard.Event != null)
-                        events.Add(new($"{world.Date:yyyyMMdd}/hazard/{r.Id}", "regional_hazard", world.Date,
-                            c.Id, r.Id, hazard.Event, "Local services are assessing damage and arranging relief.", null));
-                }
+                var priorDamage = before?.Damage ?? 0;
+                var loss = Math.Min(.5, (opening.Regions[j].Hazard?.Damage ?? 0) +
+                    catalogueLoss * (1.2 - .4 * delivery) * (1 - .5 * (before?.Insurance?.Protection ?? delivery)));
+                var policy = c.Directives?.Term == c.GovernmentTerm ? c.Directives : null;
+                var insurance = CivilProtection.Settle(before?.Insurance, r.Accounts?.HouseholdSavings ?? 0,
+                    r.NominalOutput, loss, d.InvestmentShare, delivery, r.Accounts?.BusinessCash ?? 0,
+                    c.Budget is { PaymentArrears: <= 0, Cash: > 0 } ? policy?.Prevention : null);
+                disasterPenalty += 95 * loss * (1 - delivery) * population[j] / people;
                 var districtAid = needs > 0 ? ((eu?.Regional ?? 0) + (eu?.PreAccession ?? 0) + worksFunding) * Need(j) / needs : 0;
                 var localOutput = Math.Max(.001, r.NominalOutput / world.Currencies[_regionCurrencies[j]].UnitsPerDollar);
                 var share = appeal > 0 ? Appeal(j) / appeal : 1d / ids.Length;
@@ -171,7 +168,8 @@ public sealed partial class WorldEngine
                 var works = Math.Min(.04, districtAid / localOutput) * delivery;
                 var rebuilt = Math.Min(priorDamage, (.00045 + .0013 * d.InvestmentShare
                     + Math.Min(.012, .15 * (before?.Insurance?.Paid ?? 0) / Math.Max(.001, r.NominalOutput)) + .0007 * d.Health +
-                    .025 * finance + (eu?.Disaster ?? 0) / income * delivery) * Math.Clamp(r.EnergyCoverage, .2, 1));
+                    .025 * finance + (eu?.Disaster ?? 0) / income * delivery) * Math.Clamp(r.EnergyCoverage, .2, 1) *
+                    Math.Clamp(.5 * delivery + .5 * r.Employment, .25, 1) * (1 - InfrastructureLedger.Transport(r)));
                 var damage = Math.Min(.5, priorDamage - rebuilt + loss);
                 var isolation = baseline == null ? 0 : 1 - (_scenario.History?.Terrain.GetValueOrDefault(r.Id)?.SurfaceCapacity ?? 1);
                 var capacity = Math.Clamp(r.HealthCoverage * (1 - .5 * excluded - .35 * isolation * (1 - urban)
@@ -181,7 +179,7 @@ public sealed partial class WorldEngine
                     .0004 + .0008 * (1 - capacity);
                 var calibration = Parameters(world.Date.AddMonths(-1));
                 var burden = Math.Clamp(.22 * integration + (before?.HealthBurden ?? 0) * (calibration.HealthBurdenPersistence - .32 * capacity)
-                    + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (onset ? .32 : 0) + .18 * (c.Exposure?.Illness ?? 0), 0, 1);
+                    + Math.Min(.18, travel[j] / Math.Max(1, population[j])) + (opening.Regions[j].Hazard?.Disease ?? 0) + (onset ? .32 : 0) + .18 * (c.Exposure?.Illness ?? 0), 0, 1);
                 if (onset || loss > 0 || (priorDamage > 0 && damage <= 0))
                 {
                     var type = onset ? "health_crisis" : loss > 0 ? "disaster_damage" : "restoration_complete";
@@ -189,7 +187,7 @@ public sealed partial class WorldEngine
                         onset ? "Regional epidemic" : loss > 0 ? "Reconstruction begins" : "Reconstruction completed",
                         onset ? "Illness has reduced local activity and strained healthcare." :
                         loss > 0 ? "Housing, production and transport sustained damage." : "Local capacity has recovered.",
-                        loss > 0 ? shock?.Id : null));
+                        loss > 0 ? opening.Regions[j].Hazard?.Cause ?? shock?.Id : null));
                 }
                 var life = Math.Clamp(43 + 20 * capacity + 9 * local / (local + 4000) + 6 * clean +
                     4 * r.EducationCoverage - 7 * o.Shortfall - 8 * burden - 4 * damage, 38, 90);

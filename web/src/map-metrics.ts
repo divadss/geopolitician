@@ -4,7 +4,7 @@ import type { PoliticalAxis } from './political-axes'
 
 export type Metric = 'thematic' | 'none' | 'density' | 'gdp' | 'unemployment' | 'damage' | 'regime' | 'form' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
-  | 'livingCost' | 'realIncome' | 'industryGroup' | 'learningGap' | 'returnRisk'
+  | 'livingCost' | 'realIncome' | 'industryGroup' | 'learningGap' | 'returnRisk' | 'hazardRisk' | 'hazardImpact'
   | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
 export type Basemap = 'political' | 'physical' | 'combined'
@@ -104,6 +104,14 @@ export const metrics: Record<Metric, AxisMetric> = {
     bounds: [500, 1000, 2000, 3000],
     value: item => item.safetySummary?.recordedPer100k ?? null,
   },
+  hazardRisk: {
+    label: 'Natural hazard exposure (0–100)', legend: ['< 20', '20–39', '40–59', '60–79', '80+'],
+    bounds: [20, 40, 60, 80], value: item => item.hazardRisk ?? null,
+  },
+  hazardImpact: {
+    label: 'Active disaster impact (0–100)', legend: ['0', '< 5', '5–14', '15–39', '40+'],
+    bounds: [1e-6, 5, 15, 40], value: item => item.hazardImpact ?? null,
+  },
   learningGap: {
     label: 'Missed schooling per pupil (months)', legend: ['0', '< 0.25', '0.25–0.99', '1–2.99', '3+'],
     bounds: [1e-6, .25, 1, 3], value: item => item.learningGap ?? null,
@@ -143,7 +151,7 @@ export const metrics: Record<Metric, AxisMetric> = {
 }
 
 export const regionOnly = (metric: Metric) => metric === 'industryGroup' || metric === 'livingCost' || metric === 'realIncome'
-  || metric === 'learningGap' || metric === 'returnRisk'
+  || metric === 'learningGap' || metric === 'returnRisk' || metric === 'hazardRisk' || metric === 'hazardImpact'
 
 export const nationalMetric = (metric: Metric) => metric === 'thematic' || metric === 'regime' || metric === 'form' || metric === 'crimeRate' || metric.startsWith('politics-')
 
@@ -153,11 +161,11 @@ export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '
 const recoveryScale = ['#38535a', '#77734d', '#b08b45', '#d46944', '#e23e43']
 export function indicatorColors(key: Metric, contrast: boolean) {
   if (contrast) return accessible
-  return key === 'learningGap' || key === 'returnRisk' ? recoveryScale : palette
+  return key === 'learningGap' || key === 'returnRisk' || key === 'hazardRisk' || key === 'hazardImpact' ? recoveryScale : palette
 }
 
 export function metricAvailable(key: Metric, scenario?: Scenario) {
-  if (key === 'learningGap' || key === 'returnRisk') return scenario?.id === 'world-2000'
+  if (key === 'learningGap' || key === 'returnRisk' || key === 'hazardRisk' || key === 'hazardImpact') return scenario?.id === 'world-2000'
   if (key === 'migration') return !!scenario?.hasMigration
   if (key === 'crimeRate') return !!scenario?.hasPublicSafety
   if (key.startsWith('tourism')) return !!scenario?.hasTourism

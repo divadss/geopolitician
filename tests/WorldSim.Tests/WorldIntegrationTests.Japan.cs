@@ -107,15 +107,13 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void JapaneseHazardsAreRepeatableAndClaimsAreFunded()
     {
-        var date = new DateOnly(2000, 9, 1);
-        var seed = Enumerable.Range(1, 20000).First(s => PacificHazards.Draw(s, date, "JP-46").Loss > 0);
-        var shock = PacificHazards.Draw(seed, date, "JP-46");
-        Assert.Equal(shock, PacificHazards.Draw(seed, date, "JP-46"));
-        Assert.Equal(0, PacificHazards.Draw(seed, date, "DK-84").Loss);
-        var reserve = PacificHazards.Settle(null, 10, 100, 0, .2, .8);
-        var paid = PacificHazards.Settle(reserve, 10, 100, .25, .2, .8);
+        var belt = new DisasterAtlas.Cell(true, true, true, false, .3, .2, .2, 1, 30, 1, false);
+        Assert.Equal("quake", belt.Draw(.001, 9, 1, 0));
+        Assert.NotEqual("quake", (belt with { Seismic = false }).Draw(.001, 9, 1, 0));
+        var reserve = CivilProtection.Settle(null, 10, 100, 0, .2, .8);
+        var paid = CivilProtection.Settle(reserve, 10, 100, .25, .2, .8);
         Assert.Equal(reserve.Reserve, paid.Paid);
         Assert.Equal(reserve.Reserve + paid.Premium - paid.Paid, paid.Reserve, 8);
-        Assert.Equal(0, PacificHazards.Settle(reserve, 0, 100, .25, .2, .8).Paid);
+        Assert.Equal(0, CivilProtection.Settle(reserve, 0, 100, .25, .2, .8).Paid);
     }
 }

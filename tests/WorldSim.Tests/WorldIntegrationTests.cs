@@ -193,7 +193,7 @@ public sealed partial class WorldIntegrationTests
         Assert.All(damage, r =>
         {
             var ledger = Assert.IsType<InfrastructureRecovery>(r.Infrastructure);
-            Assert.Equal(r.Accounts!.ConflictCapitalLoss, Assert.Single(ledger.History).Loss);
+            Assert.Equal(r.Accounts!.ConflictCapitalLoss + r.Accounts.DisasterCapitalLoss, Assert.Single(ledger.History).Loss);
             Assert.Equal(r.Accounts.CapitalRecovery!.Unrestored, ledger.TotalLoss - ledger.TotalRestored, 7);
         });
         Assert.All(Scenario.Banking!.Value, b =>

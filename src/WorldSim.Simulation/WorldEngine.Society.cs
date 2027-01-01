@@ -267,7 +267,7 @@ public sealed partial class WorldEngine
             physical?.Climate?.Shares.GetValueOrDefault("Arid") ?? aridity);
         var rains = RuralProfile.Rains(country.Id, def);
         var rainfall = Math.Clamp(1 + RuralProfile.Season(rains, month.Month) + SeasonalClimate.Monsoon(_scenario.EventSeed, month, country.Id) + (RandomEventCalendar.Sample(_scenario.EventSeed, month, "rain", def.Id) - .5) * .85
-            - .09 * seasonal - .045 * warming - deficit, .22, 1.65);
+            - .09 * seasonal - .045 * warming - deficit - (r.Hazard is { } h && h.Cause.Contains("/drought/", StringComparison.Ordinal) ? .55 * h.Water : 0), .22, 1.65);
         var supply = .65 + Math.Min(.28, waterArea * 4) - .23 * aridity;
         if (SouthernAfrica.Sacu(country.Id) || country.Id is "ZWE" or "ZMB" or "MOZ")
             supply *= .28 + .72 * gridCoverage;
@@ -369,7 +369,7 @@ public sealed partial class WorldEngine
         var waterEffort = old?.Priority == "Water" ? operating : 0;
         var drought = SeasonalClimate.NextDroughtStress(old?.DroughtStress ?? 0, rainfall, waterEffort);
         var residual = Unit((drought - .15) / .85);
-        var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) + .055 * waterEffort);
+        var water = Unit((old?.Water ?? supply) * .86 + .14 * (supply * rainfall - use + .43) + .055 * waterEffort - .35 * (r.Hazard?.Water ?? 0));
         var stress = Unit(Math.Max(0, (.58 - water) * 1.8) + .4 * residual + .35 * visitorWater);
         var resources = Math.Max(0, (old?.Resources ?? 1) - (.00065 * extraction + .00008 * industry));
         // Total treatment includes independent systems. Urban treatment alone

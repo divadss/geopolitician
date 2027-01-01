@@ -27,6 +27,8 @@ export function t(text:string): string {
   }
   const key = text.replace(/\s+/g,' ')
   if (Object.hasOwn(labels.value,key)) return labels.value[key]!
+  const rescue = /^(.+) · (\d+) dead, (\d+) injured, (\d+) evacuated\.$/.exec(key)
+  if (rescue) return rescue[1] + ' · oběti ' + rescue[2] + ', zranění ' + rescue[3] + ', evakuovaní ' + rescue[4] + '.'
   // Translate only the movement's generated label. Its local name can contain a player's country name.
   const party = /^(Reform group|Regional front|Independence league|Integrity alliance|People’s voice|New path|Labour alliance|Liberal union|Green future|Traditional union|Libertarian|Anarcho-capitalist) · (.+ \d{1,4})$/.exec(text)
   if (party) return t(party[1]!) + ' · ' + party[2]!

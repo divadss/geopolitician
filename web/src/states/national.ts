@@ -7,6 +7,8 @@ import { incidentName } from './transitions'
 const actions: Record<string, [string, string]> = {
   levy: ['Taxes and contributions', 'Daně a odvody'],
   strategy: ['National priorities', 'Směřování země'],
+  prevention: ['Disaster prevention', 'Prevence pohrom'],
+  disasterResponse: ['Disaster response', 'Zásah při pohromě'],
   emergencyRule: ['State of emergency', 'Nouzový stav'],
   warEconomy: ['War economy', 'Válečné hospodářství'],
   messaging: ['Wartime communications', 'Válečná komunikace'],
@@ -28,6 +30,12 @@ const actions: Record<string, [string, string]> = {
 const names: Record<string, [string, string]> = {
   automatic: ['Delegate to simulation', 'Ponechat na simulaci'],
   lawful: ['Declare only for a verified threat and respect renewal limits', 'Vyhlásit při doložené hrozbě a respektovat lhůty pro prodloužení'],
+  standards: ['Strengthen building standards', 'Zpřísnit stavební normy'],
+  barriers: ['Invest in flood protection', 'Investovat do ochrany před povodněmi'],
+  warning: ['Improve alerts and evacuation', 'Zlepšit varování a evakuaci'],
+  local: ['Leave response to local services', 'Ponechat zásah místním složkám'],
+  emergency: ['Deploy national rescue teams', 'Zapojit celostátní záchranné složky'],
+  reserves: ['Release emergency funds', 'Uvolnit finanční rezervy'],
   noEmergency: ['Lift or decline emergency powers', 'Ukončit nouzový stav a další nevyhlašovat'],
   conversion: ['Target level of conversion', 'Cílová míra převodu výroby na válečné potřeby'],
   propaganda: ['Intensity of wartime propaganda', 'Intenzita válečné propagandy'],

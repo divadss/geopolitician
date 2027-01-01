@@ -774,7 +774,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
         var impacts = (state.CivilianImpacts ?? []).ToDictionary(x => x.RegionId);
-        var regions = localRegions?.Where(r => impacts.ContainsKey(r.Id) || r.Accounts?.Food?.Nutrition != null)
+        var regions = localRegions?.Where(r => r.Hazard != null || impacts.ContainsKey(r.Id) || r.Accounts?.Food?.Nutrition != null)
             .ToDictionary(r => r.Id);
         var charged = new Dictionary<string, long>();
         var disruptions = state.Disputes.Where(d => d.PeaceOn == null && d.Campaign != null && d.Chronicle?.FirstContact != null)
@@ -889,6 +889,7 @@ internal sealed partial class ConflictRecoveryCalendar(Scenario scenario, Securi
             var births = (long)Math.Floor(birthForecast);
             var deaths = Math.Min(population - 1, (long)Math.Floor(deathForecast));
             var extra = Math.Max(0, deaths - (long)Math.Floor(beforeConflict * population / 12 + (old?.DeathRemainder ?? 0)));
+            deaths += Math.Min(population - 1 - deaths, region?.Hazard?.Deaths ?? 0);
             var famineDeaths = Math.Min(population - 1 - deaths, (nutrition?.DirectDeaths ?? 0) + (nutrition?.DiseaseDeaths ?? 0));
             deaths += famineDeaths;
             // Only the share linked to disrupted services is also an indirect war loss.

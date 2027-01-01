@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace WorldSim.Core;
 
 [JsonConverter(typeof(JsonStringEnumConverter<EmergencyCause>))]
-public enum EmergencyCause { Invasion, CivilConflict, FoodShortage, PublicOrder }
+public enum EmergencyCause { Invasion, CivilConflict, FoodShortage, PublicOrder, Disaster }
 
 [JsonConverter(typeof(JsonStringEnumConverter<EmergencyOutcome>))]
 public enum EmergencyOutcome { Declared, Renewed, Overridden, Lifted, Refused, Annulled, TermLimit, Superseded }

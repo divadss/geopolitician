@@ -145,7 +145,9 @@ internal sealed class TransportMonth
             _riverShare[i] = Waterways.Share(i, inland);
             var saving = _riverShare[i] * .55;
             var weight = r.MonthlyOutputMillions * (.1 + r.IndustrialShare) / _rates[i];
-            FreightFactors[owner] += weight * (1.10 - .15 * Road(prior) - .07 * Rail(prior)) * (1 - saving);
+            var closures = world.Regions[i].Hazard;
+            FreightFactors[owner] += weight * (1.10 - .15 * Road(prior) * (1 - (closures?.Road ?? 0))
+                - .07 * Rail(prior) * (1 - (closures?.Rail ?? 0))) * (1 - saving);
             weights[owner] += weight;
             var income = world.Regions[i].RealOutput * 12e6 / _rates[i] / Math.Max(1, Residents(i));
             var target = Math.Clamp(baseline[i].MotorisationScale * TransportBaseline.Cars(country, income, prior), 0, 800);

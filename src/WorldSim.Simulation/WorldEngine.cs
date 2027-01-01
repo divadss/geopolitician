@@ -14,6 +14,7 @@ public sealed partial class WorldEngine
     private static readonly ParallelOptions RegionalWorkers = new() { MaxDegreeOfParallelism = Math.Min(4, Environment.ProcessorCount) };
     private readonly (int From, int To, double Units, bool ShockSource)[] _energyRoutes;
     private readonly RegionDefinition[] _regions;
+    private readonly Lazy<DisasterAtlas> _hazards;
     private readonly RegionalEconomy[] _economies;
     private readonly int[] _countryCurrencies;
     private readonly int[] _regionCurrencies;
@@ -97,6 +98,7 @@ public sealed partial class WorldEngine
             _power = Deferred(() => grid == null ? new PowerMarket(scenario) : new PowerMarket(scenario, grid));
         }
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
+        _hazards = new(() => new(scenario, _regions));
         _marketLocations = sameMap?._marketLocations ?? [.. _regions.Select(r => MarketLocation.At(r.Longitude, r.Latitude))];
         var regionIndex = _regionIndex = _regions.Select((region, index) => (region.Id, index)).ToDictionary();
         _countryIndex = scenario.Countries.Select((country, index) => (country.Id, index)).ToDictionary();
@@ -435,6 +437,7 @@ public sealed partial class WorldEngine
         if (state.Regions[0].Communities == null && effective._scenario.Id == "world-2000") state = effective.RestoreCommunities(state);
         var next = effective.AdvanceDay(state, shockEnabled, harvestShortfallEnabled,
             transportRestrictionEnabled, schoolStaffShortageEnabled, healthcareRestrictionEnabled, terminalDisruptionEnabled);
+        if (effective._scenario.GlobalCalibration) next = effective.AdvanceDisasters(next);
         var result = effective.OpinionThresholds(state, CollectiveDefense.ApplyPoliticalCosts(next));
         result = TerritorialControl.PreserveTitles(state, result);
         if (result.Date.Day == 1 && (effective._scenario.GlobalCalibration || result.PlayerStates != null))
@@ -533,6 +536,17 @@ public sealed partial class WorldEngine
         state = OpenAccounts(state);
         var month = new DateOnly(state.Date.Year, state.Date.Month, 1);
         var randomEvents = _randomEvents?.Close(state, month, date, events);
+        if (state.Disasters != null)
+        {
+            randomEvents ??= new();
+            for (var j = 0; j < state.Regions.Length; j++)
+            {
+                if (state.Regions[j].Hazard is not { } h) continue;
+                randomEvents.Add("production", j, -h.Production, h.Cause);
+                randomEvents.Add("care", j, -h.Care, h.Cause);
+                randomEvents.Add("harvest", j, -h.Harvest, h.Cause);
+            }
+        }
         var presence = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
         var children = (state.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId, balance => balance.ChildrenBelow(15));
         var movedRegions = AccountingRegions(state.Security);
@@ -556,16 +570,17 @@ public sealed partial class WorldEngine
         var serviceReports = defense.State?.Defense.ToDictionary(force => force.CountryId, force => force.Service, StringComparer.Ordinal);
         var aid = defense.State is { } closedSecurity ? SecurityModel!.DeliverAid(state, closedSecurity, month, date, events) : default;
         var exposure = state.Security?.Transport?.Exposure;
-        if (_scenario.CivilTransport != null && state.Regions.Any(r => r.Infrastructure?.Transport > 0))
+        if (_scenario.CivilTransport != null && state.Regions.Any(r => r.Infrastructure?.Transport > 0 || r.Hazard != null))
         {
             var terminalLosses = (exposure ?? []).ToDictionary(x => x.TerminalId);
             foreach (var terminal in _scenario.CivilTransport.Terminals)
             {
                 var region = state.Regions[_regionIndex[terminal.RegionId]];
-                var loss = InfrastructureLedger.Transport(region);
+                var loss = Math.Max(InfrastructureLedger.Transport(region),
+                    (terminal.Mode == "port" ? region.Hazard?.Port : region.Hazard?.Airport) ?? 0);
                 var days = DateTime.DaysInMonth(month.Year, month.Month);
                 if (loss * days > (terminalLosses.GetValueOrDefault(terminal.Id)?.LostCapacityDays ?? 0))
-                    terminalLosses[terminal.Id] = new(terminal.Id, days, loss * days, region.Infrastructure?.CauseId, loss);
+                    terminalLosses[terminal.Id] = new(terminal.Id, days, loss * days, region.Hazard?.Cause ?? region.Infrastructure?.CauseId, loss);
             }
             exposure = [.. terminalLosses.Values];
         }
@@ -1359,6 +1374,9 @@ public sealed partial class WorldEngine
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = NuclearDiplomacy.DeliverRelief(funded, _scenario, state, date, events);
+        if (state.Disasters != null)
+            for (var j = 0; j < regions.Length; j++)
+                if (state.Regions[j].Hazard is { } loss) regions[j] = regions[j] with { Hazard = loss };
         if (funded is not null) funded = SecurityModel!.SettleVitalBalances(funded, month, state.Migration, state.Countries,
             _transport == null ? null : state.Regions.Where(r => r.District != null).ToDictionary(r => r.Id, r => r.District!), regions);
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
@@ -1410,7 +1428,7 @@ public sealed partial class WorldEngine
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, settledTransport, settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences, Constitution: state.Constitution, Power: power,
             Europe: europe, International: state.International)
-        { PlayerStates = state.PlayerStates };
+        { PlayerStates = state.PlayerStates, Disasters = state.Disasters };
         if (!_scenario.GlobalCalibration) return result;
         if (result.Countries[0].Primary != null) result = PrimarySector.Publish(result, accountingOwners, _regionIndex);
         if (result.PlayerStates != null) result = ServiceTreatyLoans(state, result);
@@ -1494,6 +1512,27 @@ public sealed partial class WorldEngine
                         NationalPlanning.TransferFactor(state.Countries[index]),
                     PayrollRate = plan.PayrollRate * (1 + politics.Payroll)
                 };
+            var government = state.Countries[index];
+            if (government is { Institutions.HasState: true, Institutions.UsesMoney: true, Budget.Cash: > 0 } &&
+                government.Budget.PaymentArrears <= 0 && output > 0)
+            {
+                var policy = government.Directives?.Term == government.GovernmentTerm ? government.Directives : null;
+                if (policy?.Prevention != null)
+                    plan = plan with { Renewal = plan.Renewal + Math.Min(.002, .015 * government.Budget.Cash / output) };
+                // Authorize only a fraction of liquid reserves through ordinary, settled transfers.
+                var release = policy?.DisasterResponse == "reserves";
+                if (state.Disasters != null && (release || policy?.DisasterResponse == null))
+                {
+                    var exposure = 0d;
+                    foreach (var j in regions)
+                        if (state.Regions[j].Hazard is { } hit)
+                            exposure += (hit.Damage + .05 * hit.Water) * state.Regions[j].NominalOutput *
+                                currency / state.Currencies[_regionCurrencies[j]].UnitsPerDollar;
+                    var ceiling = release ? .12 : .045;
+                    var draw = Math.Min(ceiling * government.Budget.Cash, Math.Min(.025 * output, (release ? .8 : .3) * exposure));
+                    plan = plan with { ExtraTransfers = plan.ExtraTransfers + draw / output };
+                }
+            }
             if (state.Countries[index].Institutions is { HasState: true, UsesMoney: true, Government.Emergency: not null } system)
                 plan = EmergencyProtocol.Relief(plan, system.Government, month);
             if (state.Countries[index].EconomyReport is { } report && plan.Credit is { } credit)

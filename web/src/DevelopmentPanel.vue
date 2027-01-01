@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DisasterPanel from './DisasterPanel.vue'
 import DiasporaRoutes from './DiasporaRoutes.vue'
 import AgeComparison from './AgeComparison.vue'
 import ReviewPanel from './ReviewPanel.vue'
@@ -23,7 +24,7 @@ const money = (x:number)=>formatMoney(x,'USD',1)
 const precisions: ReturnType<typeof numberFormat>[] = []
 const num = (x: number, digits = 1) => (precisions[digits] ??= numberFormat({ maximumFractionDigits: digits })).format(x)
 const date = dateFormat({dateStyle:'medium',timeZone:'UTC'})
-const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy']; locate: [metric: 'learningGap' | 'returnRisk'] }>()
+const emit = defineEmits<{ select: [section: 'economy' | 'diplomacy']; locate: [metric: 'learningGap' | 'returnRisk' | 'hazardRisk' | 'hazardImpact'] }>()
 const weight = numberFormat({ maximumSignificantDigits: 5 })
 const tonnes = (x:number) => weight.format(x) + ' t'
 const flows = computed(()=>props.report.finance)
@@ -56,6 +57,10 @@ const recovery = computed(()=>props.report.reconstruction)
         <div>Claims paid this month<strong>{{ domestic(insurance.paid) }}</strong></div>
       </template>
     </div>
+    <DisasterPanel
+      v-if="scenario === 'world-2000'" :key="region?.id ?? country.id" :hits="country.disasters ?? []"
+      :region="region" @locate="emit('locate', $event)"
+    />
     <LongTermPanel
       v-if="report.history" :key="region?.id ?? country.id" :history="report.history" :region="region"
       @locate="emit('locate', $event)"

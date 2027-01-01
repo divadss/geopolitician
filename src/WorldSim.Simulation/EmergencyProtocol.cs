@@ -13,6 +13,7 @@ internal static class EmergencyProtocol
         if (input.FoodEmergency >= .10 || input.FoodEmergency > 0 &&
             (input.FoodReported || g.Influence?.Distortion is not > .55))
             return EmergencyCause.FoodShortage;
+        if (input.Disaster) return EmergencyCause.Disaster;
         return g.StrikeMonths >= 2 && g.Protest >= 72 && g.SecurityLoyalty < 38 && power.Stability < 32
             ? EmergencyCause.PublicOrder : null;
     }
@@ -93,7 +94,7 @@ internal static class EmergencyProtocol
         var support = threat switch
         {
             EmergencyCause.Invasion => 73,
-            EmergencyCause.FoodShortage => 69,
+            EmergencyCause.FoodShortage or EmergencyCause.Disaster => 69,
             EmergencyCause.CivilConflict => 58,
             _ => 41
         };

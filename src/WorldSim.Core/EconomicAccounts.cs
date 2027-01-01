@@ -68,6 +68,8 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double DomesticEnergyNet = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TaxReceipts? BusinessTaxes = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double DisasterCapitalLoss { get; init; }
     // Payroll withheld by a separate provider and paid to pensioners
     // directly. Its two legs cancel in aggregate household income.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]

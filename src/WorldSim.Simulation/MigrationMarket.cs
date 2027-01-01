@@ -113,6 +113,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                 share = Math.Max(share, .00165);
             if (item.EstimatedCapacity)
                 share += .022 * Nutrition.Risk(world.Regions[indexes[item.RegionId]]);
+            share += .09 * (world.Regions[indexes[item.RegionId]].Hazard?.Homeless ?? 0) / Math.Max(1, eligible);
             return Math.Min(Math.Max(0, eligible - 1), (long)Math.Floor(eligible * share));
         }, StringComparer.Ordinal);
         var elapsed = Math.Clamp((month.Year - scenario.Start.Year) * 12 + month.Month - scenario.Start.Month, 0, 360) / 12d;
@@ -176,7 +177,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var origin = world.Regions[indexes[route.FromRegionId]];
             var target = world.Regions[indexes[route.ToRegionId]];
             var pay = (target.PurchasingPower - origin.PurchasingPower) / Math.Max(100, Math.Max(target.PurchasingPower, origin.PurchasingPower));
-            var safety = exposure.GetValueOrDefault(origin.Id) - exposure.GetValueOrDefault(target.Id);
+            var safety = exposure.GetValueOrDefault(origin.Id) - exposure.GetValueOrDefault(target.Id)
+                + (origin.Hazard?.Water ?? 0) - (target.Hazard?.Water ?? 0);
             var pull = (target.Community?.Attractiveness ?? .5) - (origin.Community?.Attractiveness ?? .5);
             var attractiveness = Math.Clamp(target.Employment - origin.Employment + pay * 0.25 + safety + .35 * pull, 0, 1);
             var from = Owner(origin.Id);

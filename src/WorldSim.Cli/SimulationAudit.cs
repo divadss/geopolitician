@@ -422,7 +422,7 @@ internal static class SimulationAudit
                         + spending.PrivateInvestmentServices / earlier.NextPrices.Services;
                     Check(Balanced(earlier.ProductiveCapital + (earlier.PendingCapital?.Total ?? 0) + delivered + accounts.DirectCapital,
                         accounts.ProductiveCapital + (accounts.PendingCapital?.Total ?? 0) + accounts.Depreciation +
-                        accounts.ConflictCapitalLoss), id, "installed and pending capital");
+                        accounts.ConflictCapitalLoss + accounts.DisasterCapitalLoss), id, "installed and pending capital");
                     Check(accounts.DirectCapital >= 0 && double.IsFinite(accounts.DirectInvestment) &&
                         accounts.DirectCapital * Math.Max(.001, accounts.NextPrices.Industry) <= accounts.DirectInvestment + 1e-8,
                         id, "direct capital cost");
@@ -463,7 +463,7 @@ internal static class SimulationAudit
                         food.FarmIncome >= 0 && double.IsFinite(food.FarmIncome), id, "farm accounts");
                     Check(food.Cultivation is >= .10 and <= 1.50 && region.FoodStock >= -1e-8 && food.Consumed >= 0 && food.Consumed <= food.Demand + 1e-8 &&
                         Balanced(before.FoodStock + food.Harvest + food.Imports + food.AidReceived,
-                            food.Exports + food.AidSent + food.Consumed + food.StorageLoss + region.FoodStock), id, "food");
+                            food.Exports + food.AidSent + food.Consumed + food.StorageLoss + region.FoodStock + (region.Hazard?.FoodLost ?? 0)), id, "food");
                 }
                 if (region.Community is { Resilience: { } local } community)
                     Check(local.Groundwater is >= 0 and <= 1 && local.Unrest is >= 0 and <= 1 &&

@@ -1,0 +1,33 @@
+river,stations
+Vltava,CZ-31^ CZ-10 CZ-20^ CZ-42:Elbe
+Oder,CZ-80 PL-OP
+Vistula,PL-SL PL-MA PL-SK PL-MZ PL-KP
+Main,DE-HE DE-RP:Rhine
+Moselle,LU-G DE-RP:Rhine
+Danube,AT-4^
+Danube,SK-TA^
+Danube,RS-14^
+Dnieper,UA-71^ UA-53 UA-12 UA-23^ UA-65^
+Volga,RU-SAM^ RU-SAR^ RU-VGG^
+Kama,RU-UD RU-TA:Volga
+Indus,PK-GB PK-KP^ PK-PB PK-SD
+Brahmaputra,CN-XZ IN-AR IN-AS
+Ganges,IN-UT IN-UP
+Yangtze,CN-QH CN-XZ CN-YN CN-SC
+Yangtze,CN-HB^
+Mekong,CN-QH CN-XZ CN-YN
+Mekong,LA-CH KH-19 KH-10
+Euphrates,TR-63^ SY-RA^ SY-DY IQ-AN^
+Nile,SD-KH SD-NR SD-NO EG-ASN^
+White Nile,SD-KH SD-NR:Nile
+Niger,NG-KE NG-NI^ NG-KO
+Benue,NG-KO NG-AN:Niger
+Zambezi,MZ-T^
+Missouri,US-MT^ US-ND^ US-SD^ US-NE
+Missouri,US-KS US-MO:Mississippi
+Ohio,US-IN US-KY:Mississippi
+Arkansas,US-OK US-AR:Mississippi
+Columbia,US-WA^
+Paraná,BR-PR^ PY-10 AR-N
+São Francisco,BR-BA^ BR-PE^
+Murray,AU-VIC^

@@ -152,6 +152,8 @@ public sealed record RegionState(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public CommunityDistrict? Communities { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HazardLoss? Hazard { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public RuralDistrict? RuralLand { get; init; }
 }
 
@@ -285,6 +287,8 @@ public sealed record WorldState(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] InternationalMonth? International = null)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DisasterBook? Disasters { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FoundingLedger? PlayerStates { get; init; }
 }
 

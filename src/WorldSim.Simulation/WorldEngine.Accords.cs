@@ -159,7 +159,9 @@ public sealed partial class WorldEngine
     private bool NeedsRelief(WorldState world, string id)
     {
         var m = MeasureOffice(world, id);
-        return m.Food < .9 || m.Power < .85 || m.Fronts > 0 || m.Cash <= 0;
+        return m.Food < .9 || m.Power < .85 || m.Fronts > 0 || m.Cash <= 0 ||
+            world.Disasters?.History.Any(h => h.Country == id && h.Date >= world.Date.AddMonths(-3)
+                && (h.Damage > .015 || h.Homeless > 10000 || h.WaterLoss > .25)) == true;
     }
 
     private bool CabinetConsent(WorldState world, PlayerState player, Guid id, string action, string key, int scale, double cost)

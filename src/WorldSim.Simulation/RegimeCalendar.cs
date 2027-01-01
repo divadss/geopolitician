@@ -10,7 +10,7 @@ internal sealed record PoliticalSignals(bool Army = true, double Contagion = 0, 
     string? Refuge = null, CivilConflict? Conflict = null, CalibrationParameters? Calibration = null, double CoupWave = 0, double Defection = 0, bool Divided = false,
     CrownDecision? SharedCrown = null, DateOnly? JointAccession = null, int Intelligence = 0,
     ImmutableArray<RegionalClaim> Claims = default, double FoodEmergency = 0, bool FoodReported = false,
-    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null, double WarBacklash = 0);
+    DefenseState? Force = null, IReadOnlySet<string>? Capitals = null, double WarBacklash = 0, bool Disaster = false);
 
 internal static partial class RegimeCalendar
 {

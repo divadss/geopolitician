@@ -67,7 +67,7 @@ export const basis: Record<string, string> = {
   TerritorialLimit: 'Territorial restriction', Scenario: 'Initial mandate',
 }
 export const emergency: Record<string, string> = {
-  CivilConflict: 'Civil conflict', FoodShortage: 'Food shortage', PublicOrder: 'Public order',
+  CivilConflict: 'Civil conflict', FoodShortage: 'Food shortage', Disaster: 'Natural disaster', PublicOrder: 'Public order',
   Declared: 'State of emergency declared', Renewed: 'Emergency mandate renewed', Refused: 'Emergency renewal rejected',
   Overridden: 'Emergency powers extended without consent', TermLimit: 'Renewal limit reached',
 }

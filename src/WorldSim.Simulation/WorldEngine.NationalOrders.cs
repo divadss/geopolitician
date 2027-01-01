@@ -86,6 +86,8 @@ public sealed partial class WorldEngine
                 world = world with { Countries = world.Countries.SetItem(index, country) };
                 break;
             case "strategy":
+            case "prevention":
+            case "disasterResponse":
             case "emergencyRule":
             case "warEconomy":
             case "messaging":
@@ -97,6 +99,8 @@ public sealed partial class WorldEngine
                 domestic = order.Action switch
                 {
                     "strategy" => domestic with { Strategy = automatic ? null : option },
+                    "prevention" => domestic with { Prevention = automatic ? null : option },
+                    "disasterResponse" => domestic with { DisasterResponse = automatic ? null : option },
                     "emergencyRule" => domestic with { Emergency = automatic ? null : option },
                     "warEconomy" => domestic with { Conversion = automatic ? null : value },
                     "messaging" => domestic with { Messaging = automatic ? null : value },

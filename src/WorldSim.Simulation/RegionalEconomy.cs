@@ -206,7 +206,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             : _industry * (1 - RetailIndustryShare);
         var referenceCapital = targetInvestment / CapitalDepreciation;
         var openingCapital = past?.ProductiveCapital ?? referenceCapital;
-        var capitalLoss = openingCapital * capitalDamageShare;
+        var conflictLoss = openingCapital * capitalDamageShare;
+        var naturalLoss = (openingCapital - conflictLoss) * (old.Hazard?.Damage ?? 0);
+        var capitalLoss = conflictLoss + naturalLoss;
         var usableCapital = openingCapital - capitalLoss;
         var resources = region.MonthlyOutputMillions;
 
@@ -869,10 +871,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                     InTransit = staple?.InTransit ?? 0
                 }
                 : null,
-            visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
+            visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, conflictLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
             pensionPayments, publicMaintenance, payrollContributions, publicWages, businessCash, institutionalFunding, industrialExports, industrialTrade.ImportCost, availableWorkers, BusinessTaxes: taxes)
         {
+            DisasterCapitalLoss = naturalLoss,
             PendingCapital = pending,
             InsuredPensions = insuredPensions,
             CapitalRenewal = publicEquipment,
