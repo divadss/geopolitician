@@ -5801,6 +5801,14 @@ test('reports development, strategic minerals and world records at the selected 
   expect(farms.rows).toHaveLength(198)
   expect(farms.report.history.at(-1).date).toBe(data.date)
   expect(farms.districts.reduce((sum,d)=>sum+d.land.woods,0)).toBeCloseTo(farms.report.forest,3)
+  expect(farms.districts.reduce((sum,d)=>sum+(d.farm.affectedJobs??0),0)).toBeCloseTo(farms.report.farmJobsLost,5)
+  const ruralRow = farms.rows.find(row => row.id==='CHL')
+  const fields = farms.districts.reduce((sum,d)=>sum+d.land.fields,0)
+  for(const [key,read] of [['irrigation',d=>d.land.irrigation],['waterStress',d=>d.land.farmWaterStress]]){
+    const average = farms.districts.reduce((sum,d)=>sum+d.land.fields*read(d),0)/fields
+    expect(ruralRow[key]).toBeCloseTo(average,9)
+  }
+  expect(ruralRow.farmJobsLost).toBe(farms.report.farmJobsLost)
   const archive = await (await request.get(url + '/minerals?mineral=Copper&date=2000-01-01')).json()
   expect(archive.rows).toHaveLength(0)
   const report = await (await request.get(url + '/minerals?mineral=Copper')).json()
@@ -5828,7 +5836,15 @@ test('reports development, strategic minerals and world records at the selected 
   }
   await rural.getByText('Land use by region',{exact:true}).click()
   await expect(rural.locator('.strip')).toBeVisible()
+  await expect(rural.getByText('Farms in distress',{exact:true})).toBeVisible()
+  await expect(rural.getByText('Local jobs affected',{exact:true})).toBeVisible()
   await rural.getByText('Compare countries',{exact:true}).click()
+  await expect(rural.locator('dt:visible').filter({hasText:'Fields equipped for irrigation'})).toBeVisible()
+  await expect(rural.locator('dt:visible').filter({hasText:'Water stress on cropland'})).toBeVisible()
+  await rural.getByLabel('Indicator').selectOption('irrigation')
+  await expect(rural.locator('p[aria-live]')).toContainText('%')
+  await rural.getByLabel('Indicator').selectOption('waterStress')
+  await expect(rural.locator('p[aria-live]')).toContainText('Chile')
   await rural.getByLabel('Indicator').selectOption('cover')
   await expect(rural.locator('svg circle').first()).toBeVisible()
   await rural.getByText('Show all',{exact:true}).click()

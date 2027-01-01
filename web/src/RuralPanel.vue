@@ -20,14 +20,14 @@ type Report={
   fuelwood:number;bioenergy:number;concessions:number;farmJobsLost:number;protests:number;emergency:boolean
 }
 type District={
-  id:string;harvest:number;damage:number;hazard?:string;planted:number;cleared:number;carbonChange:number;illegal:number;fishTonnes:number;fishingStock:number;need:number
+  id:string;irrigationShortage?:number;harvest:number;damage:number;hazard?:string;planted:number;cleared:number;carbonChange:number;illegal:number;fishTonnes:number;fishingStock:number;need:number
   land:{area:number;fields:number;permanent:number;pasture:number;woods:number;built:number;protected:number;young:number;fertility:number
-    salt:number;erosion:number;irrigation:number;water:number;farmWaterStress:number}
-  farm:{machinery:number;seed:number;skills:number;age:number;labour:number;credit:number;debt:number;failures:number;protest:number;herd:number
+    salt:number;erosion:number;irrigation:number;water:number;pumping:number;farmWaterStress:number}
+  farm:{machinery:number;seed:number;skills:number;age:number;labour:number;credit:number;debt:number;failures:number;protest:number;herd:number;affectedJobs?:number
     recovery:number;cost:number;gate:number;damage:number;storage:number;storageQuality:number;crops:number;animals:number;fish:number}
 }
-type Metric='output'|'productivity'|'fertility'|'cover'|'clearing'|'balance'|'stock'|'logs'|'fishing'|'exports'|'foodExports'
-type Row=Record<Metric,number>&{id:string}
+type Metric='irrigation'|'waterStress'|'farmJobsLost'|'output'|'productivity'|'fertility'|'cover'|'clearing'|'balance'|'stock'|'logs'|'fishing'|'exports'|'foodExports'
+type Row=Partial<Record<Metric,number|null>>&{id:string}
 type View={date:string;report?:Report;rows:Row[];districts:District[]}
 const fmt=numberFormat({maximumSignificantDigits:4}).format
 const data=shallowRef<View>()
@@ -59,6 +59,14 @@ watch([opened,()=>props.scenario,()=>props.country,()=>props.snapshot,()=>props.
 watch([()=>props.region,()=>props.country],()=>{selected.value=props.region??''},{immediate:true})
 const districts=computed(()=>data.value?.districts??[])
 const district=computed(()=>districts.value.find(d=>d.id===selected.value)??districts.value[0])
+// In older reports a positive national figure has no district breakdown.
+const localJobs=computed(()=>{
+  const count=district.value?.farm.affectedJobs
+  if(count!=null)return count
+  if(report.value?.farmJobsLost===0||districts.value.some(d=>d.farm.affectedJobs!=null))return 0
+  return undefined
+})
+const equipped=computed(()=>districts.value.reduce((sum,d)=>sum+d.land.fields*d.land.irrigation,0))
 const worldMap=ref(false)
 watch([worldMap,opened,retry],async([expanded,open],_,cleanup)=>{
   if(!open||!expanded||land.value)return
@@ -74,12 +82,16 @@ const metrics=computed<Record<Metric,string>>(()=>({
   balance:tx('Food self-sufficiency','Potravinová soběstačnost'),stock:tx('Days of food','Dní zásob potravin'),
   output:tx('Food production','Produkce potravin'),productivity:tx('Crops per 1,000 ha','Rostlinná produkce na 1 000 ha'),
   fertility:tx('Soil fertility','Úrodnost půdy'),cover:tx('Forest cover','Lesnatost'),clearing:tx('Net loss of forest since opening','Čistý úbytek lesa od začátku'),
+  irrigation:tx('Fields equipped for irrigation','Pole vybavená závlahami'),
+  waterStress:tx('Water stress on cropland','Nedostatek vody na polích'),
+  farmJobsLost:tx('Farm jobs affected by failures','Pracovní místa dotčená úpadky farem'),
   logs:tx('Roundwood production','Produkce kulatiny'),fishing:tx('Fish production','Produkce ryb'),
   foodExports:tx('Food exports','Vývoz potravin'),exports:tx('Roundwood exports','Vývoz kulatiny'),
 }))
 function amount(v:number){
   switch(layer.value){
-    case 'balance': case 'cover':return pct(v)
+    case 'balance': case 'cover': case 'irrigation': case 'waterStress':return pct(v)
+    case 'farmJobsLost':return fmt(Math.round(v))
     case 'stock':return fmt(v*30)+' '+tx('days','dní')
     case 'clearing':return fmt(v)+' ha'
     case 'exports': case 'logs':return fmt(v)+' m³'
@@ -88,11 +100,14 @@ function amount(v:number){
   }
 }
 watch([layer,()=>props.country],()=>{focus.value='';showAll.value=false})
-const ranking=computed(()=>[...data.value?.rows??[]].sort((a,b)=>b[layer.value]-a[layer.value]||a.id.localeCompare(b.id)))
+const ranking=computed(()=>(data.value?.rows??[]).flatMap(row=>{
+  const value=row[layer.value]
+  return value==null?[]:[{id:row.id,value}]
+}).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)))
 const places=computed(()=>new Map(props.atlas.map(c=>[c.id,c])))
 const dots=computed(()=>ranking.value.flatMap((row,i)=>{
   const loc=places.value.get(row.id)
-  return loc?[{id:row.id,x:2*(180+loc.longitude),y:2*(90-loc.latitude),v:row[layer.value],size:2+5*(1-i/ranking.value.length)}]:[]
+  return loc?[{id:row.id,x:2*(180+loc.longitude),y:2*(90-loc.latitude),v:row.value,size:2+5*(1-i/ranking.value.length)}]:[]
 }).reverse())
 const current=computed(()=>ranking.value.find(r=>r.id===(focus.value||props.country)))
 const goods=computed(()=>{
@@ -176,9 +191,10 @@ const risks=computed(()=>{
       <details>
         <summary>{{ tx('Farm inputs and trade','Vstupy a obchod') }}</summary>
         <dl>
+          <div><dt>{{ metrics.irrigation }}</dt><dd>{{ fmt(equipped) }} ha</dd></div>
           <div><dt>{{ tx('Water use','Odběr vody') }}</dt><dd>{{ fmt(report.water) }} m³</dd></div>
           <div><dt>{{ tx('Pumping','Čerpání vody') }}</dt><dd>{{ fmt(report.pumping*1000) }} GWh</dd></div>
-          <div><dt>{{ tx('Farm jobs affected by failures','Pracovní místa dotčená úpadky farem') }}</dt><dd>{{ fmt(Math.round(report.farmJobsLost)) }}</dd></div>
+          <div><dt>{{ metrics.farmJobsLost }}</dt><dd>{{ fmt(Math.round(report.farmJobsLost)) }}</dd></div>
           <div><dt>{{ tx('Farm protest pressure','Tlak zemědělských protestů') }}</dt><dd>{{ pct(report.protests) }}</dd></div>
         </dl>
         <div v-for="g in goods" :key="g.label" class="book">
@@ -225,17 +241,22 @@ const risks=computed(()=>{
           <div><dt>{{ tx('Permanent crops','Trvalé kultury') }}</dt><dd>{{ fmt(district.land.permanent) }} ha</dd></div>
           <div><dt>{{ metrics.fertility }}</dt><dd>{{ fmt(district.land.fertility) }}</dd></div>
           <div><dt>{{ tx('Erosion / salinity','Eroze / zasolení') }}</dt><dd>{{ pct(district.land.erosion) }} / {{ pct(district.land.salt) }}</dd></div>
-          <div><dt>{{ tx('Irrigated / water stress','Zavlažováno / nedostatek vody') }}</dt><dd>{{ pct(district.land.irrigation) }} / {{ pct(district.land.farmWaterStress) }}</dd></div>
+          <div><dt>{{ metrics.irrigation }}</dt><dd>{{ fmt(district.land.fields*district.land.irrigation) }} ha · {{ pct(district.land.irrigation) }}</dd></div>
+          <div v-if="district.land.fields>0"><dt>{{ metrics.waterStress }}</dt><dd>{{ pct(district.land.farmWaterStress) }}</dd></div>
+          <div v-if="district.land.irrigation>0&&district.irrigationShortage!=null"><dt>{{ tx('Irrigation shortfall','Nepokrytá potřeba závlah') }}</dt><dd>{{ pct(district.irrigationShortage) }}</dd></div>
           <div><dt>{{ tx('Water use','Odběr vody') }}</dt><dd>{{ fmt(district.land.water) }} m³</dd></div>
+          <div><dt>{{ tx('Pumping','Čerpání vody') }}</dt><dd>{{ fmt(district.land.pumping*1000) }} GWh</dd></div>
           <div><dt>{{ tx('Protected forest','Chráněný les') }}</dt><dd>{{ fmt(district.land.protected) }} ha</dd></div>
           <div><dt>{{ tx('Planted / cleared','Zalesněno / odlesněno') }}</dt><dd>{{ fmt(district.planted) }} / {{ fmt(district.cleared) }} ha</dd></div>
-          <div><dt>{{ tx('Harvest / illegal share','Těžba / z toho nelegální') }}</dt><dd>{{ fmt(district.harvest) }} / {{ fmt(district.illegal) }} m³</dd></div>
+          <div><dt>{{ tx('Timber harvest / of which illegal','Těžba / z toho nelegální') }}</dt><dd>{{ fmt(district.harvest) }} / {{ fmt(district.illegal) }} m³</dd></div>
           <div><dt>{{ tx('Carbon change','Změna zásob uhlíku') }}</dt><dd>{{ fmt(district.carbonChange) }} t C</dd></div>
           <div><dt>{{ tx('Mechanisation','Mechanizace') }}</dt><dd>{{ pct(district.farm.machinery) }}</dd></div>
           <div><dt>{{ tx('Available labour','Dostupnost pracovníků') }}</dt><dd>{{ pct(district.farm.labour) }}</dd></div>
           <div><dt>{{ tx('Costs / farm-gate prices','Náklady / výkupní ceny') }}</dt><dd>{{ fmt(100*district.farm.cost) }} / {{ fmt(100*district.farm.gate) }}</dd></div>
           <div><dt>{{ tx('Herd index','Index stavu stád') }}</dt><dd>{{ fmt(100*district.farm.herd) }}</dd></div>
           <div><dt>{{ tx('Debt pressure','Dluhová zátěž') }}</dt><dd>{{ pct(district.farm.debt) }}</dd></div>
+          <div><dt>{{ tx('Farms in distress','Farmy v potížích') }}</dt><dd>{{ pct(district.farm.failures) }}</dd></div>
+          <div v-if="localJobs!=null"><dt>{{ tx('Local jobs affected','Dotčená pracovní místa v regionu') }}</dt><dd>{{ fmt(Math.round(localJobs)) }}</dd></div>
           <div><dt>{{ tx('Damage on farms','Škody na farmách') }}</dt><dd>{{ pct(district.farm.damage) }}</dd></div>
           <div v-if="district.fishTonnes>0"><dt>{{ metrics.fishing }}</dt><dd>{{ fmt(district.fishTonnes) }} t</dd></div>
         </dl>
@@ -253,18 +274,18 @@ const risks=computed(()=>{
           <path :d="land" fill="#435a65" fill-rule="evenodd" stroke="#273d47" stroke-width=".6" />
           <circle
             v-for="p in dots" :key="p.id" :cx="p.x" :cy="p.y" :r="current?.id===p.id?9:p.size"
-            :fill="current?.id===p.id?'#ffd581':'#82d6b7'" stroke="#10252e" stroke-width=".8" @click="focus=p.id"
+            :fill="current?.id===p.id?'#ffd581':layer==='waterStress'||layer==='farmJobsLost'?'#ff9576':'#82d6b7'" stroke="#10252e" stroke-width=".8" @click="focus=p.id"
           >
             <title>{{ name(p.id) }} · {{ amount(p.v) }}</title>
           </circle>
         </svg>
         <p v-if="mapError" role="alert">{{ tx('Map unavailable','Mapa není dostupná') }} <button type="button" @click="retry++">{{ tx('Retry','Zkusit znovu') }}</button></p>
         <small>{{ tx('Larger dots indicate a higher rank.','Větší bod znamená vyšší pořadí.') }}</small>
-        <p v-if="current" aria-live="polite">{{ ranking.indexOf(current)+1 }}. {{ name(current.id) }} · {{ amount(current[layer]) }}</p>
+        <p v-if="current" aria-live="polite">{{ ranking.indexOf(current)+1 }}. {{ name(current.id) }} · {{ amount(current.value) }}</p>
         <ol>
           <li v-for="(row,i) in ranking.slice(0,showAll?ranking.length:10)" :key="row.id">
             <button type="button" :aria-pressed="current?.id===row.id" @click="focus=row.id">
-              <span>{{ i+1 }}. {{ name(row.id) }}</span><b>{{ amount(row[layer]) }}</b>
+              <span>{{ i+1 }}. {{ name(row.id) }}</span><b>{{ amount(row.value) }}</b>
             </button>
           </li>
         </ol>

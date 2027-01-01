@@ -152,6 +152,9 @@ internal static class RankingViews
                 Output = output,
                 Productivity = fields > 0 ? year.Sum(m => m.Crops) / fields * 1000 : 0,
                 Fertility = fields > 0 ? area.Sum(l => l.Fields * l.Fertility) / fields : 0,
+                Irrigation = fields > 0 ? area.Sum(l => l.Fields * l.Irrigation) / fields : (double?)null,
+                WaterStress = fields > 0 ? area.Sum(l => l.Fields * l.FarmWaterStress) / fields : (double?)null,
+                a.FarmJobsLost,
                 Cover = a.Forest / size,
                 Clearing = area.Sum(l => l.BaseWoods - l.Woods),
                 a.Balance,
@@ -177,6 +180,7 @@ internal static class RankingViews
                 d.Forest.Cleared,
                 d.Forest.CarbonChange,
                 d.Forest.Illegal,
+                IrrigationShortage = r.Community?.Resilience?.IrrigationShortage,
                 d.FishTonnes,
                 d.FishingStock,
                 Need = r.Accounts?.Food?.Demand ?? 0
