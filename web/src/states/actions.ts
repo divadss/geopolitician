@@ -85,7 +85,8 @@ const labels: Record<string, string> = {
   constitutionalCrisis: 'Constitutional crisis', coalition: 'Coalition', career: 'New career', financial: 'Financial settlement',
 }
 export const topic = (key: string) => nationalAction(key) || t(topics[key] ?? labels[key] ?? key)
-export const term = (key?: string | null) => key === 'timing' ? tx('Peace instructions', 'Pokyn k ukončení války') :
+export const term = (key?: string | null) => key === 'jointSession' ? tx('Joint session', 'Společná schůze komor') :
+  key === 'timing' ? tx('Peace instructions', 'Pokyn k ukončení války') :
   key ? t(labels[key] ?? key) : '—'
 
 export function peaceLabel(mode: PeaceMode) {

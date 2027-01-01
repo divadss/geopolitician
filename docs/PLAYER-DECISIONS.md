@@ -215,9 +215,10 @@ Zpravodajská služba a spojenci mohou odhalit soustředění vojáků, techniky
 
 #### Válečná rada
 
-V Kanceláři vlády otevřete **Válečnou radu**. Nahoře je uvedeno, kdo má vrchní velení, kdo povoluje nasazení a kdo řídí operace. Pod tím najdete připravené pokyny, poslední hlášení a zápisy. Čísla o padlých vycházejí z hlášení štábu. Na bojišti se mohou potvrdit další ztráty i po zastavení ofenzivy.
+V Kanceláři vlády otevřete **Válečnou radu**. Nahoře vidíte, kdo má vrchní velení, kdo politicky řídí obranu a kdo vede operace. Zvlášť jsou uvedeny postupy pro vyhlášení války, mobilizaci a zahraniční nasazení. Pod tím najdete připravené pokyny, poslední hlášení a zápisy. Čísla o padlých vycházejí z hlášení štábu. Na bojišti se mohou potvrdit další ztráty i po zastavení ofenzivy.
 
 - **Prezident** může být v parlamentní republice jiný hráč než předseda vlády. V českém modelu smí navrhnout mobilizaci, personální změnu, strategii nebo příměří. Vláda návrh projedná. U povolání záloh a výměny vedení štábu přichází na řadu i prezidentský podpis. Návrh lze podepsat, odmítnout nebo na sedm herních dní vrátit ke konzultaci. Nevyřízený podpis přebírá po uplynutí lhůty simulace. Spor oslabuje politický kapitál a důvěru armády.
+- **Mobilizace** má vlastní schvalování. Zkontrolujte, kdo vydává rozhodnutí a zda potřebuje vládu, radu nebo parlament. Pokud se hlasuje v každé komoře zvlášť, převaha v jedné nestačí. Při dočasném souhlasu sledujte lhůtu a případný limit počtu záložníků. Když souhlas zanikne, štáb na jeho základě další zálohy nepovolá.
 - **Napadení** spouští okamžitou obranu. Válečný stav se schvaluje zvlášť. Umožňuje rychlejší doplňování jednotek, pokud je z čeho zaplatit, vycvičit a vyzbrojit zálohy. Zahraniční operace a pomoc spojencům mají vlastní mandát a přezkum. Ústavní zákaz útočné války platí i při nejhorších vztazích se sousedem.
 - **Strategie** určuje, kolik rizika štáb přijme, které válce a složce armády dá přednost a jakou část sil ponechá v záloze. Pokyn k mobilizaci určuje počet povolávaných záložníků. Operační záloha určuje podíl sil, který velitelé ponechají pro případ potřeby. O trasách a konkrétních jednotkách rozhoduje štáb.
 - **Přestávka** pozastaví nové útoky na zvolený počet dní. Protivník může dál útočit. Po uplynutí přestávky zůstávají v platnosti ostatní omezení včetně pravidel pro letecké útoky a hranice ztrát.

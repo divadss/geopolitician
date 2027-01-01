@@ -7,17 +7,75 @@ public static class CommandLaw
     public static WarCouncil Inspect(CountryState country, DefenseState force, DateOnly on) =>
         force.Council?.Term == country.GovernmentTerm ? force.Council : GeneralStaff.Establish(country, force, on);
 
+    public static MilitaryLaw? Profile(CountryState c) =>
+        c.Institutions?.Government is { Military: false } g ? g.Charter?.CommandLaw : null;
+
+    internal static MilitaryAct? Act(CountryState c, string action) => action switch
+    {
+        "war" => Profile(c)?.Declaration,
+        "mobilization" => Profile(c)?.Mobilization,
+        _ => null
+    };
+
+    internal static MilitaryAct? Act(ConstitutionalRules? law, DeploymentMission mission) => mission switch
+    {
+        DeploymentMission.WarEmergency or DeploymentMission.Declaration => law?.CommandLaw?.Declaration,
+        DeploymentMission.Mobilization => law?.CommandLaw?.Mobilization,
+        _ => null
+    };
+
+    internal static WarApproval Approval(MilitaryAct? act, WarApproval fallback) => act?.Vote switch
+    {
+        null => fallback,
+        MilitaryVote.Executive or MilitaryVote.Unavailable => WarApproval.Executive,
+        MilitaryVote.Cabinet or MilitaryVote.Council => WarApproval.Council,
+        _ => WarApproval.Prior
+    };
+
+    internal static string Authority(MilitaryAct act) => act.Vote switch
+    {
+        MilitaryVote.Cabinet => "cabinet",
+        MilitaryVote.Council => "council",
+        MilitaryVote.Upper => "upper",
+        MilitaryVote.Joint => "jointSession",
+        MilitaryVote.Both or MilitaryVote.Assembly => "chamber",
+        _ => "executive"
+    };
+
+    internal static int? CallupCeiling(CountryState country, DefenseState force, DateOnly on)
+    {
+        if (Profile(country) is not { } law) return null;
+        if (law.Mobilization.Vote == MilitaryVote.Unavailable) return 0;
+        var consent = force.Council?.Callup;
+        if (consent == null && law.Mobilization.Vote == MilitaryVote.Executive) return law.ExecutiveReserveLimit;
+        if (consent is not { Permitted: true } || consent.Term != country.GovernmentTerm ||
+            consent.Country != country.Id || consent.Mission != DeploymentMission.Mobilization ||
+            consent.ReviewOn <= on || consent.On > on) return 0;
+        if (consent.Status == ConsentStatus.Provisional) return law.EmergencyReserveLimit;
+        return force.Council?.Emergency is { Status: ConsentStatus.Granted, Mission: DeploymentMission.WarEmergency } emergency &&
+            emergency.Country == country.Id && emergency.Term == country.GovernmentTerm && emergency.On <= on &&
+            (emergency.ReviewOn == null || on < emergency.ReviewOn) ? null : law.ExecutiveReserveLimit;
+    }
+
     public static bool DefensiveOnly(CountryState c) =>
+        Profile(c)?.Declaration.Vote == MilitaryVote.Unavailable ||
         c.Institutions?.Government is { Military: false, Charter.Articles: { } articles } &&
         (articles.DefensiveWarOnly == true || articles.TerritorialDefence);
 
     public static bool Countersign(CountryState c) => GovernmentMarket.SeparatePresident(c) &&
-        c.Institutions?.Government?.Charter?.Articles?.PresidentialCommand != false;
+        c.Institutions?.Government?.Charter?.Articles?.PresidentialCommand != false &&
+        (Profile(c) is not { } law || law.Commander == CommandOffice.President ||
+            law.Mobilization.Actor == CommandOffice.President || law.Declaration.Actor == CommandOffice.President);
 
-    public static string Commander(CountryState c)
+    public static string Commander(CountryState c, bool emergency = false)
     {
         var g = c.Institutions?.Government;
         if (g?.Military == true) return "military";
+        if (Profile(c) is { } law)
+        {
+            var office = emergency ? law.WartimeCommander ?? law.Commander : law.Commander;
+            return office == CommandOffice.President ? "presidency" : office.ToString();
+        }
         if (Countersign(c)) return "presidency";
         return g?.Charter?.Executive switch
         {
@@ -29,9 +87,23 @@ public static class CommandLaw
         };
     }
 
+    public static bool PresidentialPower(CountryState country, string action) =>
+        action == "peace" || Countersign(country) && (action switch
+        {
+            "signature" => true,
+            "mobilization" => Profile(country)?.Mobilization.Actor is null or CommandOffice.President,
+            "staff" or "posture" => Profile(country)?.Commander is null or CommandOffice.President,
+            _ => false
+        });
+
     internal static bool NeedsSignature(CountryState c, OfficialMotion m) => Countersign(c) &&
-        (m.Action == "mobilization" && m.Option == "call" || m.Action == "staff" ||
-         m.Action == "war" && m.Option != "standDown");
+        (m.Action switch
+        {
+            "mobilization" => m.Option == "call" && Profile(c)?.Mobilization.Actor is null or CommandOffice.President,
+            "staff" => Profile(c)?.Commander is null or CommandOffice.President,
+            "war" => m.Option != "standDown" && Profile(c)?.Declaration.Actor is null or CommandOffice.President,
+            _ => false
+        });
 
     internal static bool Objects(CountryState c, OfficialMotion m)
     {

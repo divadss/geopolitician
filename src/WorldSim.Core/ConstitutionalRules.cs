@@ -71,6 +71,12 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ProcedureArticles? Articles { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MilitaryLaw? CommandLaw { get; init; }
+
+    [JsonIgnore]
+    public int MilitaryUpperSeats => Representation is { Upper: > 0 } chambers ? chambers.Upper : CommandLaw?.UpperSeats ?? 0;
+
     [JsonIgnore]
     public ConstitutionalProcedure Procedure => ConstitutionalProcedure.For(this);
 
@@ -139,6 +145,10 @@ public sealed record ConstitutionalRules(ExecutiveModel Executive, HeadSelection
     public void Validate(string id)
     {
         Articles?.Validate(id);
+        CommandLaw?.Validate(id);
+        if (CommandLaw is { } military && MilitaryUpperSeats <= 0 &&
+            (military.Declaration.RequiresUpper || military.Mobilization.RequiresUpper))
+            throw new InvalidDataException($"Missing upper chamber size for military votes in {id}.");
         Articles?.Ministry?.Validate(id, this);
         if (Articles is { EarlyVote: not null } or { Limits: not null } or { Dissolution: DissolutionRule.CabinetAdvice } &&
             (Executive is not (ExecutiveModel.Parliamentary or ExecutiveModel.Dual) ||

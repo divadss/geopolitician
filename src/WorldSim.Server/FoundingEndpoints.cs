@@ -235,7 +235,8 @@ internal static class FoundingEndpoints
         var map = scenario.At(world);
         var definition = map.Countries.First(c => c.Id == state.Id);
         var authorised = PlayerAuthority.Powers(world, state, country, map)
-            .Where(a => GovernmentMarket.Allows(member.Role, a.Id));
+            .Where(a => GovernmentMarket.Allows(member.Role, a.Id) &&
+                (member.Role != GovernmentMarket.President || CommandLaw.PresidentialPower(country, a.Id)));
         return new
         {
             state.Name,

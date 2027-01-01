@@ -52,6 +52,14 @@ test('two players in the same government share the agenda and retain separate po
     const taken = await other.post(states + '/appoint', { data, headers: await credentials(other) })
     expect(taken.ok()).toBe(true)
     const seat = (await taken.json()).seat
+    const executive = (await (await other.get(states + '/mine')).json()).cabinet
+    expect(executive.council.constitution).toMatchObject({
+      commander: 'President', control: 'Cabinet',
+      declaration: { actor: 'Parliament', vote: 'Both' },
+      mobilization: { actor: 'President', vote: 'Cabinet' },
+    })
+    expect(executive.council.defensiveOnly).toBe(true)
+    expect(executive.powers.find(a => a.id === 'mobilization').authority).toBe('cabinet')
     const updated = await (await other.get(states + '/offices')).json()
     const finance = updated.countries.find(x => x.country === 'CZE').offices.find(o => o.role === 'Finance')
     await page.addInitScript(() => localStorage.setItem('geo.atlas.v1', JSON.stringify({
@@ -160,6 +168,15 @@ test('two players in the same government share the agenda and retain separate po
     await expect(cabinetDesk.locator('.state-detail')).toContainText('2 % hlasů')
     await amendments.selectOption('planned')
     await expect(cabinetDesk.locator('.state-detail')).toContainText('Vlastnictví majetku')
+    await cabinetDesk.locator('[data-section=council]').click()
+    const council = cabinetDesk.getByTestId('war-council')
+    await expect(council).toContainText('Parlament · Obě komory samostatně')
+    await expect(council).toContainText('Prezident republiky · Vláda')
+    await expect(council).toContainText('Ústava nepřipouští útočnou válku.')
+    for (const width of [390, 1440]) {
+      await reader.setViewportSize({ width, height: 900 })
+      await expect.poll(() => council.evaluate(e => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
+    }
     await reader.close()
     await panel.getByTestId('office-action').selectOption('tax')
     await panel.locator('.office-order input[type=number]').fill('22')

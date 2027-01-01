@@ -631,8 +631,13 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void CoalitionTalksHaveNoSmallBlocLimitAndRespectRefusals()
     {
+        // Keep 64 eligible invitees even when some opening charters prohibit aggression.
+        var governments = February.Value.Countries.ToDictionary(c => c.Id);
         var ids = February.Value.Security!.Defense.Where(f => f.ActivePersonnel > 0)
-            .Select(f => f.CountryId).Except(["FJI", "CZE"]).Order(StringComparer.Ordinal).Take(64).ToArray();
+            .Select(f => f.CountryId).Except(["FJI", "CZE"])
+            .Where(id => !CommandLaw.DefensiveOnly(governments[id]))
+            .Order(StringComparer.Ordinal).Take(64).ToArray();
+        Assert.Equal(64, ids.Length);
         var defenders = February.Value.Security!.Defense.Where(f => f.ActivePersonnel > 0)
             .Select(f => f.CountryId).Except(["FJI", "CZE", .. ids]).Order(StringComparer.Ordinal).Take(32).ToArray();
         var ties = ids.SelectMany(id => new[] { (id, "FJI", 100), (id, "CZE", -100) })

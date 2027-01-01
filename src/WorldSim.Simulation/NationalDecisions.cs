@@ -119,7 +119,7 @@ internal static class NationalDecisions
         {
             var call = ImmutableArray.CreateBuilder<DecisionChoice>();
             var reserveOrder = force.Orders?.ReservePercent;
-            if (force.Reserves > 0)
+            if (force.Reserves > 0 && CommandLaw.Profile(country)?.Mobilization.Vote != MilitaryVote.Unavailable)
                 call.Add(new("call", Current: reserveOrder ?? 25, Max: 100, Min: 1) { Instruction = reserveOrder });
             if (force.MobilizedPersonnel > 0 || reserveOrder > 0) call.Add(new("release") { Standing = reserveOrder == 0 });
             call.Add(Automatic(reserveOrder == null));

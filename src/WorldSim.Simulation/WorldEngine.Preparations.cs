@@ -119,9 +119,9 @@ public sealed partial class WorldEngine
             // Other proposals on the agenda constrain new filings, not an already approved mandate.
             var authority = PlayerAuthority.Powers(world, player with { Office = player.Office with { Agenda = [] } },
                 government, _scenario).FirstOrDefault(p => p.Id == "war");
-            var consent = DeploymentAuthorization.Decide(government, government.Institutions.Government?.Charter ??
+            var consent = DeploymentAuthorization.Opening(government, government.Institutions.Government?.Charter ??
                 (government.Institutions.Government?.NewConstitution == true ? null : _scenario.Countries[_countryIndex[id]].Charter),
-                world.Date, DeploymentMission.Expedition, executiveOrder: true);
+                world.Date, executiveOrder: true);
             var aim = RequestedAim(world, id, plan.Motion) ?? plan.Aim;
             if (authority?.Authority != plan.Motion.Authority || authority?.Obstacle != null ||
                 consent?.Permitted == false || !(aim.Targets ?? []).SequenceEqual(plan.Aim.Targets ?? []))

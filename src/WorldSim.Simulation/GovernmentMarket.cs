@@ -21,7 +21,8 @@ public static class GovernmentMarket
             { Crown: null, Head: HeadSelection.Parliament or HeadSelection.Popular } charter
         } &&
         (charter.Executive == ExecutiveModel.Parliamentary ||
-            charter is { Executive: ExecutiveModel.Dual, Articles.PresidentialCommand: true });
+            charter is { Executive: ExecutiveModel.Dual, Articles.PresidentialCommand: true } or
+            { Executive: ExecutiveModel.Dual, CommandLaw.Commander: CommandOffice.President });
 
     internal static GovernmentForm? Model(WorldState world, CountryState country, CountryDefinition definition)
     {

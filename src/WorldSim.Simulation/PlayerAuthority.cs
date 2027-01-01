@@ -125,12 +125,25 @@ public static partial class PlayerAuthority
         void Add(string id, Power power, string actor, string? reason = null, string? basis = null,
             ImmutableArray<string>? returnRegions = null, DateOnly? nextRequestOn = null)
         {
+            var military = CommandLaw.Act(country, id);
+            if (military != null)
+            {
+                basis = CommandLaw.Authority(military);
+                power = basis == "executive" ? Power.Decide : Power.Consent;
+                if (military.Vote == MilitaryVote.Unavailable)
+                    reason = id == "war" ? "Ústava neumožňuje samostatné vyhlášení války." : "Země nemá pravomoc vyhlásit mobilizaci.";
+            }
             if (power == Power.Excluded) return;
             var authority = basis ?? (power == Power.Decide ? "executive" : power == Power.Negotiate ? "diplomacy" : council);
             var delay = power == Power.Decide ? 1 : power == Power.Negotiate ? 8 : authority == "chamber" ? 7 : 4;
             if (id == "reform") delay += 7;
             ApprovalRule? approval = null;
-            if (authority != "executive" && id != "restore")
+            if (military != null && authority != "executive")
+            {
+                approval = MilitaryApproval(country, military, authority);
+                if (military.Parliamentary) reason ??= chamber;
+            }
+            else if (authority != "executive" && id != "restore")
             {
                 var body = VotingBody(model, authority);
                 var members = body == "chamber" ? lower : CouncilSeats(country);
@@ -260,7 +273,7 @@ public static partial class PlayerAuthority
             d.Involves(state.Id) && d.WarSince != null && d.PeaceOn == null) ? null : "Země není ve válce.");
         foreach (var decision in NationalDecisions.Agenda(world, country, powers, scenario))
         {
-            if (decision.Power == Power.Excluded) continue;
+            if (decision.Power == Power.Excluded && CommandLaw.Act(country, decision.Id) == null) continue;
             Add(decision.Id, decision.Power, decision.Sponsor, decision.Obstacle);
             list[^1] = list[^1] with { Choices = decision.Choices };
         }

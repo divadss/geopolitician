@@ -156,6 +156,15 @@ public sealed partial class WorldEngine
                     _ => throw new InvalidOperationException()
                 };
                 var changed = force with { Orders = orders == new DefenceOrders(country.GovernmentTerm) ? null : orders };
+                if (order.Action == "mobilization" && CommandLaw.Profile(country) != null)
+                {
+                    var council = CommandLaw.Inspect(country, force, world.Date);
+                    var call = option == "call" ? DeploymentAuthorization.Decide(country, null, world.Date,
+                        DeploymentMission.Mobilization, support: country.GovernmentSupport + (order.Lobby ? 9 : 0),
+                        executiveOrder: true) : null;
+                    if (call is { Permitted: false }) return Minute(world, player, order, "rejected", "deployment", division);
+                    changed = changed with { Council = (council with { Callup = call }).Record(world.Date, "mobilization", option) };
+                }
                 world = world with { Security = security with { Defense = security.Defense.Replace(force, changed) } };
                 break;
         }

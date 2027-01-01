@@ -53,6 +53,7 @@ const names: Record<string, [string, string]> = {
   recon: ['Continue reconnaissance', 'Pokračovat v průzkumu'], monitor: ['Continue current operations', 'Pokračovat v operacích'],
   exploit: ['Increase offensive pressure', 'Zvýšit tlak'], lossBrake: ['Loss threshold reached', 'Dosažena hranice ztrát'],
   unfeasible: ['Resources or conditions are inadequate', 'Nedostatek sil nebo nevhodné podmínky'],
+  provisional: ['Provisional approval', 'Dočasný souhlas'],
   commandDispute: ['Constitutional dispute', 'Spor o pravomoci'],
   approved: ['Approved', 'Schváleno'], denied: ['Denied', 'Zamítnuto'], ended: ['Ended', 'Ukončeno'],
   unlawful: ['Outside the mandate', 'Mimo platný mandát'],

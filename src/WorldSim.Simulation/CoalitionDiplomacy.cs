@@ -144,11 +144,11 @@ internal sealed class CoalitionDiplomacy(Scenario scenario, SecurityState securi
             var willing = !conflict && offer.Score + (offer.Draw - .5) * 32 >= 64;
             var cabinet = countries[id];
             // An invitation to join the aggressor cannot bypass the constitutional mandate.
-            var accepted = willing && (offer.Ally != war.Initiator || !CommandLaw.DefensiveOnly(cabinet)) &&
-                DeploymentAuthorization.Decide(cabinet,
-                cabinet.Institutions?.Government == null ? scenario.Countries.FirstOrDefault(c => c.Id == id)?.Charter : null,
-                date, offer.Ally == war.Initiator ? DeploymentMission.Expedition : DeploymentMission.CollectiveDefence)
-                is not { Permitted: false };
+            var openingLaw = cabinet.Institutions?.Government == null ?
+                scenario.Countries.FirstOrDefault(c => c.Id == id)?.Charter : null;
+            var accepted = willing && (offer.Ally == war.Initiator
+                ? !CommandLaw.DefensiveOnly(cabinet) && DeploymentAuthorization.Opening(cabinet, openingLaw, date) is not { Permitted: false }
+                : DeploymentAuthorization.Decide(cabinet, openingLaw, date, DeploymentMission.CollectiveDefence) is not { Permitted: false });
             var declined = conflict ? "Conflicting obligations" :
                 willing ? "Deployment authorization denied" : "Insufficient support";
             var talk = $"{date:yyyyMMdd}/talks/{episode}/{id}";

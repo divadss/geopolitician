@@ -16,7 +16,8 @@ public sealed record WarCouncil(int Term, DateOnly Since, StrategicDirection Ord
     double Planning, double Professionalism, double Loyalty, double Tension, DateOnly? Met = null,
     string? Response = null, StaffAdvice? Advice = null, ImmutableArray<StaffMinute>? Minutes = null,
     long ReportedLosses = 0, bool LimitReached = false, DateOnly? Changed = null, double Distortion = 0,
-    ImmutableDictionary<string, long>? LastReports = null, DeploymentConsent? Emergency = null)
+    ImmutableDictionary<string, long>? LastReports = null, DeploymentConsent? Emergency = null,
+    DeploymentConsent? Callup = null)
 {
     public WarCouncil Record(DateOnly on, string decision, string basis, string? theatre = null) =>
         this with { Minutes = [.. (Minutes ?? []).TakeLast(23), new(on, decision, basis, theatre)] };

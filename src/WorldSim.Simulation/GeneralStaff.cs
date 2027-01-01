@@ -172,7 +172,7 @@ internal static class GeneralStaff
             .SelectMany(w => w.Members().Where(m => m.On <= world.Date).Select(m => m.CountryId)
                 .Append(w.SideA).Append(w.SideB).Distinct().Where(id => w.Involves(id)).Select(id => (id, w)))
             .ToLookup(pair => pair.id, pair => pair.w);
-        if (active.Count == 0 && !security.Defense.Any(f => f.Council != null)) return world;
+        if (active.Count == 0 && !security.Defense.Any(f => f.Council != null || f.Orders?.ReservePercent > 0 || f.Assembly != null)) return world;
         var countries = world.Countries.ToDictionary(c => c.Id);
         var revised = security.Defense.ToBuilder();
         var polities = world.Countries;
@@ -184,6 +184,27 @@ internal static class GeneralStaff
             var old = force.Council;
             var council = old?.Term == country.GovernmentTerm ? old : null;
             var wars = active[id];
+            var attacked = wars.Any(w => w.DomesticOpposition == null && w.Initiator != null &&
+                w.Initiator != id && (id == w.SideA || id == w.SideB));
+            if (CommandLaw.Profile(country) is { } law && (force.Reserves > 0 || force.MobilizedPersonnel > 0) &&
+                (force.Orders?.ReservePercent > 0 || force.Orders?.ReservePercent == null &&
+                    (active.Contains(id) || force.Assembly != null)))
+            {
+                council ??= Establish(country, force, date);
+                var previous = council.Callup;
+                var urgentCall = attacked && previous is { Permitted: false } && council.Emergency == null &&
+                    law.Mobilization.EmergencyDays > 0;
+                if (urgentCall || DeploymentAuthorization.Due(country, previous, date) ||
+                    !attacked && previous?.Status == ConsentStatus.Provisional)
+                {
+                    var authorization = DeploymentAuthorization.Decide(country, null, date, DeploymentMission.Mobilization,
+                        urgentCall ? null : previous, crisis: attacked);
+                    council = (council with { Callup = authorization }).Record(date, "mobilization",
+                        authorization?.Status == ConsentStatus.Provisional ? "provisional" :
+                        authorization?.Permitted == true ? "approved" : "denied");
+                }
+            }
+            else if (council?.Callup != null) council = council with { Callup = null };
             if (!active.Contains(id))
             {
                 if (council != null && (council.Response != null || council.Orders.Theatre != null ||
@@ -203,8 +224,6 @@ internal static class GeneralStaff
                 continue;
             }
             council ??= Establish(country, force, date);
-            var attacked = wars.Any(w => w.DomesticOpposition == null && w.Initiator != null &&
-                w.Initiator != id && (id == w.SideA || id == w.SideB));
             var emergency = council.Emergency;
             if (!attacked) emergency = null;
             else if (DeploymentAuthorization.Due(country, emergency, date))
@@ -212,7 +231,8 @@ internal static class GeneralStaff
                     emergency, crisis: true);
             if (emergency != council.Emergency)
                 council = (council with { Emergency = emergency }).Record(date, "warState",
-                    emergency == null ? "ended" : emergency.Permitted ? "approved" : "denied");
+                    emergency == null ? "ended" : emergency.Status == ConsentStatus.Provisional ? "provisional" :
+                    emergency.Permitted ? "approved" : "denied");
             var o = council.Orders;
             if (o.PauseUntil <= date)
                 council = (council with { Orders = o = o with { PauseUntil = null } }).Record(date, "operationPause", "resume");

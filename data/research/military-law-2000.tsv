@@ -1,0 +1,201 @@
+id	ccp_1999	cowcode	event_year	imputed_from	comchief_article	war_article	warap_article	additional_sources	upper_house_source	model_note	callup_basis
+AFG	coded	700	1990		75.1	75.12	67	https://www.refworld.org/reference/annualreport/usdos/2000/en/25588		De facto vládnoucí hnutí, nikoli neúčinné znění z roku 1990.	model
+AGO	coded	540	1992		56.1	66p; 88j	88j				model
+ALB	coded	339	1998		168.2	171.1; 172.1; 172.2	172	https://www.gjk.gov.al/web/constitution_of_albania_1722.pdf#page=53		Čl. 171–172. Zjednodušeno na následný souhlas při útoku.	provision
+AND	coded	232	1993							Bez vlastní pravidelné armády.	unavailable
+ARE	coded	696	1996		138	140	140	https://uaelegislation.gov.ae/en/legislations/1000/download#page=39		Federální nejvyšší rada zastoupena kolegiem.	model
+ARG	coded	160	1994		99.12	99.15	99.14; 75.25	https://www.congreso.gob.ar/constitucionSeccion2Cap3.php https://www.argentina.gob.ar/normativa/nacional/20988/actualizacion		Kongres schvaluje vyhlášení. Povolání záloh modelováno zvlášť.	model
+ARM	coded	371	1995		55.12	81.3		https://www.concourt.am/en/normative-legal-bases/constitution-of-ra/sahmanadrowt-yown-endownvats-1995-t-vakani-howlisi-5-i-hanrak-veov		Čl. 55. Vojenské ohrožení nebo válečný stav.	provision
+ATG	coded	58	1981								model
+AUS	coded	900	1985		68			https://www.legislation.gov.au/C1903A00020/2026-03-14/2026-03-14/text/original/pdf#page=43		Generální guvernér jedná na radu vlády.	provision
+AUT	imputed	305	1999	2003	80	38		https://www.ris.bka.gv.at/Dokument.wxe?Abfrage=Bundesnormen&Dokumentnummer=NOR40045762			model
+AZE	coded	373	1995		9.3	95.1.17; 109.30	95.1.17; 109.30	https://ngoagency.gov.az/en/legislation/constitution		Čl. 109 odst. 25. Celková nebo částečná mobilizace.	provision
+BDI	coded	516	1998		71	71	71				model
+BEL	coded	211	1999		167	167.1	167.1	https://refli.be/fr/lex/1994007161			model
+BEN	coded	434	1990		62	101	101				model
+BFA	coded	439	1997		52		106				model
+BGD	coded	771	1996		61	63.1	63.1	https://bdlaws.minlaw.gov.bd/act-print-367/section-print-24617.html			model
+BGR	coded	355	1991		100.1	84.10; 100.5	84.10	https://www.parliament.bg/en/const		Čl. 100 odst. 4. Prezident na návrh vlády.	provision
+BHR	imputed	692	1975	1973	33.e	36.a	36.a	https://lloc.gov.bh/en/page/The%20Constitution%20of%20the%20Kingdom%20of%20Bahrain https://constitutionnet.org/sites/default/files/Bahrain%20Constitution%201973.pdf#page=11		Použit panovnický model před ústavou z roku 2002.	model
+BHS	coded	31	1973								model
+BIH	coded	346	1995		5.5.a			https://researchbriefings.files.parliament.uk/documents/RP96-80/RP96-80.pdf#page=38		Kolektivní velení podle Daytonu, bez samostatných armád entit.	model
+BLR	coded	370	1996		84.28	97.2		https://www.policinglaw.info/assets/downloads/1994_Constitution_%28as_amended_through_2004%29.pdf#page=7		Čl. 84 odst. 29. Třídenní lhůta pro předložení Radě republiky je převedena na hlasování třetí den.	provision
+BLZ	coded	80	1999		107						model
+BOL	coded	145	1994		96.19	68.7	68.7	https://sistemas.mindef.gob.bo/tsjm/assets/document/lofa.pdf#page=1	https://repositorio.upea.bo/jspui/bitstream/123456789/2473/1/2021%20-SISTEMAS%20ELECTORALES%20Y%20GOBERNABILIDAD%20EN%20BOLIVIA.pdf#page=152		model
+BRA	coded	140	1999		142; 84.xiii	84.xix; 49.ii	84.xix; 49.ii	https://normas.leg.br/?urn=urn%3Alex%3Abr%3Afederal%3Aconstituicao%3A1988-10-05%3B1988%402020-05-07%21art84		Čl. 49 II a 84 XIX. Dodatečný souhlas při napadení zastupuje období mimo zasedání.	provision
+BRB	coded	53	1995								model
+BRN	coded	835	1984					https://www.policinglaw.info/assets/downloads/1959_Constitution_of_Brunei_%28as_amended%29_%28English_translation%29.pdf#page=10			model
+BTN	coded	760	1981								model
+BWA	imputed	571	1999	1997	48.1			https://ctafa.org.bw/sites/default/files/2022-02/BDF%20Act.pdf#page=130			model
+CAF	coded	482	1994		21	56	56				model
+CAN	coded	20	1999		15			https://laws-lois.justice.gc.ca/eng/acts/N-5/section-31.html?txthl=charter		Panovníka při aktu zastupuje generální guvernér.	provision
+CHE	imputed	225	1999	2002	185.4	173.1.d; 185.3; 185.4		https://www.parlament.ch/centers/documents/de/wa-va-19990418-bundesbeschluss_4263acd9-3fa9-4bd7-a776-a269da718707.pdf#page=42 https://www.parlament.ch/centers/documents/en/20240301_BV-en.pdf#page=65		Čl. 168, 173 a 185 odst. 4. Generál zastoupen náčelníkem štábu. Povinnost svolat komory aproximována stropem a lhůtou.	provision
+CHL	coded	155	1999		93	32.21	32.21	https://www.bcn.cl/leychile/navegar?idNorma=8764		Decreto 75, čl. 3. Řízení mobilizace přísluší prezidentovi.	provision
+CHN	coded	710	1999		93	80		https://en.moj.gov.cn/2021-06/22/c_634901.htm		Čl. 62, 67, 80 a 93. Stálý výbor zastupuje parlamentní procedura.	provision
+CIV	missing	437	1999					https://2009-2017.state.gov/j/drl/rls/hrrpt/1999/242.htm		Po převratu v prosinci 1999. Vojenská rada.	model
+CMR	coded	471	1996		8.2						model
+COD	missing	490	1997					https://legalrdc.com/wp-content/uploads/2023/04/Decret-Loi-Constitutionnel-N%C2%B0-003-du-27-mai-97.pdf#page=4			model
+COG	coded	484	1992		84	106	106				model
+COK	outside							https://parliament.gov.ck/wp-content/uploads/2022/07/CONSTITUTION-OF-THE-COOK-ISLANDS-JUNE-2022.pdf#page=53		Obranná vazba na Nový Zéland. Bez samostatné armády.	unavailable
+COL	imputed	100	1999	2005	189.3	189.6	173.5; 189.6	https://cancilleria.gov.co/normograma/compilacion/docs/pdf/constitucion_politica_1991.pdf#page=268 https://www.cancilleria.gov.co/normograma/compilacion/docs/ley_0048_1993.htm	https://data.ipu.org/election-summary/HTML/2068_98.htm		model
+COM	coded	581	1996		16			https://www.latimes.com/archives/la-xpm-1999-may-01-mn-32941-story.html		Po převratu v roce 1999. Vojenské vedení.	model
+CPV	coded	402	1999		137.2; 147.1.a; 218.k	148.b; 215.2.c	186.l; 191.2.a				model
+CRI	coded	94	1999		12	121.6; 147.1	121.6	https://sinalevi.go.cr/ResultadosNormativa/Informacion?param1=871&param2=95479&param3=1&param4=		Čl. 12. Mimořádné vytvoření armády se nesimuluje.	unavailable
+CUB	coded	40	1992		93.g	75i		https://www.cubanet.org/htdocs/ref/dis/const_92_e.htm		Mimořádné pravomoci státní rady zastoupeny radou.	provision
+CYP	coded	352	1996			50; 54.b	50; 57				model
+CZE	imputed	316	1998	2001	63.1c	43.1; 39.3	39.3	https://www.psp.cz/docs/laws/constitution.html https://www.zakonyprolidi.cz/cs/1999-218		Čl. 39, 43 a 63. Povolání na návrh vlády podle branného zákona.	provision
+DEU	coded	260	1998		65a			https://www.gesetze-im-internet.de/gg/art_115b.html		Čl. 26, 65a, 115a a 115b. Stav obrany. Kvalifikovaná většina zjednodušena na obsazená místa.	model
+DJI	coded	522	1992		32	62	62				model
+DMA	coded	54	1984								unavailable
+DNK	coded	390	1953		19.2; 55	19.2	19.2				model
+DOM	coded	42	1994		55				https://data.ipu.org/election-summary/HTML/2094_98.htm		model
+DZA	coded	615	1996		77.1	95		https://cour-constitutionnelle.dz/wp-content/uploads/2022/05/ConstiFr1996.pdf#page=12 https://www.joradp.dz/FTP/jo-francais/1996/F1996061.pdf#page=34			provision
+ECU	coded	130	1999		184			https://www.defensa.gob.ec/wp-content/uploads/downloads/2021/02/Constitucion-de-la-Republica-del-Ecuador_act_ene-2021.pdf#page=92			model
+EGY	coded	651	1980		150	150	150				model
+ERI	coded	531	1997		39.1		32.6				model
+ESP	coded	230	1992		62h	63.3	63.3	https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229 https://constitucion.congreso.es/detalle-articulo?numero=8			model
+EST	coded	366	1992		127	65;128	65;128	https://www.eesti.ee/en/artikkel/republic-of-estonia/constitution-of-the-republic-of-estonia/chapter-x-national-defence		§ 127–128. Okamžitá obrana prezidentem. Přezkum další den je herní.	provision
+ETH	coded	530	1994		74.1	77.11	55.9				model
+FIN	coded	375	1999		128	93	93	https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1999/731/vertaile-kieliversioita		Mobilizace na návrh vlády. § 129 nového znění účinného od března 2000 slouží jako kontrola.	provision
+FJI	coded	950	1998		87			https://cdd.org.fj/wp-content/uploads/2026/10/1997-fiji-constitution.pdf#page=63			model
+FRA	coded	220	1999		15	35		https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000705509/1959-02-07		Nařízení 59-147. Všeobecná mobilizace dekretem v Radě ministrů.	provision
+FSM	coded	987	1990					https://uscode.house.gov/us/usc/119-136/t48/s1921/		Compact of Free Association, obrana zajištěna USA.	unavailable
+GAB	coded	481	1997		22; 29	49	49				model
+GBR	imputed	200	1999	1972				https://www.legislation.gov.uk/ukpga/1996/14/pdfs/ukpga_19960014_en.pdf#page=35		Korunní výsada, rada kabinetu. Zjednodušeny třídy povolání záloh.	provision
+GEO	imputed	372	1999	2001	73	62	62				model
+GHA	coded	452	1996		57.1			https://ohcs.gov.gh/wp-content/uploads/2024/10/1992-CONSTITUTION-OF-THE-REPUBLIC-OF-GHANA-1.pdf#page=38 https://ir.parliament.gh/bitstream/handle/123456789/2044/ARMED%20FORCES%20ACT%2C%201962%20%28ACT%20105%29.pdf#page=8			model
+GIN	imputed	438	1996	1990	41	75	75				model
+GMB	coded	420	1996		61.1	79.1.d	79.1.d	https://moj.gov.gm/wp-content/uploads/2024/12/The-Gambia-Constitution-1997-2002-revision.pdf#page=61 https://www.refworld.org/sites/default/files/2025-04/1997_-_law_hub_gambia.pdf#page=53			model
+GNB	imputed	404	1996	1991	65						model
+GNQ	imputed	411	1998	1995	39.d; 40	39.e					model
+GRC	coded	350	1986		45	36.1	35.1	https://www.presidency.gr/en/president/powers-of-the-president/ https://www.hellenicparliament.gr/en/Vouli-ton-Ellinon/To-Politevma/Syntagmatiki-Istoria			model
+GRD	coded	55	1992								unavailable
+GTM	coded	90	1993		183.c; 246	171.f					model
+GUY	coded	110	1995		89						model
+HND	coded	91	1999		277; 278	205.28; 245.17		https://www.poderjudicial.gob.hn/Cedij/CR/CONSTITUCIONDELAREPUBLICADEHONDURAS%28actualizada2025%29.pdf#page=52 https://www.tsc.gob.hn/biblioteca/index.php/leyes/5-ley-constitutiva-de-las-fuerzas-armadas-de-honduras			model
+HRV	coded	344	1997		100	80; 100	100	https://www.usud.hr/en/history-and-development-croatian-constitutional-judicature			model
+HTI	coded	41	1987		141; 143; 264-1; 264-2	140	98-3.2; 140			Rozpuštění pravidelné armády v roce 1995.	unavailable
+HUN	imputed	310	1997	2003	29.2	19.3.g; 19a.1; 19a.3	19a.4	https://static.valasztas.hu/ujweb/alk_en.htm		Pro stav obrany je modelována rada národní obrany.	model
+IDN	coded	850	1999		10	11	11	https://jdih.bpip.go.id/common/dokumen/the1945constitutionoftherepublicofindonesiaofficial.pdf#page=7			model
+IND	coded	750	1999		53.2	352.1; 358.1; s7.1.15		https://upload.indiacode.nic.in/showfile?actid=AC_CEN_28_38_00021_195262_1517807328498&filename=a1952-62.pdf&type=actfile#page=5			model
+IRL	coded	205	1999		13.4	28.3.1	28.3.1	https://www.irishstatutebook.ie/eli/1954/act/18/section/87/enacted/en/html		Defence Act 1954 § 87. Povolání vládou v době ohrožení.	provision
+IRN	coded	630	1989		110.4	110.6		https://www.rightofassembly.info/assets/downloads/1979_Constitution_of_the_Islamic_Republic_of_Iran_%28as_amended%29_%28English_translation%29.pdf#page=30		Čl. 110 odst. 4–5. Vrchní velení, válka i mobilizace.	provision
+IRQ	coded	645	1990		56.a	43.b					model
+ISL	coded	395	1999					https://treaties.un.org/doc/Publication/UNTS/Volume%20205/v205.pdf#page=186			unavailable
+ISR	coded	666	1998		bl.military.1976.art3	bl.government.1992.art51.a-b		https://meyda.education.gov.il/files/Pop/0files/magal_hashana/student-rights/CONSIDERATIONOFREPORTSSUBMITTEDBYSTATESPARTIESUNDE.pdf#page=7		Čl. 34 zákona o službě. Rozkaz ministra obrany, dohled kabinetu modelován souhlasem vlády.	provision
+ITA	coded	325	1999		87	78; 87		https://www.senato.it/istituzione/la-costituzione/parte-ii/titolo-i/sezione-ii/articolo-78 https://www.senato.it/istituzione/la-costituzione/parte-ii/titolo-ii/articolo-87		Čl. 11, 78, 87 a 89. Válečný stav a prezidentský akt.	model
+JAM	coded	51	1999								model
+JOR	coded	663	1984		32	33.i	33	https://istd.gov.jo/EBV4.0/Root_Storage/EN/EB_Pages/Constitution_of_the_Hashemite_Kingdom_of_Jordan.pdf#page=7			model
+JPN	coded	740	1946			9	9	https://www.mod.go.jp/j/presiding/law/yujihousei/qa/76-1.html		Čl. 9 a § 76 zákona o silách sebeobrany. Mobilizace zastupuje obranný rozkaz, přezkum další den je herní.	model
+KAZ	coded	705	1998		44.1.12	53.8		https://adsdatabase.ohchr.org/IssueLibrary/KAZAKHSTAN_Constitution.pdf#page=13		Čl. 44. V případě agrese připadá vyhlášení mobilizace prezidentovi.	provision
+KEN	coded	501	1999		4			https://www.presidentiallibrary.go.ke/sites/default/files/2026-06/The%20Constitution%20of%20Kenya%20ACT%201969%20Number%205%20of%201969_1.pdf#page=9 https://www.mod.go.ke/history-and-evolution-of-the-ministry-of-defence/			model
+KGZ	coded	703	1998		46.9	9.2; 46.8; 58.1.23	9.2; 46.8; 58.1.23	https://documents.un.org/access.nsf/get?DS=E%2FCN.4%2F2002%2F106%2FAdd.1&Lang=E&Open=#page=10			model
+KHM	coded	811	1999		23	24	24		https://data.ipu.org/election-summary/HTML/2365_99.htm		model
+KIR	coded	946	1995								unavailable
+KNA	coded	60	1983								model
+KOR	coded	732	1987		74.1	73; 89.3	60.2	https://elaw.klri.re.kr/eng_mobile/viewer.do?hseq=61807&key=28&type=sogan			model
+KOS	outside							https://unscr.com/en/resolutions/doc/1244/#page=3		Rezoluce RB OSN 1244. Bez samostatného rozhodování o válce.	unavailable
+KWT	coded	690	1992		67	68		https://www.mona.gov.kw/en/ourconstitution.aspx			model
+LAO	coded	812	1991		53.6	40.11	40.11				model
+LBN	coded	660	1995		49; 64.1	65.5		https://cc.gov.lb/en/constitution-and-laws/constitution/part-ii-powers/		Čl. 65. Kvalifikovaná většina kabinetu.	provision
+LBR	coded	450	1986		50	34.c		https://senate.gov.lr/storage/2024/08/Constitution-of-the-Republic-of-Liberia-January-6-1986.pdf#page=11	https://data.ipu.org/parliament/LR/LR-UC01/		model
+LBY	coded	620	1977		26	23	23				model
+LCA	coded	56	1978								unavailable
+LIE	imputed	223	1999	2003				https://verfassung.li/Art._44?action=mpdf#page=1		Čl. 44. Bez stálé armády. Mimořádná branná povinnost se nesimuluje.	unavailable
+LKA	coded	780	1988		30.1	33.e		https://www.defence.lk/Publication_Sinhala/army_act		Army Act. Povolání do aktivní služby zastoupeno prezidentským aktem.	provision
+LSO	coded	570	1998		145						model
+LTU	coded	368	1996		140	67; 84; 142	67.20	https://www.lrs.lt/home/Konstitucija/Konstitucija20220522.htm		Čl. 142. Naléhavé rozhodnutí prezidenta s následným přezkumem.	provision
+LUX	coded	212	1999		37	37	37				model
+LVA	coded	367	1998		42	43	43	https://www.sab.gov.lv/files/uploads/2023/10/Law-on-National-Security.pdf#page=3			model
+MAR	coded	600	1996		30	66	74		https://www.itu.int/ITU-D/treg/Case_Studies/effective-regulation/Maroc.pdf#page=9		model
+MCO	coded	221	1962								unavailable
+MDA	coded	359	1996		87.1	66.m; 87.3	87.3	https://www.agepi.gov.md/sites/default/files/law/national/constitutia_rm-en.pdf#page=23			provision
+MDG	coded	580	1998		55		82.3.v				model
+MDV	coded	781	1998		33	42.g					model
+MEX	coded	70	1999		89.iv	73.xii; 89.viii	73.xii	https://www.diputados.gob.mx/LeyesBiblio/ref/loefam/LOEFAM_orig_26dic86_ima.pdf#page=16		Zákon z roku 1986, čl. 183. Prezident může mobilizovat část i celek záloh.	provision
+MHL	coded	983	1995			;2.11;		https://uscode.house.gov/us/usc/119-136/t48/s1921/		Compact of Free Association, obrana zajištěna USA.	unavailable
+MKD	coded	343	1998		79	124	124	https://www.sobranie.mk/the-constitution-of-the-republic-ofmacedonia-ns_article-constitution-of-the-republic-of-north-macedonia			model
+MLI	coded	432	1992		44	71	71				model
+MLT	coded	338	1997								model
+MMR	missing	775	1988					https://www.burmalibrary.org/sites/burmalibrary.org/files/obl/docs08/HRDU_YB-2008/pdf/YB2008.pdf#page=40		De facto vojenská rada.	model
+MNE	outside							https://api.icj-cij.org/sites/default/files/case-related/118/18182.pdf#page=96		Na počátku hry společná obrana s federací.	unavailable
+MNG	coded	712	1992		33.2	25.1.17; 27.5	25.1.17				model
+MOZ	coded	541	1990		117	122	159a				model
+MRT	coded	435	1991		34		58		https://www.worldfactbook.co/edition.php?country=mauritania&year=1998		model
+MUS	imputed	590	1997	2003	28.1						unavailable
+MWI	coded	553	1999		78; 161.1						model
+MYS	coded	820	1996		41			https://tcclaw.com.my/wp-content/uploads/2025/07/ARMED-FORCES-ACT-1972.pdf#page=169			model
+NAM	coded	565	1998		27.1						model
+NER	coded	436	1999		52		85				model
+NGA	coded	475	1999		130.2	5.4.a	5.4.a	https://ir.nilds.gov.ng/bitstream/handle/123456789/1729/1999%20consitution.pdf?isAllowed=y&sequence=1#page=67 https://edojudiciary.gov.ng/wp-content/uploads/2016/10/Constitution-Of-The-Federal-Republic-Of-Nigeria-1999.pdf#page=14			model
+NIC	coded	93	1995		95; 144			https://sajurin.enriquebolanos.org/docs/G-1987-01-09.pdf#page=15			model
+NIU	outside							https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/niue		Obranná vazba na Nový Zéland.	unavailable
+NLD	imputed	210	1999	1887	60	58	58	https://www.rechtspraak.nl/binaries/_rts_1768474740484/content/assets/ext/ove/ext-ove-ministerie-constitution-nl.pdf#page=21 https://www.inview.nl/openCitation/idaaf26b7fe2d97489d352119b86d2e91a/kaderwet-dienstplicht-artikel-20			model
+NOR	coded	385	1995		25; a1905.12; a1908.4; a1917.1	26; a1905.13; a1917.2; a1931.1		https://www.refworld.org/sites/default/files/2025-04/the_constitution_of_the_kingdom_of_norway_-_lovdata.pdf#page=6			model
+NPL	coded	790	1990		119.1			https://constitutionnet.org/sites/default/files/1990_constitution_english.pdf#page=45			model
+NRU	coded	970	1968								unavailable
+NZL	imputed	920	1999	1986				https://www.legislation.govt.nz/act/public/1990/28/en/latest/sections/DLM206060/		Defence Act 1990. Válečné povolání generálním guvernérem na radu vlády.	provision
+OMN	coded	698	1996		41	42	42	https://aceproject.org/ero-en/regions/mideast/OM/oman-basic-statute-of-the-state-1996/at_download/file#page=11			model
+PAK	missing	770	1999					https://www.scp.gov.pk/files/judgments/JR_Detailed_Judgment_in_Referendum_Case.pdf#page=29		Vojenská správa po převratu v roce 1999.	model
+PAN	coded	95	1994			153.5		https://constitucion.te.gob.pa/constitucion-vigente/		Bez stálé armády. Policejní útvary nemobilizují vojenské zálohy.	unavailable
+PER	imputed	135	1995	2005	167	118.16	118.16	https://www.congreso.gob.pe/Docs/files/CONSTITUTION_27_11_2012_ENG.pdf#page=38		Čl. 118 odst. 14. Organizace a mobilizace ozbrojených sil.	provision
+PHL	coded	840	1987		7.18	6.23		https://lawphil.net/statutes/repacts/ra1991/ra_7077_1991.html	https://data.ipu.org/election-summary/HTML/2254_98.htm	Čl. VI § 23. Oddělené dvoutřetinové většiny pro válečný stav. Zákon 7077 § 59, částečná a plná mobilizace se souhlasem Kongresu. Selektivní povolání není oddělené.	provision
+PLW	coded	986	1992					https://uscode.house.gov/us/usc/119-136/t48/s1931/		Compact of Free Association, obrana zajištěna USA.	unavailable
+PNG	coded	910	1998		26.1.i; 189; 193.1.f; 201.1; 201.5.a; 204-205; 227	227	227; 229.b				model
+POL	coded	290	1997		134.1	116	116	https://www.sejm.gov.pl/prawo/konst/angielski/konse.htm		Čl. 116, 134 a 136. Prezident na žádost předsedy vlády.	provision
+PRK	coded	731	1998		102	103		https://aceproject.org/ero-en/regions/asia/KP/Korea%20%28North%29%20Constitution%201998.pdf#page=13		Čl. 103 odst. 5 ústavy z roku 1998. Rozhodnutí vojenské komise je ve hře kolegiální.	provision
+PRT	coded	235	1997		120	135.c	135.c	https://www.presidencia.pt/en-en/president-of-the-republic/duties-of-the-president/			model
+PRY	coded	150	1992		238.9			https://odd.senado.gov.py/archivos/file/Ley%20Nro%201337-%2099%20%28De%20Defensa%20Nacional%20y%20Seguridad%20Interna%29%281%29.pdf#page=5			model
+PSX	outside							https://peacemaker.un.org/sites/default/files/document/files/2024/05/il20ps950928interimagreementwestbankgazastrip28osloii29.pdf#page=20		Dohody z Osla. Policejní pravomoci odděleny od vojenských.	unavailable
+QAT	missing	694	1970					https://www.almeezan.qa/LawPage.aspx?id=4360&language=en https://almeezan.qa/LawArticles.aspx?LawArticleID=58857&LawID=4360&language=en			model
+ROU	coded	360	1991		92.1	62.2.d		https://www.cdep.ro/ords/pls/dic/site2015.page?id=339&par1=3&prn=1	https://data.ipu.org/parliament/ro/RO-UC01/	Čl. 92 odst. 2. Výjimečný souhlas do pěti dnů.	provision
+RUS	coded	365	1996		87.1			https://www.consultant.ru/document/Cons_doc_LAW_13454/d3ebcd75ea7e860fa6718349b0f6ef1705dc1634/ https://constitution.garant.ru/english/		Federální zákon o obraně, čl. 18. Mobilizace zákon 31-FZ čl. 4. Federální legislativní postup zjednodušen na obě komory.	provision
+RWA	missing	517	1995					https://www.kituochakatiba.org/sites/default/files/2022-02/Constitutionalism%20in%20East%20Africa%202008_Feb%202010%20indd.pdf#page=87			model
+SAH	outside							https://www.policinglaw.info/assets/downloads/2015_Constitution_of_the_Sahrawi_Arab_Democratic_Republic.pdf#page=6		Instituce saharské republiky, bez předpokladu kontroly celého území.	model
+SAU	imputed	670	1993	1992	bs.60	bs.61	bs.61	https://www.saudiembassy.net/basic-law-governance		Základní zákon čl. 60–61.	provision
+SDN	imputed	625	1999	1998	43	135	135	https://constitutionnet.org/sites/default/files/constitution_sudan_1998_-_en.pdf#page=33			model
+SDS	outside							https://constitutionnet.org/sites/default/files/constitution_sudan_1998_-_en.pdf#page=33		Na počátku hry pod správou Súdánu, bez samostatné ústavy.	unavailable
+SEN	imputed	433	1999	1963	38	59					model
+SGP	coded	830	1998					https://sso.agc.gov.sg/Act-Rev/EA1970/Published/20211231?DocDate=20211231&ViewType=Pdf#page=13			model
+SLB	coded	940	1992								unavailable
+SLE	coded	451	1997		40.1; 172	40.4	40.4				model
+SLV	coded	92	1999		157	168.13	131.25	https://www.asamblea.gob.sv/sites/default/files/2025-08/19830038%20CONSTITUCIO%CC%81N%20DE%20LA%20REPU%CC%81BLICA.pdf#page=34			model
+SMR	missing	331	1958					https://www.consolatosanmarino.uk/en/the-institutions-of-the-republic-of-san-marino/			model
+SOM	coded	520	1980		82.11	82.12	82.12	https://digitallibrary.un.org/record/436683/files/som01ap.pdf#page=7		Rozpad státní moci na počátku roku 2000.	unavailable
+SRB	imputed	340	1992	2000	135	78.3		https://api.icj-cij.org/sites/default/files/case-related/118/18182.pdf#page=96	https://data.ipu.org/election-summary/PDF/YUGOSLAVIA_1992_E.PDF#page=1	Výchozí federální rámec Svazové republiky Jugoslávie.	model
+STP	coded	403	1990		73	76.q	86.n				model
+SUR	coded	115	1992		100	102.1	102.1				model
+SVK	imputed	317	1999	2001	102.1.k	102.1.l	84.4; 86	https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1992/460		Čl. 86 a 102. Rozhodnutí rady a prezidentský akt.	model
+SVN	coded	349	1997		102	92	92	https://www.rightofassembly.info/assets/downloads/1991_Constitution_of_Slovenia_%28English_version%29.pdf#page=27			model
+SWE	coded	380	1998		10.9	10.9	10.9	https://en.wikisource.org/wiki/Instrument_of_Government_%281974%29			model
+SWZ	missing	572	1987					https://archive.gazettes.africa/archive/sz/1981/sz-government-gazette-dated-1981-12-14-no-135.pdf#page=5			model
+SYC	coded	591	1996		162.2						model
+SYR	coded	652	1991		103	100		https://www.sl-center.org/language/en/2021/11/the-constitution-of-the-syrian-arab-republic-of-1973-and-its-amendments/			provision
+TCD	coded	483	1996		86		127				model
+TGO	coded	461	1992		72	72	72				model
+THA	coded	800	1997		10	223	223	https://www.nacc.go.th/download/en_load/constitution.pdf#page=49	https://www.refworld.org/reference/annualreport/usdos/1997/23984	Čl. 223 ústavy z roku 1997. Společná dvoutřetinová většina.	model
+TJK	coded	702	1999		69			https://www.rightofassembly.info/assets/downloads/1994_Constitution_of_Tajikistan_%28as_amended%29_%28English_translation%29.pdf#page=10			model
+TKM	imputed	701	1999	2003	55.3						model
+TLS	outside							https://peacemaker.un.org/sites/default/files/document/files/2024/05/united20nations20security20council20resolution201272202819992920on20the20situation20in20east20timor.pdf#page=2		Rezoluce RB OSN 1272. Přechodná správa.	unavailable
+TON	imputed	955	1999	1988	36	36	36	https://elections.gov.to/wp-content/uploads/2025/10/Resources-ConstitutionofTonga.pdf_2-1.pdf#page=16			model
+TTO	imputed	52	1999	2000	22; 74.2						model
+TUN	imputed	616	1999	1993	44	48	48				model
+TUR	coded	640	1999		117	92		https://www5.tbmm.gov.tr/tutanaklar/KANUNLAR_KARARLAR/kanuntbmmc066/kanunmgkc066/kanunmgkc06602941.pdf#page=3		Zákon 2941, čl. 10 ve znění z roku 1983. Vládní rozhodnutí předložené sněmovně týž den zastupuje jediný schvalovací postup.	provision
+TUV	imputed	947	1992	1986							unavailable
+TWN	coded	713	1999		36	38	58.2; 63	https://english.president.gov.tw/page/94			model
+TZA	coded	510	1995		148.1	44.1	44.2	https://elibrary.osg.go.tz/server/api/core/bitstreams/65958a45-4f4f-4276-b859-2834fade097c/content#page=27			model
+UGA	coded	500	1995		98.1	124.1	124.1	https://ulii.org/en/akn/ug/act/statute/1995/constitution/eng%402023-12-31			model
+UKR	coded	369	1996		106.17	85.9	85.9	https://zakonst.rada.gov.ua/docs/en/constitution.pdf#page=21		Čl. 85 odst. 31 a 106 odst. 20. Dva dny pro potvrzení parlamentem.	provision
+URY	coded	165	1996		168.2	85.7; 168.16	85.7		https://www.gub.uy/corte-electoral/sites/corte-electoral/files/2023-08/elecciones_nacionales_1999.pdf#page=1		model
+USA	coded	2	1992		2.2.1	1.8.11		https://uscode.house.gov/us/usc/119-120/t10/s12301/ https://uscode.house.gov/us/usc/119-120/t10/s12302/		Čl. I oddíl 8 a čl. II oddíl 2. 10 USC 12301–12302, pouze početní strop částečného povolání.	provision
+UZB	imputed	704	1993	1992	93.16	93.17	93.17				model
+VAT	outside							https://www.concordatwatch.eu/lateran-conciliation-treaty-1929-text--t39211		Lateránská smlouva čl. 24. Stráž nezakládá záložní armádu.	unavailable
+VCT	coded	57	1979								unavailable
+VEN	coded	101	1999		236.5	337	187.11	https://www.rightofassembly.info/assets/downloads/1999_Constitution_of_Venezuela_%28English_translation%29.pdf#page=63 https://docs.venezuela.justia.com/estatales/miranda/leyes/ley-organica-de-seguridad-y-defensa-1976.pdf#page=4			model
+VNM	coded	816	1992		103.2	84.12; 91.9		https://aww.vietnamembassy-usa.org/news/2002/10/constitution-1992-amended-2001		Čl. 103. Rozhodnutí stálého výboru při mobilizaci zastupuje rada.	provision
+VUT	coded	935	1983								unavailable
+WSM	coded	990	1997								unavailable
+YEM	coded	678	1994		110						model
+ZAF	coded	560	1999		202.1	203.1		https://justice.gov.za/legislation/constitution/chp11.html		Čl. 203. Společná schůze do sedmi dnů.	model
+ZMB	coded	551	1996		33.1	29.1		https://www.lua.gov.zm/?wpfb_dl=55#page=19 https://mod.gov.zm/wp-content/uploads/2024/11/Defence-Act.pdf#page=97		Čl. 29 ústavy 1996. Konzultace kabinetu, bez lhůty veřejné nouze z čl. 30.	model
+ZWE	coded	552	1998		27.1; 96.2	31H.4d					model

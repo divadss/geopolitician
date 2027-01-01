@@ -152,9 +152,44 @@ public static partial class PlayerAuthority
         };
     }
 
+    private static ApprovalRule? MilitaryApproval(CountryState country, MilitaryAct act, string authority)
+    {
+        static int Seats(IReadOnlyDictionary<string, int>? chamber) =>
+            chamber?.Where(p => !PoliticalBallots.Vacant(p.Key)).Sum(p => p.Value) ?? 0;
+        var government = country.Institutions?.Government;
+        var lower = act.Vote switch
+        {
+            MilitaryVote.Cabinet => country.Politics?.Ministers.Length ?? 0,
+            MilitaryVote.Council => government?.College?.Delegates.Length ?? government?.Committee?.Seats ??
+                government?.Charter?.Sharing?.Members ?? government?.Charter?.Leadership?.Seats ?? 0,
+            _ => Seats(country.Assembly?.Seats)
+        };
+        var senate = country.Politics?.Senate;
+        var upper = senate is { Count: > 0 } ? Seats(senate) : government?.Charter?.MilitaryUpperSeats ?? 0;
+        if (act.Vote == MilitaryVote.Upper && upper > 0) lower = upper;
+        if (act.Vote == MilitaryVote.Joint) lower += upper;
+        var both = act.Vote == MilitaryVote.Both && upper > 0;
+        return lower == 0 ? null : new(authority, lower, act.Required(lower),
+            both ? upper : null, both ? act.Required(upper, upper: true) : null);
+    }
+
     internal static Division Decide(PlayerState state, CountryState country, OfficialMotion motion)
     {
         var office = state.Office!;
+        if (CommandLaw.Act(country, motion.Action) is { } act)
+        {
+            if (motion.Option is "standDown" or "release" or "automatic") return new(true, "executive");
+            var mission = motion.Action == "war" ? DeploymentMission.Declaration : DeploymentMission.Mobilization;
+            var vote = DeploymentAuthorization.Decide(country, null, motion.Review, mission,
+                support: country.GovernmentSupport + (motion.Lobby ? 9 : 0), executiveOrder: true)!;
+            var reason = CommandLaw.Authority(act);
+            if (vote.UpperSeats > 0 && vote.Seats > 0)
+                return new(vote.Permitted, reason, vote.Votes, act.Required(vote.Seats),
+                    new(vote.Votes, act.Required(vote.Seats), vote.UpperVotes, act.Required(vote.UpperSeats, upper: true)));
+            if (vote.UpperSeats > 0) return new(vote.Permitted, reason, vote.UpperVotes, act.Required(vote.UpperSeats));
+            return vote.Seats > 0 ? new(vote.Permitted, reason, vote.Votes, act.Required(vote.Seats)) :
+                new(vote.Permitted, reason);
+        }
         if (motion.Authority == "executive") return new(true, "executive");
         // An exile can petition a host even if the legislature no longer sits.
         if (motion.Action == "restore") return new(true, "diplomacy");

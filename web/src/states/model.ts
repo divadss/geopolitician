@@ -270,7 +270,11 @@ export type MaterialBrief = {
 }
 type WarConsent = { basis: string; mission: string; status: string
   votes: number; seats: number; upperVotes: number; upperSeats: number; reviewOn?: string }
+export type MilitaryAct = { actor: string; vote: string; twoThirds: boolean; upperMajority: boolean; emergencyDays: number }
 export type Council = {
+  constitution?: { commander: string; control: string; declaration: MilitaryAct; mobilization: MilitaryAct
+    wartimeCommander?: string; emergencyReserveLimit?: number; executiveReserveLimit?: number }
+  callup?: WarConsent; hasForces: boolean
   emergency?: WarConsent; priority?: string; reportedLosses: number
   commander: string; civilAuthority: string; canOrder: boolean; countersign: boolean; defensiveOnly: boolean
   deployment?: string; chambers: string; presidentialParty?: string; appointment: string

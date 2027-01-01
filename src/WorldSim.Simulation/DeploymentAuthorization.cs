@@ -59,8 +59,19 @@ internal static class DeploymentAuthorization
         if (g.Suspended && !g.Military) return previous.Basis != ConsentBasis.NoAuthority;
         if (g.Military) return previous.Basis != ConsentBasis.MilitaryCouncil;
         return previous.Basis is ConsentBasis.MilitaryCouncil or ConsentBasis.NoAuthority ||
-            g.Charter is { } rules && previous.Rule != rules.Procedure.Deployment ||
+            g.Charter is { } rules && previous.Rule != CommandLaw.Approval(CommandLaw.Act(rules, previous.Mission), rules.Procedure.Deployment) ||
             previous.Basis == ConsentBasis.Caretaker && c.Assembly?.Caretaker != true;
+    }
+
+    // Formal declarations and operational deployment have distinct mandates.
+    // The latter continues to determine renewal, withdrawal and force limits.
+    internal static DeploymentConsent? Opening(CountryState c, ConstitutionalRules? opening, DateOnly date,
+        bool crisis = false, bool executiveOrder = false)
+    {
+        if (CommandLaw.Profile(c) != null &&
+            Decide(c, opening, date, DeploymentMission.Declaration, crisis: crisis, executiveOrder: executiveOrder)
+                is { Permitted: false } refusal) return refusal;
+        return Decide(c, opening, date, DeploymentMission.Expedition, crisis: crisis, executiveOrder: executiveOrder);
     }
 
     internal static DeploymentConsent? Decide(CountryState c, ConstitutionalRules? opening,
@@ -74,7 +85,9 @@ internal static class DeploymentAuthorization
         // policies. Defence of home is not conditional on an expedition vote.
         if (law == null && g == null) return null;
         var procedure = law?.Procedure;
-        var rule = g?.Military == true ? WarApproval.Council : procedure?.Deployment ?? WarApproval.Executive;
+        var act = g?.Military == true ? null : CommandLaw.Act(law, mission);
+        var rule = g?.Military == true ? WarApproval.Council :
+            CommandLaw.Approval(act, procedure?.Deployment ?? WarApproval.Executive);
         var review = Math.Min(DateOnly.MaxValue.DayNumber - date.DayNumber, 30 * (procedure?.ReviewMonths ?? 6));
         var next = date.Year >= 9996 ? date.AddDays(review) : date.AddMonths(procedure?.ReviewMonths ?? 6);
         var term = c.GovernmentTerm;
@@ -83,14 +96,21 @@ internal static class DeploymentAuthorization
         if (mission == DeploymentMission.Defence)
             return new(c.Id, rule, mission, ConsentStatus.Defence,
                 (c.DeploymentMandate ?? c.DefenceInstruction) == "guard" ? ConsentBasis.DomesticGuard : ConsentBasis.SelfDefence, date, null, term);
-        if (mission != DeploymentMission.WarEmergency && !imposed && !executiveOrder && previous == null && (c.DeploymentMandate ?? c.DefenceInstruction) is { } mandate &&
+        if (act?.Vote == MilitaryVote.Unavailable ||
+            mission == DeploymentMission.Declaration && CommandLaw.DefensiveOnly(c))
+            return Reject(ConsentBasis.NoAuthority);
+        if (mission is DeploymentMission.Expedition or DeploymentMission.CollectiveDefence && !imposed && !executiveOrder && previous == null && (c.DeploymentMandate ?? c.DefenceInstruction) is { } mandate &&
             (mission == DeploymentMission.Expedition || mandate != "collective"))
             return Reject(ConsentBasis.NoAuthority);
         if (c.Institutions?.HasState == false || g is { Suspended: true, Military: false } ||
             g is { NewConstitution: true, PartyTerms: 0, Military: false })
             return Reject(ConsentBasis.NoAuthority);
-        if (mission != DeploymentMission.WarEmergency && !imposed && law?.Articles?.TerritorialDefence == true && g?.Military != true)
+        if (mission is DeploymentMission.Expedition or DeploymentMission.CollectiveDefence && !imposed && law?.Articles?.TerritorialDefence == true && g?.Military != true)
             return Reject(ConsentBasis.TerritorialLimit);
+        if (previous == null && crisis && act is { EmergencyDays: > 0 } &&
+            mission is DeploymentMission.Mobilization or DeploymentMission.WarEmergency)
+            return new(c.Id, rule, mission, ConsentStatus.Provisional, ConsentBasis.Executive, date,
+                date.AddDays(Math.Min(act.EmergencyDays, DateOnly.MaxValue.DayNumber - date.DayNumber)), term);
         if (previous == null && imposed)
             return new(c.Id, rule, mission, ConsentStatus.Provisional, ConsentBasis.Scenario, date, Ratification(), term);
         if (g?.Military != true && c.Assembly is { Caretaker: true } or { Provisional: true })
@@ -119,14 +139,16 @@ internal static class DeploymentAuthorization
         if (rule == WarApproval.Council)
         {
             var military = g?.Military == true;
-            var members = military ? 0 : g?.College?.Delegates.Length ?? g?.Committee?.Seats ??
+            var members = military ? 0 : act?.Vote == MilitaryVote.Cabinet ? life?.Ministers.Length ?? 0 :
+                g?.College?.Delegates.Length ?? g?.Committee?.Seats ??
                 law?.Sharing?.Members ?? law?.Leadership?.Seats ?? 0;
             var loyalty = military ? g!.ArmyLoyalty : g?.College?.Consensus ?? life?.Power.Loyalty ?? 55;
             var cohesion = g?.Committee?.Concentration ?? 0;
             var stance = .58 * value + .42 * loyalty + .1 * cohesion;
             // Do not invent a seat count for an unnumbered security council.
             var votes = Approve(members, stance);
-            var approved = members > 0 ? votes > members / 2 : stance >= 50;
+            var approved = members > 0 ? votes >= (act?.Required(members) ?? members / 2 + 1) :
+                stance >= (act?.TwoThirds == true ? 58 : 50);
             return new(c.Id, rule, mission, approved ? ConsentStatus.Granted : blocked,
                 military ? ConsentBasis.MilitaryCouncil : ConsentBasis.Committee, date, next, term, votes, members);
         }
@@ -139,7 +161,13 @@ internal static class DeploymentAuthorization
                     ConsentBasis.Executive, date, next, term);
             return Reject(ConsentBasis.Vacancy);
         }
-        var bodies = law?.Articles?.WarChamber ?? WarChamber.Assembly;
+        var bodies = act?.Vote switch
+        {
+            MilitaryVote.Both or MilitaryVote.Joint => WarChamber.Both,
+            MilitaryVote.Upper => WarChamber.Upper,
+            null => law?.Articles?.WarChamber ?? WarChamber.Assembly,
+            _ => WarChamber.Assembly
+        };
         var (votesFor, seats) = Count(chamber.Seats);
         int upperSeats = 0, upperYes = 0;
         if (bodies != WarChamber.Assembly)
@@ -148,15 +176,24 @@ internal static class DeploymentAuthorization
             // published distribution. Represent its parties using the same
             // fractions as the chamber already in office.
             if (life?.Senate is { Count: > 0 } senate) (upperYes, upperSeats) = Count(senate);
-            else if (law?.Representation is { Upper: > 0 } representation && seats > 0)
+            else if ((act == null ? law?.Representation?.Upper : law?.MilitaryUpperSeats)
+                is > 0 and { } size && seats > 0)
             {
-                upperSeats = representation.Upper;
+                upperSeats = size;
                 upperYes = (int)Math.Round((double)votesFor * upperSeats / seats);
+            }
+            if (act?.Vote == MilitaryVote.Joint)
+            {
+                votesFor += upperYes;
+                seats += upperSeats;
+                upperSeats = upperYes = 0;
+                bodies = WarChamber.Assembly;
             }
             if (bodies == WarChamber.Upper) votesFor = seats = 0;
         }
-        var passed = (bodies == WarChamber.Upper || votesFor > seats / 2) &&
-            (bodies == WarChamber.Assembly || upperYes > upperSeats / 2);
+        int Required(int count) => act?.Required(count) ?? count / 2 + 1;
+        var passed = (bodies == WarChamber.Upper || votesFor >= Required(seats)) &&
+            (bodies == WarChamber.Assembly || upperYes >= (act?.Required(upperSeats, upper: true) ?? upperSeats / 2 + 1));
         var basis = bodies switch
         {
             WarChamber.Upper => ConsentBasis.Upper,

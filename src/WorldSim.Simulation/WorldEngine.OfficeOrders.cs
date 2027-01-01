@@ -35,7 +35,8 @@ public sealed partial class WorldEngine
         {
             if (player.Seats?.FirstOrDefault(s => s.Id == seat) is not { } member ||
                 !GovernmentMarket.Valid(member, world, country, _scenario.Countries[_countryIndex[country.Id]]) ||
-                !GovernmentMarket.Permitted(member.Role, order, office.Policy))
+                !GovernmentMarket.Permitted(member.Role, order, office.Policy) ||
+                member.Role == GovernmentMarket.President && !CommandLaw.PresidentialPower(country, order.Action))
                 throw new InvalidOperationException("Tato funkce k rozhodnutí neopravňuje.");
             if (order.Action == "signature" && member.Role == GovernmentMarket.President)
                 return PresidentialDecision(world, player, country, order);

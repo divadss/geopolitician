@@ -125,7 +125,8 @@ internal static class MilitaryAccounting
 
     public static DefenseState Settle(DefenseState state, DefenseDefinition definition, DateOnly month,
         double? spending, double workerCapacity, bool hasAuthority, bool standDown = false, bool existential = false, int campaignDays = 0, double effort = 0, double conversion = 0,
-        string? depot = null, int? eligible = null, int? equipment = null, bool localAction = false, bool expeditionOnly = false)
+        string? depot = null, int? eligible = null, int? equipment = null, bool localAction = false, bool expeditionOnly = false,
+        int? callupCeiling = null)
     {
         var composition = state.Composition;
         var payrollShare = PayrollShare(composition);
@@ -147,7 +148,7 @@ internal static class MilitaryAccounting
             var target = state.Orders?.ReservePercent is { } share
                 ? (int?)Math.Min(int.MaxValue, Math.Ceiling((available + (double)state.MobilizedPersonnel) * share / 100))
                 : null;
-            var mobilizing = hasAuthority && !standDown && (target != null
+            var mobilizing = hasAuthority && !standDown && callupCeiling != 0 && (target != null
                 ? target > 0 && state.MobilizedPersonnel <= target
                 : existential || state.ActiveDaysThisMonth > 0 || preparing ||
                   state.Deployment?.Theatres.Any(t => t.Assigned > 0 && t.Interruption != "Ceasefire") == true);
@@ -222,6 +223,8 @@ internal static class MilitaryAccounting
                 }
                 if (expeditionOnly && !existential && !preparing && state.Deployment is { } budget)
                     limit = ExpeditionCallups(budget, state.MobilizedPersonnel, limit);
+                if (callupCeiling is { } legallyAvailable)
+                    limit = Math.Min(limit, Math.Max(0, legallyAvailable - state.MobilizedPersonnel));
                 if (target is { } cap) limit = Math.Min(limit, Math.Max(0, cap - state.MobilizedPersonnel));
                 if (state.Governance?.CanAuthorize != false)
                     callups = Math.Min(Math.Max(0, reservePool - (state.Sustainment?.PersonnelAbroad ?? 0)),

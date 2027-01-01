@@ -317,14 +317,17 @@ internal static class GovernmentView
 
     internal static object? Council(WorldState world, CountryState country)
     {
-        if (world.Security?.Defense.FirstOrDefault(d => d.CountryId == country.Id) is not { ActivePersonnel: > 0 } force)
+        if (world.Security?.Defense.FirstOrDefault(d => d.CountryId == country.Id) is not { } force)
             return null;
         var government = country.Institutions?.Government;
         var law = government?.Charter;
         var staff = CommandLaw.Inspect(country, force, world.Date);
         return new
         {
-            Commander = CommandLaw.Commander(country),
+            Commander = CommandLaw.Commander(country, staff.Emergency?.Permitted == true),
+            Constitution = CommandLaw.Profile(country),
+            HasForces = force.ActivePersonnel > 0,
+            staff.Callup,
             CivilAuthority = force.Governance?.Authority.ToString() ?? (government?.Military == true ? "Military" : "Civilian"),
             CanOrder = force.Governance?.CanAuthorize != false && country.Assembly?.Caretaker != true,
             Countersign = CommandLaw.Countersign(country),

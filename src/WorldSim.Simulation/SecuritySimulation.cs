@@ -545,11 +545,15 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 // can support one additional squad in the monthly training rotation.
                 equipped = (int)Math.Min(int.MaxValue, ready * CampaignModel.SquadSize + (item.ActivePersonnel ?? 0) * .015);
             }
+            var callupLimit = CommandLaw.CallupCeiling(governments[item.CountryId], item, date);
+            if (callupLimit > 0 && CommandLaw.Profile(governments[item.CountryId])?.ExecutiveReserveLimit != null &&
+                state.Disputes.Any(w => w.Initiator == item.CountryId && w.Involves(item.CountryId) &&
+                    w.OpeningConsent is { Permitted: true, Basis: not ConsentBasis.Scenario })) callupLimit = null;
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority,
                 _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot,
                 scenario.GlobalCalibration ? (int)Math.Min(int.MaxValue,
                     accountable.Sum(r => entering.GetValueOrDefault(r.Id) ?? r.Population / 65d) / 12) : null, equipped, localActions.Contains(item.CountryId),
-                expeditionOnly);
+                expeditionOnly, callupLimit);
             if (_evolution != null && next.LastCallups > 0)
                 events.Add(new($"{date:yyyyMMdd}/mobilization/{item.CountryId}", "reserve_callup", date,
                     item.CountryId, null, "Reservists called up", FormattableString.Invariant($"{next.LastCallups} reservists called up."), null));
@@ -1398,9 +1402,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                 return new(RecordBlock(dispute, date, "Military feasibility") with { Decision = "Military objectives out of reach", LastConsultation = date }, []);
             if (dispute.DomesticOpposition == null && _strategy != null)
             {
-                DeploymentConsent? Approve(string country) => DeploymentAuthorization.Decide(countries[country],
-                    _countries[country].Charter, date, DeploymentMission.Expedition,
-                    crisis: (country == dispute.SideA ? dispute.AttitudeA : dispute.AttitudeB) <= -95);
+                DeploymentConsent? Approve(string country) => DeploymentAuthorization.Opening(countries[country],
+                    _countries[country].Charter, date, crisis: (country == dispute.SideA ? dispute.AttitudeA : dispute.AttitudeB) <= -95);
                 var consent = Approve(initiator ?? dispute.SideA);
                 if (initiator == null && consent is not { Permitted: false }) consent = Approve(dispute.SideB);
                 dispute = dispute with { OpeningConsent = consent };
@@ -1856,9 +1859,8 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
         DeploymentConsent? consent = null;
         if (_strategy != null && dispute.DomesticOpposition == null)
         {
-            DeploymentConsent? Renewal(string actor) => DeploymentAuthorization.Decide(countries[actor],
-                _countries[actor].Charter, date, DeploymentMission.Expedition,
-                crisis: (actor == updated.SideA ? updated.AttitudeA : updated.AttitudeB) <= -95);
+            DeploymentConsent? Renewal(string actor) => DeploymentAuthorization.Opening(countries[actor],
+                _countries[actor].Charter, date, crisis: (actor == updated.SideA ? updated.AttitudeA : updated.AttitudeB) <= -95);
             consent = Renewal(initiator ?? updated.SideA);
             if (initiator == null && consent is not { Permitted: false }) consent = Renewal(updated.SideB);
             if (consent is { Permitted: false })

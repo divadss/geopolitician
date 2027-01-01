@@ -86,8 +86,8 @@ public sealed partial class WorldEngine
                 "opinion-crisis", a + "/" + b) < 1d / (6 - days))
             {
                 var country = world.Countries[_countryIndex[a]];
-                var consent = DeploymentAuthorization.Decide(country, _scenario.Countries[_countryIndex[a]].Charter,
-                    world.Date, DeploymentMission.Expedition, crisis: true);
+                var consent = DeploymentAuthorization.Opening(country, _scenario.Countries[_countryIndex[a]].Charter,
+                    world.Date, crisis: true);
                 if (consent is { Permitted: false } || CommandLaw.DefensiveOnly(country))
                 {
                     world = world with

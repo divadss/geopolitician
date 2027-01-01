@@ -46,6 +46,8 @@ internal static class PoliticalCatalogLoader
         if (charters != null)
         {
             if (!ids.SetEquals(charters.Keys)) throw new InvalidDataException("A constitutional profile is required for every opening polity.");
+            if (charters.Values.Any(c => c.CommandLaw != null) && charters.Values.Any(c => c.CommandLaw == null))
+                throw new InvalidDataException("A military constitution is required for every opening polity.");
             var houses = new Dictionary<string, CrownLaw>(StringComparer.Ordinal);
             foreach (var (id, law) in charters)
             {

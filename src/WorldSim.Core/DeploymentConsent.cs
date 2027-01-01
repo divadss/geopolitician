@@ -6,7 +6,7 @@ namespace WorldSim.Core;
 public enum WarChamber { Assembly, Both, Upper }
 
 [JsonConverter(typeof(JsonStringEnumConverter<DeploymentMission>))]
-public enum DeploymentMission { Expedition, CollectiveDefence, Defence, WarEmergency }
+public enum DeploymentMission { Expedition, CollectiveDefence, Defence, WarEmergency, Declaration, Mobilization }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ConsentStatus>))]
 public enum ConsentStatus { Defence, Provisional, Granted, Denied, Withdrawn }

@@ -54,7 +54,7 @@ public sealed partial class WorldEngine
         var loss = state.Partition.Output / Math.Max(1, state.Partition.Output +
             (parent.Development?.Observation.NominalOutputUsd ?? 0) * world.Currencies[_countryCurrencies[_countryIndex[parent.Id]]].UnitsPerDollar);
         var resistance = loyal / Math.Max(1d, loyal + state.Partition.Army);
-        var consent = DeploymentAuthorization.Decide(parent, scenario.Charter, world.Date, DeploymentMission.Expedition, crisis: true);
+        var consent = DeploymentAuthorization.Opening(parent, scenario.Charter, world.Date, crisis: true);
         var reaches = StateFrontier.Read(_scenario, world, state.Id).With(parent.Id)?.Civil == true ||
             _scenario.Security?.FormationNetwork?.Ports?.Contains(state.Region) == true &&
             army?.Composition?.Services.Any(s => s.Plan.Branch == MilitaryBranch.Navy && s.Plan.Personnel > 0) == true;
