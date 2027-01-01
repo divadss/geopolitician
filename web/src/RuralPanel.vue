@@ -9,7 +9,7 @@ import {tx} from './states/catalog'
 import {ruralRanks} from './rural-ranking'
 
 const props=defineProps<{country:string;region?:string;atlas:AtlasCountry[];snapshot:string;scenario?:string;period:string}>()
-type Ledger={produced:number;used:number;demand:number;imports:number;exports:number;closing:number;price:number;coverage:number
+type Ledger={opening:number;produced:number;used:number;demand:number;imports:number;exports:number;closing:number;price:number;coverage:number;storageLoss?:number
   deliveries:{supplier:string;delivered:number}[]}
 type Month={date:string;food:number;demand:number;fish:number;logs:number;forest:number;stock:number;volume:number}
 type Report={
@@ -205,7 +205,8 @@ const risks=computed(()=>{
           <dl>
             <div><dt>{{ tx('Production / use','Výroba / spotřeba') }} ({{ g.unit }})</dt><dd>{{ fmt(g.ledger.produced) }} / {{ fmt(g.ledger.used) }}</dd></div>
             <div><dt>{{ tx('Imports / exports','Dovoz / vývoz') }} ({{ g.unit }})</dt><dd>{{ fmt(g.ledger.imports) }} / {{ fmt(g.ledger.exports) }}</dd></div>
-            <div><dt>{{ tx('Stock','Zásoba') }}</dt><dd>{{ fmt(g.ledger.closing) }} {{ g.unit }}</dd></div>
+            <div><dt>{{ tx('Opening / closing stock','Počáteční / konečná zásoba') }} ({{ g.unit }})</dt><dd>{{ fmt(g.ledger.opening) }} / {{ fmt(g.ledger.closing) }}</dd></div>
+            <div v-if="g.ledger.storageLoss"><dt>{{ tx('Storage losses','Ztráty při skladování') }}</dt><dd>{{ fmt(g.ledger.storageLoss) }} {{ g.unit }}</dd></div>
             <div><dt>{{ tx('Price index','Cenový index') }}</dt><dd>{{ fmt(100*g.ledger.price) }}</dd></div>
             <div><dt>{{ tx('Import dependence','Dovozní závislost') }}</dt><dd>{{ pct(g.share) }}</dd></div>
           </dl>

@@ -5855,6 +5855,16 @@ test('reports development, strategic minerals and world records at the selected 
     await expect(rural.locator('svg.history rect')).toHaveCount(farms.report.history.length)
     await expect(rural.locator('svg.history rect').first()).toBeVisible()
   }
+  await rural.getByText('Farm inputs and trade',{exact:true}).click()
+  const grain = farms.report.feed
+  expect(grain.opening + grain.produced + grain.imports).toBeCloseTo(grain.used + grain.exports + grain.closing + (grain.storageLoss ?? 0), 6)
+  const feedLedger = rural.locator('.book').filter({hasText:'Feed grain'})
+  const grainAmount = n => new Intl.NumberFormat('en-US', {maximumSignificantDigits:4}).format(n)
+  await expect(feedLedger.getByText(grainAmount(grain.opening)+' / '+grainAmount(grain.closing),{exact:true})).toBeVisible()
+  const feedLoss = feedLedger.locator('dl>div').filter({hasText:'Storage losses'})
+  if (grain.storageLoss > 0) await expect(feedLoss.locator('dd')).toHaveText(grainAmount(grain.storageLoss)+' kt')
+  else await expect(feedLoss).toHaveCount(0)
+  await rural.getByText('Farm inputs and trade',{exact:true}).click()
   await rural.getByText('Land use by region',{exact:true}).click()
   await expect(rural.locator('.strip')).toBeVisible()
   await expect(rural.getByText('Farms in distress',{exact:true})).toBeVisible()
