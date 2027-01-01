@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { activitySize, armyBadges, hubLimit, siteRanks, terminalRanks } from '../src/map-scale.ts'
 import { visibleNames } from '../src/map-labels.ts'
 import { economicSeries, matchingMonths } from '../src/economic-series.ts'
-import { tradeShipments } from '../src/trade-shipments.ts'
+import { tradeContents, tradeShipments } from '../src/trade-shipments.ts'
 import { valueRanks } from '../src/value-ranking.ts'
 import { terminalLinks } from '../src/terminal-movements.ts'
 import { mergeView } from '../src/live-view.ts'
@@ -6400,6 +6400,11 @@ test('split shipments show the same freight on both invoices and leave services 
   const sale = { mode: 'rail', via: 'AUT', freight: .9, days: 4, amount: 110, cargo: 90,
     additional: { mode: 'mixed', via: 'DEU', days: 8, amount: 30, freight: .4 } }
   const purchase = { ...sale, cargo: undefined, goods: [90, ...Array(14).fill(0), 20] }
+  expect(tradeContents(purchase)).toEqual({ goods: 90, services: 20 })
+  expect(tradeContents(sale)).toEqual(tradeContents(purchase))
+  expect(tradeContents({ ...sale, cargo: undefined })).toBeNull()
+  expect(tradeContents({ ...sale, cargo: 0 })).toEqual({ goods: 0, services: 110 })
+  expect(tradeContents({ ...sale, cargo: 110.00000000001 }).services).toBe(0)
   const routes = tradeShipments(purchase)
   expect(routes).toEqual(tradeShipments(sale))
   expect(routes[0]).toEqual({ mode: 'rail', via: 'AUT', freight: .5, days: 4, amount: 60 })

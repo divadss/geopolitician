@@ -6,7 +6,7 @@ import {shapes} from './atlas-silhouette'
 import {commerceName as label,type CommerceView,type TradeRow} from './commerce'
 import {dated,decimal,place,ratio,tx} from './states/catalog'
 import {normalizeSearch} from './states/powers'
-import {tradeShipments} from './trade-shipments'
+import {tradeContents,tradeShipments} from './trade-shipments'
 import {valueRanks} from './value-ranking'
 import {durationLabel,numberFormat,periodLabel} from './format'
 
@@ -48,7 +48,8 @@ const imports=computed(()=>{
   return {net,freight,duty,cost,approved,balance:balance!==null&&Math.abs(balance)<1e-8?0:balance}
 })
 const pointName=(id:string)=>rows.value.some(r=>r.id===id)?place(id):label(id)
-const shipments=computed(()=>physical.value?tradeShipments(bill.value):[])
+const contents=computed(()=>tradeContents(bill.value))
+const shipments=computed(()=>physical.value?tradeShipments(bill.value,contents.value):[])
 const home=computed(()=>rows.value.find(r=>r.id===props.country))
 const periods=computed(()=>book.value?.history.map(h=>{
   const k=book.value!.products.findIndex(p=>p.id===sector.value)
@@ -212,7 +213,13 @@ const tabs=computed(()=>[
                 <h4 v-if="bill">{{ tx('Monthly invoice for all markets','Měsíční faktura za všechny trhy') }} · {{ mode==='bought'?tx('Imports','Dovoz'):tx('Exports','Vývoz') }}</h4>
                 <small v-else>{{ tx('No invoice in this direction this month.','Tento měsíc v tomto směru nevznikla žádná faktura.') }}</small>
                 <dl v-if="bill">
-                  <div><dt>{{ tx('Invoice value','Hodnota faktury') }}</dt><dd>{{ money(bill.amount) }}</dd></div>
+                  <div class="invoice-value">
+                    <dt>{{ tx('Invoice value','Hodnota faktury') }}</dt><dd>{{ money(bill.amount) }}</dd>
+                    <dd v-if="contents && contents.goods>=1e-8 && contents.services>=1e-8" class="charges">
+                      <span>{{ tx('Goods','Zboží') }} {{ money(contents.goods) }}</span>
+                      <span>{{ tx('Services','Služby') }} {{ money(contents.services) }}</span>
+                    </dd>
+                  </div>
                   <div><dt>{{ tx('Invoice currency','Měna faktury') }}</dt><dd>{{ digits(bill.amount*bill.fx) }} mil. {{ bill.currency }}</dd></div>
                   <div v-for="(shipment,index) in shipments" :key="index" class="dispatch">
                     <dt>{{ index?tx('Second route','Druhá trasa'):tx('Route','Trasa') }}</dt>
@@ -382,7 +389,7 @@ svg{display:block;width:100%;background:#0b1c29}circle{cursor:pointer}circle:hov
 .partners b,li b{font-weight:500;white-space:nowrap}li b{margin-right:6px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));column-gap:24px}
 dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}
-dl .dispatch{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}
+dl .dispatch,dl .invoice-value{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px}
 .charges{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;color:var(--muted)}
 dd{margin:0;text-align:right;overflow-wrap:anywhere}summary{cursor:pointer;padding:9px 0}
 .region-filters input{cursor:text;flex:1 1 11rem;min-width:0}
