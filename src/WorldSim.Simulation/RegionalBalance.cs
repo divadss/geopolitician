@@ -26,17 +26,20 @@ internal static class RegionalBalance
 
     // Slow adjustment to lost industrial orders and creation of jobs in new clusters.
     // Labour still has to move through the migration market to change residence.
+    internal static double FarmHiringLoss(FarmMonth farm, double workforce) =>
+        workforce > 0 ? Math.Min(.06 * farm.Failures, farm.AffectedJobs / workforce) : 0;
+
     internal static double JobTransition(RegionDefinition region, RegionState state, EconomicReport report, double previous)
     {
-        var exposure = AmericanState.For(region.Id);
         var sector = RegionalProfile.Specialization(region.Id);
         var branch = report.Industries.FirstOrDefault(b => b.Name == sector);
         var orders = branch is { ValueAdded: > 0 } ? Math.Clamp(branch.Demand / branch.ValueAdded - 1, -.4, .4) : 0;
-        var legacy = region.Id is "US-MI" or "US-OH" or "US-PA" or "US-IN" or "US-WV" or "US-IL" or "CA-ON" or "DE-NW";
-        var exposureShare = Math.Clamp(exposure?.Industry ?? region.IndustrialShare, 0, .8);
+        // A shortage affects the share of workers in industry. An industrial
+        // district with full orders does not lose jobs just because of its ID.
+        var exposureShare = region.Labor?.IndustrialJobShare ?? region.IndustrialShare;
         var slack = Math.Max(0, .96 - (report.External.Other?.InputCoverage ?? 1));
         var training = state.EducationCoverage * (state.Community?.Delivery ?? .6);
-        var target = .035 * orders + (legacy ? -.012 : 0) - exposureShare * .12 * slack
+        var target = .035 * orders - exposureShare * .12 * slack
             + (sector is "IT and communications" or "Finance" ? .014 * training : 0);
         return Math.Clamp(.94 * previous + .06 * target, -.035, .02);
     }

@@ -15,6 +15,8 @@ public sealed record OpeningIssues(double Official, double Concessional, double 
     double Amortization, double? Interest)
 {
     public double? DollarShare { get; init; }
+    // Within official loans only, not a second share of total debt.
+    public double? OfficialDollarShare { get; init; }
     public ImmutableArray<CreditorShare> Creditors { get; init; } = [];
 }
 

@@ -18,7 +18,8 @@ internal static class OfficialCredit
     {
         if (profile is not { Official: > 0 } || stock <= 0) return null;
         var (medium, longer) = EconomicFinance.OpeningLoans(profile, stock);
-        return new(0, medium, Math.Max(0, longer - stock * profile.Unsettled));
+        return new(0, medium, Math.Max(0, longer - stock * profile.Unsettled))
+        { DollarShare = profile.OfficialDollarShare };
     }
 
     // Only the part of the coupon paid in cash can flow abroad. Interest

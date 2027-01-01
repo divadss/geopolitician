@@ -156,6 +156,75 @@ internal static class SimulationAudit
             domains?.Day(world);
             warAudit?.Day(previous, world);
             if (world.Date.Day != 1) continue;
+            // New states may have opening inventory without a published report.
+            // Compare against the last world close as well as each country's
+            // allocation. National arithmetic alone misses duplicated transfers.
+            var goodsTotals = new Dictionary<string, (double Stock, double Incoming, double Opening, double Delivered)>();
+            foreach (var old in previous.Countries)
+                if (old.EconomyReport?.Merchandise is { } market)
+                    foreach (var p in market.Products)
+                    {
+                        var t = goodsTotals.GetValueOrDefault(p.Id);
+                        goodsTotals[p.Id] = (t.Stock + p.Stock, t.Incoming + p.Transit, 0, 0);
+                    }
+            foreach (var (i, country) in world.Countries.Index())
+            {
+                if (country.EconomyReport?.Merchandise is not { } current) continue;
+                foreach (var (k, p) in current.Products.Index())
+                {
+                    Check(p.Stock >= 0 && p.Transit >= 0 && p.ForeignStock >= 0 && p.ForeignStock <= p.Stock &&
+                        Balanced(p.Opening + p.Output + p.Received, p.Sold + p.Stock + p.Waste + p.Used),
+                        country.Id, "merchandise inventory");
+                    if (!goodsTotals.TryGetValue(p.Id, out var t)) continue;
+                    var delivered = p.Received + p.Transit - p.Dispatched;
+                    goodsTotals[p.Id] = (t.Stock, t.Incoming, t.Opening + p.Opening, t.Delivered + delivered);
+                    if (i >= previous.Countries.Length) continue;
+                    var before = previous.Countries[i];
+                    var priorGoods = before.InheritedMerchandise.IsDefaultOrEmpty
+                        ? MerchandiseStock.From(before.EconomyReport?.Merchandise?.Products[k])
+                        : before.InheritedMerchandise[k];
+                    Check(Balanced(p.Opening, priorGoods.Stock) && Balanced(delivered, priorGoods.Transit),
+                        country.Id, "merchandise opening and transit");
+                }
+            }
+            foreach (var (id, t) in goodsTotals)
+                Check(Balanced(t.Stock, t.Opening) && Balanced(t.Incoming, t.Delivered), id, "world merchandise carryover");
+            CheckRural("nitrogen", a => a.Nitrogen, a => a.Nitrogen);
+            CheckRural("feed", a => a.Feed, a => a.Feed);
+            CheckRural("timber", a => a.Timber, a => a.Timber);
+            void CheckRural(string name, Func<RuralReport, RuralGoods> goods, Func<RuralInventory, double> inherited)
+            {
+                double imports = 0, exports = 0, starts = 0, prior = 0;
+                var first = true;
+                var inventory = name + " inventory";
+                var continuity = name + " opening stock";
+                foreach (var old in previous.Countries)
+                    if (old.Primary is { } report)
+                    {
+                        first = false;
+                        prior += goods(report).Closing;
+                    }
+                foreach (var (i, country) in world.Countries.Index())
+                {
+                    if (country.Primary is not { } current || current.Date != world.Date) continue;
+                    var row = goods(current);
+                    imports += row.Imports;
+                    exports += row.Exports;
+                    starts += row.Opening;
+                    Check(row.Opening >= 0 && row.Produced >= 0 && row.Imports >= 0 && row.Exports >= 0 &&
+                        row.Used >= 0 && row.Used <= row.Demand && row.Closing >= 0 && row.StorageLoss >= 0 && row.Price > 0 &&
+                        Balanced(row.Opening + row.Produced + row.Imports, row.Closing + row.Used + row.Exports + row.StorageLoss) &&
+                        Balanced(row.Imports, row.Deliveries.Sum(d => d.Delivered)), country.Id, inventory);
+                    if (i >= previous.Countries.Length) continue;
+                    var before = previous.Countries[i];
+                    if (before.InheritedRural is { } split)
+                        Check(Balanced(row.Opening, inherited(split)), country.Id, continuity);
+                    else if (before.Primary is { } last)
+                        Check(Balanced(row.Opening, goods(last).Closing), country.Id, continuity);
+                }
+                Check(first || Balanced(prior, starts), "world", continuity);
+                Check(Balanced(imports, exports), "world", name + " trade");
+            }
             var takeoversToday = world.Countries.Count(c => RegimeState.TookPower(c, world.Date));
             militaryTakeovers += takeoversToday;
             months++;

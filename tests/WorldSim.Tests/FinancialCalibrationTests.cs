@@ -52,6 +52,9 @@ public sealed class FinancialCalibrationTests
         var foreign = Math.Pow(1.02, 10);
         Assert.Equal(0, MarketDynamics.ExchangeCorrection(2, 2 * foreign, 120));
         Assert.Equal(0, MarketDynamics.ExchangeCorrection(1.15, foreign, 120));
+        Assert.Equal(0, MarketDynamics.ExchangeCorrection(1, 1.6, 120, 1.6));
+        Assert.True(MarketDynamics.ExchangeCorrection(1, 1.6, 120, 1) > 0);
+        Assert.True(MarketDynamics.ExchangeCorrection(1, 1, 120, 1.6) < 0);
         var depreciation = MarketDynamics.ExchangeCorrection(2, foreign, 120);
         var appreciation = MarketDynamics.ExchangeCorrection(.5, foreign, 120);
         Assert.InRange(depreciation, -.04, -.001);

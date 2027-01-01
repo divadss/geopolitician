@@ -11,6 +11,7 @@ internal sealed partial class PowerMarket
     private readonly EnergyAtlas Atlas = OpeningAtlas;
     private readonly Dictionary<(int Carrier, string Buyer), Route[]> _paths = [];
     private readonly Dictionary<string, int> _regions;
+    private readonly double[] _normalPumping;
     private readonly Dictionary<string, int> _currency;
     private readonly Dictionary<string, HashSet<string>> _borders;
     private readonly int[][] _supplierRank;
@@ -28,6 +29,7 @@ internal sealed partial class PowerMarket
         _scenario = scenario;
         Atlas = network.Atlas;
         _regions = network._regions;
+        _normalPumping = network._normalPumping;
         _currency = network._currency;
         _gasSites = network._gasSites;
         _crossings = network._crossings;
@@ -43,6 +45,7 @@ internal sealed partial class PowerMarket
     {
         _scenario = scenario;
         _regions = scenario.Countries.SelectMany(c => c.Regions).Select((r, i) => (r.Id, i)).ToDictionary();
+        _normalPumping = PrimarySector.NormalPumping(scenario);
         _currency = scenario.Currencies.Select((c, i) => (c.Id, i)).ToDictionary();
         var owner = scenario.Countries.SelectMany(c => c.Regions.Select(r => (r.Id, Country: c.Id))).ToDictionary();
         _gasSites = (scenario.CivilTransport?.Terminals ?? [])
@@ -320,7 +323,7 @@ internal sealed partial class PowerMarket
                     Wells = b.Old?.Fuels[k].Wells
                 };
                 if (k == 0) b.Output[3] = used * .92;
-                if (k == 3) Dispatch(b, month);
+                if (k == 3) Dispatch(b);
             }
         }
         SaveNetwork(books, network);
@@ -439,9 +442,10 @@ internal sealed partial class PowerMarket
         var industry = Math.Clamp(.22 + .55 * b.Industry, .2, .60);
         b.Sectors[0] = baseLoad * industry * Math.Pow(income, .15);
         b.Sectors[1] = baseLoad * .035 * (1 + .18 * (1 - b.Runoff));
-        // Reallocate part of the existing farm load to actual pumping.
-        if (world.Countries[b.Index].Primary is { } rural)
-            b.Sectors[1] = .86 * b.Sectors[1] + Math.Min(baseLoad * .028, rural.Pumping);
+        // The benchmark includes irrigation at normal flow. Meter only the
+        // change, so the survey doesn't create a second bill for the same pump.
+        if (b.Index < _normalPumping.Length && state.Primary is { } rural)
+            b.Sectors[1] = IrrigationModel.FarmPower(b.Sectors[1], baseLoad, _normalPumping[b.Index], rural.Pumping);
         b.Sectors[2] = baseLoad * .025 * Math.Sqrt(b.Technology);
         b.Sectors[3] = baseLoad * .27 * Math.Clamp(seasonal + .03 * (heat + cooling - .8), .65, 1.65);
         b.Sectors[4] = baseLoad * (.67 - industry) * (1 + .05 * (cooling - .5));

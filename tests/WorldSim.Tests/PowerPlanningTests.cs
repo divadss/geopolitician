@@ -6,6 +6,20 @@ namespace WorldSim.Tests;
 public sealed class PowerPlanningTests
 {
     [Fact]
+    public void PlanFollowsSeasonalDemandAndReachableNetExchange()
+    {
+        Assert.Equal(10, PowerMarket.DispatchPlan(8, 10, 0, 0, 0, 0, 0));
+        Assert.Equal(8, PowerMarket.DispatchPlan(8, 7, 3, 0, 0, 0, 0));
+        Assert.Equal(9, PowerMarket.DispatchPlan(8, 7, 3, 1, 0, 0, 0));
+        Assert.Equal(11, PowerMarket.DispatchPlan(8, 10, 3, 4, 0, 0, 0));
+        Assert.Equal(9, PowerMarket.DispatchPlan(8, 7, 2, 4, .125, 0, 0));
+        Assert.Equal(8, PowerMarket.DispatchPlan(8, 6, -2, 4, 0, 0, 0));
+        Assert.Equal(7, PowerMarket.DispatchPlan(8, 6, -2, 4, 0, 1, 0));
+        Assert.Equal(6, PowerMarket.DispatchPlan(8, 6, -2, 4, 0, 2, 2));
+        Assert.Equal(0, PowerMarket.DispatchPlan(1, 2, 0, 4, 0, 0, 3));
+    }
+
+    [Fact]
     public void ExportReinforcementNeedsCongestionSpilledPowerAndUnservedCustomers()
     {
         var exporter = new PowerGrid("region", 10, 4, -2, 1, 0, 2, 1);
@@ -30,6 +44,45 @@ public sealed class PowerPlanningTests
         PowerMarket.PlanDispatch(plants, [Fuel(10), Fuel(gas), Fuel(10), Fuel(10)], access, 10);
         Assert.Equal(backup, plants[2].Output, 9);
         Assert.Equal(6, plants[1].Output);
+    }
+
+    [Fact]
+    public void IsolatedGridsCallLocalReservesAndShareAFiniteFuelStock()
+    {
+        static FuelBook Fuel(double stock) => new(stock, 0, 0, 0, 0, 0, stock, 0, 0, 0, 0, stock);
+        static GeneratorFleet Plant(double volume) => new("region", volume, 0, 0, 0, 0, 0, 0, 10, 0);
+        GeneratorFleet[] plants = [Plant(0), Plant(10), Plant(5)];
+        FuelBook[] fuels = [Fuel(0), Fuel(1), Fuel(0), Fuel(1)];
+        PowerMarket.ReserveGrid[] grids = [new(-.5, .5, .5), new(.5, .1, 0), new(1, .4, 0), new(2, 0, .5)];
+        Assert.Equal(.45 + .34, PowerMarket.BackupGeneration(plants, fuels, 31, grids), 10);
+        Assert.Equal(0, grids[0].Supplied);
+        Assert.Equal(.15, grids[1].Supplied, 10);
+        Assert.Equal(.30, grids[2].Supplied, 10);
+        Assert.Equal(.34, grids[3].Supplied, 10);
+        Assert.All(fuels, f => Assert.Equal(0, f.Closing, 10));
+        Assert.Equal(0, PowerMarket.BackupGeneration(plants, fuels, 31, grids));
+        fuels[1] = Fuel(2);
+        PowerMarket.ReserveGrid[] disconnected = [new(0, 1, 0), new(.8, 0, 1)];
+        Assert.Equal(0, PowerMarket.BackupGeneration(plants, fuels, 31, disconnected));
+        Assert.Equal(2, fuels[1].Closing);
+    }
+
+    [Theory]
+    [InlineData("US-CA", 0.3)]
+    [InlineData("CL-RM", 0.9)]
+    public void BackupUsesOnlyIdleUnitsAndSettledFuelStocks(string region, double load)
+    {
+        static FuelBook Fuel(double stock) => new(stock, 0, 0, 0, 0, 0, stock, 0, 0, 0, 0, stock);
+        GeneratorFleet Plant(double volume, double offline) =>
+            new(region, volume, 0, 0, offline, 0, 0, 0, 10, 0);
+        GeneratorFleet[] plants = [Plant(0, 0), Plant(.65, .2), Plant(1, 0)];
+        FuelBook[] fuels = [Fuel(0), Fuel(2), Fuel(0), Fuel(.5)];
+        var power = PowerMarket.BackupGeneration(plants, fuels, 31, load);
+        Assert.Equal(Math.Min(load, .45 + .17), power, 9);
+        Assert.Equal(.45 * fuels[1].Used + .34 * fuels[3].Used, power, 9);
+        Assert.All(fuels, f => Assert.Equal(f.Opening - f.Used, f.Closing, 9));
+        Assert.All(plants, p => Assert.InRange(p.Output, 0, p.Capacity - p.Offline));
+        Assert.Equal(0, PowerMarket.BackupGeneration(plants, fuels, 31, 0));
     }
 
     [Fact]

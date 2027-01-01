@@ -8,8 +8,6 @@ namespace WorldSim.Simulation;
 internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly, CalibrationParameters>? tuning = null)
 {
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
-    private readonly Dictionary<string, string> _centres = scenario.Countries.ToDictionary(c => c.Id,
-        c => c.Regions.MaxBy(r => r.Population)!.Id);
     private readonly (string Left, string Right, string From, string To)[] _communities =
         SecuritySimulation.LandBorders(scenario);
     private static readonly ArmedOrganization[] Opening =
@@ -88,7 +86,7 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
                 countries[owner == a ? b : a], local?.GetValueOrDefault(area.Region)?.Faith, exclusion) : 0;
             var demand = area.Kind switch
             {
-                "Water" => Math.Max(WaterStress(a), WaterStress(b)),
+                "Water" => Math.Max(WaterStress(a, area, local), WaterStress(b, area, local)),
                 "Resources" or "EEZ" => Math.Clamp(1 - Math.Min(countries[a].Development?.Observation.EnergyCoverage ?? 1,
                     countries[b].Development?.Observation.EnergyCoverage ?? 1), 0, 1),
                 "Community" => Math.Min(1, exclusion + religious),
@@ -264,14 +262,36 @@ internal sealed class RegionalConflictCalendar(Scenario scenario, Func<DateOnly,
 
         double Naval(string id) => forces.GetValueOrDefault(id)?.Composition?.Services
             .FirstOrDefault(s => s.Plan.Branch == MilitaryBranch.Navy)?.Plan.SurfaceFleet ?? 0;
-        double WaterStress(string id)
+    }
+
+    internal double WaterStress(string country, ConflictArea basin, IReadOnlyDictionary<string, RegionState>? local)
+    {
+        if (local == null) return 0;
+        double weighted = 0, fields = 0;
+        foreach (var id in basin.Basin)
         {
-            var region = local?.GetValueOrDefault(_centres[id]);
-            var shortage = 1 - (region?.Accounts?.StapleCoverage ?? 1);
-            var lost = region?.Accounts?.Food?.LastHarvestLoss ?? 0;
-            return Math.Clamp((DrylandProfile.For(id)?.FarmWater ?? .5) *
-                (2 * shortage + lost / Math.Max(1, region?.Accounts?.Food?.Demand ?? 1)), 0, 1);
+            if (_owners.GetValueOrDefault(id) != country || !local.TryGetValue(id, out var region)) continue;
+            var area = region.RuralLand?.Land.Fields ?? 0;
+            if (area <= 0) continue;
+            weighted += area * BasinPressure(country, region);
+            fields += area;
         }
+        return fields > 0 ? weighted / fields : 0;
+    }
+
+    // A trade disruption alone is not a river dispute. Food shortages and
+    // lost harvests amplify actual stress on farming. Both are already shares.
+    internal static double BasinPressure(string country, RegionState? region)
+    {
+        if (region == null) return 0;
+        var rain = region.Community?.DroughtStress ?? 0;
+        var rationing = region.Community?.Resilience?.IrrigationShortage ?? 0;
+        var stress = Math.Max(rain, Math.Max(region.RuralLand?.Land.FarmWaterStress ?? 0,
+            rationing * IrrigationModel.Coverage(region, country)));
+        var shortage = Math.Max(0, 1 - (region.Accounts?.StapleCoverage ?? 1));
+        var lost = region.Accounts?.Food?.LastHarvestLoss ?? 0;
+        var exposure = IrrigationModel.FarmWater(country) ?? .5;
+        return Math.Clamp(exposure * stress * (1 + Math.Min(1, 2 * shortage + lost)), 0, 1);
     }
 
     internal static double MinorityPressure(CountryState host, CountryState partner, CommunityDistrict? d)

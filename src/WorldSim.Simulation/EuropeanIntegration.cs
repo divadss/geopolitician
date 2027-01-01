@@ -269,7 +269,6 @@ internal static class EuropeanIntegration
             world.Currencies.First(c => c.Id == "EUR").UnitsPerDollar;
         var report = country.EconomyReport;
         var fiscal = report?.Treasury;
-        var deficit = -(country.Budget?.Balance ?? 0) * 12 / Math.Max(.001, fiscal?.AnnualNominal ?? 1);
         // Participation in ERM II is voluntary. A quiet exchange rate alone
         // does not start the two-year clock. Greece is already in ERM at opening.
         // Small markets have more to gain from a common settlement currency.
@@ -285,9 +284,12 @@ internal static class EuropeanIntegration
             (row.Support ?? 50) >= 42 && Math.Abs(ratio / (row.Parity ?? ratio) - 1) <= .15;
         if (!stable) return row with { ConvergenceMonths = 0, Parity = null };
         var months = row.ConvergenceMonths + 1;
-        var eligible = months >= 24 && report?.Inflation is >= -.01 and <= .035 && deficit <= .03 && fiscal?.DebtRatio <= .60;
+        // Use the last twelve completed months. The current settlement has
+        // not closed at this point, and one tax date cannot stand for a year.
+        var eligible = date.Month == 1 && months >= 24 && report?.Inflation is >= -.01 and <= .035 &&
+            fiscal?.DebtRatio <= .60 && FiscalPolicy.SettledDeficit(country.PublicAccounts, 0, fullYear: true) <= .03;
         var consent = world.Europe is { Dissolved: null, Cohesion: >= 45 } && row.Support >= 50 - 7 * incentive && mandate >= 50 - 10 * incentive;
-        if (date.Month != 1 || !eligible || !consent)
+        if (!eligible || !consent)
             return row with { ConvergenceMonths = Math.Min(24, months), Parity = row.Parity ?? ratio };
         var fixedRate = ratio;
         return row with { Euro = true, EuroSince = date, EuroRatio = fixedRate, Parity = null, ConvergenceMonths = 0 };

@@ -71,6 +71,13 @@ class OpeningFinance(unittest.TestCase):
         self.assertNotIn('SYR', exposure)
         self.assertAlmostEqual(.575588, exposure['TCD'])
         self.assertAlmostEqual(.44021748, exposure['VUT'])
+        for code, total in exposure.items():
+            terms = self.plans[code]['issues']
+            if terms['official'] > 0:
+                self.assertLessEqual(terms['official'] * terms['officialDollarShare'], total + 2e-8)
+        self.assertAlmostEqual(.605322, self.plans['GHA']['issues']['officialDollarShare'])
+        self.assertAlmostEqual(.5182, self.plans['SDN']['issues']['officialDollarShare'])
+        self.assertNotIn('officialDollarShare', self.plans['SYR']['issues'])
 
     def test_planned_receipts_preserve_observed_turnover_and_do_not_create_payroll_tax(self):
         plan = self.plans['PRK']

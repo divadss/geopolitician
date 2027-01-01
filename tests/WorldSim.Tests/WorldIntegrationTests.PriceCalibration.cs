@@ -60,8 +60,28 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void ProductivityCannotBeImputedFromPopulationGrowthOrJobCuts()
+    {
+        static EconomicPoint Point(double real, double employed) =>
+            new(new(2000, 1, 1), real, 1, 1, real, 0, 0, 0, 0, 0) { EmployedPeople = employed };
+        var year = Enumerable.Range(0, 12).Select(i => Point(100, 100) with { Month = new DateOnly(2000, i + 1, 1) }).ToArray();
+        double? Gain(double real, double employed) => MarketDynamics.ProductivityGrowth(
+            [.. year, Point(real, employed) with { Month = new(2001, 1, 1) }]);
+        Assert.Null(MarketDynamics.ProductivityGrowth([.. year]));
+        Assert.Null(Gain(100, 0));
+        Assert.Equal(0, Gain(110, 110)!.Value, 12);
+        Assert.Equal(.1, Gain(110, 100)!.Value, 12);
+        Assert.Equal(.02, Gain(112.2, 110)!.Value, 12);
+        Assert.Equal(-.05, Gain(95, 80)!.Value, 12);
+    }
+
+    [Fact]
     public void DomesticAppreciationNeedsGrowthAndDoesNotMaskACurrencyRun()
     {
+        var full = MarketDynamics.DomesticAppreciation(.04, .03, 0);
+        Assert.Equal(0, MarketDynamics.DomesticAppreciation(.04, .03, 0, 0));
+        Assert.Equal(.5 * full, MarketDynamics.DomesticAppreciation(.04, .03, 0, 6), 12);
+        Assert.Equal(full, MarketDynamics.DomesticAppreciation(.04, .03, 0, 180), 12);
         Assert.Equal(0, MarketDynamics.DomesticAppreciation(null, .03, 0));
         Assert.Equal(0, MarketDynamics.DomesticAppreciation(.07, null, 0));
         Assert.Equal(0, MarketDynamics.DomesticAppreciation(-.02, .08, 0));

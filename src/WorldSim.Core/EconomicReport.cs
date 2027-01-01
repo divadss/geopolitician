@@ -189,6 +189,10 @@ public sealed record ExternalAccounts(double ExportsUsd, double ImportsUsd, doub
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? FrozenUsd { get; init; }
+    // National risk indicators are capped. Preserve the excess only where
+    // other members' payments can offset it at the common monetary close.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public double ExcessExchangePressure { get; init; }
     [JsonIgnore]
     public double LiquidUsd => Math.Max(0, ReservesUsd - (FrozenUsd ?? 0));
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

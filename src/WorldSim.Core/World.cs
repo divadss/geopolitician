@@ -51,7 +51,7 @@ public sealed record CurrencyDefinition(string Id, string Name, double Reference
     [JsonIgnore] public string? PolicyRateIssuer => Peg is { SharesPolicyRate: true } ? Peg.Anchor : IslandEconomy.Issuer(Id);
 }
 public sealed record MonetaryMandate(double? EuroParity = null, double Width = .0225, double? ManagedShare = null,
-    double? Official = null, double? Commercial = null, int ConvergenceMonths = 0);
+    double? Official = null, double? Commercial = null, int ConvergenceMonths = 0, string[]? ExternalUsers = null);
 public sealed record CurrencyPeg(string Anchor, double Ratio)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
@@ -232,6 +232,10 @@ public sealed record CountryState(
     public CommerceDirective? CommercePolicy { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RuralReport? Primary { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RuralInventory? InheritedRural { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public ImmutableArray<MerchandiseStock> InheritedMerchandise { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FaithReport? Faith { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

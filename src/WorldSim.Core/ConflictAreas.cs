@@ -9,6 +9,9 @@ public sealed record ConflictArea(string First, string Second, string Region, st
 {
     public string Pair => BilateralDiplomacy.Key(First, Second);
     public bool Maritime => Kind == "EEZ";
+    // Main river and irrigation corridors on each side, at the resolution
+    // of the map. A district can be exposed to more than one river.
+    public ImmutableArray<string> Basin { get; init; } = [];
     public static readonly ImmutableArray<ConflictArea> World2000 =
     [
         new("ARM","AZE","AZ-XA","Nagorno-Karabakh","Community",.8,85,90),
@@ -29,10 +32,35 @@ public sealed record ConflictArea(string First, string Second, string Region, st
         new("CHN","VNM","VN-DN","South China Sea","EEZ",.12,68),
         new("CHN","JPN","JP-47","East China Sea","EEZ",.08,60),
         new("CYP","TUR","CYN","Eastern Mediterranean","EEZ",.12,42),
-        new("ETH","EGY","ET-BE","Blue Nile basin","Water",.18),
-        new("TUR","SYR","SY-RA","Euphrates basin","Water",.25),
-        new("TUR","IRQ","IQ-NI","Tigris basin","Water",.25),
-        new("IND","PAK","IN-JK","Indus basin","Water",.3),
+        new("ETH","EGY","ET-BE","Blue Nile basin","Water",.18)
+        {
+            Basin = [
+                "ET-AM", "ET-BE", "ET-OR", "EG-ASN", "EG-LX", "EG-KN", "EG-SHG",
+                "EG-AST", "EG-MN", "EG-BNS", "EG-FYM", "EG-GZ", "EG-C", "EG-KB",
+                "EG-DK", "EG-MNF", "EG-GH", "EG-SHR", "EG-BH", "EG-KFS", "EG-DT"
+            ]
+        },
+        new("TUR","SYR","SY-RA","Euphrates basin","Water",.25)
+        {
+            Basin = [
+                "TR-25", "TR-24", "TR-23", "TR-44", "TR-02", "TR-63", "TR-27",
+                "SY-HL", "SY-RA", "SY-DY"
+            ]
+        },
+        new("TUR","IRQ","IQ-NI","Tigris basin","Water",.25)
+        {
+            Basin = [
+                "TR-23", "TR-21", "TR-72", "TR-56", "TR-47", "TR-73", "IQ-DA",
+                "IQ-NI", "IQ-SD", "IQ-BG", "IQ-WA", "IQ-MA", "IQ-BA"
+            ]
+        },
+        new("IND","PAK","IN-JK","Indus basin","Water",.3)
+        {
+            Basin = [
+                "IN-JK", "IN-HP", "IN-PB", "PK-GB", "PK-JK", "PK-KP", "PK-PB",
+                "PK-SD"
+            ]
+        },
         new("IRN","IRQ","IQ-BA","Shatt al-Arab","Resources",.12,30),
         new("IRN","SAU","IR-23","Persian Gulf","EEZ",.1,30),
         new("USA","IRQ","IQ-BA","Southern Iraq","Access"),

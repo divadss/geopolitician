@@ -10,6 +10,8 @@ public sealed class ScenarioIndex
 
     public IReadOnlyDictionary<string, CountryDefinition> Countries { get; }
     public IReadOnlyDictionary<string, CurrencyDefinition> Currencies { get; }
+    // Unilateral users hold the same notes, without a vote on the issuer's rate.
+    public IReadOnlySet<string> ExternalMoneyUsers { get; }
     public IReadOnlyDictionary<string, RegionDefinition> Regions { get; }
     public IReadOnlyDictionary<string, string> Owners { get; }
     // A terminal's location belongs to this scenario. Access, capacity and
@@ -35,6 +37,11 @@ public sealed class ScenarioIndex
         terminals = new(() => (scenario.CivilTransport?.Terminals ?? []).ToDictionary(t => t.Id, StringComparer.Ordinal));
         Countries = scenario.Countries.ToDictionary(c => c.Id, StringComparer.Ordinal);
         Currencies = scenario.Currencies.ToDictionary(c => c.Id, StringComparer.Ordinal);
+        var users = scenario.Countries.Where(c => scenario.Mandate(c.CurrencyId)?.ExternalUsers?.Contains(c.Id) == true)
+            .Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var successor in scenario.Successions)
+            if (successor.Terms?.ExternalMoney == true) users.Add(successor.Id);
+        ExternalMoneyUsers = users;
         var regions = new Dictionary<string, RegionDefinition>(StringComparer.Ordinal);
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var country in scenario.Countries)

@@ -344,7 +344,9 @@ public sealed partial class WorldEngine
             ledger = new(own, shared, transfer, openingDebt, borrowing, interest, repayment, debt, budget,
                 informalWork, aid, coverage);
         }
-        var shift = advanced == null ? 0 : RegionalBalance.JobTransition(def, r, report, old?.EmploymentShift ?? 0);
+        var trend = advanced == null ? 0 : RegionalBalance.JobTransition(def, r, report,
+            old?.EmploymentTrend ?? old?.EmploymentShift ?? 0);
+        var shift = trend;
         var delivery = Ease(old?.Delivery, Unit(.48 * administration / 100 + .32 * (council?.Authority ?? 65) / 100 +
             .2 * connected - .3 * (r.District?.Movement?.ControlLoss ?? 0) - .22 * informal + .12 * transfer / Math.Max(.001, a.Production.PublicServices)), .09);
         if (RegionalAuthority.Find(country.Institutions?.Government, r.Id) is { } authority)
@@ -388,7 +390,7 @@ public sealed partial class WorldEngine
             var loss = land.BaseWoods > 0 ? Unit(1 - land.Woods / land.BaseWoods) : 0;
             resilience = resilience with { Groundwater = Unit(resilience.Groundwater - .0015 * draw * stress) };
             stress = Unit(stress + .05 * draw + .04 * loss);
-            shift -= .06 * district.Farm.Failures;
+            shift -= RegionalBalance.FarmHiringLoss(district.Farm, a.LaborForce ?? 0);
         }
         var waterStressShift = InterventionMarket.Residual(old?.WaterStressShift, stress, 1);
         stress += waterStressShift;
@@ -397,10 +399,9 @@ public sealed partial class WorldEngine
             r.EducationCoverage < .8 ? "Education" : report.Housing.RentBurden > .3 ? "Housing" : "Local economy";
         var attraction = Unit(.34 * urban + .35 * r.Employment + .18 * cluster + .13 * delivery - .12 * pollution -
             .13 * stress + (old?.Priority == "Housing" ? operating * .13 : 0));
-        var irrigation = RegionalProfile.For(r.Id)?.Irrigated ?? economy?.Irrigated ?? 0;
-        var protection = irrigation * (1 - resilience.IrrigationShortage) * Math.Sqrt(resilience.Groundwater);
-        var harvestFactor = Math.Clamp(1 + .03 * (rainfall - 1) - .085 * stress - .007 * warming
-            - .15 * residual * (1 - protection), .67, 1.03);
+        var irrigation = IrrigationModel.Coverage(r, country.Id);
+        var harvestFactor = IrrigationModel.LocalHarvest(rainfall, stress, warming, residual,
+            irrigation, resilience.IrrigationShortage, resilience.Groundwater);
         // A productivity gap can close when local services and education support adoption.
         var catchUp = RegionalProfile.For(r.Id) == null ? 0 :
             Math.Clamp(1 - def.OpeningTechnology, 0, .6) * (delivery + r.EducationCoverage - 1.1) * .04;
@@ -426,7 +427,7 @@ public sealed partial class WorldEngine
         var normal = attraction * (1 - .38 * resilience.Risk);
         var shiftInPull = InterventionMarket.Residual(old?.AttractionShift, normal, 1);
         return new(urban, focus, cluster, warming, rainfall, water, stress, resources, pollution, budget, priority,
-            delivery, normal + shiftInPull, harvestFactor * (1 - .09 * stress),
+            delivery, normal + shiftInPull, harvestFactor,
             productivity * (1 - .08 * resilience.Risk), NextDryMonths(old?.DryMonths ?? 0, rainfall), drought, resilience, reef)
         {
             StateBudget = ledger,
@@ -435,6 +436,7 @@ public sealed partial class WorldEngine
             InformalHousing = informal,
             LocalReceipts = receipts,
             EmploymentShift = shift,
+            EmploymentTrend = advanced != null && shift != trend ? trend : null,
             AttractionShift = shiftInPull,
             WaterStressShift = waterStressShift
         };

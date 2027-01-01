@@ -66,6 +66,8 @@ public sealed partial class WorldIntegrationTests
             var state = world.Countries.Single(c => c.Id == id);
             var budget = state.Budget!;
             Assert.Equal(pool.GetValueOrDefault(id) * quotes[currency], budget.CustomsSettlement, 6);
+            Assert.Equal(budget.CentralRevenue + pool.GetValueOrDefault(id) * quotes[currency],
+                FiscalPolicy.OwnReceipts(budget), 6);
             var receipts = state.PublicAccounts!.Months[^1].Charges.Revenue;
             var duties = state.EconomyReport!.Treasury.Receipts.Customs;
             var shared = Math.Max(0, budget.CustomsSettlement);

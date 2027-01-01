@@ -60,8 +60,8 @@ internal static class CivicExposure
             .004 * Math.Max(0, scarcity - reuse - irrigation - plants * grid), 0, 1);
         double pumping = 0, rationed = 0;
         var farmsProfile = EconomicHistory.Emerging(country.Id);
-        var coverage = RegionalProfile.For(r.Id)?.Irrigated ?? farmsProfile?.Irrigated ?? 0;
-        var farmWater = DrylandProfile.For(country.Id)?.FarmWater ??
+        var coverage = IrrigationModel.Coverage(r, country.Id);
+        var farmWater = IrrigationModel.FarmWater(country.Id) ??
             (farmsProfile is { FoodReserve: > 0 } ? .50 + .42 * coverage : 0);
         if (farmWater > 0)
         {
@@ -75,10 +75,16 @@ internal static class CivicExposure
             var price = country.EconomyReport?.External.Electricity ?? 1;
             pumping = Math.Min(withdrawal, .85 * grid * Math.Sqrt(stock) / Math.Max(.7, price));
             rationed = Math.Clamp((withdrawal - pumping) / Math.Max(.01, farms), 0, 1);
-            reserve = Math.Clamp(stock + .004 * rain - .018 * pumping, 0, 1);
+            // Where desalination supplies towns, keep their existing reserve
+            // balance and its dependence on the grid. Farm withdrawals also
+            // enter the district's metered water account in CloseCommunity.
+            var network = Math.Min(1, plants / Math.Max(.01, 1 - farmWater));
+            var aquifer = Math.Clamp(stock + .004 * rain - .018 * pumping, 0, 1);
+            reserve = aquifer + network * (reserve - aquifer);
         }
         return new(tension, unrest, unrest >= .06 ? months + 1 : 0, risk, reserve, reuse, irrigation,
-            plants, construction, .11 * plants + .025 * reuse + .025 * pumping, waterBudget)
+            plants, construction, .11 * plants + .025 * reuse +
+                IrrigationModel.NetworkPower(pumping, farmWater, r.RuralLand != null), waterBudget)
         { IrrigationShortage = rationed };
     }
 

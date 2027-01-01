@@ -40,6 +40,7 @@ internal static class MarketDynamics
     }
 
     internal const double ExchangePressureResponse = .085;
+    internal static double LimitExchangePressure(double pressure) => Math.Clamp(pressure, -.25, .25);
 
     // After a peg breaks, a liquidity premium can overshoot the equilibrium
     // price. As the real exchange rate falls, the premium must dissipate:
@@ -58,13 +59,24 @@ internal static class MarketDynamics
     internal static double InterestRateEffect(double policySpread, double openness) =>
         -.30 * Math.Clamp(policySpread, -.12, .12) / 12 * Math.Clamp(openness, 0, 1);
 
+    // Do not infer productivity from hiring alone or from layoffs in a contraction.
+    internal static double? ProductivityGrowth(ImmutableArray<EconomicPoint> history)
+    {
+        if (history.Length < 13) return null;
+        var current = history[^1];
+        var previous = history[^13];
+        if (previous.Real <= 0 || current.EmployedPeople <= 0 || previous.EmployedPeople <= 0) return null;
+        return current.Real / previous.Real * Math.Min(1, previous.EmployedPeople / current.EmployedPeople) - 1;
+    }
+
     // Part of inflation in a growing economy reflects the higher relative
     // price of local services. Only the remainder weakens external purchasing power.
-    internal static double DomesticAppreciation(double? growth, double? inflation, double stress)
+    internal static double DomesticAppreciation(double? growth, double? inflation, double stress, int growthMonths = 12)
     {
         if (growth == null || inflation == null) return 0;
         var gain = Math.Clamp(.40 * (growth.Value - .01), 0, .015);
-        return Math.Min(gain, Math.Max(0, inflation.Value)) * (1 - stress) / 12;
+        return Math.Min(gain, Math.Max(0, inflation.Value)) * (1 - Math.Clamp(stress, 0, 1)) *
+            Math.Clamp(growthMonths / 12d, 0, 1) / 12;
     }
 
     internal static double RealSpread(double nominal, double? inflation, double? reference, int months)
@@ -130,10 +142,10 @@ internal static class MarketDynamics
     // Pressure is a flow. Without a level response, even modest persistent
     // outflows compound into an unbounded real depreciation. Use the prior
     // domestic basket and the same dollar deflator as imported goods.
-    internal static double ExchangeCorrection(double relativeQuote, double domesticPrices, int months)
+    internal static double ExchangeCorrection(double relativeQuote, double domesticPrices, int months, double dollarIndex = 0)
     {
         if (relativeQuote <= 0 || domesticPrices <= 0) return 0;
-        var foreignPrices = DollarPrices(months);
+        var foreignPrices = dollarIndex > 0 ? dollarIndex : DollarPrices(months);
         var gap = Math.Log(relativeQuote * foreignPrices / domesticPrices);
         var band = Math.Log(1.16);
         return Math.Clamp(.04 * (Math.Clamp(gap, -band, band) - gap), -.04, .04);

@@ -63,14 +63,6 @@ internal static class RankingViews
     internal static IResult Read(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, false);
     internal static IResult Map(string id, Worlds worlds, DateOnly? date) => ReadEdition(id, worlds, date, true);
 
-    private static double CargoValue(TradeInvoice invoice)
-    {
-        var amount = 0d;
-        for (var k = 0; k < MerchandiseData.Goods && k < invoice.Goods.Length; k++)
-            amount += invoice.Goods[k];
-        return amount;
-    }
-
     // The trade ledger is requested only while the dialogue is open. Do not copy
     // thousands of bilateral price series into map updates for every observer.
     internal static IResult Commerce(string id, Worlds worlds, string country, string? product, DateOnly? date)
@@ -119,7 +111,7 @@ internal static class RankingViews
                     sale.Mode,
                     sale.Via,
                     sale.Additional,
-                    Cargo = CargoValue(sale),
+                    Cargo = MerchandiseData.CargoValue(sale),
                     sale.Freight,
                     sale.Duty
                 }

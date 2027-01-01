@@ -14,10 +14,20 @@ internal static partial class PrimarySector
     }
 
     private readonly record struct Inputs(double Oil, double Gas, double Pressure, double Technology, double Investment,
-        double Finance, double Callups, double Labour, double Port, double Price, double DieselPrice, double GasPrice,
+        double Finance, double Callups, double Labour, double Port, double Price, double DieselPrice, double NitrogenPrice, double AmmoniaUse,
         double Fertiliser, double N, double Feed, double Governance, double Migrants, double Mechanisation,
         double Seeds, double Irrigation, double Barns, double Support, double Diesel, double Mill, double Plant,
         RuralPolicy? Policy, bool Emergency);
+
+    // Gas accounts for an estimated 70% of the variable cost of ammonia.
+    // The last settled product price can cover that bill. Physical gas and
+    // power shortages still reduce output even if sales are profitable.
+    internal static double AmmoniaUtilisation(double gasPrice, double nitrogenPrice)
+    {
+        const double gasShare = .70;
+        var cost = 1 + gasShare * (gasPrice - 1);
+        return Math.Clamp(1 + .22 * (nitrogenPrice - cost) / gasShare, .42, 1.05);
+    }
 
     // Farm protests also follow low producer prices during a glut. They affect
     // approval and hiring, but do not by themselves justify withholding food.
@@ -47,12 +57,31 @@ internal static partial class PrimarySector
         return new(Supply(3), Supply(1), turnover, Unit(d?.Education ?? .55), Unit((d?.InvestmentShare ?? .2) * 3.5),
             Unit(1 - exposure), service, Math.Clamp(1 - .38 * turnover - 1.6 * service, .25, 1),
             force?.Approaches is { } sea ? (1 - sea.Interdiction) * (1 - .35 * sea.Mines) : 1,
-            a?.Timber.Price ?? 1, Price(3), Price(1),
+            a?.Timber.Price ?? 1, Price(3), a?.Nitrogen.Price ?? 1,
+            AmmoniaUtilisation(Price(1), a?.Nitrogen.Price ?? 1),
             c.Progress?.Chains.FirstOrDefault(s => s.Sector == "Fertiliser")?.MaterialCoverage ?? 1,
             a?.Nitrogen.Coverage ?? 1, a?.Feed.Coverage ?? 1, Unit(rights / 100),
             Unit(Share(migrants * 110, incoming)), Paid("machinery"), Paid("seeds"), Paid("irrigation"),
             Paid("storage"), Paid("subsidy"), Paid("diesel"), Paid("mills"), Paid("plant"), policy, emergency);
     }
+
+    // A distribution hub also supplies customers outside the district. Net
+    // out deliveries from elsewhere so reselling a shipment in transit cannot
+    // improve the local farmers' terms. Private pantries are off the market.
+    internal static double FarmGate(double stock, FoodAccounts? food, double expenses)
+    {
+        var available = Math.Max(0, stock - (food?.HouseholdStock ?? 0));
+        var demand = food == null ? 0 : food.Demand +
+            Math.Max(0, food.Exports - food.Imports - food.AidReceived);
+        var months = Share(available, demand);
+        return Math.Clamp(1 + .21 * (1 - Unit(months / 4)) - .12 * Unit(months / 10) +
+            .24 * (expenses - 1), .78, 2);
+    }
+
+    // Costs and farm-gate prices are indices, not cash flows. Use the same
+    // cost share for farm income, planting, financial stress and protests.
+    internal static double NetFarmReturn(double gate, double expenses) =>
+        Math.Clamp(gate - .44 * (expenses - 1), .5, 1.4);
 
     private static RuralDistrict Landscape(RuralDistrict previous, Basis baseline, RegionState r, RegionDefinition def,
         Inputs input, DateOnly month, int seed, bool occupation, double harvestShock, bool fire)
@@ -89,7 +118,7 @@ internal static partial class PrimarySector
         if (month.Month == 1)
         {
             var pressure = (r.Accounts?.Food?.Cultivation ?? 1) - Share(fields, Math.Max(.001, land.BaseFields));
-            var change = fields * Math.Clamp(.16 * pressure + .007 * (old.Gate - old.Cost) -
+            var change = fields * Math.Clamp(.16 * pressure + .007 * (NetFarmReturn(old.Gate, old.Cost) - 1) -
                 .035 * old.Failures + .015 * input.Seeds, -.025, .02);
             var unused = Math.Max(0, free - expansion);
             if (change > 0)
@@ -109,7 +138,7 @@ internal static partial class PrimarySector
             Fields = fields,
             Pasture = pasture,
             Permanent = Math.Min(land.Permanent, fields),
-            Irrigation = irrigation,
+            Irrigation = IrrigationModel.AfterPlanting(land.Fields * irrigation, fields),
             Salt = salt,
             Erosion = erosion,
             Fertility = fertility,
@@ -133,15 +162,15 @@ internal static partial class PrimarySector
         var visiting = (.012 + .05 * input.Migrants) * input.Labour * (1 + season);
         var labour = Unit(input.Labour + visiting - .23 * Math.Max(0, age - .42) - .22 * old.Failures - damage * .4);
         var nutrient = Math.Min(input.Fertiliser, input.N);
-        var expenses = Math.Clamp(1 + .14 * machinery * (input.DieselPrice - 1) + .09 * (input.GasPrice - 1) +
+        var expenses = Math.Clamp(1 + .14 * machinery * (input.DieselPrice - 1) + .09 * (input.NitrogenPrice - 1) +
             .17 * (1 - nutrient) + .28 * (1 - labour) + .12 * (1 - logistics) + .12 * waterStress + .1 * small -
             .18 * input.Diesel - .18 * input.Support, .64, 2.6);
         var food = r.Accounts?.Food;
-        var gate = Math.Clamp(1 + .21 * (1 - Unit(Share(r.FoodStock, 4 * (food?.Demand ?? 0)))) -
-            .12 * Unit(Share(r.FoodStock, 10 * (food?.Demand ?? 0))) + .24 * (expenses - 1), .78, 2);
-        var debt = Unit(old.Debt * .996 + .032 * (expenses - gate) + .013 * damage - .01 * input.Support);
+        var gate = FarmGate(r.FoodStock, food, expenses);
+        var gap = 1 - NetFarmReturn(gate, expenses);
+        var debt = Unit(old.Debt * .996 + .032 * gap + .013 * damage - .01 * input.Support);
         var failures = Unit(.88 * old.Failures + .08 * Math.Max(0, debt - .45) + .045 * Math.Max(0, .35 - credit));
-        var protest = Unit(.925 * old.Protest + .13 * Math.Max(0, expenses - gate - .09) + .12 * failures);
+        var protest = Unit(.925 * old.Protest + .13 * Math.Max(0, gap - .09) + .12 * failures);
         var disease = RandomEventCalendar.Sample(seed, month, def.Id, "herd-disease") < .0012 * (1.4 - r.HealthCoverage);
         var grazing = land.BasePasture > 0 ? Math.Min(1, pasture / land.BasePasture) : 1;
         var herd = Math.Clamp(old.Herd + (.012 + .013 * adoption) * (1 - old.Herd) - .045 * (1 - input.Feed) -

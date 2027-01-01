@@ -97,17 +97,17 @@ public sealed partial class WorldEngine
             _power = Deferred(() => grid == null ? new PowerMarket(scenario) : new PowerMarket(scenario, grid));
         }
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
+        _marketLocations = sameMap?._marketLocations ?? [.. _regions.Select(r => MarketLocation.At(r.Longitude, r.Latitude))];
         var regionIndex = _regionIndex = _regions.Select((region, index) => (region.Id, index)).ToDictionary();
         _countryIndex = scenario.Countries.Select((country, index) => (country.Id, index)).ToDictionary();
         var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index))
             .ToDictionary(item => item.Id, item => item.index, StringComparer.Ordinal);
         _countryCurrencies = [.. scenario.Countries.Select(country => currencies[country.CurrencyId])];
         _housingCapacity = scenario.Migration?.Regions.ToDictionary(r => r.RegionId, r => r.HousingCapacity, StringComparer.Ordinal);
-        foreach (var successor in scenario.Successions)
+        foreach (var user in ScenarioIndex.For(scenario).ExternalMoneyUsers)
         {
-            if (successor.Terms?.ExternalMoney != true) continue;
             _externalMoney ??= new bool[scenario.Countries.Length];
-            _externalMoney[_countryIndex[successor.Id]] = true;
+            _externalMoney[_countryIndex[user]] = true;
         }
         _sharedCurrencies = _countryCurrencies.Where((_, i) => _externalMoney?[i] != true)
             .GroupBy(c => c).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
@@ -1407,7 +1407,7 @@ public sealed partial class WorldEngine
         var developed = Aftermath(state, CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade, state.Currencies, profiles, contracts));
         timer.Next("development");
         var communities = _scenario.Id == "world-2000" ? SettleCommunities(developed, state, profiles!) : null;
-        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, out var links);
+        var markets = CloseMarkets(state, developed, movedRegions, contracts!, energyPriceFactor, customs, communities, mobility?.Waterways, out var links);
         timer.Next("markets");
         var occupied = markets.Security?.Occupations is { Length: > 0 } occupations
             ? occupations.Where(o => !o.Disrupted).Select(o => o.RegionId).ToHashSet(StringComparer.Ordinal) : null;
@@ -1717,6 +1717,33 @@ public sealed partial class WorldEngine
         PegApplies(_currencyAnchors[index], external) &&
         _scenario.Mandate(_scenario.Currencies[index].Id)?.ManagedShare == null;
 
+    private struct MonetaryArea
+    {
+        internal double Growth, JobGap, Interference, Weight;
+        internal double Pressure, Prices, PriceWeight, Inflation, Measured, Appreciation;
+        internal int Members;
+
+        internal void Include(EconomicReport report, double weight, int growthMonths)
+        {
+            if (weight <= 0) return;
+            Members++;
+            Weight += weight;
+            Pressure += weight * (report.External.ExchangePressure + report.External.ExcessExchangePressure);
+            Appreciation += weight * MarketDynamics.DomesticAppreciation(
+                MarketDynamics.ProductivityGrowth(report.History), report.Inflation, report.Funding?.Stress ?? 0, growthMonths);
+            if (report.History.Length > 0 && report.History[^1].Prices > 0)
+            {
+                Prices += weight * report.History[^1].Prices;
+                PriceWeight += weight;
+            }
+            if (report.Inflation is { } measured)
+            {
+                Inflation += weight * measured;
+                Measured += weight;
+            }
+        }
+    }
+
     private ImmutableArray<CurrencyState> CloseCurrencies(WorldState state, DateOnly date,
         Dictionary<string, (double WeightedChange, double Weight, double WeightedOpenness)> inflation, Conversion[] conversions)
     {
@@ -1726,21 +1753,24 @@ public sealed partial class WorldEngine
             .Where((_, i) => _externalMoney?[i] != true)
             .GroupBy(row => row.currency).Where(group => group.Count() == 1 && group.First().EconomyReport is not null)
             .ToDictionary(group => group.Key, group => group.First().EconomyReport!);
-        // A second CHF user has no independent mandate on the Swiss National Bank.
-        if (_countryIndex.TryGetValue("CHE", out var issuer) &&
-            state.Currencies[_countryCurrencies[issuer]].Id == "CHF" && state.Countries[issuer].EconomyReport is { } swiss)
-            mandates[_countryCurrencies[issuer]] = swiss;
         // Dollar users may have separate national accounts. Keep a single
         // reference for the price of dollars, from the last published year.
         double dollarPrices = 0, dollarWeight = 0;
         // A common central bank responds to area-wide activity and employment.
-        var indicators = new (double Growth, double JobGap, double Interference, double Weight)[currencies.Count];
+        var indicators = new MonetaryArea[currencies.Count];
         for (var j = 0; j < state.Countries.Length; j++)
         {
             var member = state.Countries[j];
             if (_externalMoney?[j] == true || member.Development is not { } economy || member.EconomyReport is not { } report) continue;
             var id = _countryCurrencies[j];
-            if (state.Currencies[id].Id == "CHF" && member.Id != "CHE") continue;
+            // A new member contributes from its first month under the common
+            // policy, on the same basis as the price basket below.
+            foreach (var conversion in conversions)
+                if (conversion.Currency == id && conversion.On <= state.Date)
+                {
+                    id = conversion.Anchor;
+                    break;
+                }
             var weight = economy.Observation.NominalOutputUsd;
             if (id == _dollar && weight > 0 && report.Inflation is { } measured)
             {
@@ -1754,9 +1784,13 @@ public sealed partial class WorldEngine
                 ? report.History[^7].Employment - jobs : 0;
             indicators[id].JobGap += (initial - jobs + 3 * recent) * weight;
             indicators[id].Interference += (member.Politics?.Direction?.BankPressure ?? 0) * weight;
-            indicators[id].Weight += weight;
+            indicators[id].Include(report, weight, member.Progress?.GrowthMonths ?? 0);
         }
         var dollarInflation = MarketDynamics.ReferenceInflation(dollarPrices, dollarWeight);
+        // Divergence is measured against both price levels at the previous
+        // close. Retain the trend proxy for saves without a dollar basket.
+        var dollarIndex = _dollar >= 0 && indicators[_dollar].PriceWeight > 0
+            ? indicators[_dollar].Prices / indicators[_dollar].PriceWeight : 0;
         // Prices belong to the month just closed. A new member contributes its
         // consumption basket from the first month under the common policy.
         foreach (var conversion in conversions)
@@ -1778,35 +1812,48 @@ public sealed partial class WorldEngine
             var mandate = mandates.GetValueOrDefault(index);
             var external = mandate?.External;
             var target = external?.Target ?? .02;
+            ref var area = ref indicators[index];
+            var common = _scenario.GlobalCalibration && external == null && area.Members > 1 &&
+                index != _dollar && !FixedRate(index, null);
+            var measured = common && area.Measured > 0 ? area.Inflation / area.Measured : mandate?.Inflation;
             var interference = indicators[index].Interference / Math.Max(.001, indicators[index].Weight);
             var reaction = external is null ? .05 : .025 + external.Independence * (1 - interference) * .035;
-            var inflationSignal = mandate?.Inflation ?? annualInflation;
+            var inflationSignal = measured ?? annualInflation;
             var outputSignal = .018 * Math.Clamp(mandate?.QuarterGrowth ?? 0, -.05, .05);
             var elapsed = (state.Date.Year - _scenario.Start.Year) * 12 + state.Date.Month - _scenario.Start.Month;
             var correction = _scenario.GlobalCalibration && mandate is { History.Length: > 0 }
                 ? MarketDynamics.ExchangeCorrection(currency.UnitsPerDollar / _scenario.Currencies[index].UnitsPerDollar,
-                    mandate.History[^1].Prices, elapsed) : 0;
+                    mandate.History[^1].Prices, elapsed, dollarIndex) : 0;
+            // A national central bank cannot trade the union's currency
+            // independently. Include each member's net FX demand exactly once
+            // in the common quote, using output in the same dollar units.
+            if (common && area.PriceWeight > 0)
+                correction = MarketDynamics.ExchangeCorrection(currency.UnitsPerDollar /
+                    _scenario.Currencies[index].UnitsPerDollar, area.Prices / area.PriceWeight, elapsed, dollarIndex);
             // Compare rates from the same opening snapshot, even if USD has already closed.
             // A currency union shares one spread, weighted like its consumption basket.
             var rateEffect = _dollar < 0 || index == _dollar || FixedRate(index, external) ? 0 :
                 MarketDynamics.InterestRateEffect(MarketDynamics.RealSpread(
-                    currency.PolicyRate - state.Currencies[_dollar].PolicyRate, mandate?.Inflation,
+                    currency.PolicyRate - state.Currencies[_dollar].PolicyRate, measured,
                     mandates.GetValueOrDefault(_dollar)?.Inflation, _scenario.GlobalCalibration ? elapsed : 0),
                     aggregate.WeightedOpenness / aggregate.Weight);
             if (mandate?.BalanceSheet is { } sheet)
                 rateEffect += .007 * sheet.Deleveraging + (sheet.Easing ? .002 : 0)
                     - .005 * Math.Clamp(1 - sheet.Deleveraging / .7, 0, 1);
             var reference = _scenario.GlobalCalibration && !FixedRate(index, external) ? dollarInflation : .02 / 12;
-            var priceChange = monthlyInflation - reference + rateEffect;
-            if (_scenario.GlobalCalibration && elapsed >= 60 && mandate != null &&
-                !FixedRate(index, external))
-                priceChange -= MarketDynamics.DomesticAppreciation(mandate.AnnualGrowth, mandate.Inflation,
-                    mandate.Funding?.Stress ?? 0);
+            var priceChange = (monthlyInflation - reference) / (1 + reference) + rateEffect;
+            // Use evidence of a sustained expansion from the published accounts.
+            // A new currency and a new member can build the same track record.
+            if (_scenario.GlobalCalibration && !FixedRate(index, external) && area.Weight > 0)
+                priceChange -= area.Appreciation / area.Weight;
             if (mandate?.ExportCycle is { } cycle && !FixedRate(index, external))
                 priceChange += cycle.CurrencyPressure;
             if (mandate?.Petroleum is { } petroleum && !FixedRate(index, external))
                 priceChange += .012 * petroleum.InvestorRisk + .009 * petroleum.Stress +
                     .012 * petroleum.Dollarization - .009 * petroleum.ExchangeControls;
+            if (common)
+                priceChange += MarketDynamics.ExchangePressureResponse *
+                    MarketDynamics.LimitExchangePressure(area.Pressure / area.Weight) + correction;
             var change = external is null ? Math.Clamp(priceChange, -.02, .02) :
                 Math.Clamp(priceChange + MarketDynamics.ExchangePressureResponse * external.ExchangePressure + correction,
                     -.045, Math.Max(external.FloatingAfterCrisis ? .25 : .08, mandate?.Crisis?.PriceImpulse ?? 0));
@@ -1825,7 +1872,7 @@ public sealed partial class WorldEngine
                 var room = Math.Clamp(external.LiquidUsd / Math.Max(.001, 3 * external.ImportsUsd), 0, 1);
                 change += room * (Math.Clamp(change * share, -.006, .012) - change);
             }
-            var (growth, jobGap, _, weight) = indicators[index];
+            var (growth, jobGap, weight) = (area.Growth, area.JobGap, area.Weight);
             var decision = MarketDynamics.MonetaryPolicy(currency, target, inflationSignal, (external?.Independence ?? .6) * (1 - interference),
                 weight > 0 ? growth / weight : mandate?.QuarterGrowth ?? 0, weight > 0 ? jobGap / weight : 0);
             if (mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
@@ -1869,7 +1916,8 @@ public sealed partial class WorldEngine
             currencies[conversion.Currency] = currencies[conversion.Currency] with
             {
                 UnitsPerDollar = anchor.UnitsPerDollar * conversion.Ratio,
-                PolicyRate = anchor.PolicyRate
+                PolicyRate = anchor.PolicyRate,
+                TransmittedRate = anchor.TransmittedRate
             };
         }
         for (int i = 0; i < _policyIssuers.Length; i++)
@@ -1877,7 +1925,12 @@ public sealed partial class WorldEngine
             if (_policyIssuers[i] < 0) continue;
             var cash = currencies[_policyIssuers[i]];
             var ratio = _scenario.Currencies[i].Peg is { SharesPolicyRate: true } legacy ? legacy.Ratio : 1;
-            currencies[i] = currencies[i] with { UnitsPerDollar = cash.UnitsPerDollar * ratio, PolicyRate = cash.PolicyRate };
+            currencies[i] = currencies[i] with
+            {
+                UnitsPerDollar = cash.UnitsPerDollar * ratio,
+                PolicyRate = cash.PolicyRate,
+                TransmittedRate = cash.TransmittedRate
+            };
         }
         return currencies.MoveToImmutable();
     }

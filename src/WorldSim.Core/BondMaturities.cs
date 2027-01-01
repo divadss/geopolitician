@@ -9,15 +9,25 @@ public sealed record OfficialInstalments(int Elapsed, double Medium,
     [property: System.Text.Json.Serialization.JsonPropertyName("Long")] double LongTerm)
 {
     public double Total => Medium + LongTerm;
-    public OfficialInstalments Portion(double fraction) => new(Elapsed, Medium * fraction, LongTerm * fraction);
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public double? DollarShare { get; init; }
 
-    public OfficialInstalments? Roll(double retained, double medium, double longer)
+    public OfficialInstalments Portion(double fraction) =>
+        this with { Medium = Medium * fraction, LongTerm = LongTerm * fraction };
+
+    public OfficialInstalments? Roll(double retained, double medium, double longer, double relief = 0)
     {
         double Remaining(double stock, int term, double cap) => term <= Elapsed + 1 ? 0 :
             Math.Min(cap, stock * retained * (term - Elapsed - 1) / (term - Elapsed));
         var m = Remaining(Medium, 60, medium);
         var l = Remaining(LongTerm, 180, longer);
-        return m + l > 0 ? new(Elapsed + 1, m, l) : null;
+        if (m + l <= 0) return null;
+        // The schedule already includes the cancellation. An official
+        // workout retires dollars first, so only the composition changes.
+        var share = DollarShare;
+        if (relief > 0 && share is { } fraction)
+            share = Math.Clamp(fraction - relief * (1 - fraction) / (m + l), 0, 1);
+        return new(Elapsed + 1, m, l) { DollarShare = share };
     }
 }
 
@@ -48,7 +58,7 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
     }
 
     public static BondMaturities Close(BondMaturities? old, TreasuryReport current, double retained,
-        OfficialInstalments? opening = null, double? officialCarry = null, double disputed = 0)
+        OfficialInstalments? opening = null, double? officialCarry = null, double disputed = 0, double officialRelief = 0)
     {
         ImmutableArray<double> Advance(ImmutableArray<double> before, int term, double balance)
         {
@@ -81,7 +91,8 @@ public sealed record BondMaturities(ImmutableArray<double> ShortTerm, ImmutableA
             Advance(old?.MediumTerm ?? default, 60, current.MediumBonds),
             Advance(old?.LongTerm ?? default, 180, current.LongBonds))
         {
-            Official = old is null ? opening : old.Official?.Roll(officialCarry ?? retained, current.MediumBonds, current.LongBonds)
+            Official = old is null ? opening : old.Official?.Roll(officialCarry ?? retained,
+                current.MediumBonds, current.LongBonds, officialRelief)
         };
     }
 }

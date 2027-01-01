@@ -159,7 +159,63 @@ internal sealed class LandPassages
             return best;
         }
 
-        internal TransitDelivery? Book(int from, int to, double value)
+        private readonly record struct Slot(Journey Path, double Volume, double Days);
+        private readonly record struct Request(int From, int To, double Minimum, Slot Offer);
+
+        private TransitDelivery Take(Slot slot, double amount)
+        {
+            var path = slot.Path;
+            _remaining[path.Via] = Math.Max(0, _remaining[path.Via] - amount);
+            return new(world.Countries[path.Via].Id, amount, new(path.Regions, path.Km, slot.Days));
+        }
+
+        internal TransitDelivery? Book(int from, int to, double value) =>
+            Offer(from, to, value) is { } slot ? Take(slot, slot.Volume) : null;
+
+        // A train is an alternative to the regular service only if enough of
+        // the order can arrive in time. A declined quote reserves nothing.
+        internal Dictionary<(int From, int To), TransitDelivery> ReserveTrains(
+            Func<int, int, double> demand, double minimumShare)
+        {
+            var candidates = new List<Request>();
+            foreach (var (from, to) in map._paths.Keys)
+            {
+                var value = demand(from, to);
+                if (value <= 0 || Offer(from, to, value) is not { } slot ||
+                    slot.Volume <= minimumShare * value) continue;
+                candidates.Add(new(from, to, minimumShare * value, slot));
+            }
+
+            var result = new Dictionary<(int, int), TransitDelivery>(candidates.Count);
+            var accepted = new List<Request>();
+            foreach (var group in candidates.GroupBy(item => item.Offer.Path.Via))
+            {
+                accepted.Clear();
+                var capacity = _remaining[group.Key];
+                double minimum = 0, additional = 0;
+                // Admit the quickest feasible trips, then split remaining
+                // space in proportion to each accepted order's unmet demand.
+                foreach (var item in group.OrderBy(q => q.Offer.Days).ThenBy(q => q.Minimum)
+                    .ThenBy(q => world.Countries[q.From].Id, StringComparer.Ordinal)
+                    .ThenBy(q => world.Countries[q.To].Id, StringComparer.Ordinal))
+                {
+                    if (minimum + item.Minimum >= capacity) continue;
+                    accepted.Add(item);
+                    minimum += item.Minimum;
+                    additional += item.Offer.Volume - item.Minimum;
+                }
+                if (additional <= 0) continue;
+                var share = Math.Min(1, (capacity - minimum) / additional);
+                foreach (var item in accepted)
+                {
+                    var amount = item.Minimum + share * (item.Offer.Volume - item.Minimum);
+                    result.Add((item.From, item.To), Take(item.Offer, amount));
+                }
+            }
+            return result;
+        }
+
+        private Slot? Offer(int from, int to, double value)
         {
             if (value <= 0 || !map._paths.TryGetValue((from, to), out var paths)) return default;
             var best = 0d;
@@ -198,9 +254,7 @@ internal sealed class LandPassages
                 var moved = Math.Min(capacity, value * Math.Min(window, access * factor * suitability));
                 if (moved > best) (best, selected, duration) = (moved, path, days);
             }
-            if (selected is not { } booked) return null;
-            _remaining[booked.Via] -= best;
-            return new(world.Countries[booked.Via].Id, best, new(booked.Regions, booked.Km, duration));
+            return selected is { } booked ? new Slot(booked, best, duration) : null;
         }
     }
 }

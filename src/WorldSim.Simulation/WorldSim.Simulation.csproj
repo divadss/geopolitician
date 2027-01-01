@@ -3,6 +3,7 @@
     <EmbeddedResource Include="../../data/catalogs/faith-*.json" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/catalogs/communities-*.tsv" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../data/catalogs/primary-2000.json" LogicalName="primary-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/irrigation-2000.json" LogicalName="irrigation-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/sea-coasts.txt" LogicalName="sea-coasts.txt" />
     <EmbeddedResource Include="../../data/catalogs/sea-passages.json" LogicalName="sea-passages.json" />
     <EmbeddedResource Include="../../data/catalogs/waterways-2000.csv" LogicalName="waterways-2000.csv" />

@@ -1040,6 +1040,11 @@ def opening_issues():
                 raise ValueError(f'Invalid USD share in {code}')
             cross_border = min(1, (official + v.get('private', 0)) / debt)
             result[code]['dollarShare'] = round(cross_border * v['usdPercent'] / 100, 8)
+            # PPG denomination by lender class is not reported separately.
+            # Estimate the USD fraction within official loans using the same
+            # mix. The rest of dollarShare can belong to private creditors.
+            if public > 0:
+                result[code]['officialDollarShare'] = round(v['usdPercent'] / 100, 8)
         if public > 0 and code in lenders:
             assets = lenders[code]
             base = max(official, sum(stock for stock, rate in assets.values()))

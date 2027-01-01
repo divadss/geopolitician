@@ -15,6 +15,7 @@
   "eventCatalog": "events.cs.json",
   "eventSeed": 2000,
   "monetaryMandates": {
+    "CHF": {"externalUsers":["LIE"]},
     "DKK": {"euroParity":7.46038,"width":0.0225},
     "GRD": {"convergenceMonths":21},
     "THB": {"managedShare":0.24},

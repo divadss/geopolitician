@@ -137,6 +137,14 @@ Skutečnou platbu ovlivňuje měsíční produkce, cena ropy, objem vývozu, ink
 
 U schválených peněžních dávek, obnovy vybavení a dočasných změn rozpočtu vychází objednávka z nominální částky v aktuálním zákoně. Jmenovatelem regionálního rozdělení je součet přes území právě spravované plátcem po přepočtu do jeho měny. Při nákupu se zohlední stejný cenový index jako při vyúčtování. Dávky v hotovosti ho nepoužívají. Součet alokací tak odpovídá měsíční obálce i po změně cen nebo hranic. Krácení kvůli nedoplatkům, možnosti místního trhu a dříve objednané stavby dál ovlivňují skutečné plnění.
 
+Rozpočet domácností na cesty počítá se stejnou částí základní příjmové podpory jako měsíční výplata. Pokud země vede zvlášť občany, smluvní pracovníky a další obyvatele, univerzální část tvoří 55 %. Zbylých 45 % se upraví podle podílu občanů. Nároky na penze zůstávají zachované.
+
+U zákonného stropu výdajů se cyklicky upravený schodek počítá z posledních dvanácti měsíčních závěrek. Započítá se výnos příjmů a saldo za stejné období jako nominální výkon ekonomiky. U nového státu stačí dostupná kratší historie. Mimořádná splátka, roční výběr daně ani prosincová investice tak samy neurčují výši škrtu.
+
+Při rozhodování o běžných výdajích vlády se od objemu nových půjček za poslední tři uzavřené měsíce odečtou splátky jistiny za stejné období. Čisté půjčky se porovnají se součtem nominálního výkonu ekonomiky v těchto měsících. Zpočátku stačí dostupné měsíce. Jednorázová emise při obnově dluhu sama o sobě nevyvolá trvalé škrty. Výše dluhu, nedoplatky a dostupnost úvěru omezují výdaje ihned.
+
+Zvýšení pravidelné příjmové podpory domácností vyžaduje prostor proti cílovému saldu v tomto měsíci i za poslední tři měsíce dohromady. V každém období se dělí součet sald součtem příslušných nominálních produktů. Při kratší historii účtů, rozpočtovém provizoriu, zastavení financování nebo vládě v demisi se podpora tímto způsobem nezvyšuje. Při běžném provozu se také krácení podpory opírá o výsledek za tři měsíce. Platí menší z obou odchylek, pokud mají stejné znaménko. Prodlení a platební neschopnost nadále opravňují k bezprostřednímu zásahu.
+
 Mzdová část služeb při růstu cen může vyčerpat nejvýše základ schválený pro daný rok. Růst objemu nákupů sám o sobě nezvyšuje počet pracovních míst. Změny financování, omezení náboru, nouzové výdaje a ztráta kontroly nad územím dál mění skutečné plnění. Nový podíl mezd ze společného rozpočtu platí při odhadu útrat i při samotné výplatě. Při schválení vyšších pravidelných dávek se o stejný podíl produktu zmenší dočasný příplatek z minulého roku, nejvýše do nuly. Během provizoria se trvalé zvýšení nepředpokládá.
 
 Pokud se k platnému rozpočtu schválí dodatečné výdaje, nejprve se z nich může doplnit chybějící část schválených prostředků na služby v aktuálních cenách. Vláda v demisi, rozpočtové provizorium a nedoplatky tuto přednost vylučují. Zbytek se dělí podle sociálních priorit. Náklady na dodatečně objednané služby se odečtou od peněz zbývajících na dávky. Objem dodatečné objednávky zůstává omezený na 30 % původní kapacity.
@@ -187,6 +195,8 @@ Výchozí hranice pocházejí z [ILO, Social Security, tab. 4.1](https://library
 Nová reforma vyžaduje schválenou rozpočtovou úpravu po celém fiskálním roce. Model vyžaduje alespoň 21 seniorů na 100 obyvatel produktivního věku, státní výdaje na důchody alespoň 4 % HDP, deficit nejméně 2 % nebo dluh nejméně 80 % HDP a podporu vlády odpovídající programu. Probíhající krize nebo dosud nedokončená změna reformu odloží. Posun o tři až šest měsíců s horní hranicí 68 let se zavádí dva roky, po půlročním předstihu. Další změna může nastat nejdříve po čtyřech letech. Jde o parametry simulace. Odložené nároky se odvozují z velikosti zasažených ročníků a účastníků systému. Změna se projeví v počtu penzí, výplatách i pracovních silách.
 
 ### Vymezení fondů
+
+Sazby sociálních a zdravotních odvodů v daňovém přehledu odpovídají výběru do státního rozpočtu. Vedle nich se u samostatného zdravotního fondu zobrazuje jeho skutečná úhrada za poslední uzavřený měsíc. Před první uzávěrkou je známý pouze způsob financování. Z podílu fondu na místních výdajích nelze odvodit zákonnou sazbu pojistného.
 
 Oddělené fondy se zapojují pouze tehdy, když se prokazatelně nacházejí mimo použitý státní rozpočet. Pro takové účty se v ESA S1314 bere nižší z příspěvků D61REC a dostupného konsolidovaného rozdílu. Podíl na úhradách se omezuje vlastním krytím výdajů TE. Z něj se vyčlení část starobních výdajů podle poměru GF1002 D62 ve fondech a ve všech veřejných rozpočtech. Při absenci oboustranného rozpisu slouží širší poměr peněžních dávek D62PAY (Polsko a Slovensko). Využito též ve Španělsku a Slovinsku. Úhrada péče GF07 P3 tvoří součást služeb hrazených mimo rozpočet. U českého účtu jsou oddělené úhrady péče, výdaj na starobní penze zůstává v plné výši státu. Při použití souhrnného účtu obsahujícího pojišťovny se samostatné pojistné znovu nevytváří.
 
@@ -249,6 +259,8 @@ U nevyřešených pohledávek bez data splatnosti je samostatným odhadem odklad
 
 Pro 111 správ známe i měnovou skladbu. Ve stejném souboru IDS používáme k 31. prosinci 1999 součet zahraničních závazků vlády vůči veřejným a soukromým věřitelům (DT.DOD.OFFT.GG.CD a DT.DOD.PRVT.GG.CD, nejvýše hrubý dluh) a násobíme jej podílem DT.CUR.USDL.ZS / 100. Měnový podíl zahrnuje i veřejně zaručený dluh, takže pro samotnou vládu jde o odhad. Nevypořádané pohledávky neznámé měny tuto metodu vylučují. Kde není měnový rozpis, zůstává dřívější postup podle otevřenosti trhu.
 
+Při jednání s veřejnými věřiteli se posuzuje dolarová část jejich zbývajících splátek. Údaje IDS uvádějí měnovou skladbu pro veřejný a veřejně zaručený dluh dohromady. V každé třídě věřitelů proto předpokládáme stejný výchozí podíl dolarů. Výsledek omezuje také celkový zůstatek dolarového dluhu po odečtu stabilizačního úvěru a splátek. Soukromá dolarová půjčka tím nemůže zvětšit částku dostupnou pro odpuštění u veřejných věřitelů. Po odpuštění se upraví podíl zbývajících dolarů a odpis se do dluhu promítne jednou. Starší splátkové kalendáře bez známé měnové skladby zachovávají původní horní mez.
+
 Při založení světa se pouze rozdělí existující počáteční dluh. U států účtujících v USD nevzniká vůči dolaru kurzová expozice. Pozdější změny kurzu přeceňují zůstatek jistiny, splátky jej snižují, nové emise mají vlastní měnové složení. Při vzniku nástupnického státu se převede odpovídající část tehdejší jistiny. Původní podíl se znovu nepoužije.
 
 Přebytkem lze po úhradě faktur a odložení vázaných rezerv splatit nejvýše aktuálně splatnou jistinu. Nevyužitá hotovost přechází do dalšího měsíce. Zaplacená jistina se již nerefinancuje a nesnižuje pozdější splátky. Starší souhrnné odkupy bez odpovídajícího rozpisu zůstávají rozložené poměrně.
@@ -271,6 +283,12 @@ Pro obnovení dávky spusťte `python3 scripts/fiscal-opening.py --creditors ADR
 
 V každé uzávěrce se část zaplaceného úroku přiřadí příjemcům jako přeshraniční prvotní důchod v jednotném kurzu. O tutéž část se sníží základ pro domácí banky. Příjemci zahrnují i exportní úvěrové agentury, proto se výnos automaticky nepřidává do příjmů jejich státní pokladny. Plnění je omezené skutečně zaplaceným úrokem. Splátky, odpis a rozdělení země snižují jistinu ve stejném kalendáři jako u zbytku dluhu. Splatné půjčky postupně zanikají i při refinancování. Nová emise nepřebírá starý seznam věřitelů.
 
+### Poptávka po dluhopisech
+
+Při příštím posouzení úvěru vychází ministerstvo financí z poslední uzavřené aukce. V zemích se samostatným odhadem poptávky investorů se tento odhad dál doplňuje tržním signálem. Kde samostatný odhad chybí, použije se celá pozorovaná poptávka. Nulový zájem v ukončené aukci zpřísní podmínky úvěru. Bez první aukce se výsledek nepředjímá.
+
 ### Vyrovnání společného cla
+
+Úvěrový limit vlády a horní mez financování pravidelných dávek vycházejí z vlastních příjmů centrální správy po vyrovnání cla. Odvod do společného fondu tyto zdroje snižuje, přijatý podíl je zvyšuje. Daň ponechaná místní správě už financuje místní služby. Zahraniční grant ani zůstatek hotovosti nezvyšují pravidelné vlastní příjmy.
 
 Příjem z přerozdělení společných cel patří v uzávěrce veřejných účtů k celním příjmům. Do nového společného výběru se znovu započítává jen místní inkaso. Přijaté vyrovnání tak nezvyšuje základ, z něhož se při přípravě dalšího rozpočtu odvozuje očekávaná rozvojová pomoc. Záporné vyrovnání zůstává výdajem plátce. Test `SouthernAfricaDistributesDutiesWithoutCreatingMoney` ověřuje zachování společného výběru i oddělení obou položek.

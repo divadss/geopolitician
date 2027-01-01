@@ -27,9 +27,19 @@ Přímá úmrtí závisejí na přetrvávajícím deficitu a aktuálním nedosta
 - Úřady mohou v izolované zemi se silnou cenzurou snížit hlášený stupeň a blokovat pomoc. V takovém případě se v přehledu dočasně skryjí podrobné ztráty. Odmítání zvyšuje index zahraničního tlaku. Prosazený přístup zůstává během probíhající krize otevřený.
 - Humanitární koridor využívá existující trasu. Pomoc je omezená stavem infrastruktury, korupcí, nepokoji, dostupnou přepravou a skutečným přebytkem dárce po ochraně tří měsíců jeho spotřeby. Pozemní pomoc může rezervovat část trasy před běžným obchodem. Dodatečné dodávky využívají zbývající kapacitu včetně přístavů. Odeslaná jednotka se odečte dárci a příjemci se nezapočítá jako nákup.
 
+Před sestavením obchodních nabídek region vyhradí aktuální spotřebu a oddělí zásoby domácností. Pokud má do sklizně ponechat větší regionální rezervu, domácí spíže se do ní počítají jen jednou. Pravidlo platí i při celoroční produkci a těsně před sklizní.
+
+## Přesun zásob mezi regiony
+
+Pokud po běžných dodávkách chybí regionu alespoň pětina měsíční spotřeby, může mu pomoci jiný region téhož státu. Odesílatel si z počáteční zásoby ponechá jídlo na tento měsíc a další dva měsíce. Mezi dvěma oblastmi se stálými rezervami lze pokrýt i menší výpadek a po vlastní spotřebě musí zůstat alespoň tři čtvrtiny měsíční dávky. V obou případech zůstávají chráněné soukromé zásoby. Region v krizi stupně 3 a vyšší zásoby neuvolní.
+
+Po pozemních dodávkách se kontrolují volná místa na domácích námořních trasách. I u starších tras rozhoduje závazné spojení přístavů. Přeprava sdílí nakládku a vykládku s ostatními dodávkami. Lodě na cestě brání duplicitní objednávce, spotřebu ale kryje až vyložené množství. Nový zahraniční nákup přichází na řadu po domácích přesunech.
+
 ## Nouzový dovoz
 
-Země s méně než dvěma běžnými zámořskými dodavateli může mít připravené další spojení. Pro tři regiony s největší spotřebou se při sestavení scénáře vyberou nejvýše dva zdroje z různých zemí, včetně stávajících dodavatelů. Výběr zohledňuje vzdálenost, výchozí převahu sklizně nad domácí spotřebou a obslužnou kapacitu obou přístavů. Horní mez jednoho dodatečného spojení je menší z 20 % místní poptávky a 15 % využitelného přebytku a kapacity přístavů. Tato spojení sama nezakládají obchodní vztah ani nárok na podporu.
+Při sestavení scénáře se vybírají nejvýše tři regiony s dostupným přístavem. Ke spotřebě se pro pořadí přičte ta část měsíční potřeby, kterou nepokryje průměrná místní sklizeň a kapacita pravidelných zahraničních dodávek. Šanci tak mají i menší města s malou výměrou polí. Pro každý vybraný region se hledají až dva náhradní dodavatelé z různých zemí mimo běžné námořní smlouvy. I oba původní dodavatelé mohou přijít o úrodu nebo přístup do přístavu. Výběr zohledňuje vzdálenost, výchozí převahu sklizně nad domácí spotřebou a obslužnou kapacitu obou přístavů. Horní mez jednoho dodatečného spojení je menší z 20 % místní poptávky a 15 % využitelného přebytku a kapacity přístavů. Tato spojení sama nezakládají obchodní vztah ani nárok na podporu.
+
+Při výběru dalšího zdroje se jeho váha dělí jedničkou zvýšenou o počet už připravených tras ze stejné země. Pro druhou trasu se hledá také jiné místo vykládky na stejné pevnině do vzdálenosti 1 800 km. Použitelné množství musí být alespoň poloviční oproti hlavnímu přístavu. Při průchodu přes cizí území se vybírá mezi nákladními přístavy sousedů s výhodou pro jiného provozovatele. Pokud druhá trasa nemá vlastní použitelný přístav, překládá přes stejný přístav a sdílí s první kapacitu. Dostupnost se kontroluje při každé objednávce.
 
 Region smí nakoupit, pokud poslední účet vykázal alespoň 12 % neuspokojené poptávky a krizi stupně 3 nebo vyšší při trvání potíží alespoň dva měsíce. Nejprve se vyřídí běžné objednávky, uvolní se dostupné domácí zásoby a vyzkoušejí se volné pozemní trasy. Od aktuálního nedostatku se odečtou už nakoupené zásilky na cestě. Před doplňováním skladů lze doobjednat jen chybějící jídlo, které má prodávající skutečně k dispozici. Vývozní omezení, přístup přes hranice, vlastnictví přístavů i dosud volná kapacita zůstávají závazné.
 

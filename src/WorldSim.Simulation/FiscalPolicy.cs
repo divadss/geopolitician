@@ -31,17 +31,62 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         return essential * terms.MarketAccess * room;
     }
 
+    // A customs pool can either credit the treasury or require remittance.
+    // Taxes retained by territorial authorities finance local services.
+    // Neither foreign grants nor past cash are recurring own income.
+    internal static double OwnReceipts(BudgetAccounts bill) =>
+        Math.Max(0, bill.CentralRevenue + bill.CustomsSettlement);
+
     // Bridge the next payroll with funds the treasury can use. Project aid,
     // regional transfers, restricted deposits and in-kind deliveries are not
     // interchangeable with operating grants. A windfall cannot enlarge the
     // appropriation. A missed disbursement removes the room immediately.
     internal static double OperatingRoom(BudgetAccounts last, FiscalMandate? law)
     {
-        if (law == null) return last.Revenue + last.Cash;
+        if (law == null) return Math.Max(0, last.CentralRevenue + last.CustomsSettlement + last.Cash);
         var support = Math.Max(0, last.DevelopmentAid) + last.CompactGrants;
         var regular = Math.Min(law.Current.Revenue.Grants / 12, support);
         var dues = last.EuropeanContribution + last.CompactContribution + Math.Max(0, -last.DevelopmentAid);
         return Math.Max(0, last.CentralRevenue + last.GrantCapacity + regular + last.CustomsSettlement - dues);
+    }
+
+    // Issuing a large tranche in a single month need not signal a rising
+    // permanent deficit. Use closed months only (before FiscalEntries adds
+    // this month), net of redemptions. Debt, arrears and access to credit
+    // still constrain spending immediately.
+    internal static double NetBorrowingShare(CountryState government, double output)
+    {
+        if (government.PublicAccounts is not { Months.Length: > 0 } book)
+            return government.Budget is { } bill ? (bill.NewBorrowing - bill.PrincipalRepaid) / Math.Max(.001, output) : 0;
+        var months = book.Months;
+        double borrowing = 0, nominal = 0;
+        for (int i = months.Length - 1; i >= Math.Max(0, months.Length - 3); i--)
+        {
+            var period = months[i];
+            borrowing += period.Borrowing - period.Redemption;
+            nominal += period.NominalOutput > 0 ? period.NominalOutput : output;
+        }
+        return borrowing / Math.Max(.001, nominal);
+    }
+
+    // Weigh closed periods by their output. Monetary union requires an
+    // uninterrupted year. A new government can plan with a shorter history.
+    internal static double? SettledDeficit(PublicAccounts? book, double slack, bool fullYear = false)
+    {
+        if (book is not { Months.Length: > 0 } || fullYear && book.Months.Length < 12) return null;
+        double receipts = 0, balance = 0, nominal = 0;
+        var start = Math.Max(0, book.Months.Length - 12);
+        for (int i = start; i < book.Months.Length; i++)
+        {
+            var month = book.Months[i];
+            if (fullYear && (month.Months != 1 || month.NominalOutput <= 0 ||
+                i > start && book.Months[i - 1].Last.AddDays(1) != month.First)) return null;
+            if (month.NominalOutput <= 0) continue;
+            receipts += month.Charges.Revenue.Total;
+            balance += month.Balance;
+            nominal += month.NominalOutput;
+        }
+        return nominal > 0 ? (-balance - slack * receipts) / nominal : null;
     }
 
     public static FiscalPolicy For(CountryDefinition country, CountryState government, DateOnly month,
@@ -62,7 +107,7 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         var arrears = government.Budget?.PaymentArrears ?? 0;
         var debtRatio = (government.Debt + arrears) / (12 * output);
         var initialRatio = country.OpeningDebtMillions / (12 * openingOutput);
-        var borrowingShare = (government.Budget?.NewBorrowing ?? 0) / Math.Max(0.001, output);
+        var borrowingShare = NetBorrowingShare(government, output);
         var pressure = Math.Clamp((debtRatio - initialRatio - 0.06) * 0.9 + Math.Max(0, debtRatio - 0.85) * 0.5 +
             Math.Max(0, borrowingShare - 0.015) * 1.8 + Math.Min(1, arrears / output), 0, 1);
         var marketPreference = PartyPlatform.ForGovernment(country, government, month)?.EconomicFreedom ??
@@ -77,13 +122,14 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         {
             // Cyclically adjusted expenditure ceiling. Recessions permit a temporary deficit.
             var slack = Math.Clamp(.015 - (government.EconomyReport?.AnnualGrowth ?? .015), -.035, .08);
-            var structuralGap = (-last.Balance - slack * last.Revenue) / output - Legislation.Current(finances).DeficitLimit.GetValueOrDefault();
+            var deficit = SettledDeficit(government.PublicAccounts, slack) ?? (-last.Balance - slack * last.Revenue) / output;
+            var structuralGap = deficit - Legislation.Current(finances).DeficitLimit.GetValueOrDefault();
             funding *= 1 - Math.Clamp(2 * structuralGap, 0, .18);
         }
         var payrollRate = Math.Min(Math.Max(0.38, baseline.PayrollContributionRate), baseline.PayrollContributionRate + pressure * 0.045);
         if (law != null) payrollRate = law.Taxes.Social + law.Taxes.Health;
         var receipts = government.Budget is { BorrowingLimit: not null } budget
-            ? Math.Clamp(budget.Revenue / output, 0.06, 0.42) : 0.20;
+            ? Math.Clamp(OwnReceipts(budget) / output, 0.06, 0.42) : 0.20;
         var cutoff = 1.70 + receipts * 1.4;
         var access = Math.Clamp((cutoff - debtRatio) / (cutoff - 0.65), 0, 1);
         // A deep local savings market can absorb more than cross-border

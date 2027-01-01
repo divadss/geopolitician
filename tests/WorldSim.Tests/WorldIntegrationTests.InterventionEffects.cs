@@ -128,7 +128,7 @@ public sealed partial class WorldIntegrationTests
         InterventionPlan Change(WorldState state, string id) =>
             engine.Intervene(state, new(Guid.NewGuid(), Guid.NewGuid(), id, "interest", 100, 1, 1), rules);
 
-        foreach (var id in new[] { "PLW", "TUV", "KIR", "DEU", "MCO", "VAT", "SMR", "AND" })
+        foreach (var id in new[] { "PLW", "TUV", "KIR", "DEU", "MCO", "VAT", "SMR", "AND", "PAN", "LIE" })
         {
             Assert.False(InterventionMarket.CanSetPolicyRate(Scenario, world, id));
             Assert.Throws<InvalidOperationException>(() => Change(world, id));
@@ -136,7 +136,7 @@ public sealed partial class WorldIntegrationTests
 
         // Importing another country's banknotes differs from maintaining an
         // exchange-rate band with an independent central bank.
-        foreach (var id in new[] { "CZE", "DNK", "AUS", "USA", "SAU" })
+        foreach (var id in new[] { "CZE", "DNK", "AUS", "USA", "SAU", "CHE" })
         {
             Assert.True(InterventionMarket.CanSetPolicyRate(Scenario, world, id));
             var rate = Change(world, id).Receipt.Changes.Single(c => c.Metric == "interest");
@@ -160,6 +160,23 @@ public sealed partial class WorldIntegrationTests
         Assert.Throws<InvalidOperationException>(() => Change(protectedMember, "AUS"));
 
         var ownRate = Change(world, "USA").World;
+        var dollar = ownRate.Currencies.Single(c => c.Id == "USD");
+        var balboa = ownRate.Currencies.Single(c => c.Id == "PAB");
+        Assert.Equal(dollar.PolicyRate, balboa.PolicyRate);
+        Assert.Equal(dollar.TransmittedRate, balboa.TransmittedRate);
+        Assert.Equal(0, world.Countries.Single(c => c.Id == "PAN").EconomyReport!.External.InterventionUsd);
+        Assert.Equal(0, world.Countries.Single(c => c.Id == "LIE").EconomyReport!.External.InterventionUsd);
+        Assert.NotEqual(0, world.Countries.Single(c => c.Id == "CHE").EconomyReport!.External.InterventionUsd);
+        // An ordinary peg alone confers no right to control the anchor rate.
+        var conventional = Scenario with
+        {
+            Currencies = [.. Scenario.Currencies.Select(c => c.Id == "PAB" ? c with { Peg = new("USD", 1) } : c)]
+        };
+        Assert.True(InterventionMarket.CanSetPolicyRate(conventional, world, "PAN"));
+        // A genuine union with a vote for each member has no unilateral issuer.
+        var joint = Scenario with { MonetaryMandates = null };
+        Assert.False(InterventionMarket.CanSetPolicyRate(joint, world, "CHE"));
+        Assert.False(InterventionMarket.CanSetPolicyRate(joint, world, "LIE"));
         Assert.Equal(world.Currencies.Single(c => c.Id == "SAR").PolicyRate,
             ownRate.Currencies.Single(c => c.Id == "SAR").PolicyRate);
         var members = world.Europe!.Countries.ToDictionary();

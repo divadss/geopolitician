@@ -51,6 +51,25 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(50, accepted.ForeignPrincipal.FundPrincipal);
         Assert.Equal(entry.Budget!.Cash, accepted.Budget.Cash);
         Assert.Same(accepted, FinancialCrises.Relieve(entry, accepted, true));
+        // Of the 600 in official debt, only 240 is in dollars. The private
+        // dollar claims and the stabilization facility are both ineligible.
+        var loans = entry.Maturities.Official! with { DollarShare = .4 };
+        var partialBook = entry with { Maturities = entry.Maturities with { Official = loans } };
+        var limited = FinancialCrises.Relieve(partialBook, partialBook, true);
+        Assert.Equal(72, limited.Budget!.OfficialRelief, 8);
+        Assert.Equal(828, limited.Debt, 8);
+        Assert.Equal(478, limited.ForeignPrincipal!.Principal, 8);
+        Assert.Equal(50, limited.ForeignPrincipal.FundPrincipal);
+        Assert.Equal(20, limited.Budget.Cash);
+        var domestic = entry with { Maturities = entry.Maturities with { Official = loans with { DollarShare = 0 } } };
+        Assert.Same(domestic, FinancialCrises.Relieve(domestic, domestic, true));
+        Assert.Equal(.4, loans.Portion(.3).DollarShare);
+        Assert.Equal(.4, loans.Roll(1, 0, 900)!.DollarShare);
+        var remaining = loans.Roll(.8, 0, 900, 72)!;
+        Assert.Equal(.4 * (remaining.Total + 72) - 72, remaining.Total * remaining.DollarShare!.Value, 8);
+        Assert.Equal(0, loans.Roll(.01, 0, 900, 72)!.DollarShare);
+        Assert.Equal(remaining.DollarShare, remaining.Portion(.5).DollarShare);
+
         var aided = months.Select(m => m with
         {
             Charges = charges with { Revenue = charges.Revenue with { Grants = 14 } }
@@ -181,6 +200,9 @@ public sealed partial class WorldIntegrationTests
             var position = world.Countries.Single(c => c.Id == id);
             var profile = definition.Fiscal!.Treasury!.Issues!;
             var rate = Scenario.Currencies.Single(c => c.Id == definition.CurrencyId);
+            Assert.InRange(profile.OfficialDollarShare!.Value, 0, 1);
+            Assert.Equal(profile.OfficialDollarShare, OfficialCredit.Open(profile, position.Debt)!.DollarShare);
+            Assert.InRange(profile.OfficialDollarShare.Value * profile.Official, 0, profile.DollarShare!.Value + 2e-8);
             Assert.Equal(definition.OpeningDebtMillions, position.Debt, 7);
             Assert.Equal(position.Debt * profile.DollarShare!.Value / rate.UnitsPerDollar,
                 position.ForeignPrincipal!.Principal, 8);

@@ -78,7 +78,9 @@ public sealed partial class WorldIntegrationTests
         Assert.Contains(districts, d => d.Marine == 0 && d.FishTonnes > 0);
         Assert.Contains(districts, d => d.Land.Water > 0 && d.Land.Pumping > 0);
         var reports = world.Countries.Select(c => Assert.IsType<RuralReport>(c.Primary)).ToArray();
-        Assert.Equal(districts.Sum(d => d.Land.Woods), reports.Sum(a => a.Forest), 3);
+        // Summing billions of hectares in country order changes the last bits.
+        // Compare the difference within one square metre, even across a rounding boundary.
+        Assert.Equal(districts.Sum(d => d.Land.Woods), reports.Sum(a => a.Forest), tolerance: .0001);
         Assert.Equal(districts.Sum(d => d.FishTonnes), reports.Sum(a => a.Catch), 5);
         Assert.Equal(districts.Sum(d => d.Farm.Crops), reports.Sum(a => a.CropOutput), 4);
         Assert.All(reports, a => Assert.Equal(world.Date, Assert.Single(a.History).Date));
@@ -86,6 +88,21 @@ public sealed partial class WorldIntegrationTests
             .ToDictionary(r => r.Id, r => r.Owner);
         var crossBorder = world.FoodMarket!.Flows.Where(f => owners[f.FromRegionId] != owners[f.ToRegionId]);
         Assert.Equal(crossBorder.Sum(f => f.Delivered), reports.Sum(a => a.FoodExports), 5);
+    }
+
+    [Fact]
+    public void FeedGrainRespectsWarehouseLimitsAndExportSales()
+    {
+        var grain = new RuralGoods(0, 0, 1, 0, 0, 1, 8, 1, []);
+        Assert.Equal(1, PrimarySector.FeedPlanting(null));
+        Assert.Equal(.5, PrimarySector.FeedPlanting(grain));
+        Assert.Equal(1, PrimarySector.FeedPlanting(grain with { Exports = 1 }));
+        Assert.Equal(0, PrimarySector.FeedPlanting(grain with { Closing = 12 }));
+        Assert.Equal(0, PrimarySector.FeedPlanting(grain with { Demand = 0 }));
+        Assert.Equal(0, PrimarySector.FeedStorageLoss(2, 9, 1, 1, 1));
+        Assert.Equal(.003 * 6 + .08 * 2, PrimarySector.FeedStorageLoss(9, 20, 1, 0, 1), 10);
+        Assert.Equal(.003 * 8, PrimarySector.FeedStorageLoss(10, 8, 1, 1, 1), 10);
+        Assert.Equal(.08 * 3, PrimarySector.FeedStorageLoss(20, 3, 0, 0, 0), 10);
     }
 
     [Fact]
@@ -99,7 +116,7 @@ public sealed partial class WorldIntegrationTests
             Assert.Equal(books.Sum(b => b.Imports), books.Sum(b => b.Exports), 5);
             foreach (var b in books)
             {
-                Assert.Equal(b.Opening + b.Produced + b.Imports, b.Exports + b.Closing + b.Used, 5);
+                Assert.Equal(b.Opening + b.Produced + b.Imports, b.Exports + b.Closing + b.Used + b.StorageLoss, 5);
                 Assert.Equal(b.Imports, b.Deliveries.Sum(d => d.Delivered), 5);
                 Assert.InRange(b.Coverage, 0, 1);
             }
@@ -108,6 +125,13 @@ public sealed partial class WorldIntegrationTests
         var json = JsonSerializer.Serialize(report);
         var resumed = JsonSerializer.Deserialize<RuralReport>(json)!;
         Assert.Equal(report.History[^1], resumed.History[^1]);
+        Assert.Contains(reports, a => a.Feed.StorageLoss > 0);
+        Assert.Equal(report.Feed.StorageLoss, resumed.Feed.StorageLoss);
+        Assert.All(reports, a =>
+        {
+            Assert.Equal(0, a.Timber.StorageLoss);
+            Assert.Equal(0, a.Nitrogen.StorageLoss);
+        });
         Assert.Equal(report.Timber.Deliveries[0], resumed.Timber.Deliveries[0]);
         Assert.False(resumed.CanLicense);
     }

@@ -18,7 +18,7 @@ internal static class EconomicFinance
         // The conditional line does not restore access to private refinancing.
         var stress = report.Funding?.Stress ?? 0;
         // Foreign bids affect the auction once, before the government actually borrows.
-        var demand = t.ForeignBidShare > 0 ? t.ForeignBidShare - .20 : 0;
+        var demand = t.ForeignBidShare > 0 || report.Links != null ? t.ForeignBidShare - .20 : 0;
         if (report.BalanceSheet is { } holders && debt > 0)
             demand += Math.Clamp((holders.Banks + holders.PensionFunds + holders.Insurers) / debt * .36
                 + 6 * holders.Purchases / debt - .4 * stress, -.15, .38);
@@ -191,7 +191,7 @@ internal static class EconomicFinance
             var savings = (country.Banking?.Balance.Deposits ?? 0) / Math.Max(1, output * 12);
             bids = Math.Clamp(.052 + .04 * (1 - Math.Min(1.6, savings)) + .04 * stress + .02 * bids, .015, .18);
         }
-        if (country.EconomyReport?.Links is { } auction)
+        if (bids > 0 && country.EconomyReport?.Links is { } auction)
             bids = .85 * bids + .15 * auction.Bonds.ForeignDemand;
         var rating = months >= 3 ? "D" : score switch
         {
@@ -466,7 +466,8 @@ internal static class EconomicFinance
         double pegPolicySpread = 0, bool band = false, bool euroMember = false, double globalStress = 0,
         bool commonCurrency = false, double integration = 0, double bookedProfit = 0, bool currencyBoard = false,
         double fundPurchaseUsd = 0, DateOnly? calibratedMonth = null, double reserveDeposit = 0,
-        CalibrationParameters? parameters = null, double fieldIncomeUsd = 0, DateOnly? settlementMonth = null)
+        CalibrationParameters? parameters = null, double fieldIncomeUsd = 0, DateOnly? settlementMonth = null,
+        double internalTradeUsd = 0)
     {
         var previous = country.EconomyReport?.External;
         var axes = country.Institutions?.Practice.Axes;
@@ -482,10 +483,14 @@ internal static class EconomicFinance
         var cashIncome = income - bookedProfit;
         // Remove the directly deposited portion of the loan from private
         // currency supply. It remains in net borrowing on the financial account.
-        var balance = exports - imports + cashIncome + transfers + inward - outward + developmentFinance - reserveDeposit;
+        // Payments within a currency area still settle the national current
+        // account. They require no spot conversion, even if the two parties
+        // have different capital controls or appetites for holding reserves.
+        var balance = exports - imports - internalTradeUsd + cashIncome + transfers + inward - outward + developmentFinance - reserveDeposit;
         // Only settled Treasury purchases need currency. Reinvested returns
         // stay offshore. The net purchase is part of portfolio flows below.
-        var desired = -.78 * balance * openness - output * risk * openness - fundPurchaseUsd;
+        var privateFinancing = -.78 * balance * openness;
+        var desired = privateFinancing - output * risk * openness - fundPurchaseUsd;
         // For pegs the same rate pressure enters portfolio demand and reserve
         // intervention instead of moving the quote. Positive demand attracts funds.
         var interestFlow = peg || band
@@ -504,7 +509,10 @@ internal static class EconomicFinance
         {
             // Reserve issuers can finance deficits with domestic-currency liabilities.
             var confidence = credibility * openness * Math.Max(0, 1 - 14 * risk);
-            desired += Math.Max(0, -balance) * advanced.ReserveDemand * confidence;
+            // The same unmet payment cannot be financed in full by both
+            // private investors and reserve managers. Portfolio demand for
+            // reserve assets beyond the shortfall is independent of trade.
+            desired += Math.Max(0, -balance - privateFinancing) * advanced.ReserveDemand * confidence;
             desired += output * .012 * advanced.ReserveDemand * confidence;
             desired += output * AlpineEconomy.HavenDemand(country.Id, globalStress, confidence);
             // Managed floats attract short-term capital while building a
@@ -692,7 +700,7 @@ internal static class EconomicFinance
         }
         // National central banks in a currency union cannot defend a
         // national exchange rate. The financial account absorbs the residual.
-        if (!peg && !band && !euroMember && country.Progress?.Course is { } plan)
+        if (!peg && !band && !euroMember && !commonCurrency && country.Progress?.Course is { } plan)
         {
             var cover = stock / Math.Max(.001, imports);
             var buffer = Math.Clamp((cover - 1) / 3, 0, 1);
@@ -813,8 +821,9 @@ internal static class EconomicFinance
         if (flow < 0 && !peg && !band) interventionShare *= 1 - .25 * matchedImports;
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
-        var portfolio = -balance - intervention;
-        var pressure = Math.Clamp((portfolio - desired) / Math.Max(1e-8, output), -.25, .25);
+        var portfolio = -balance - intervention - internalTradeUsd;
+        var rawPressure = (-balance - intervention - desired) / Math.Max(1e-8, output);
+        var pressure = MarketDynamics.LimitExchangePressure(rawPressure);
         portfolio -= bookedProfit;
         // Move surplus liquidity to longer-term assets only after settlement.
         // A portfolio reclassification does not put pressure on the exchange rate.
@@ -870,6 +879,7 @@ internal static class EconomicFinance
         {
             BufferMonths = buildBuffer ? monthsOfCover : 0,
             DrawingRightsUsd = drawingRights,
+            ExcessExchangePressure = commonCurrency || euroMember ? rawPressure - pressure : 0,
             FrozenUsd = frozen > 0 ? frozen : null,
             TradeCredit = drawn > 0 || tradePrincipal > 0 ? new(tradePrincipal - repaid + drawn, drawn, repaid) : null
         };

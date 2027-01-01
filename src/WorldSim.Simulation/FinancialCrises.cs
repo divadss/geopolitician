@@ -73,7 +73,14 @@ internal static class FinancialCrises
         var retained = 1 - Math.Clamp(paid / Math.Max(1e-8, opening.Debt - protectedDebt), 0, 1);
         var eligible = Math.Min((old.Principal - old.FundPrincipal) * retained, fx.Principal - fx.FundPrincipal);
         if (program > 0)
-            eligible = Math.Min(eligible, opening.Maturities!.Official!.Total * retained / old.ExchangeRate);
+        {
+            // Only the overlapping dollar principal of the surviving
+            // official book is eligible. Keep the old ceiling for legacy
+            // schedules with no information on currency composition.
+            var official = opening.Maturities!.Official!;
+            var dollars = official.Total * (official.DollarShare ?? 1) / old.ExchangeRate;
+            eligible = Math.Min(eligible, dollars * retained);
+        }
         var fraction = program > 0 ? program : Math.Clamp(.20 + .10 * (debtRatio - .8), .20, .50);
         var reduction = Math.Min(eligible * fraction, settled.Debt / fx.ExchangeRate);
         if (reduction <= 0) return settled;

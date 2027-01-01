@@ -7,7 +7,8 @@ namespace WorldSim.Simulation;
 // Boundary conditions for repeatable CLI experiments. Production engines have no overrides.
 internal sealed record TradeStress(string? Isolated = null, string? CutTransit = null,
     string? TariffFrom = null, string? TariffTo = null, string? FxCrisis = null,
-    string? Buyer = null, string? Supplier = null, IReadOnlyDictionary<string, double>? Passages = null);
+    string? Buyer = null, string? Supplier = null, IReadOnlyDictionary<string, double>? Passages = null,
+    bool ReverseOffers = false);
 
 public sealed partial class WorldEngine
 {
@@ -34,12 +35,70 @@ public sealed partial class WorldEngine
         }
     }
 
+    // A failed shipment can return in every round. Use the peak refusal
+    // for this product and only what no other route filled. All values are
+    // invoice amounts in millions of USD, independent of physical inventory.
+    internal struct FreightShortfall
+    {
+        private double denied, peak;
+
+        internal void Deny(double value)
+        {
+            denied += value;
+            peak = Math.Max(peak, denied);
+        }
+
+        internal void NextRound() => denied = 0;
+
+        internal readonly double Outstanding(double ordered, double bought) =>
+            Math.Min(peak, Math.Max(0, ordered - bought));
+    }
+
+    // Until the first settlement under the new borders the published accounts
+    // still describe the original territory. A second split must draw only from
+    // the retained balances, even when both regions leave on the same day.
+    internal static (ImmutableArray<MerchandiseStock> Retained, ImmutableArray<MerchandiseStock> Released)
+        PartitionMerchandise(CountryState parent, double populationShare, double outputShare)
+    {
+        var allocated = parent.InheritedMerchandise;
+        var last = parent.EconomyReport?.Merchandise;
+        if (allocated.IsDefaultOrEmpty && last == null) return default;
+        var home = ImmutableArray.CreateBuilder<MerchandiseStock>(Count);
+        var away = ImmutableArray.CreateBuilder<MerchandiseStock>(Count);
+        for (var k = 0; k < Count; k++)
+        {
+            var stock = allocated.IsDefaultOrEmpty ? MerchandiseStock.From(last!.Products[k]) : allocated[k];
+            // Household goods follow consumers. Intermediate and capital goods
+            // follow production in the absence of individual depot locations.
+            var share = Math.Clamp(Use(k) == 2 ? populationShare : outputShare, 0, 1);
+            var part = new MerchandiseStock(stock.Stock * share, stock.ForeignStock * share,
+                stock.Origin, stock.Transit * share);
+            away.Add(part);
+            var remaining = stock.Stock - part.Stock;
+            home.Add(new(remaining, Math.Min(remaining, stock.ForeignStock - part.ForeignStock),
+                stock.Origin, stock.Transit - part.Transit));
+        }
+        return (home.MoveToImmutable(), away.MoveToImmutable());
+    }
+
     private sealed class ProductBook
     {
         internal double Need, Offer, Local, Target, Quality, Capacity, Wanted, Opening, Foreign, Price;
-        internal double Bought, Sold, Shipped, Received, Exported, Freight, Duty, Reexport, Largest, Squares;
-        internal string? Supplier, Origin;
-        internal double OriginVolume, Substitution;
+        internal TradeSum Purchases, Sales;
+        internal double Bought => Purchases.Total;
+        internal double Sold => Sales.Total;
+        internal double Shipped, Received, Exported, Freight, Duty, Reexport, Largest, Squares;
+        internal double InTransit;
+        internal string? Supplier, Origin, PriorOrigin;
+        internal double OriginVolume, Substitution, Subsidy;
+        internal Reservation Bids, Asks;
+        internal FreightShortfall FreightClaims;
+        internal void NextRound()
+        {
+            Bids = Asks = default;
+            FreightClaims.NextRound();
+        }
+        internal double Unshipped => FreightClaims.Outstanding(Need, Bought);
     }
 
     private sealed class MarketBook(CountryState country)
@@ -54,10 +113,13 @@ public sealed partial class WorldEngine
         internal CommerceDirective? Policy;
         internal int Focus = -1;
         internal string? Gateway;
-        internal bool River;
         internal double Past, Wealth, Skills, Digital, FxRisk, Congestion, Gate = 1, Hub, Civil, ShipSpace, Border;
-        internal double Turnover, SalesSquares, TransitFees, LandedInputs, CreditLoss, Support, Refused, Lost;
-        internal double TotalDemand, Capacity, SupportBudget;
+        internal double Turnover, SalesSquares, TransitFees, DomesticInputs, LandedInputs, NewInputs, CreditLoss, Support, Refused;
+        internal double TotalDemand, Quoted, GoodsShare, Capacity, SupportBudget;
+        internal long[] Residents = [];
+        internal long Population;
+        internal Reservation Cost, Cargo, Sea;
+        internal TradeSum Payments, Proceeds;
         internal ProductMarket? Prior(int k) => Old?.Products[k];
     }
 
@@ -96,7 +158,8 @@ public sealed partial class WorldEngine
     }
 
     private MarketBook[] BuildMarkets(WorldState world, double[] demand, double[] supply, double[] output,
-        double[] machinery, double[] parts, double[] replacements, double[] fees, double[] quotedShare, int[][]? moved)
+        double[] machinery, double[] parts, double[] replacements, double[] serviceShares, double[] quotedShare, int[][]? moved,
+        IReadOnlyDictionary<string, long> presence)
     {
         var books = world.Countries.Select(c => new MarketBook(c)).ToArray();
         var sea = world.CivilTransport?.Maritime;
@@ -124,13 +187,23 @@ public sealed partial class WorldEngine
             b.SupportBudget = Math.Max(0, c.Budget?.Cash ?? 0) / world.Currencies[_countryCurrencies[i]].UnitsPerDollar;
             b.Skills = Math.Clamp(r?.Labour.SkilledShare ?? ids.Select(j => world.Regions[j].EducationCoverage).DefaultIfEmpty().Average(), 0, 1);
             var tech = ids.Select(j => world.Regions[j].Technology).DefaultIfEmpty().Average();
-            b.Wealth = Math.Clamp(output[i] * 1000 / Math.Max(1, ids.Sum(j => _regions[j].Population)), .015, 2);
+            var navigation = 0d;
+            b.Residents = new long[ids.Length];
+            foreach (var (position, j) in ids.Index())
+            {
+                var place = _regions[j];
+                var residents = Math.Max(0, place.Population + presence.GetValueOrDefault(place.Id));
+                b.Residents[position] = residents;
+                b.Population += residents;
+                if (world.Regions[j].Transport?.Activity?.Waterway is { CapacityTonnes: > 0 } port)
+                    navigation = Math.Max(navigation, port.ChannelAvailability);
+            }
+            b.Wealth = Math.Clamp(output[i] * 1000 / Math.Max(1, b.Population), .015, 2);
             b.Digital = digital * Math.Clamp(.2 + .42 * tech + .5 * b.Skills - .2 * (c.Access?.Isolation ?? 0), .1, 1);
             b.FxRisk = Math.Clamp((r?.Links?.Fx.Shortage ?? 0) + .4 * (r?.Funding?.Stress ?? 0) +
                 Math.Abs(r?.Links?.Fx.RealChange ?? 0), 0, 1);
             if (TradeTrial?.FxCrisis == c.Id) { b.FxRisk = 1; demand[i] *= .35; }
             b.Hub = b.Old?.Hub ?? 1;
-            b.River = ids.Any(j => world.Regions[j].Transport?.River != null);
             b.Congestion = Math.Clamp((ports?.GetValueOrDefault(c.Id) ?? 0) / 20 + .36 * (b.Old?.Congestion ?? 0), 0, .85);
             b.Civil = Math.Clamp(1 - (r?.Links?.Defence.ShippingPremium ?? 0) - .55 * (r?.Links?.Defence.Conversion ?? 0)
                 - .25 * b.Congestion - .55 * ids.Select(j => world.Regions[j].District?.Damage ?? 0).DefaultIfEmpty().Average(), .08, 1);
@@ -140,18 +213,21 @@ public sealed partial class WorldEngine
                 b.Gate = gate.Availability;
             }
             if (TradeTrial?.CutTransit == c.Id) b.Gate = 0;
-            b.ShipSpace = (supply[i] + demand[i]) * b.Civil * b.Hub * .88;
-            b.Border = (supply[i] + demand[i]) * b.Civil * (1 + (b.River ? .16 : 0));
+            // Tariff and freight buffers cannot expand port or border capacity.
+            var throughput = supply[i] + demand[i] * quotedShare[i];
+            b.ShipSpace = throughput * b.Civil * b.Hub * .88;
+            b.Border = throughput * b.Civil * (1 + .16 * navigation);
             var fx = r?.External.Rates;
             if (fx != null) demand[i] *= Math.Clamp(Math.Pow(fx.Statistical / fx.Commercial, .35), .65, 1);
             supply[i] *= 1 - .3 * Math.Min(1, (b.Old?.CreditLoss ?? 0) / Math.Max(.001, supply[i]));
             b.TotalDemand = demand[i];
+            b.DomesticInputs = output[i] * .011;
             b.Capacity = supply[i];
             var total = Math.Max(.001, machinery[i] + (parts[i] - replacements[i]) / .32 + replacements[i]);
             var extra = machinery[i] / total;
             var substitute = replacements[i] / total;
             var ordinary = Math.Max(0, 1 - extra - substitute);
-            var service = Math.Min(.28, fees[i] * output[i] / Math.Max(.001, supply[i]));
+            var service = serviceShares[i];
             var need = new double[4];
             var offer = new double[4];
             for (var k = 0; k < Count; k++)
@@ -163,10 +239,12 @@ public sealed partial class WorldEngine
                 item.Quality = Math.Clamp(.64 + .14 * tech + (skill ? .32 : .15) * b.Skills + .08 * b.Wealth, .5, 1.5);
                 var elasticity = (k == 1 ? .13 : Use(k) == 2 ? .82 : .48) / (1 + b.Wealth * .4);
                 var price = Math.Pow(Math.Clamp(old?.Price ?? 1, .6, 2.4), -elasticity);
-                item.Opening = old?.Stock ?? 0;
-                item.Foreign = old?.ForeignStock ?? 0;
-                item.Origin = old?.Origin;
-                item.OriginVolume = item.Foreign;
+                var stock = c.InheritedMerchandise.IsDefaultOrEmpty
+                    ? MerchandiseStock.From(old) : c.InheritedMerchandise[k];
+                item.Opening = stock.Stock;
+                item.Foreign = stock.ForeignStock;
+                item.PriorOrigin = stock.Origin;
+                item.InTransit = stock.Transit;
                 item.Target = k >= Goods ? 0 : focus ? b.Policy!.Days : k is 1 or 10 ? 60 : 27;
                 var shortage = old == null ? 0 : old.Unmet / Math.Max(.001, old.Demand);
                 var surplus = old == null || k >= Goods ? 0 : Math.Clamp((old.Days - item.Target) / 90, 0, 1);
@@ -200,17 +278,19 @@ public sealed partial class WorldEngine
             }
             var purchases = demand[i] * quotedShare[i];
             double[] group = [.26 * ordinary + extra, .32 * ordinary + substitute, .24 * ordinary, ServiceShare * ordinary];
-            double[] supplyMix = [.26, .32, .24, ServiceShare];
+            var goods = (1 - service) / (1 - ServiceShare);
+            double[] supplyMix = [.26 * goods, .32 * goods, .24 * goods, service];
             for (int k = 0; k < Count; k++)
             {
                 var p = b.Items[k];
                 var g = Use(k);
                 p.Need *= purchases * group[g] / need[g];
-                p.Offer *= supply[i] * (supplyMix[g] * (1 - service) + (g == 3 ? service : 0)) / offer[g];
+                p.Offer *= supply[i] * supplyMix[g] / offer[g];
                 var target = p.Need * p.Target / 30;
-                if (b.Prior(k) == null) p.Opening = target * .72;
-                var local = output[i] * (g == 1 ? .011 : .009);
-                var replenishment = Math.Clamp(target - p.Opening - (b.Prior(k)?.Transit ?? 0), 0, .35 * p.Need);
+                if (date == _scenario.Start && b.Prior(k) == null && c.InheritedMerchandise.IsDefaultOrEmpty)
+                    p.Opening = target * .72;
+                var local = g == 1 ? b.DomesticInputs : output[i] * .009;
+                var replenishment = Math.Clamp(target - p.Opening - p.InTransit, 0, .35 * p.Need);
                 p.Local = (local * p.Capacity + .55 * replenishment) * b.Civil;
                 p.Wanted = local + p.Need;
                 if (k == b.Focus && b.Policy is { } rule)
@@ -219,9 +299,12 @@ public sealed partial class WorldEngine
                     if (rule.Instrument == "export") p.Offer *= rule.Percent * .01;
                     if (rule.Instrument == "emergency" && p.Opening < .45 * target) p.Offer = 0;
                 }
+                b.Quoted += p.Need;
+                if (k < Goods) b.GoodsShare += p.Need;
                 globalNeed[k] += p.Need;
                 globalSupply[k] += p.Offer;
             }
+            if (b.Quoted > 0) b.GoodsShare /= b.Quoted;
         }
         var balance = globalSupply.Sum() / Math.Max(.001, globalNeed.Sum());
         for (var k = 0; k < Count; k++)

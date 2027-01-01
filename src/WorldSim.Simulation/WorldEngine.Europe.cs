@@ -130,6 +130,21 @@ public sealed partial class WorldEngine
 
     private readonly record struct Conversion(int Currency, int Anchor, DateOnly On, double Ratio);
 
+    // National accounts stay in their historical reporting units. An invoice
+    // issued after a conversion, however, settles in the common currency.
+    private int[] SettlementCurrencies(Conversion[] conversions, DateOnly month)
+    {
+        var result = _countryCurrencies;
+        foreach (var conversion in conversions)
+        {
+            if (conversion.On > month || conversion.Currency == conversion.Anchor) continue;
+            if (ReferenceEquals(result, _countryCurrencies)) result = (int[])_countryCurrencies.Clone();
+            for (var i = 0; i < result.Length; i++)
+                if (result[i] == conversion.Currency) result[i] = conversion.Anchor;
+        }
+        return result;
+    }
+
     private Conversion[] Conversions(EuropeanUnion? europe)
     {
         if (europe == null) return _datedCurrencyConversions;

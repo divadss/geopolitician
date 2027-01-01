@@ -297,8 +297,33 @@ internal sealed partial class PowerMarket
             { MaintenanceBacklog = backlog, FuelRequirement = fuelRequirement };
         }
         if (b.Id is "BRA" or "PRY" && b.Origin.Generation[4] > 0) DispatchBasins(b, world, month);
-        var planned = Math.Max(b.Need[4], b.Origin.Generation.Sum() / 12);
-        if (entitlement > 0) planned = Math.Max(0, b.Need[4] - entitlement);
+        var openingNet = Atlas.NetImports.TryGetValue(b.Id, out var net) ? -net :
+            b.Origin.Generation.Sum() - b.Origin.Demand;
+        var lastNet = old == null ? 0 : old.Exports - old.Imports;
+        var expected = openingNet / 12 + (lastNet - openingNet / 12) *
+            Math.Clamp((old?.History.Length ?? 0) / 12d, 0, 1);
+        var exchangeRoom = 0d;
+        void Include(string a, string other, double capacity)
+        {
+            var partner = a == b.Id ? other : a;
+            if (capacity <= 0 || wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(b.Id, partner))) return;
+            exchangeRoom += capacity * (expected > 0 ? TradeAccess.Fraction(b.Id, partner, month, TradeSector.Energy) :
+                TradeAccess.Fraction(partner, b.Id, month, TradeSector.Energy));
+        }
+        if (old?.Lines is { } lines)
+        {
+            foreach (var line in lines)
+                if (line.Carrier == 4) Include(line.A, line.B, line.Capacity);
+        }
+        else
+        {
+            foreach (var line in Atlas.Lines)
+                if (line.Carrier == 4 && line.Year <= month.Year && (line.A == b.Id || line.B == b.Id) &&
+                    _scenario.EnergyOrigins.ContainsKey(line.A) && _scenario.EnergyOrigins.ContainsKey(line.B))
+                    Include(line.A, line.B, line.Annual / 12);
+        }
+        var planned = DispatchPlan(b.Need[4], b.Origin.Generation.Sum() / 12, expected,
+            exchangeRoom, outageRisk, reserved, entitlement);
         if (b.Id == "ZAF") planned += .52;
         if (b.Id == "DNK")
         {
@@ -307,6 +332,17 @@ internal sealed partial class PowerMarket
             planned *= 1 + Math.Clamp(.085 + .06 * winter + .42 * scarcity - .10 * (wind - .5), -.12, .26);
         }
         PlanDispatch(b.Plants, old?.Fuels, gasAccess, planned);
+    }
+
+    // The survey measures gross production including the station's own use.
+    // Preserve this base schedule while allowing reachable commitments to
+    // change dispatch at the margin. A net import alone is not a firm sale.
+    internal static double DispatchPlan(double load, double initial, double expected, double room,
+        double outageRisk, double firm, double entitlement)
+    {
+        if (entitlement > 0) return Math.Max(0, load - entitlement);
+        var trade = Math.Clamp(expected, -Math.Min(firm, room), room) * Math.Clamp(1 - 4 * outageRisk, 0, 1);
+        return Math.Max(initial, load + trade);
     }
 
     internal static void PlanDispatch(GeneratorFleet[] plants, FuelBook[]? previous, bool gasAccess, double grossDemand)
@@ -331,15 +367,38 @@ internal sealed partial class PowerMarket
 
     internal static double BackupGeneration(GeneratorFleet[] plants, FuelBook[] fuels, int days, double shortage)
     {
+        Span<ReserveGrid> grid = [new(shortage, 1, 1)];
+        return BackupGeneration(plants, fuels, days, grid);
+    }
+
+    internal struct ReserveGrid(double shortfall, double gas, double oil)
+    {
+        internal double Gas = gas, Oil = oil;
+        internal double Shortfall = shortfall, Supplied, Requested;
+    }
+
+    // Only units on the grid with unmet load may run. For each fuel, ration
+    // the available national inventory proportionally to feasible calls.
+    internal static double BackupGeneration(GeneratorFleet[] plants, FuelBook[] fuels, int days, Span<ReserveGrid> grids)
+    {
         var recovered = 0d;
-        for (var i = 1; i <= 2 && shortage > 0; i++)
+        for (var i = 1; i <= 2; i++)
         {
             var k = i == 1 ? 1 : 3;
             var fuel = fuels[k];
             var plant = plants[i];
             var spare = plant.Capacity - plant.Offline - plant.Output;
-            var burn = Math.Min(fuel.Closing, Math.Min(spare, shortage) / Conversion[i]);
-            if (burn <= 0) continue;
+            if (spare <= 0 || fuel.Closing <= 0) continue;
+            var requested = 0d;
+            for (var j = 0; j < grids.Length; j++)
+            {
+                ref var grid = ref grids[j];
+                var share = i == 1 ? grid.Gas : grid.Oil;
+                grid.Requested = Math.Min(Math.Max(0, grid.Shortfall - grid.Supplied), spare * Math.Max(0, share));
+                requested += grid.Requested;
+            }
+            if (requested <= 0) continue;
+            var burn = Math.Min(fuel.Closing, Math.Min(requested, spare) / Conversion[i]);
             var stock = fuel.Closing - burn;
             fuels[k] = fuel with
             {
@@ -351,13 +410,70 @@ internal sealed partial class PowerMarket
             };
             var output = burn * Conversion[i];
             plants[i] = plant with { Output = plant.Output + output };
-            shortage -= output;
+            var fill = output / requested;
+            for (var j = 0; j < grids.Length; j++) grids[j].Supplied += grids[j].Requested * fill;
             recovered += output;
         }
         return recovered;
     }
 
-    private static void Dispatch(Book b, DateOnly month)
+    private static double[]? DispatchReserves(Book b, int days, ref double pool)
+    {
+        var regions = b.Country.Regions;
+        var load = b.Need[4];
+        var before = b.Output[4];
+        var isolated = b.IslandShare > 0;
+        var shortage = Math.Max(0, b.GridDemand - pool);
+        if (!isolated && shortage <= 1e-9) return null;
+        Span<ReserveGrid> grids = isolated ? new ReserveGrid[regions.Length + 1] : stackalloc ReserveGrid[1];
+        grids[0] = new(shortage, 1, 1);
+        // Keep separate balances even for two islands of the same country.
+        // Unprofiled territories retain their share of both demand and capacity.
+        double[]? local = null;
+        if (isolated)
+        {
+            local = new double[regions.Length];
+            var population = regions.Sum(r => (double)r.Population);
+            var output = regions.Sum(r => r.MonthlyOutputMillions);
+            var covered = b.Profile == null ? 0 : regions.Index().Where(p => b.Profile.Mix.ContainsKey(p.Item.Id))
+                .Sum(p => .48 * p.Item.Population / population + .52 * p.Item.MonthlyOutputMillions / output);
+            foreach (var (i, region) in regions.Index())
+            {
+                if (!OpeningAtlas.Islands.Contains(region.Id)) continue;
+                var weight = b.LoadWeights?[i] ?? .48 * region.Population / population + .52 * region.MonthlyOutputMillions / output;
+                local[i] = before * (b.GenerationWeights?[i] ?? weight);
+                var mix = b.Profile?.Mix.GetValueOrDefault(region.Id);
+                var gas = mix == null ? weight : covered * mix[1];
+                var oil = mix == null ? weight : covered * mix[2];
+                grids[i + 1] = new(load * weight - local[i], gas, oil);
+                grids[0].Gas -= gas;
+                grids[0].Oil -= oil;
+            }
+        }
+        var backup = BackupGeneration(b.Plants, b.Fuels, days, grids);
+        if (backup <= 0) return null;
+        b.Need[1] = b.Fuels[1].Demand;
+        b.Need[3] = b.Fuels[3].Demand;
+        b.Output[4] += backup;
+        pool += grids[0].Supplied;
+        if (b.Profile is { } profile) AllocateRegionalPower(b, profile);
+        if (local == null) return null;
+        var connected = 1 - b.IslandGenerationShare;
+        var islandShare = 0d;
+        for (var i = 0; i < regions.Length; i++)
+        {
+            local[i] = (local[i] + grids[i + 1].Supplied) / b.Output[4];
+            islandShare += local[i];
+        }
+        b.IslandGenerationShare = Math.Clamp(islandShare, 0, 1);
+        if (b.GenerationWeights is not { } weights) return local;
+        var factor = (1 - b.IslandGenerationShare) / Math.Max(1e-12, connected);
+        for (var i = 0; i < regions.Length; i++)
+            weights[i] = OpeningAtlas.Islands.Contains(regions[i].Id) ? local[i] : weights[i] * factor;
+        return null;
+    }
+
+    private static void Dispatch(Book b)
     {
         for (var i = 0; i < 3; i++)
         {
@@ -366,15 +482,6 @@ internal sealed partial class PowerMarket
             b.Plants[i] = b.Plants[i] with { Output = b.Plants[i].Output * share };
         }
         b.Output[4] = b.Plants.Sum(p => p.Output);
-        // After fuel trade, dispatchable reserves can serve domestic demand
-        // using only spare working units and fuel still in storage.
-        if ((EconomicHistory.Northern(b.Id) || b.Id is "JPN" or "KOR") && b.Output[4] < b.Need[4])
-        {
-            b.Output[4] += BackupGeneration(b.Plants, b.Fuels, DateTime.DaysInMonth(month.Year, month.Month),
-                b.Need[4] - b.Output[4]);
-            b.Need[1] = b.Fuels[1].Demand;
-            b.Need[3] = b.Fuels[3].Demand;
-        }
         b.IslandGenerationShare = b.IslandShare;
         if (b.Profile is { } profile) AllocateRegionalPower(b, profile);
     }
@@ -467,6 +574,9 @@ internal sealed partial class PowerMarket
             pool += discharge - charge;
             storage[i] = new(cap, initial, charge, discharge, Math.Clamp(initial + eta * charge - discharge, 0, cap), eta);
         }
+        var islandWeights = DispatchReserves(b, DateTime.DaysInMonth(month.Year, month.Month), ref pool);
+        generation = b.Output[4];
+        connected = Math.Clamp(1 - b.IslandGenerationShare, 0, 1);
         var spill = Math.Max(0, pool - mainDemand);
         pool = Math.Min(pool, mainDemand);
         var mainlandProduction = b.Country.Regions.Where(r => !OpeningAtlas.Islands.Contains(r.Id)).Sum(r => r.EnergyProduction);
@@ -518,8 +628,9 @@ internal sealed partial class PowerMarket
             var weight = b.LoadWeights?[i] ?? (.48 * r.Population / population + .52 * r.MonthlyOutputMillions / useWeight);
             var isolated = OpeningAtlas.Islands.Contains(r.Id);
             var share = b.GenerationWeights?[i] ?? weight;
+            if (islandWeights != null) share = isolated ? islandWeights[i] : weight * connected / Math.Max(1e-12, 1 - b.IslandShare);
             if (b.GenerationWeights == null && !isolated && mainlandProduction > 0)
-                share = .75 * weight + .25 * connected * r.EnergyProduction / mainlandProduction;
+                share = .75 * share + .25 * connected * r.EnergyProduction / mainlandProduction;
             if (b.GenerationWeights == null && !isolated && mainlandPlants > 0)
                 share = .95 * share + .05 * connected * b.Plants.Where(p => p.Region == r.Id).Sum(p => p.Output) / mainlandPlants;
             var previous = prior?.GetValueOrDefault(r.Id);

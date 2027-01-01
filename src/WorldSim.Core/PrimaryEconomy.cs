@@ -11,7 +11,11 @@ public sealed record LandUse(double Area, double Fields, double Permanent, doubl
 public sealed record FarmMonth(double Machinery, double Seed, double Skills, double Age, double Labour, double Credit,
     double Debt, double Failures, double Protest, double Herd, double Recovery, double Storage, double StorageQuality,
     double Cost, double Gate, double Panic, double TargetStock, double Crops, double Animals, double Fish, double Feed,
-    double NitrogenCoverage, double SeasonalWorkers, double Damage, double StockReserve = 0);
+    double NitrogenCoverage, double SeasonalWorkers, double Damage, double StockReserve = 0)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double AffectedJobs { get; init; }
+}
 
 public sealed record ForestMonth(double Volume, double Growth, double Harvest, double Illegal, double Damage,
     double Salvage, double Planted, double Cleared, double Capacity, double CarbonChange, string? Hazard,
@@ -28,9 +32,16 @@ public sealed record RuralPolicy(long Mandate, int Term, int Days = 30, int Expo
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     ImmutableArray<RuralGrant> Grants = default);
 public sealed record RuralGrant(string Name, int Level, double Paid);
+// The last published flows belong to the reporting government. Only opening
+// stocks and plant are carried over to a successor's first monthly close.
+public sealed record RuralInventory(double Nitrogen, double Feed, double Timber, double MillCapacity,
+    double Paper, double Recycled);
+
 public sealed record RuralGoods(double Opening, double Produced, double Demand, double Imports, double Exports,
     double Used, double Closing, double Price, ImmutableArray<MineralDelivery> Deliveries)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double StorageLoss { get; init; }
     public double Coverage => Demand > 0 ? Math.Clamp(Used / Demand, 0, 1) : 1;
 }
 public sealed record RuralYear(DateOnly Date, double Food, double Demand, double Fish, double Logs,

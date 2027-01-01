@@ -208,10 +208,22 @@ public sealed partial class WorldEngine
             Issues = [.. s.Issues.Where(i => ids.Contains(i.RegionId) == child)]
         };
         var bonds = BondMaturities.Reconcile(parent.Maturities, parent.EconomyReport?.Treasury);
+        var definition = _scenario.Countries[index];
+        if (world.Countries.Length > _scenario.Countries.Length)
+        {
+            var transferred = world.Constitution?.States.Where(s => s.Parent == parent.Id && s.Since == world.Date && s.Id != state.Id &&
+                world.Countries.Any(c => c.Id == s.Id)).SelectMany(s => s.Regions).ToHashSet();
+            if (transferred?.Count > 0) definition = definition with { Regions = [.. definition.Regions.Where(r => !transferred.Contains(r.Id))] };
+        }
+        var goods = PartitionMerchandise(parent, share,
+            observed.NominalOutputUsd > 0 ? output / observed.NominalOutputUsd : share);
+        var rural = PrimarySector.Partition(_scenario, world, parent, definition, _regionIndex, ids, share);
         var mines = MaterialMarket.Partition(parent, fundShare, ids);
         var remaining = parent with
         {
             Progress = parent.Progress is { } progress ? progress with { Minerals = mines.Retained } : null,
+            InheritedRural = rural.Retained,
+            InheritedMerchandise = goods.Retained,
             InheritedMinerals = parent.Progress == null ? mines.Retained : default,
             Debt = parent.Debt - debt,
             Maturities = bonds?.Portion(1 - share),
@@ -252,13 +264,6 @@ public sealed partial class WorldEngine
         var security = world.Security;
         if (security != null && _scenario.Security is { } rules)
         {
-            var definition = _scenario.Countries[index];
-            if (world.Countries.Length > _scenario.Countries.Length)
-            {
-                var transferred = world.Constitution?.States.Where(s => s.Parent == parent.Id && s.Since == world.Date && s.Id != state.Id &&
-                    world.Countries.Any(c => c.Id == s.Id)).SelectMany(s => s.Regions).ToHashSet();
-                if (transferred?.Count > 0) definition = definition with { Regions = [.. definition.Regions.Where(r => !transferred.Contains(r.Id))] };
-            }
             security = MilitarySuccession.Divide(security, rules, definition, state, share,
                 volunteers ?? movement?.Defectors ?? 0, out joined, localOnly: volunteers.HasValue);
         }
@@ -291,6 +296,8 @@ public sealed partial class WorldEngine
         {
             Maturities = bonds?.Portion(share),
             PublicAccounts = Accounts(true),
+            InheritedRural = rural.Released,
+            InheritedMerchandise = goods.Released,
             InheritedMinerals = mines.Released,
             FoundingBranches = FoundingParties.Branches(_scenario.Countries[index], parent, districts, state.Since)
         };

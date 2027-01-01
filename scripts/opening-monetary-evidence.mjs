@@ -96,4 +96,13 @@ export function applyMonetaryEvidence(profile) {
     }
   }
   applyAdditionalEvidence(profile, date)
+  // Foreign banknotes at par can leave a national accounting denomination
+  // without a separate policy rate. A fixed exchange rate alone is insufficient.
+  for (const currency of Object.values(profile.currencies)) {
+    if (currency.historicalAuthority?.name === 'No separate monetary authority' &&
+        currency.openingCashIssuer && currency.peg?.ratio === 1 && currency.cash.includes(currency.peg.anchor)) {
+      currency.peg.sharesPolicyRate = true
+      currency.regime = 'Shared monetary policy'
+    }
+  }
 }

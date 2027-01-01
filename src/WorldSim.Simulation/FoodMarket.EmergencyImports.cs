@@ -5,6 +5,7 @@ namespace WorldSim.Simulation;
 internal sealed partial class FoodMarket
 {
     private readonly StandbyRoute[] _standby;
+    private readonly int[] _standbyLinks;
     private readonly record struct StandbyRoute(int Link, int Loading, int Transit);
     private static StandbyRoute[] StandbyLinks(CivilTransportDefinition? transport, FoodMarketDefinition definition,
         IReadOnlyDictionary<string, int> regions)
@@ -118,34 +119,44 @@ internal sealed partial class FoodMarket
             routes[_standby[j].Link] = active[j] = route with { Capacity = route.Capacity * share };
         }
 
-        // Match only the small standby set. The shared terminal ledger uses
-        // full route indices and sees every prior food dispatch in this close.
+        DispatchEmergencyCargo(world, terminals, record, flows, _standbyLinks, active, offers, gaps,
+            needs, imports, exports);
+    }
+
+    // Only the active routes take part in allocation. Domestic and foreign
+    // cargo share the port ledger, transit times and prior dispatches.
+    private static double[] DispatchEmergencyCargo(WorldState world, CivilTransportNetwork.TerminalMonth terminals,
+        bool record, double[] flows, int[] links, CapacitatedLink[] active, double[] offers, double[] gaps,
+        double[] needs, double[] imports, double[] exports)
+    {
         var sent = CapacityAllocator.Allocate(active, offers, gaps, new double[gaps.Length], exports);
-        if (!sent.Any(amount => amount > 0)) return;
+        if (!sent.Any(amount => amount > 0)) return sent;
         var requested = new double[flows.Length];
         var arrivals = new Dictionary<int, double>();
-        foreach (var (j, entry) in _standby.Index())
+        foreach (var (j, link) in links.Index())
         {
             if (sent[j] <= 0) continue;
-            requested[entry.Link] = sent[j];
+            requested[link] = sent[j];
             var to = active[j].To;
             arrivals.TryAdd(to, terminals.FoodReceipts(world.Regions[to].Id, imports[to], record));
         }
         var delivered = terminals.Settle(TerminalTraffic.Food, requested, record, flows);
-        foreach (var (j, entry) in _standby.Index())
+        foreach (var (j, link) in links.Index())
         {
             if (sent[j] <= 0) continue;
-            var actual = delivered[entry.Link];
+            var actual = delivered[link];
             var (from, to, _) = active[j];
-            flows[entry.Link] += actual;
+            flows[link] += actual;
             offers[from] += sent[j] - actual;
             exports[from] -= sent[j] - actual;
             imports[to] += actual;
+            sent[j] = actual;
         }
         foreach (var (i, before) in arrivals)
         {
             var landed = terminals.FoodReceipts(world.Regions[i].Id, imports[i], record) - before;
             needs[i] = Math.Max(0, needs[i] - Math.Max(0, landed));
         }
+        return sent;
     }
 }

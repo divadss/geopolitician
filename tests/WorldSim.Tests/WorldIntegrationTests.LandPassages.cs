@@ -24,6 +24,17 @@ public sealed partial class WorldIntegrationTests
         var outbound = Assert.IsType<TransitDelivery>(month.Book(a, b, 1));
         Assert.Equal(via, outbound.Via);
         Assert.InRange(outbound.ValueUsd, .01, .9);
+        var declined = Open();
+        Assert.Empty(declined.ReserveTrains((i, j) => i == a && j == b ? 1e9 : 0, .4));
+        Assert.Equal(outbound, declined.Book(a, b, 1));
+        var shared = Open();
+        var room = Open().Book(a, b, 1e9)!.ValueUsd;
+        var rail = shared.ReserveTrains((i, j) => i == a && j == b || i == b && j == a ? room : 0, .2);
+        Assert.Equal(2, rail.Count);
+        Assert.All(rail.Values, trip => Assert.True(trip.ValueUsd > .2 * room));
+        Assert.True(rail.Values.Sum(trip => trip.ValueUsd) <= room + 1e-8);
+        var unused = shared.Book(a, b, 1e9)?.ValueUsd ?? 0;
+        Assert.Equal(room, unused + rail.Values.Sum(trip => trip.ValueUsd), 7);
         var itinerary = Assert.IsType<OverlandJourney>(outbound.Journey);
         Assert.InRange(itinerary.DistanceKm, 1, 1800);
         Assert.InRange(itinerary.Days, 2, 29);

@@ -142,9 +142,9 @@ internal static class RuralAudit
             foreach (var (index, goods) in new[] { p.Timber, p.Nitrogen, p.Feed }.Index())
             {
                 totals[index] += goods.Exports - goods.Imports;
-                Check(goods.Opening + goods.Produced + goods.Imports, goods.Exports + goods.Used + goods.Closing, c.Id);
+                Check(goods.Opening + goods.Produced + goods.Imports, goods.Exports + goods.Used + goods.Closing + goods.StorageLoss, c.Id);
                 Check(goods.Imports, goods.Deliveries.Sum(d => d.Delivered), c.Id);
-                if (goods.Closing < 0 || goods.Used < 0 || goods.Used > goods.Demand + .00001) throw new InvalidDataException(c.Id);
+                if (goods.Closing < 0 || goods.StorageLoss < 0 || goods.Used < 0 || goods.Used > goods.Demand + .00001) throw new InvalidDataException(c.Id);
             }
             double[] row = [current.Food, current.Demand, current.Stock, p.AnimalOutput, p.FishOutput, p.Catch, p.Forest, p.Volume,
                 p.Timber.Produced, p.Growth, p.Damage, p.Timber.Imports, p.Timber.Exports, p.Timber.Price, p.Nitrogen.Coverage,

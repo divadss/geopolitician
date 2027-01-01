@@ -10,6 +10,14 @@ internal static class MerchandiseData
         "Instruments", "Consumer", "IT", "Finance", "Freight", "Insurance", "Licences"];
     internal const int Goods = 15, Count = 20;
     internal static int Use(int k) => k switch { >= Goods => 3, 8 or 11 or 12 or 13 => 0, 1 or 4 or 14 => 2, _ => 1 };
+    internal static double CargoValue(TradeInvoice invoice)
+    {
+        var amount = 0d;
+        for (var k = 0; k < Goods && k < invoice.Goods.Length; k++)
+            amount += invoice.Goods[k];
+        return amount;
+    }
+
     internal sealed class Pattern
     {
         internal readonly double[] Exports = new double[22], Imports = new double[22];

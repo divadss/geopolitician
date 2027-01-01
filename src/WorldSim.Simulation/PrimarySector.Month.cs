@@ -9,7 +9,34 @@ internal static partial class PrimarySector
     {
         internal double Produced, N, Feed, FeedProduction, Wood, Demand, Mills, Fuel, Paper, Forest, Volume, Growth,
             Damage, Licensed, Pumping, Water, Storage, Annual, Catch, Marine, Population, Protest, JobLoss, Crop, Meat, Fish,
-            Stock, Reserve, Need, Consumption, Imports, Exports;
+            Stock, Reserve, Need, Consumption, Imports, Exports, FarmWeight, FarmJobs, FeedScale;
+    }
+
+    // Allocate the previous agricultural payroll only to districts with
+    // both workers and farmland. The geometric mean limits the influence
+    // of very extensive pasture and of populous urban districts.
+    internal static double FarmWeight(LandUse land, double workforce) =>
+        Math.Sqrt(Math.Max(0, workforce) * Math.Max(0, land.Fields + land.Pasture));
+
+    internal static double AffectedJobs(double jobs, double weight, double total, double workforce, double failures) =>
+        Math.Min(Math.Max(0, workforce), Math.Max(0, jobs) * Unit(Share(weight, total))) * Unit(failures);
+
+    // Animals and current deliveries have priority. Carry-over above four
+    // months of local needs and external sales curbs the following feed crop.
+    internal static double FeedPlanting(RuralGoods? prior)
+    {
+        if (prior is not { Closing: > 0 }) return 1;
+        var monthly = prior.Demand + prior.Exports;
+        return monthly > 0 ? Math.Clamp((12 - prior.Closing / monthly) / 8, 0, 1) : 0;
+    }
+
+    // Dry feed grain can be kept through a season. Consume the oldest lots
+    // first. Unsheltered grain then spoils faster than grain in a silo.
+    internal static double FeedStorageLoss(double opening, double remaining, double used, double exports, double demand)
+    {
+        var carried = Math.Clamp(opening - used - exports, 0, Math.Max(0, remaining));
+        var stored = Math.Min(carried, 6 * (demand + exports));
+        return .003 * stored + .08 * (carried - stored);
     }
 
     internal static WorldState Prepare(WorldState world, Scenario scenario, RegionDefinition[] definitions, int[] owners,
@@ -24,6 +51,22 @@ internal static partial class PrimarySector
             !(o.WithdrawalOn <= world.Date) && !(o.CessionOn <= world.Date)).Select(o => o.RegionId).ToHashSet();
         var totals = countries.Select(_ => new Totals()).ToArray();
         var factors = countries.Select(c => Factors(world, c, defense.GetValueOrDefault(c.Id), Active(world, c))).ToArray();
+        var positions = new (double Workforce, double Weight)[regions.Length];
+        foreach (var (j, r) in regions.Index())
+        {
+            var b = basis[r.Id];
+            var workforce = r.Accounts?.LaborForce ?? b.Population * (definitions[j].Opening?.LaborForceShare ?? .5);
+            var weight = FarmWeight((r.RuralLand ?? b.District).Land, workforce);
+            positions[j] = (workforce, weight);
+            totals[owners[j]].FarmWeight += weight;
+            totals[owners[j]].Population += b.Population;
+        }
+        foreach (var (i, c) in countries.Index())
+        {
+            totals[i].FarmJobs = c.EconomyReport?.Industries.FirstOrDefault(b => b.Name == "Agriculture")?.Workers
+                ?? totals[i].Population * .04;
+            totals[i].FeedScale = FeedPlanting(c.InheritedRural == null ? c.Primary?.Feed : null);
+        }
         foreach (var (j, r) in regions.Index())
         {
             var i = owners[j];
@@ -38,7 +81,6 @@ internal static partial class PrimarySector
             var forest = district.Forest;
             var t = totals[i];
             var area = land.BaseFields > 0 ? Math.Clamp(land.Fields / land.BaseFields, .2, 1.65) : 1;
-            var cost = Math.Clamp(1 - .22 * (x.GasPrice - 1), .42, 1.05);
             var feed = b.Feed * farm.Herd;
             // A portion of gross field production is routed to feed before food leaves the farm.
             // The opening food balance is net of this portion, including the opening share of imports.
@@ -56,17 +98,18 @@ internal static partial class PrimarySector
             var cold = Math.Abs(definitions[j].Latitude) > 38 && month.Month == (definitions[j].Latitude > 0 ? 5 : 11);
             if (cold && local > .972) extreme *= .87;
             cropFactor *= climate * extreme * (1 - .08 * Unit((r.Community?.Rainfall ?? 1) - 1.25));
-            var grossFeed = b.FeedProduction * area * cropFactor;
+            // Buy for the planting decision already known when inputs are ordered.
+            var sown = FoodMarket.SownArea(land, r.Accounts?.Food?.Cultivation ?? 1);
+            var grossFeed = b.FeedProduction * sown * cropFactor * t.FeedScale;
             t.FeedProduction += grossFeed;
             t.Feed += feed;
-            t.Produced += b.Production * x.Gas * cost * (.7 + .3 * r.EnergyCoverage) * (1 - farm.Damage);
-            t.N += b.Nitrogen * area * (1 + .18 * (farm.Seed - .5));
+            t.Produced += b.Production * x.Gas * x.AmmoniaUse * (.7 + .3 * r.EnergyCoverage) * (1 - farm.Damage);
+            t.N += b.Nitrogen * sown * (1 + .18 * (farm.Seed - .5));
             t.Wood += forest.Harvest + b.Farmwood * Math.Min(1.05, area) * (1 - .5 * land.FarmWaterStress);
             t.Demand += b.WoodDemand;
             t.Mills += b.Mills;
             t.Paper += b.Paper;
             t.Fuel += b.Fuel;
-            t.Population += b.Population;
             t.Annual += b.Annual;
             t.Forest += land.Woods;
             t.Volume += forest.Volume;
@@ -79,7 +122,8 @@ internal static partial class PrimarySector
             t.Water += land.Water;
             t.Storage += farm.Storage;
             t.Protest += farm.Protest * b.Population;
-            t.JobLoss += farm.Failures * b.Population;
+            var affected = AffectedJobs(t.FarmJobs, positions[j].Weight, t.FarmWeight, positions[j].Workforce, farm.Failures);
+            t.JobLoss += affected;
             var livestock = farm.Herd * (.54 + .46 * x.Feed) * (.8 + .2 * farm.Recovery) *
                 (1 - .11 * land.FarmWaterStress) * (1 - .34 * farm.Damage);
             // Multipliers are consumed once by the food close and replaced with actual quantities at publication.
@@ -89,6 +133,7 @@ internal static partial class PrimarySector
                 {
                     Farm = farm with
                     {
+                        AffectedJobs = affected,
                         Crops = cropFactor,
                         Animals = livestock,
                         Fish = Share(district.FishTonnes * 12, district.AnnualCatch),
@@ -107,9 +152,10 @@ internal static partial class PrimarySector
         {
             var f = factors[p.Index];
             var prior = countries[p.Index].Primary;
+            var inherited = countries[p.Index].InheritedRural;
             var t = p.Item;
             return Math.Max(0, t.Demand * Math.Clamp(1 + .28 * (f.Investment - .7) - .16 * (f.Price - 1), .72, 1.38)
-                + .42 * Math.Max(0, (prior?.MillCapacity ?? 0) - t.Mills) - (prior?.Recycled ?? 0) * .19);
+                + .42 * Math.Max(0, (inherited?.MillCapacity ?? prior?.MillCapacity ?? 0) - t.Mills) - (inherited?.Recycled ?? prior?.Recycled ?? 0) * .19);
         }).ToArray(), r => r.Timber);
         foreach (var (i, c) in countries.Index())
         {
@@ -118,28 +164,28 @@ internal static partial class PrimarySector
             var x = factors[i];
             var logs = wood[i];
             var fuel = Math.Min(logs.Used, t.Fuel);
-            var mill = Math.Min(Math.Max(t.Mills, t.Demand * 1.6), (old?.MillCapacity ?? t.Mills) +
+            var mill = Math.Min(Math.Max(t.Mills, t.Demand * 1.6), (c.InheritedRural?.MillCapacity ?? old?.MillCapacity ?? t.Mills) +
                 .001 * t.Mills * x.Investment + .065 * x.Mill * (t.Mills + t.Wood));
             var input = Math.Min(mill, logs.Used - fuel);
             var pulpShare = Math.Clamp(Share(t.Paper * 2, t.Mills), .06, .82);
             var sawn = input * (1 - pulpShare) / 1.65;
             var pulp = input * pulpShare / 3.2;
-            var recycled = Math.Min(t.Paper * .55, (old?.Paper ?? t.Paper) * (.15 + .35 * x.Technology));
+            var recycled = Math.Min(t.Paper * .55, (c.InheritedRural?.Paper ?? old?.Paper ?? t.Paper) * (.15 + .35 * x.Technology));
             var paper = Math.Min(t.Paper + x.Mill * .05 * t.Wood, pulp + recycled);
             var heating = (fuel + .32 * sawn + .53 * pulp) * .0000019;
             var fees = Math.Min(t.Licensed * 4.2 * logs.Price * x.Governance / 1e6,
                 .002 * (c.Development?.Observation.NominalOutputUsd ?? 0));
-            var farmJobs = c.EconomyReport?.Industries.FirstOrDefault(b => b.Name == "Agriculture")?.Workers ?? t.Population * .04;
-            var jobs = Math.Min(farmJobs * .65, t.Catch * 12 / (3 + 47 * x.Technology));
+            var jobs = Math.Min(t.FarmJobs * .65, t.Catch * 12 / (3 + 47 * x.Technology));
             var policy = x.Policy;
             if (policy != null && !policy.Grants.IsDefaultOrEmpty) policy = policy with { Grants = default };
             countries[i] = c with
             {
+                InheritedRural = null,
                 LandPolicy = policy is { Mandate: > 0 } ? policy : null,
                 Primary = new(month.AddMonths(1), logs, n[i], feedTrade[i], mill, sawn, pulp, paper, recycled,
                     heating, fuel, fees, 0, 0, 0, t.Catch, jobs, t.Catch * .00084, old?.Balance ?? 1, old?.Stock ?? 1,
                     t.Water, t.Pumping, t.Storage, 0, t.Forest, t.Volume, t.Growth, t.Damage,
-                    farmJobs * Share(t.JobLoss, t.Population), Share(t.Protest, t.Population), 0,
+                    t.JobLoss, Share(t.Protest, t.Population), 0,
                     Unit(Share(feedTrade[i].Imports, t.Feed)), Unit(Share(logs.Imports, logs.Demand)),
                     Unit(Share(n[i].Imports, t.N)), x.Emergency, old?.History ?? [])
                 { MarineCatch = t.Marine }

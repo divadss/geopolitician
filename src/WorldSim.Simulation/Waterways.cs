@@ -252,7 +252,7 @@ internal sealed class WaterwayMonth
 
     // Without a buyer, look for a sea outlet. Otherwise accept the requested
     // destination region, or any dock in the buying country for trade quotes.
-    private Route? Find(Dock[] starts, string? buyer, int? destination = null)
+    private Route? Find(Dock[] starts, string? buyer, int? destination = null, bool direct = false)
     {
         // A stamp separates visits even if the last search returned early.
         // Re-evaluate the remaining dock and channel room on every search.
@@ -272,6 +272,7 @@ internal sealed class WaterwayMonth
         {
             foreach (var (next, channel) in here.Links)
             {
+                if (direct && next.Country != owner && next.Country != buyer) continue;
                 if (channel.Room <= 0 || next.Search == search || Access(owner, next.Country) <= 0 ||
                     buyer != null && Access(buyer, next.Country) <= 0) continue;
                 next.Search = search;
@@ -309,11 +310,36 @@ internal sealed class WaterwayMonth
     internal double Discount(string from, string to) => Corridor(from, to) is { Room: > 0 } route
         ? .12 / (1 + .03 * route.Edges.Length + .08 * route.Locks) * Math.Min(1, route.Room / 250000) : 0;
 
+    // Mixed road and river offers can price the barge leg only where a
+    // navigable connection exists without an unpriced transit country. These
+    // are quotes against spare room after actual loads, not extra bookings.
+    internal Dictionary<(string From, string To), double> DirectFreightDiscounts(
+        IEnumerable<(string From, string To, double Goods)> offers)
+    {
+        var requests = new List<(string From, string To, Route Route)>();
+        var demand = new RouteLoads();
+        foreach (var (from, to, goods) in offers)
+        {
+            if (goods <= 0 || from == to || !byCountry.TryGetValue(from, out var start) ||
+                !byCountry.TryGetValue(to, out var end) || !Connected(start, end) ||
+                Find(start, to, direct: true) is not { Room: > 0 } route) continue;
+            requests.Add((from, to, route));
+            demand.Add(route, BargeTonnes(goods));
+        }
+        demand.Allocate();
+        var result = new Dictionary<(string, string), double>(requests.Count);
+        foreach (var (from, to, route) in requests)
+            result[(from, to)] = .21 * demand.Share(route) / (1 + .03 * route.Edges.Length + .08 * route.Locks);
+        return result;
+    }
+
     // One million USD of mixed industrial cargo represents 1,000 tonnes.
+    private static double BargeTonnes(double value) => value * 1000 * .20;
+
     internal double Industry(string from, string to, double value)
     {
         if (Corridor(from, to) is not { } path) return 0;
-        var tonnes = path.Book(value * 1000 * .20);
+        var tonnes = path.Book(BargeTonnes(value));
         // Regional access and egress are already in the industrial settlement.
         // Split each additional 80 km barge leg equally between its two ends.
         void Add(Dock d, double km) => IndustryTkm[d.Region] = IndustryTkm.GetValueOrDefault(d.Region) + km * tonnes;
@@ -401,12 +427,37 @@ internal sealed class WaterwayMonth
     }
 
     // Allocate simultaneous requests proportionally at every shared bottleneck.
+    private sealed class RouteLoads
+    {
+        private readonly Dictionary<Dock, double> quays = [];
+        private readonly Dictionary<Channel, double> loads = [];
+
+        internal void Add(Route route, double tonnes)
+        {
+            quays[route.Start] = quays.GetValueOrDefault(route.Start) + tonnes;
+            quays[route.End] = quays.GetValueOrDefault(route.End) + tonnes;
+            foreach (var link in route.Edges) loads[link] = loads.GetValueOrDefault(link) + tonnes;
+        }
+
+        internal void Allocate()
+        {
+            foreach (var quay in quays.Keys) quays[quay] = Math.Min(1, quay.Room / quays[quay]);
+            foreach (var edge in loads.Keys) loads[edge] = Math.Min(1, edge.Room / loads[edge]);
+        }
+
+        internal double Share(Route route)
+        {
+            var scale = Math.Min(quays[route.Start], quays[route.End]);
+            foreach (var edge in route.Edges) scale = Math.Min(scale, loads[edge]);
+            return scale;
+        }
+    }
+
     // Already booked through traffic has priority over flexible local production.
     internal double[] Allocate(double[] demand)
     {
         var requests = new List<(int Region, Route Route, double Km, double Tonnes)>();
-        var quays = new Dictionary<Dock, double>();
-        var loads = new Dictionary<Channel, double>();
+        var loads = new RouteLoads();
         foreach (var (i, near) in local)
         {
             if (demand[i] <= 0) continue;
@@ -429,19 +480,14 @@ internal sealed class WaterwayMonth
                 }
                 var tonnes = demand[i] * fraction / km;
                 requests.Add((i, route, km, tonnes));
-                quays[route.Start] = quays.GetValueOrDefault(route.Start) + tonnes;
-                quays[route.End] = quays.GetValueOrDefault(route.End) + tonnes;
-                foreach (var link in route.Edges) loads[link] = loads.GetValueOrDefault(link) + tonnes;
+                loads.Add(route, tonnes);
             }
         }
-        foreach (var quay in quays.Keys) quays[quay] = Math.Min(1, quay.Room / quays[quay]);
-        foreach (var edge in loads.Keys) loads[edge] = Math.Min(1, edge.Room / loads[edge]);
+        loads.Allocate();
         var result = new double[demand.Length];
         foreach (var (i, route, km, tonnes) in requests)
         {
-            var scale = Math.Min(quays[route.Start], quays[route.End]);
-            foreach (var edge in route.Edges) scale = Math.Min(scale, loads[edge]);
-            result[i] += km * route.Book(tonnes * scale);
+            result[i] += km * route.Book(tonnes * loads.Share(route));
         }
         return result;
     }

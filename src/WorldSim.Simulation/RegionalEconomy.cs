@@ -79,6 +79,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         return demand;
     }
 
+    // The travel reservation and the settlement draw on the same eligible
+    // benefit. Restrictions on discretionary support cannot cut pensions.
+    private static double TransferFloor(CountryState? payer, double resources, double flexible, double pensions)
+    {
+        var eligibility = payer?.EconomyReport?.Labour.Residents is { } groups
+            ? .55 + .45 * ResidentWorkforce.CitizenShare(groups) : 1;
+        return Math.Max(resources * .03 * flexible * eligibility, pensions);
+    }
+
     public (double Services, double Funding) AssessTravel(RegionState old, DateOnly month, EnergyBalance energy,
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
@@ -121,7 +130,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var savings = old.Accounts?.HouseholdSavings ?? OpeningSavings(authority);
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
         var available = savings + payroll - local - incomeTax - Math.Max(0, payroll * payrollContributionRate - relief * (1 - contracted)) - (old.Accounts?.UnpaidPurchases ?? 0) +
-            Math.Max(region.MonthlyOutputMillions * 0.03 * flexibleTransfers, pensionPayments) + region.MonthlyOutputMillions * extraTransfers + defense.VeteranBenefits
+            TransferFloor(authority, region.MonthlyOutputMillions, flexibleTransfers, pensionPayments) +
+            region.MonthlyOutputMillions * extraTransfers + defense.VeteranBenefits
             - energy.HouseholdUse * EnergyPriceUsd * exchangeRate * energyPriceFactor
             - Math.Max(0, (staple?.Demand ?? 1) - foodAid.Received) * FoodPrice(old, exchangeRate, staple);
         available -= contracted * Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) * publicFinancing;
@@ -274,17 +284,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
         var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing + publicOperatingCost + publicMaintenance + baseWages * publicChange;
-        // Universal consumption stays resident based. Only discretionary cash benefits
-        // distinguish citizens from other residents, without reducing pension obligations.
-        var eligibility = authority?.EconomyReport?.Labour.Residents is { } groups
-            ? .55 + .45 * ResidentWorkforce.CitizenShare(groups) : 1;
         var insuredPensions = hasState && usesMoney
             ? BudgetProcess.InsuredPensions(authority, payroll, pensionPayments, contracted,
                 old.District?.Movement?.ControlLoss ?? 0) : 0;
         // The separate levy and benefit offset one another for the
         // district's households. Only the residual reaches the treasury.
         pensionPayments -= insuredPensions;
-        var transfers = Math.Max(resources * 0.03 * flexibleTransfers * eligibility, pensionPayments)
+        var transfers = TransferFloor(authority, resources, flexibleTransfers, pensionPayments)
             + resources * (extraTransfers + shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
         if (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } funded)
             transfers += funded.Coverage * WorldEngine.FamilyNeed(old.Community, resources);
@@ -705,7 +711,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var importedStock = Math.Clamp(outsideFood - (foodConsumed - homeFood) - foodExports - foodAid.Sent - lostImports, 0, Math.Max(0, foodStock));
         var localSales = Math.Max(0, foodConsumed - homeFood + foodExports - outsideFood);
         var nextFarmIncome = demandCalibration == null ? 0 : .55 * localSales * foodTradePrice *
-            (old.RuralLand is { Farm: var farm } ? Math.Clamp(farm.Gate - .44 * (farm.Cost - 1), .5, 1.4) : 1);
+            (old.RuralLand is { Farm: var farm } ? PrimarySector.NetFarmReturn(farm.Gate, farm.Cost) : 1);
         var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
         var householdConsumption = localHouseholdConsumption + travelSpending + fees;
         // In-kind transfers pass to the recipient on dispatch. Their value

@@ -13,9 +13,9 @@ public sealed partial class InterventionMarket
             world.Countries.FirstOrDefault(c => c.Id == country) is not { } state ||
             state.Institutions is { HasState: false } or { UsesMoney: false }) return false;
         var unit = issuer.CurrencyId;
-        return ImportedPolicyRate(scenario, world, issuer) == null &&
-            !scenario.Countries.Any(c => c.Id != country && c.CurrencyId == unit) &&
-            !scenario.Successions.Any(s => s.Id == country && s.Terms?.ExternalMoney == true) &&
+        var external = ScenarioIndex.For(scenario).ExternalMoneyUsers;
+        return !external.Contains(country) && ImportedPolicyRate(scenario, world, issuer) == null &&
+            !scenario.Countries.Any(c => c.Id != country && c.CurrencyId == unit && !external.Contains(c.Id)) &&
             !PlayerProtection.ProtectedRate(scenario, world, unit);
     }
 

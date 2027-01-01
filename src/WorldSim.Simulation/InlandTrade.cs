@@ -113,9 +113,16 @@ internal sealed class InlandTrade
             ("MWI", "ZAF") => "MOZ",
             _ => null
         };
-        if (via == null) return CivilRelations.Access(origin, port);
+        var host = world.Countries.FirstOrDefault(c => c.Id == port);
+        if (host == null || world.Security?.AtWar(origin.Id, port, world.Date) == true) return 0;
+        if (via == null) return Crossing(origin, host);
         var transit = world.Countries.FirstOrDefault(c => c.Id == via);
-        return transit == null ? 0 : Math.Min(CivilRelations.Access(origin, via), CivilRelations.Access(transit, port));
+        if (transit == null || world.Security?.AtWar(origin.Id, via, world.Date) == true ||
+            world.Security?.AtWar(via, port, world.Date) == true) return 0;
+        return Math.Min(Crossing(origin, transit), Crossing(transit, host));
+
+        static double Crossing(CountryState a, CountryState b) =>
+            Math.Min(CivilRelations.Access(a, b.Id), CivilRelations.Access(b, a.Id));
     }
 
     internal static double Factor(CountryState origin, CountryState destination)
@@ -129,9 +136,6 @@ internal sealed class InlandTrade
     internal bool Overseas(string from, string to) =>
         from != to && (ports.ContainsKey(from) || ports.ContainsKey(to) || _successors.Inland(from) || _successors.Inland(to)) &&
         !borders.Contains((from, to));
-
-    internal bool CrossesNewBorder(string from, string to) =>
-        (_successors.Inland(from) || _successors.Inland(to)) && !borders.Contains((from, to));
 
     internal void LimitFood(WorldState world, CapacitatedLink[] routes)
     {

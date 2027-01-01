@@ -7,8 +7,8 @@ namespace WorldSim.Simulation;
 
 internal static partial class PrimarySector
 {
-    private sealed record Endowment(double Area = 0, double Farms = 0, double Arable = 0, double Perennials = 0,
-        double Forest = 0, double? Logs = null, double LogImports = 0, double LogExports = 0, double Fuel = 0,
+    private sealed record Endowment(double Area = 0, double Farms = 0, double? Arable = null, double? Perennials = null,
+        double? Forest = null, double? Logs = null, double LogImports = 0, double LogExports = 0, double Fuel = 0,
         double Paper = 0, double Pulp = 0, double Sawn = 0, double? Fish = null, double Aquaculture = 0,
         double? Nitrogen = null, double? Ammonia = null, double? Intensity = null, double Animals = 0,
         double Crops = 0, double Kcal = 0, double AnimalKcal = 0, double FishKcal = 0, double Feed = 0,
@@ -27,6 +27,19 @@ internal static partial class PrimarySector
         double WoodDemand, double Fuel, double Farmwood, double Mills, double Paper, double Population, double Annual, double Dependence);
     private static readonly ConditionalWeakTable<Scenario, Dictionary<string, Basis>> Opening = new();
 
+    // Opening electricity demand already includes the usual water drawn by farms.
+    // Use the same physical units as Landscape with normal rainfall and no outage.
+    internal static double[] NormalPumping(Scenario scenario)
+    {
+        if (!scenario.GlobalCalibration || scenario.FoodMarket == null || scenario.History?.PhysicalAtlas == null) return [];
+        var basis = Opening.GetValue(scenario, Allocate);
+        return scenario.Countries.Select(c => c.Regions.Sum(r =>
+        {
+            var land = basis[r.Id].District.Land;
+            return (land.Fields * 300 * land.Irrigation + land.Pasture * 2.6) * .34 / 1e9;
+        })).ToArray();
+    }
+
     // Balance hectares against the national totals, preserving differences between districts.
     // The last column absorbs non-farm, non-forest land. All rows must fit on the map.
     private static Dictionary<string, Basis> Allocate(Scenario scenario)
@@ -35,7 +48,7 @@ internal static partial class PrimarySector
         var coastline = scenario.Security?.FormationNetwork;
         var ports = (coastline?.OceanPorts() ?? []).ToHashSet();
         var harvest = (scenario.FoodMarket?.Regions ?? []).ToDictionary(r => r.RegionId);
-        foreach (var c in scenario.Countries)
+        foreach (var c in SurveyAreas(scenario))
         {
             var data = Catalog.GetValueOrDefault(c.Id) ?? new();
             var size = c.Regions.Sum(r => r.AreaKm2 * 100);
@@ -59,9 +72,13 @@ internal static partial class PrimarySector
                 ocean[i] = Math.Sqrt(coastline?.LandingCoasts?.GetValueOrDefault(r.Id)?.Km ?? 0) + (ports.Contains(r.Id) ? 5 : 0);
                 waters[i] = Math.Sqrt(area * (.001 + Cover("Water", .01))) + Math.Sqrt(r.Population) * .004;
             }
-            var fields = data.Arable + data.Perennials;
+            // A reported agricultural total includes both crops and pasture. If neither
+            // component is known, split the total using the footprint on the map.
+            var fields = data.Arable == null && data.Perennials == null
+                ? data.Farms * Share(sums[0], sums[0] + sums[1])
+                : (data.Arable ?? 0) + (data.Perennials ?? 0);
             var targets = new[] { data.Farms > 0 ? fields : sums[0], data.Farms > 0 ? Math.Max(0, data.Farms - fields) : sums[1],
-                data.Area > 0 ? data.Forest : sums[2], Math.Min(size * .95, sums[3]), 0d };
+                data.Forest ?? sums[2], Math.Min(size * .95, sums[3]), 0d };
             var scale = Math.Min(1, size / Math.Max(1, targets.Sum()));
             for (var k = 0; k < 4; k++) targets[k] *= scale;
             targets[4] = Math.Max(0, size - targets.Sum());
@@ -77,6 +94,7 @@ internal static partial class PrimarySector
                 }
                 sums = next;
             }
+            var equipped = IrrigationModel.Opening(c, stocks, sums[0]);
             var sea = ocean.Sum();
             var inland = waters.Sum();
             var aqua = Unit(Share(data.Aquaculture, fish));
@@ -94,10 +112,9 @@ internal static partial class PrimarySector
                 var production = fish * (shore + (1 - (1 - aqua) * marine) * water);
                 var fertility = Math.Clamp(.86 + .15 * Math.Cos((Math.Abs(r.Latitude) - 36) * .04) +
                     .1 * Share(farmland, r.AreaKm2 * 100), .65, 1.1);
-                var irrigation = RegionalProfile.For(r.Id)?.Irrigated ?? EconomicHistory.Emerging(c.Id)?.Irrigated ?? .08;
-                var land = new LandUse(r.AreaKm2 * 100, farmland, Math.Min(farmland, farmland * Share(data.Perennials, fields)),
+                var land = new LandUse(r.AreaKm2 * 100, farmland, Math.Min(farmland, farmland * Share(data.Perennials ?? 0, fields)),
                     pasture, forest, stocks[i, 3], forest * .10, farmland, pasture, forest, fertility, 0, 0,
-                    Unit(irrigation), 0, 0, 0, 0, 0);
+                    equipped[i], 0, 0, 0, 0, 0);
                 var density = 75 + 120 * Math.Cos(Math.Abs(r.Latitude) * .015) + 35 * Share(forest, land.Area);
                 land = land with { Carbon = forest * density * .245 };
                 // The roundwood total includes trees on farms and plantations outside forests.
@@ -128,7 +145,7 @@ internal static partial class PrimarySector
                 var needs = Math.Max(0, rawWood + data.LogImports - data.LogExports);
                 result[r.Id] = new(district, (data.Ammonia ?? n * .52) * share / 12, n * demand / 12,
                     feed * share / 12, (feed * (1 - imported) + data.GrainExports * .37) *
-                    (.9 * Share(annual, output) + .1 * share) / 12, needs * share / 12, data.Fuel * share / 12,
+                    Share(farmland, sums[0]) / 12, needs * share / 12, data.Fuel * share / 12,
                     outside * Share(farmland + pasture, sums[0] + sums[1]) / 12,
                     (data.Sawn * 1.65 + data.Pulp * 3.2) * share / 12, data.Paper * share / 12,
                     r.Population, annual, Unit((data.Intensity ?? 85) / 180));

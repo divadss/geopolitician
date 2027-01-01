@@ -26,7 +26,9 @@ public sealed class FoodMarketTests : IDisposable
         Assert.Equal(.5 * FoodMarket.SownArea(1, 1.2), FoodMarket.SownArea(.5, 1.2));
         Assert.True(FoodMarket.SownArea(1, 1.2) > 1);
         Assert.True(FoodMarket.SownArea(1, .95) < 1);
-        Assert.Equal(1.55, FoodMarket.SownArea(1.5, 1.5));
+        Assert.Equal(2.25, FoodMarket.SownArea(1.5, 1.5));
+        Assert.Equal(2.25, FoodMarket.SownArea(1.5, 3));
+        Assert.Equal(.75, FoodMarket.SownArea(.5, 3));
     }
 
     [Fact]

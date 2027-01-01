@@ -43,6 +43,42 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void WaterwaysOnTradeInvoicesFollowTheActualCrossBorderRoute()
+    {
+        var world = February.Value;
+        var orders = world.Countries.Single(c => c.Id == "CZE").EconomyReport!.Merchandise!.Invoices;
+        var inland = orders.Where(i => i.Seller is "AUT" or "POL" or "SVK").ToArray();
+        Assert.Contains(inland, i => i.Mode == "land");
+        Assert.DoesNotContain(inland, i => i.Mode == "river");
+        Assert.Contains(world.Countries, c => c.EconomyReport!.Merchandise!.Invoices.Any(i => i.Mode == "river"));
+
+        var books = world.Countries.Select(_ => new WorldEngine.CrossBorder()).ToArray();
+        var engine = new WorldEngine(Scenario);
+        engine.OtherCommerce(world, books, (_, _, _) => { }, null, null, waterways: Navigation(world));
+        var invoices = books[world.Countries.IndexOf(world.Countries.Single(c => c.Id == "CZE"))].Merchandise!.Invoices;
+        Assert.Contains(invoices, i => i.Seller == "DEU" && i.Mode == "river");
+        Assert.All(invoices.Where(i => i.Mode == "river"), i => Assert.Equal("DEU", i.Seller));
+    }
+
+    [Fact]
+    public void WaterwaysOnlyDiscountConnectedDirectRoutesWithinSharedCapacity()
+    {
+        var world = February.Value;
+        var network = Navigation(world);
+        var before = network.Report(RiverIndex["CZ-42"]);
+        var alone = network.DirectFreightDiscounts([("CZE", "DEU", 1_000_000)]);
+        var pair = network.DirectFreightDiscounts([("CZE", "DEU", 1_000_000), ("DEU", "CZE", 1_000_000),
+            ("AUT", "CZE", 1), ("SVK", "CZE", 1), ("CZE", "POL", 1), ("AUT", "SRB", 1), ("DEU", "AUT", 0)]);
+        Assert.Equal(2, pair.Count);
+        Assert.True(pair[("CZE", "DEU")] > 0);
+        Assert.Equal(alone[("CZE", "DEU")] / 2, pair[("CZE", "DEU")], 9);
+        Assert.Equal(pair[("DEU", "CZE")], pair[("CZE", "DEU")], 9);
+        Assert.Equal(before, network.Report(RiverIndex["CZ-42"]));
+        var blocked = Navigation(world with { Security = world.Security! with { BufferRegions = ["CZ-42"] } });
+        Assert.Empty(blocked.DirectFreightDiscounts([("CZE", "DEU", 1), ("DEU", "CZE", 1)]));
+    }
+
+    [Fact]
     public void WaterwaysRequireNeutralTransitAndShareTerminalCapacityBothWays()
     {
         var world = February.Value;

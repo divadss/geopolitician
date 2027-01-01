@@ -186,6 +186,11 @@ internal static partial class EconomicLinksModel
             - .02 * baskets.Average(b => 1 - b.Confidence);
         return r with
         {
+            // The general auction is the whole order book where no
+            // separate investor estimate is available. The next review
+            // sees the latest closed auction, including a zero bid.
+            Treasury = r.Treasury.ForeignBidShare > 0 ? r.Treasury :
+                r.Treasury with { ForeignBidShare = bonds.ForeignDemand },
             Links = links,
             CapacityFactor = r.CapacityFactor * Math.Clamp(1 + (.12 - .095 * structure.Weight) * (efficiency - 1)
                 - (.05 - .025 * structure.Weight) * shortage -

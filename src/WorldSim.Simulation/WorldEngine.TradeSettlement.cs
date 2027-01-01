@@ -6,12 +6,24 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private void SettleInvoice(WorldState world, MarketBook[] books, Quote q, Quote? reverse)
+    // Replacement cost at dispatch. The invoice already includes contracted
+    // prices, quality, discounts and credit risk. The local good is the base
+    // unit. Weight both sources by quantities, not by the price paid for them.
+    internal static double LandedPrice(double local, double shipped, double invoice, double freight, double duty) =>
+        shipped > 0 ? (local + invoice + freight + duty) / (local + shipped) : 1;
+
+    // Stock can also fall when a hub forwards foreign supplies or goods
+    // spoil. Only a net withdrawal for domestic use can cover a shortfall.
+    internal static double FactoryInputs(double used, double landed, double opening, double closing,
+        double reexports, double waste, double replacements = 0) =>
+        Math.Min(used, landed + Math.Max(0, opening - closing - reexports - waste + replacements));
+
+    private static void SettleInvoice(WorldState world, MarketBook[] books, Quote q, Quote? reverse, int[] settlement)
     {
         var b = books[q.Buyer];
         var a = books[q.Seller];
-        var buyer = world.Currencies[_countryCurrencies[q.Buyer]];
-        var seller = world.Currencies[_countryCurrencies[q.Seller]];
+        var buyer = world.Currencies[settlement[q.Buyer]];
+        var seller = world.Currencies[settlement[q.Seller]];
         var currency = q.PaymentRisk > .12 && b.FxRisk < a.FxRisk ? buyer : seller;
         var old = q.Prior;
         var offset = Math.Min(q.Amount, reverse?.Amount ?? 0);
@@ -28,14 +40,15 @@ public sealed partial class WorldEngine
         a.CreditLoss += failed;
         b.Invoices.Add(new(a.Country.Id, q.Origin ?? a.Country.Id, q.Mode, q.Via, q.Days, currency.Id,
             currency.UnitsPerDollar, q.PaymentRisk, q.Amount, q.Freight, q.Duty, Math.Min(q.Amount, q.Forward),
-            q.Until, q.Price, deferred, insured, arrears, failed, offset, q.Retaliation, [.. q.Values]));
+            q.Until, q.Price, deferred, insured, arrears, failed, offset, q.Retaliation, [.. q.Values])
+        { Additional = q.Additional });
     }
 
     private MerchandiseAccount CloseBook(WorldState world, int[][]? moved, int i, MarketBook b,
         OrderStages stages, double sales, double purchases)
     {
         var products = ImmutableArray.CreateBuilder<ProductMarket>(Count);
-        double harm = 0, pressure = 0, need = 0, duties = 0, materials = 0;
+        double harm = 0, pressure = 0, need = 0, duties = 0, materials = 0, unshipped = 0;
         var imported = new double[Count];
         var exported = new double[Count];
         var prices = new double[Count];
@@ -46,7 +59,7 @@ public sealed partial class WorldEngine
             var p = b.Items[k];
             var old = b.Prior(k);
             var service = k >= Goods;
-            var landed = p.Received + (old?.Transit ?? 0);
+            var landed = p.Received + p.InTransit;
             var arriving = Math.Max(0, p.Shipped - p.Received);
             var production = p.Local + p.Exported - p.Reexport;
             var available = Math.Max(0, p.Opening + landed + p.Local - p.Reexport);
@@ -57,27 +70,38 @@ public sealed partial class WorldEngine
             loss += overflow;
             var stock = Math.Max(0, available - loss - used);
             var foreign = Math.Min(stock, stock * (p.Foreign + landed) / Math.Max(.000001, available));
+            var origin = p.OriginVolume > p.Foreign ? p.Origin : p.PriorOrigin;
             var shortage = Math.Max(0, p.Wanted - used);
             var days = Math.Min(999, 30 * stock / Math.Max(.000001, p.Wanted));
             var unmet = shortage / Math.Max(.001, p.Wanted);
-            var dependence = p.Bought / Math.Max(.001, p.Bought + p.Local);
-            var charges = (p.Freight + p.Duty) / Math.Max(.001, p.Bought);
+            var deliveredPrice = LandedPrice(p.Local, p.Shipped, p.Bought, p.Freight, p.Duty);
             var substitution = p.Substitution / Math.Max(.001, p.Bought);
             var scarcity = service ? 0 : .12 * Math.Clamp((p.Target - days) / 60, -1, 1);
-            var price = .65 * (old?.Price ?? 1) + .35 * Math.Clamp((1 + (p.Price * (1 + charges) - 1) * dependence) *
+            var price = .65 * (old?.Price ?? 1) + .35 * Math.Clamp(deliveredPrice *
                 (1 + scarcity + .57 * unmet - .12 * substitution), .55, 2.8);
             if (Use(k) == 1)
-                b.LandedInputs += Math.Min(landed + Math.Max(0, p.Opening - stock), used) * (1 - .18 * substitution);
+            {
+                var fit = 1 - .18 * substitution;
+                // Local production above the domestic requirement can
+                // replace a missing part once. Stock still on the shelf
+                // remains in the next month's opening inventory.
+                var replacements = Math.Max(0, p.Local - b.DomesticInputs);
+                b.LandedInputs += FactoryInputs(used, landed, p.Opening, stock, p.Reexport, loss, replacements) * fit;
+                // Old inventories can meet ordinary demand. They cannot clear
+                // this month's purchase for the conversion workshop.
+                b.NewInputs += Math.Min(p.Received, used) * fit;
+            }
             pressure += (price - 1) * p.Wanted;
             harm += shortage;
             need += p.Wanted;
             duties += p.Duty;
+            unshipped += p.Unshipped;
             if (k is 5 or 6) materials += p.Sold;
             imported[k] = p.Bought;
             exported[k] = p.Sold;
             prices[k] = price;
             products.Add(new(Products[k], p.Price, price, p.Quality, p.Capacity, p.Opening, production, p.Wanted,
-                used, stock, loss, foreign, p.Origin, p.Shipped, arriving, landed, p.Exported, p.Bought, p.Sold,
+                used, stock, loss, foreign, origin, p.Shipped, arriving, landed, p.Exported, p.Bought, p.Sold,
                 p.Reexport, p.Squares / Math.Max(1e-20, p.Bought * p.Bought), p.Supplier,
                 p.Largest / Math.Max(1e-12, p.Bought), days, p.Target, p.Freight, p.Duty, substitution, shortage));
         }
@@ -89,7 +113,7 @@ public sealed partial class WorldEngine
         pressure /= Math.Max(.001, need);
         var withheld = Math.Max(0, stages.ApprovedUsd - b.TotalDemand);
         var gap = Math.Max(0, b.TotalDemand - stages.MatchedUsd);
-        var transport = Math.Min(b.Lost, gap);
+        var transport = Math.Min(unshipped, gap);
         var blocked = Math.Min(gap - transport, b.Refused);
         var congestion = Math.Clamp(b.Congestion + .55 * transport / Math.Max(.001, b.TotalDemand), 0, .95);
         var hub = Math.Clamp(.96 * b.Hub + .04 + .14 * Math.Min(.1, (b.TransitFees + b.Turnover * .08) /
@@ -106,12 +130,106 @@ public sealed partial class WorldEngine
             Math.Clamp(.2 - discontent, -4, .45));
     }
 
+    // Reserve domestic deliveries against the same month's accessible surplus.
+    // Producers and customers on the constrained side share the same fill rate.
+    internal static void RegionalTransfers(ReadOnlySpan<double> balance, ReadOnlySpan<double> access,
+        Span<double> received, Span<double> sent)
+    {
+        double need = 0, supply = 0;
+        for (var i = 0; i < balance.Length; i++)
+        {
+            var volume = balance[i] * access[i];
+            received[i] = Math.Max(0, -volume);
+            sent[i] = Math.Max(0, volume);
+            need += received[i];
+            supply += sent[i];
+        }
+        if (need > supply)
+        {
+            var share = supply / need;
+            for (var i = 0; i < balance.Length; i++) received[i] *= share;
+        }
+        else if (supply > need)
+        {
+            var share = need / supply;
+            for (var i = 0; i < balance.Length; i++) sent[i] *= share;
+        }
+    }
+
+    // The squared chord on a unit sphere orders suppliers like great-circle
+    // distance. Compute the trigonometry once, including at the date line.
+    private readonly MarketLocation[] _marketLocations;
+    internal readonly record struct MarketLocation(double X, double Y, double Z)
+    {
+        internal static MarketLocation At(double longitude, double latitude)
+        {
+            var (sinLat, cosLat) = Math.SinCos(latitude * (Math.PI / 180));
+            var (sinLon, cosLon) = Math.SinCos(longitude * (Math.PI / 180));
+            return new(cosLat * cosLon, cosLat * sinLon, sinLat);
+        }
+
+        internal double SquaredDistance(MarketLocation other)
+        {
+            var x = X - other.X;
+            var y = Y - other.Y;
+            var z = Z - other.Z;
+            return x * x + y * y + z * z;
+        }
+    }
+
+    // Only the attribution of the main supplier depends on distance. The
+    // volumes above are already fixed, including for the last destination.
+    private void RegionalOrigins(int[] ids, double[] deliveries, double[] dispatched, string?[] origins)
+    {
+        if (ids.Length < 2) return;
+        Span<int> buyers = ids.Length <= 256 ? stackalloc int[ids.Length] : new int[ids.Length];
+        Span<double> free = ids.Length <= 256 ? stackalloc double[ids.Length] : new double[ids.Length];
+        dispatched.CopyTo(free);
+        var count = 0;
+        for (var i = 0; i < ids.Length; i++)
+            if (deliveries[i] > 0) buyers[count++] = i;
+        buyers = buyers[..count];
+        buyers.Sort((i, j) =>
+        {
+            var size = deliveries[j].CompareTo(deliveries[i]);
+            return size != 0 ? size : string.CompareOrdinal(_regions[ids[i]].Id, _regions[ids[j]].Id);
+        });
+        foreach (var i in buyers)
+        {
+            var to = _marketLocations[ids[i]];
+            var need = deliveries[i];
+            var largest = 0d;
+            while (need > 0)
+            {
+                var source = -1;
+                var nearest = double.PositiveInfinity;
+                for (var j = 0; j < free.Length; j++)
+                {
+                    if (free[j] <= 0) continue;
+                    var distance = to.SquaredDistance(_marketLocations[ids[j]]);
+                    if (distance > nearest || distance == nearest && source >= 0 &&
+                        string.CompareOrdinal(_regions[ids[j]].Id, _regions[ids[source]].Id) >= 0) continue;
+                    nearest = distance;
+                    source = j;
+                }
+                if (source < 0) break;
+                var sent = Math.Min(need, free[source]);
+                free[source] -= sent;
+                need -= sent;
+                if (sent <= largest) continue;
+                largest = sent;
+                origins[i] = _regions[ids[source]].Id;
+            }
+        }
+    }
+
     private ImmutableArray<LocalMarket> Distribute(WorldState world, int[] ids, MarketBook book)
     {
         if (ids.Length == 0) return [];
         var previous = book.Old?.Regions.ToDictionary(x => x.Region);
         var production = new double[ids.Length];
-        double output = 0, people = 0;
+        var output = 0d;
+        var people = Math.Max(1d, book.Population);
         foreach (var (i, j) in ids.Index())
         {
             var region = world.Regions[j];
@@ -119,11 +237,9 @@ public sealed partial class WorldEngine
             production[i] = Math.Max(0, region.NominalOutput) * (.4 + _regions[j].IndustrialShare) *
                 (sector is "Industry" or "Manufacturing" ? 1.4 : sector is "Agriculture" ? .68 : 1);
             output += production[i];
-            people += _regions[j].Population;
         }
-        var volume = book.Items.Take(Goods).Sum(p => p.Local + p.Received);
+        var volume = book.Items.Take(Goods).Sum(p => p.Local + p.Received + p.InTransit);
         var result = ImmutableArray.CreateBuilder<LocalMarket>(ids.Length);
-        var offered = new Queue<(int Index, double Quantity)>();
         var deliveries = new double[ids.Length];
         var dispatched = new double[ids.Length];
         var access = new double[ids.Length];
@@ -137,30 +253,18 @@ public sealed partial class WorldEngine
             var road = state.Transport is { } t ? .002 * (t.MotorwayAccess + t.RailAccess) : .15;
             access[i] = Math.Clamp((.76 + .13 * terrain + road - .21 * rural) * book.Civil *
                 (1 - .8 * (state.District?.Damage ?? 0)) * (_regionCountries[j] == _countryIndex[book.Country.Id] ? 1 : .82), .05, 1);
-            production[i] = volume * (production[i] / Math.Max(.001, output) - _regions[j].Population / Math.Max(1, people));
-            if (production[i] > 0) offered.Enqueue((i, production[i] * access[i]));
+            var share = book.Residents[i] / people;
+            production[i] = output > 0 ? volume * (production[i] / output - share) : 0;
         }
-        for (int i = 0; i < ids.Length; i++)
-        {
-            var deficit = -production[i] * access[i];
-            while (deficit > .000001 && offered.TryPeek(out var from))
-            {
-                var sent = Math.Min(deficit, from.Quantity);
-                deliveries[i] += sent;
-                dispatched[from.Index] += sent;
-                origins[i] ??= world.Regions[ids[from.Index]].Id;
-                deficit -= sent;
-                offered.Dequeue();
-                if (sent < from.Quantity) offered.Enqueue((from.Index, from.Quantity - sent));
-            }
-        }
+        RegionalTransfers(production, access, deliveries, dispatched);
+        RegionalOrigins(ids, deliveries, dispatched, origins);
         for (int i = 0; i < ids.Length; i++)
         {
             var id = world.Regions[ids[i]].Id;
             var warehouse = .87 * (previous?.GetValueOrDefault(id)?.Warehouse ?? 0) +
                 .13 * (deliveries[i] + dispatched[i]) * access[i];
             var shortfall = Math.Max(0, -production[i] - deliveries[i]);
-            var local = volume * _regions[ids[i]].Population / Math.Max(1, people);
+            var local = volume * book.Residents[i] / people;
             var margin = .04 + .11 * (1 - access[i]) + .035 * (book.Old?.CustomerConcentration ?? 0);
             var informal = Math.Min(shortfall, .12 * local * (1 - access[i]));
             var price = (1 + (book.Old?.PricePressure ?? 0)) * (1 + margin + .32 *

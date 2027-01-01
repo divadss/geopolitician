@@ -112,7 +112,13 @@ internal static partial class MaterialMarket
                 var old = c.Primary == null ? null : get(c.Primary);
                 if (old != null) basePrice = old.Price;
                 prior[i] = old?.Deliveries ?? [];
-                stock[i] = old?.Closing ?? demand[i] * 1.5;
+                stock[i] = c.InheritedRural is { } inherited ? name switch
+                {
+                    "Nitrogen" => inherited.Nitrogen,
+                    "Feed" => inherited.Feed,
+                    "Timber" => inherited.Timber,
+                    _ => throw new ArgumentOutOfRangeException(nameof(name))
+                } : old?.Closing ?? demand[i] * 1.5;
                 inventory += stock[i];
                 var available = stock[i] + production[i];
                 var tariff = Math.Clamp(c.EconomyReport?.Customs?.Primary ?? 0, 0, 1);
@@ -130,8 +136,10 @@ internal static partial class MaterialMarket
             {
                 var total = Math.Max(0, stock[i] + production[i] + row.Imported - row.Exported);
                 var use = Math.Min(total, demand[i]);
+                var loss = name == "Feed" ? PrimarySector.FeedStorageLoss(stock[i], total - use, use, row.Exported, demand[i]) : 0;
                 result[i] = new(stock[i], production[i], demand[i], row.Imported, row.Exported, use,
-                    total - use, price, row.Deliveries.IsDefault ? [] : row.Deliveries);
+                    total - use - loss, price, row.Deliveries.IsDefault ? [] : row.Deliveries)
+                { StorageLoss = loss };
             }
             return result;
         }

@@ -6,11 +6,13 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
-    [Fact]
-    public void EuroParticipationRequiresConsentBeforeTheClockStartsAndAtConversion()
+    [Theory]
+    [InlineData("CZE")]
+    [InlineData("HUN")]
+    public void EuroParticipationRequiresConsentBeforeTheClockStartsAndAtConversion(string id)
     {
         var world = February.Value;
-        var index = world.Countries.IndexOf(world.Countries.Single(c => c.Id == "CZE"));
+        var index = world.Countries.IndexOf(world.Countries.Single(c => c.Id == id));
         var country = world.Countries[index];
         var life = country.Politics!;
         var report = country.EconomyReport!;
@@ -22,20 +24,36 @@ public sealed partial class WorldIntegrationTests
             Admitted = admitted,
             Alignment = 100
         };
-        EuropeanParticipation Close(EuropeanParticipation row, DateOnly date, double mandate)
+        EuropeanParticipation Close(EuropeanParticipation row, DateOnly date, double mandate,
+            double ordinary = 0, double recent = 0, int periods = 12)
         {
+            var book = country.PublicAccounts!;
+            var month = book.Months[^1];
+            var history = Enumerable.Range(0, periods).Select(i =>
+            {
+                var first = date.AddMonths(i - periods - 1);
+                var balance = i == periods - 1 ? recent : ordinary;
+                return month with
+                {
+                    First = first,
+                    Last = first.AddMonths(1).AddDays(-1),
+                    NominalOutput = 100,
+                    Charges = month.Charges with { Revenue = new PublicReceipts { Income = month.Charges.Spending + balance } }
+                };
+            });
             var parties = life.Parties.Select(p => p with { Program = p.Program with { Integration = mandate } });
             var current = country with
             {
                 Politics = life with { Parties = [.. parties] },
                 GovernmentSupport = 90,
-                Budget = new(100, 100, 0, 0, 0, 0, 0),
+                Budget = new(100 + recent, 100, 0, 0, 0, 0, 0),
+                PublicAccounts = book with { Months = [.. history] },
                 EconomyReport = report with
                 {
                     Funding = null,
                     Crisis = null,
                     Inflation = .02,
-                    Treasury = report.Treasury with { AnnualNominal = 1000, DebtRatio = .2 }
+                    Treasury = report.Treasury with { AnnualNominal = 1200, DebtRatio = .2 }
                 }
             };
             var roster = eu.Countries.ToDictionary();
@@ -54,6 +72,9 @@ public sealed partial class WorldIntegrationTests
         var vote = admitted.AddYears(4);
         Assert.False(Close(ready, vote, 45).Euro);
         Assert.False(Close(ready with { Parity = started.Parity * 2 }, vote, 90).Euro);
+        Assert.False(Close(ready, vote, 90, periods: 11).Euro);
+        Assert.False(Close(ready, vote, 90, ordinary: -4, recent: 3).Euro);
+        Assert.True(Close(ready, vote, 90, ordinary: 0, recent: -8).Euro);
         var converted = Close(ready, vote, 90);
         Assert.True(converted.Euro);
         Assert.Equal(vote, converted.EuroSince);

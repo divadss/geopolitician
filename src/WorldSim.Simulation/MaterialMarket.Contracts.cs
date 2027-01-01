@@ -12,6 +12,10 @@ internal static partial class MaterialMarket
     {
         var count = month.Length;
         var sellers = Enumerable.Range(0, count).Where(s => offer[s] > 0).ToArray();
+        // Scores depend on the supplier's remaining offer, which is constant
+        // throughout a round. Compute each fractional power once per seller.
+        var strength = new double[count];
+        foreach (var s in sellers) strength[s] = Math.Pow(offer[s], .38);
         var initial = (double[])order.Clone();
         var tender = new double[count];
         var bids = new List<Bid>(count * 2);
@@ -27,10 +31,10 @@ internal static partial class MaterialMarket
         {
             if (amount <= 0) return;
             bids.Add(new(s, b, amount, path, contract));
-            tender[s] += amount;
         }
         void Settle()
         {
+            foreach (var bid in bids) tender[bid.Supplier] += bid.Amount;
             foreach (var bid in bids)
             {
                 var (s, b, amount, path, contract) = bid;
@@ -79,7 +83,7 @@ internal static partial class MaterialMarket
                 {
                     if (s == b || book.ContainsKey(s)) continue;
                     var path = Connection(s, b);
-                    var score = path.Access * path.Preference * Math.Pow(offer[s], .38);
+                    var score = path.Access * path.Preference * strength[s];
                     if (score <= bestScore) continue;
                     (best, selected, bestScore) = (s, path, score);
                 }
@@ -88,16 +92,31 @@ internal static partial class MaterialMarket
                 book.Add(best, new(world.Countries[best].Id, tonnes, until, 0, 0, selected.Route));
                 remaining -= tonnes;
             }
+            // An older bundle of contracts can exceed this month's remaining
+            // order. Scale the active contracts together before suppliers ration
+            // their stock, keeping the signed volumes for future months.
+            var start = bids.Count;
+            double requested = 0;
             foreach (var (s, d) in book)
             {
+                if (offer[s] <= 0) continue;
                 var path = Connection(s, b);
-                if (offer[s] > 0) Request(s, b, Math.Min(order[b], d.Contract) * path.Access, path, true);
+                if (path.Access <= 0) continue;
+                requested += d.Contract;
+                Request(s, b, d.Contract * path.Access, path, true);
+            }
+            if (requested > order[b])
+            {
+                var fraction = order[b] / requested;
+                for (var i = start; i < bids.Count; i++)
+                    bids[i] = bids[i] with { Amount = bids[i].Amount * fraction };
             }
         }
         Settle();
         // Clear residual bids pro rata on each supplier, with allied emergency demand first.
         for (int pass = 0; pass < 6; pass++)
         {
+            foreach (var s in sellers) strength[s] = Math.Pow(offer[s], .24);
             for (int b = 0; b < count; b++)
             {
                 if (order[b] <= 1e-8 * initial[b]) continue;
@@ -112,7 +131,7 @@ internal static partial class MaterialMarket
                     var received = accounts[b]?.GetValueOrDefault(s)?.Delivered ?? 0;
                     var space = Math.Min(order[b], initial[b] * path.Access - received);
                     if (space <= 1e-9 * initial[b]) continue;
-                    var score = Math.Min(offer[s], space) * path.Preference * (received > 0 && pass < 3 ? .54 : 1) * Math.Pow(offer[s], .24);
+                    var score = Math.Min(offer[s], space) * path.Preference * (received > 0 && pass < 3 ? .54 : 1) * strength[s];
                     if (score <= bestScore) continue;
                     (best, selected, bestScore, lot) = (s, path, score, space);
                 }

@@ -185,6 +185,16 @@ public sealed partial class WorldEngine
     }
 
     private const double ServiceShare = .18;
+    // Imported parts constrain goods. Ordinary export services and fees still
+    // face country-wide disruption, but cannot consume a crate of spare parts.
+    internal static (double Total, double Services) ExportOffer(double ordinary, double fees, double input)
+    {
+        var services = ordinary * ServiceShare + fees;
+        var goods = ordinary * (1 - ServiceShare) * (1 - .45 * (1 - input));
+        var total = goods + services;
+        return (total, total > 0 ? services / total : 0);
+    }
+
     private static double BaseFreight(int days) => .008 + .0021 * days;
 
     // The opening trade survey records invoice value, excluding freight and
@@ -207,6 +217,34 @@ public sealed partial class WorldEngine
         }
         if (imports > 0) allowance += .6 * (basket * Math.Min(.35, charges / imports) - allowance);
         return allowance;
+    }
+
+    // Compare suppliers on the same basket. Cargo carries duties and freight,
+    // services do not. New routes use the buyer's mean delivered cost until
+    // an invoice establishes their own rate. FX risk applies to the whole bill.
+    internal static double DeliveryFriction(TradeInvoice? previous, double average, double tariff, double goodsShare)
+    {
+        var surcharge = (previous?.Retaliation ?? 0) + tariff;
+        var currency = 1 + (previous?.CurrencyRisk ?? 0);
+        if (previous is not { Amount: >= OneCent }) return 1 + surcharge * goodsShare;
+        var cargo = MerchandiseData.CargoValue(previous);
+        if (cargo < OneCent) return currency * (1 + surcharge * goodsShare);
+        var duty = Math.Max(previous.Duty / cargo, surcharge);
+        var landed = 1 + goodsShare * (duty + previous.Freight / cargo);
+        return landed / (1 + average * goodsShare) * currency;
+    }
+
+    private static double AverageDelivery(MerchandiseAccount? book)
+    {
+        if (book == null) return 0;
+        double charges = 0, imports = 0;
+        for (int k = 0; k < MerchandiseData.Goods; k++)
+        {
+            var line = book.Products[k];
+            imports += line.Imports;
+            charges += line.Freight + line.Duty;
+        }
+        return imports >= OneCent ? charges / imports : 0;
     }
 
     // Only physical orders can build on industrial supply contracts.
@@ -310,7 +348,8 @@ public sealed partial class WorldEngine
         return Math.Min(1, elapsed / 36d) * installed * access / (1 + share.Imports + share.Exports);
     }
 
-    private void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record, int[][]? moved, CustomsMonth? customs)
+    internal void OtherCommerce(WorldState world, CrossBorder[] accounts, Action<int, int, double> record, int[][]? moved,
+        CustomsMonth? customs, IReadOnlyDictionary<string, long>? presence = null, WaterwayMonth? waterways = null)
     {
         var month = world.Date.AddMonths(-1);
         var wars = WarCoalition.HostilePairs(world.Security);
@@ -329,7 +368,7 @@ public sealed partial class WorldEngine
         var requiredParts = new double[count];
         var machinery = new double[count];
         var capacity = new double[count];
-        var feeShares = new double[count];
+        var serviceShares = new double[count];
         var priceIndex = new double?[count];
         var admissions = NewTradeMembers(_scenario, world);
         var geography = Geography();
@@ -528,13 +567,13 @@ public sealed partial class WorldEngine
                 capacity[i] *= Math.Pow(lagged, sensitivity) * Math.Pow(competitiveness, .18);
             }
             // Asset management is a share of the service invoice. Client principal is never output.
-            feeShares[i] = AlpineEconomy.Fees(country.Id) *
+            var fees = AlpineEconomy.Fees(country.Id) * output[i] *
                 Math.Clamp(1 - stress - 4 * (prior?.Finance.RunShare ?? 0), 0, 1);
             capacity[i] *= prior?.Links?.ExportFactor ?? 1;
-            capacity[i] += feeShares[i] * output[i];
+            (capacity[i], serviceShares[i]) = ExportOffer(capacity[i], fees, input);
             capacity[i] *= (1 + parameters.ExportResponse * (structure?.ExportQuality ?? 0)) * recognition;
             var industrialRisk = country.Progress?.Review?.Affairs?.Production;
-            supply[i] = capacity[i] * (1 - .45 * (1 - input)) *
+            supply[i] = capacity[i] *
                 (1 - .16 * (industrialRisk?.Disruption ?? 0) - .08 * (industrialRisk?.Defaults ?? 0));
         }
 
@@ -542,9 +581,13 @@ public sealed partial class WorldEngine
         // of country order. An excess of offers leaves unsold capacity.
         var profiles = world.Countries.Select(c => c.EconomyReport?.Links is { } links
             ? IndustryProfiles.GetValue(links, static value => new(value)) : IndustryProfile.Empty).ToArray();
-        var books = BuildMarkets(world, demand, supply, output, machinery, components, substitutes, feeShares, quotedShare, moved);
+        var books = BuildMarkets(world, demand, supply, output, machinery, components, substitutes, serviceShares, quotedShare, moved,
+            presence ?? DisplacementLedger.PresenceChanges(world.Security, world.Migration));
         var total = supply.Sum();
-        var global = Math.Max(.001, demand.Sum());
+        // Match seller offers against the invoices buyers can actually request.
+        // A larger customs bill cannot buy a larger share of scarce supplies.
+        var quotes = books.Select(b => b.Quoted).ToArray();
+        var global = Math.Max(.001, quotes.Sum());
         var legacy = Math.Exp(-Math.Max(0, month.DayNumber - _scenario.Start.DayNumber) / 4383d);
         var weights = new double[checked(count * count)];
         var channels = world.International?.Channels.ToDictionary(c => BilateralDiplomacy.Key(c.A, c.B),
@@ -556,15 +599,16 @@ public sealed partial class WorldEngine
         var settlement = TransitRoutes.Bilateral(world, "banking");
         var sellers = new double[count];
         var buyers = new double[count];
-        var fill = Math.Min(1, total / Math.Max(.001, demand.Sum()));
+        var fill = Math.Min(1, total / global);
         ForCountries(i =>
         {
-            if (demand[i] <= 0) return;
+            if (quotes[i] <= 0) return;
             var buyer = world.Countries[i];
             var area = world.International?.Areas.FirstOrDefault(a => a.Members.Contains(buyer.Id));
             var established = buyer.EconomyReport?.Suppliers.ToDictionary(s => s.Supplier, s => s.DeliveredUsd);
             var contracts = established?.Values.Sum() ?? 0;
-            var repeatable = IndustrialOrders(accounts[i].Other!.Orders!.RequestedUsd, machinery[i], substitutes[i]);
+            var average = AverageDelivery(books[i].Old);
+            var repeatable = IndustrialOrders(accounts[i].Other!.Orders!.RequestedUsd * quotedShare[i], machinery[i], substitutes[i]);
             for (var j = 0; j < count; j++)
             {
                 if (i == j || supply[j] <= 0) continue;
@@ -573,12 +617,12 @@ public sealed partial class WorldEngine
                 if (fraction == 0 || wars.Contains(geography.Keys[i, j])) continue;
                 if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id))) fraction *= .45;
                 // A goods embargo need not ban licensed services. Both sectors
-                // require payment access and are screened individually in FillQuote.
+                // require payment access and are screened individually in Bid.
                 fraction *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments);
                 if (fraction <= 0) continue;
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
-                    ? 1 + geography.Elasticity[j] * exports.Exposure * Math.Min(1, 5 * demand[i] / global) * exports.CommodityCycle : 1;
+                    ? 1 + geography.Elasticity[j] * exports.Exposure * Math.Min(1, 5 * quotes[i] / global) * exports.CommodityCycle : 1;
                 if (channels is { Count: > 0 }) preference *= channels.GetValueOrDefault(geography.Keys[i, j], 1);
                 var match = 0d;
                 for (int group = 0; group < 6; group++)
@@ -594,7 +638,7 @@ public sealed partial class WorldEngine
                 var lane = geography.Lanes[i, j];
                 var history = books[i].Last.GetValueOrDefault(seller.Id);
                 var share = (history?.Amount ?? 0) / Math.Max(.001, books[i].Past);
-                var friction = 1 + (history?.Retaliation ?? 0) + (history?.CurrencyRisk ?? 0) + TrialDuty(seller.Id, buyer.Id);
+                var friction = DeliveryFriction(history, average, TrialDuty(seller.Id, buyer.Id), books[i].GoodsShare);
                 var loyalty = .66 * legacy * lane.Share + (.68 - .5 * legacy) * share;
                 var gravity = supply[j] / total * (1 + 4 * repeatable * repeat) * (1 + 3 * ties);
                 var strategic = books[i].Policy;
@@ -605,14 +649,14 @@ public sealed partial class WorldEngine
                     fraction / (friction * friction);
             }
         });
-        ClearMarkets(world, moved, customs, accounts, record, books, weights, demand, supply, geography, wars,
-            requested, fill, sellers, buyers);
+        ClearMarkets(world, moved, customs, accounts, record, books, weights, demand, quotes, supply, geography, wars,
+            requested, fill, sellers, buyers, waterways);
         for (var i = 0; i < count; i++)
         {
             if (capacity[i] <= 0 && components[i] <= 0 && buyers[i] <= 0) continue;
             var other = accounts[i].Other ?? new OtherTrade(0, 0, 0, 0, 0);
             accounts[i].AdaptingInputsUsd = InputSecurity.Adapt(world.Countries[i].Development?.Stocks,
-                books[i].LandedInputs, requiredParts[i], components[i], other.Inputs);
+                books[i].LandedInputs, requiredParts[i], components[i], Math.Min(other.Inputs, books[i].NewInputs));
             accounts[i].Other = other with
             {
                 Sales = sellers[i],

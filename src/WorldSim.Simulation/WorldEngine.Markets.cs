@@ -5,7 +5,7 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
-    private sealed class CrossBorder
+    internal sealed class CrossBorder
     {
         public Dictionary<int, (double Sold, double Bought)> Flows { get; } = [];
         public Dictionary<string, InvestmentLink> Investors { get; } = [];
@@ -27,7 +27,8 @@ public sealed partial class WorldEngine
     }
 
     private CrossBorder[] SettleExternal(WorldState opening, WorldState world, int[][]? moved,
-        List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities, Dictionary<string, double> grants, CustomsMonth? customs)
+        List<SupplyContract>[] contracts, double energyFactor, CommunitySettlement? communities, Dictionary<string, double> grants,
+        CustomsMonth? customs, IReadOnlyDictionary<string, long> presence, WaterwayMonth? waterways)
     {
         var accounts = world.Countries.Select(_ => new CrossBorder()).ToArray();
         var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
@@ -247,7 +248,7 @@ public sealed partial class WorldEngine
                 accounts[seller].TransitRevenue += revenue;
                 Record(seller, buyer, revenue);
             });
-        if (_scenario.Id == "world-2000") OtherCommerce(world, accounts, Record, moved, customs);
+        if (_scenario.Id == "world-2000") OtherCommerce(world, accounts, Record, moved, customs, presence, waterways);
         return accounts;
     }
 
@@ -322,7 +323,8 @@ public sealed partial class WorldEngine
     }
 
     private WorldState CloseMarkets(WorldState opening, WorldState world, int[][]? moved,
-        List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs, CommunitySettlement? communities, out ForeignFlows[]? partnerships)
+        List<SupplyContract>[] contracts, double energyFactor, CustomsMonth? customs, CommunitySettlement? communities,
+        WaterwayMonth? waterways, out ForeignFlows[]? partnerships)
     {
         var exchange = MarketDynamics.Commodities(world, opening.Commodities, _scenario.FoodMarket?.ReferencePriceUsd ?? 0);
         // A synchronized downturn or banking distress raises demand for liquid reserve assets.
@@ -331,7 +333,8 @@ public sealed partial class WorldEngine
                 10 * Math.Max(0, -(c.EconomyReport.QuarterGrowth ?? 0)) +
                 (c.EconomyReport.Funding?.Stress ?? 0), 0, 1)).DefaultIfEmpty().Average();
         var grants = new Dictionary<string, double>();
-        var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities, grants, customs);
+        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
+        var flows = SettleExternal(opening, world, moved, contracts, energyFactor, communities, grants, customs, presence, waterways);
         if (grants.Count > 0 && world.Security is { } security)
             world = world with
             {
@@ -349,13 +352,13 @@ public sealed partial class WorldEngine
         var regions = world.Regions.ToArray();
         if (_scenario.Id == "world-2000") SettleHouseholdFlows(opening, world, moved, flows, regions);
         var notices = new List<WorldEvent>?[countries.Length];
-        var presence = DisplacementLedger.PresenceChanges(world.Security, world.Migration);
         var dwellings = _housingCapacity;
         var month = world.Date.AddMonths(-1);
         var squeeze = _randomEvents is not null && FundingCycle.Squeeze(opening,
             RandomEventCalendar.Sample(_scenario.EventSeed, month, "wholesale-funding", "world"));
         var shared = _sharedCurrencies;
         var conversions = Conversions(world.Europe);
+        var settlement = SettlementCurrencies(conversions, month);
         var weights = EconomicLinksModel.Weights(opening, _countryCurrencies, _openingOutput);
         Dictionary<string, GovernmentGoal>? employment = null;
         if (world.PlayerStates is { } players)
@@ -557,15 +560,18 @@ public sealed partial class WorldEngine
                 _scenario.Mandate(opening.Currencies[currency].Id)?.EuroParity > 0 && old?.External.FloatingAfterCrisis != true;
             if (band) pegSpread = opening.Currencies[currency].PolicyRate - opening.Currencies[_euro].PolicyRate;
             var commonCurrency = _externalMoney?[index] == true || _policyIssuers[currency] >= 0 || shared.Contains(currency) || conversions.Any(c => c.Currency == currency && c.On <= world.Date);
+            var ownCurrency = 0d;
+            foreach (var (partner, ordersWithinArea) in flow.Flows)
+                if (settlement[partner] == settlement[index]) ownCurrency += ordersWithinArea.Sold - ordersWithinArea.Bought;
             var external = EconomicFinance.External(country, Math.Max(.001, nominal / quote), flow.Exports, flow.Imports,
                 flow.Income, flow.Transfers, flow.Inward, flow.Outward, inflation, _regions[ids[0]].OpeningInflation ?? 0,
-                _policyIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro || country.Id == "LIE" && opening.Currencies[currency].Id == "CHF", globalStress, commonCurrency,
+                _policyIssuers[currency] >= 0 || pegged, observation.EnergyCoverage, links?[index].NetBorrowingUsd ?? 0, pegSpread, band, _euro >= 0 && currency == _euro, globalStress, commonCurrency,
                 _scenario.GlobalCalibration ? Math.Clamp((month.Year - _scenario.Start.Year - 5 + (month.Month - 1) / 12d) / 8, 0, 1) : 0,
                 links?[index].BookedProfitUsd ?? 0,
                 pegged && _scenario.History?.Currencies.GetValueOrDefault(country.Id)?.HistoricalRegime == "Currency board",
                 (country.Budget?.ForeignFundPurchase ?? 0) / quote,
                 _scenario.GlobalCalibration && _scenario.ReferenceExperiment ? month : null, flow.ReserveDeposit,
-                _scenario.Id == "world-2000" ? Parameters(month) : null, flow.FieldIncome, settlementMonth: month);
+                _scenario.Id == "world-2000" ? Parameters(month) : null, flow.FieldIncome, settlementMonth: month, internalTradeUsd: ownCurrency);
             if (conversions.Any(c => c.Currency == currency && c.Anchor == _euro && c.Currency != c.Anchor && c.On == world.Date))
                 external = EconomicFinance.JoinCurrencyArea(external, country.Progress?.Review?.Annual);
             external = external with
@@ -716,7 +722,7 @@ public sealed partial class WorldEngine
                 Maturities = _scenario.GlobalCalibration && country.Debt > 0
                     ? BondMaturities.Close(calendar, treasury, retainedDebt, OfficialCredit.Open(issues, initialStock),
                         EconomicFinance.OfficialCarry(country, calendar, retainedDebt, openingDebt - scheduled),
-                        initialStock * (issues?.Unsettled ?? 0)) : null,
+                        initialStock * (issues?.Unsettled ?? 0), country.Budget?.OfficialRelief ?? 0) : null,
                 EconomyReport = report,
                 InheritedReservesUsd = null,
                 Development = d with
@@ -782,6 +788,7 @@ public sealed partial class WorldEngine
                 countries[index] = country with
                 {
                     EconomyReport = settled,
+                    InheritedMerchandise = settled.Merchandise == null ? country.InheritedMerchandise : default,
                     Development = d with { FertilityFactor = d.FertilityFactor * (1 - .04 * settled.Links!.LivingPressure) }
                 };
             });

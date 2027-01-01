@@ -98,15 +98,36 @@ internal static class FundingCycle
                 target = FundedBalance(target, debt, stress, report, budget, output);
             else if (debt < .60 && budget.PaymentArrears == 0)
                 target = Math.Max(target, -.02 * debt * (1 - stress));
-            var gap = budget.Balance / output - target;
+            var gap = SupportRoom(country, budget.Balance, output, target);
             if (budget.PaymentArrears > 0 || country.EconomyReport?.Treasury.Rating == "D")
                 gap = Math.Min(gap, -.02);
             // A temporary fall in revenue should not cancel commitments in one month.
-            var ceiling = Math.Clamp(.70 * budget.Revenue / output, 0, .17);
+            var ceiling = Math.Clamp(.70 * FiscalPolicy.OwnReceipts(budget) / output, 0, .17);
             support = Math.Clamp(support + .12 * Math.Clamp(gap, -.10, .05), 0,
                 Math.Max(ceiling, support - .005));
         }
         return new(vulnerability, Math.Clamp(next, 0, 1), external, support);
+    }
+
+    // A single harvest or tax receipt cannot sustain a higher monthly income
+    // floor. Confirm increases against the latest quarter, weighted by output.
+    // FiscalEntries has already appended this month's provisional entry.
+    // Use the current settlement once, alongside the two preceding months.
+    internal static double SupportRoom(CountryState country, double balance, double output, double target)
+    {
+        var current = balance / output - target;
+        if (country.PublicAccounts is not { } accounts) return current;
+        if (accounts.Months.Length < 3 || accounts.Law.ProvisionalMonths > 0 ||
+            accounts.Law.Status == "Shutdown" || country.Assembly?.Caretaker == true) return Math.Min(0, current);
+        var last = accounts.Months[^2];
+        var prior = accounts.Months[^3];
+        if (last.NominalOutput <= 0 || prior.NominalOutput <= 0) return Math.Min(0, current);
+        var quarter = (balance + last.Balance + prior.Balance) /
+            (output + last.NominalOutput + prior.NominalOutput);
+        // A seasonal deficit in a funded programme should no more trigger
+        // a lasting cut than a single tax windfall justifies a new benefit.
+        // Arrears and default still trigger immediate consolidation in Close.
+        return Math.Clamp(quarter - target, Math.Min(0, current), Math.Max(0, current));
     }
 
     // The discretionary part of fiscal policy narrows as debt rises.
@@ -121,7 +142,7 @@ internal static class FundingCycle
         var growth = Math.Clamp(report.AnnualGrowth ?? .02, -.03, .065);
         var prices = Math.Clamp(report.Inflation ?? .02, 0, .04);
         var nominal = Math.Max(0, (1 + growth) * (1 + prices) - 1);
-        var capacity = Math.Clamp(budget.Revenue / output, 0, .35) * .14;
+        var capacity = Math.Clamp(FiscalPolicy.OwnReceipts(budget) / output, 0, .35) * .14;
         var headroom = Headroom(debt);
         var sustainable = -Math.Min(.60, debt) * nominal / (1 + nominal);
         var speed = headroom * (1 - stress);

@@ -132,6 +132,7 @@ public sealed class WorldTests : IDisposable
         var settledDrachma = Assert.Single(adopted.Currencies, currency => currency.Id == "GRD");
         Assert.Equal(settledEuro.UnitsPerDollar * 340.75, settledDrachma.UnitsPerDollar, 10);
         Assert.Equal(settledEuro.PolicyRate, settledDrachma.PolicyRate);
+        Assert.Equal(settledEuro.TransmittedRate, settledDrachma.TransmittedRate);
         var february = engine.Advance(adopted with { Date = new(2001, 1, 31) }, shockEnabled: false);
         var units = scenario.Countries.SelectMany((country, i) => country.Regions.Select(_ =>
             (country.CurrencyId, Openness: EconomicFinance.FinancialOpenness(adopted.Countries[i])))).ToArray();
@@ -148,7 +149,14 @@ public sealed class WorldTests : IDisposable
         var effective = february.Currencies.Single(currency => currency.Id == "EUR");
         var usd = adopted.Currencies.Single(currency => currency.Id == "USD");
         var rateEffect = MarketDynamics.InterestRateEffect(settledEuro.PolicyRate - usd.PolicyRate, openness / total);
-        Assert.Equal(settledEuro.UnitsPerDollar * Math.Clamp(1 + change / total - 0.02 / 12 + rateEffect, 0.98, 1.02),
+        // January belongs to the common policy, including the new member's
+        // previous payment balance even though its books remain in drachmas.
+        var area = scenario.Countries.Index().Where(row => row.Item.CurrencyId is "EUR" or "GRD")
+            .Select(row => adopted.Countries[row.Index]).ToArray();
+        var pressure = area.Sum(c => c.Development!.Observation.NominalOutputUsd * c.EconomyReport!.External.ExchangePressure)
+            / area.Sum(c => c.Development!.Observation.NominalOutputUsd);
+        var effect = MarketDynamics.ExchangePressureResponse * pressure;
+        Assert.Equal(settledEuro.UnitsPerDollar * Math.Clamp((1 + change / total) / (1 + 0.02 / 12) + rateEffect + effect, 0.98, 1.02),
             effective.UnitsPerDollar, 10);
         Assert.Equal(effective.PolicyRate, february.Currencies.Single(currency => currency.Id == "GRD").PolicyRate);
 
@@ -161,6 +169,7 @@ public sealed class WorldTests : IDisposable
             Assert.Equal(settledEuro.UnitsPerDollar * fixedRate.Ratio, currency.UnitsPerDollar, 10);
             Assert.True(fixedRate.SharesPolicyRate);
             Assert.Equal(settledEuro.PolicyRate, currency.PolicyRate);
+            Assert.Equal(settledEuro.TransmittedRate, currency.TransmittedRate);
             Assert.Equal(february.Currencies.Single(c => c.Id == "EUR").PolicyRate,
                 february.Currencies.Single(c => c.Id == id).PolicyRate);
         }

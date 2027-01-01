@@ -6,6 +6,50 @@ namespace WorldSim.Tests;
 
 public sealed class FoodReserveTradeTests
 {
+    [Theory]
+    [InlineData(true, 0, 4, 0, 0)]
+    [InlineData(true, .4, 4, 0, .4)]
+    [InlineData(true, 2, 4, 0, 1)]
+    [InlineData(true, 2, 3.2, 0, .2)]
+    [InlineData(true, 2, 3, 0, 0)]
+    [InlineData(true, 2, 4, .9, 0)]
+    [InlineData(false, 0, 4, 0, 0)]
+    [InlineData(false, .4, 4, 0, .4)]
+    public void DomesticSeaReliefKeepsLocalStocksAndUsesOnlyAvailablePortCapacity(
+        bool namedPorts, double room, double stock, double destination, double delivered)
+    {
+        var fixture = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
+        var initial = new WorldEngine(fixture).Create();
+        var regions = initial.Regions.Take(2).Select((r, i) => r with { FoodStock = i == 0 ? stock : destination }).ToArray();
+        var a = regions[0].Id;
+        var b = regions[1].Id;
+        // The ordinary export offer is zero before the July harvest.
+        var market = new FoodMarketDefinition(.2,
+            [.. regions.Select(r => new StapleRegion(r.Id, 1, 12, 7, r.FoodStock))],
+            [new(a, b, 2, namedPorts ? new("source", "sink") : null)], null);
+        var civil = new CivilTransportDefinition(
+            [new("source", a, "port", a, 0, 0, new(0, 0, 2)), new("sink", b, "port", b, 0, 0, new(0, 0, room))],
+            [new("food", "source", "sink")], null);
+        var scenario = fixture with { CivilTransport = civil, FoodMarket = market };
+        var world = initial with { Regions = [.. regions] };
+        var terminals = new CivilTransportNetwork(scenario, civil).Open(fixture.Start, false);
+        terminals.StartShipping(scenario, initial, fixture.Start, new Dictionary<string, Shipyard>());
+        var food = new FoodMarket(market, regions.Select((r, i) => (r.Id, i)).ToDictionary(), fixture.Start,
+            regions.ToDictionary(r => r.Id, _ => 100L));
+        FoodSettlement Close(bool record) => food.Close(world, fixture.Start, false, terminals, recordTerminals: record,
+            populationChanges: new Dictionary<string, long>(), owners: [0, 0]);
+        var actual = Close(true);
+        var comparison = Close(false);
+        var result = terminals.Finish();
+        Assert.Equal(delivered, actual.Market.Flows.Single().Delivered, 8);
+        Assert.Equal(actual.Market.Flows.Single(), comparison.Market.Flows.Single());
+        Assert.Equal(delivered, actual.Supplies[0]!.Value.Exports, 8);
+        Assert.Equal(delivered, actual.Supplies[1]!.Value.Imports, 8);
+        Assert.Equal(delivered, result.Terminals[0].Handled.Food, 8);
+        Assert.Equal(delivered, result.Terminals[1].Handled.Food, 8);
+        Assert.Equal(delivered, result.Movements.Sum(m => m.Delivered), 8);
+    }
+
     [Fact]
     public void RemainingSupplyIsRedistributedInRouteOrderAfterOneBuyerFillsUp()
     {
