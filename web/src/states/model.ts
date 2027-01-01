@@ -170,6 +170,8 @@ export type NationalInitiative = {
   completed:number; paid:number; delays:number; closed?:string
 }
 export type PublicAffairs = {
+  economicPolicy?: import("./production").ProductionPolicy | null
+  production?: import("./production").ProductionOrder | null
   grants?: { culture: number; sport: number } | null
   recreation?: import('../api').RecreationReport | null
   prestige:number; research:number; resistance:number; reviewed?:string

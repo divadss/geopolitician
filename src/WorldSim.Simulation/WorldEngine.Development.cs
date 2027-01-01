@@ -510,6 +510,12 @@ public sealed partial class WorldEngine
             }
             var ageingRisk = MatureEconomy.Applies(country.Id) ? 3.25 : .85;
             // Only sustained changes in regular activity affect the baseline.
+            if (country.PublicAffairs?.Production is { } industryOrder)
+            {
+                healthGains += .009 * (industryOrder.HealthAccess - .85);
+                education = Math.Clamp(education + .0002 * (industryOrder.SchoolAccess - education), 0, 1);
+                trend *= 1 + .00005 * (industryOrder.Innovation - .35);
+            }
             if (country.PublicAffairs?.Recreation is { } recreation)
                 healthGains += Math.Clamp(.0006 * recreation.ParticipationGain, -.006, .006);
             var mortality = Math.Clamp(1 + ageingRisk * (ages.Seniors / (double)basis - ages.InitialSeniorShare)

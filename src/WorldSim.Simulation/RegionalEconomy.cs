@@ -99,13 +99,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
         hiringAdjustment += LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0) - (old.Communities?.HiringPenalty ?? 0);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock,
-            hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
+            hiringAdjustment + ProductionHiring(authority) - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
         var publicChange = WorkplaceTerms(authority, month, ref industry, ref services, out var reductions);
         var potential = Potential(month) * trend;
         var privatePay = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false) * priceLevel) *
             NorthSeaEconomy.Bargaining(authority, old) * potential *
-            ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs);
+            ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs) * NegotiatedPay(authority);
         var local = BudgetProcess.LocalServices(authority, region, old);
         privatePay *= PayrollAdjustment(old.Accounts, privatePay, Renewal(month));
         var contracted = ContractReforms.Share(authority, region.Id);
@@ -220,7 +220,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             - .06 * (restrictions?.Households ?? 0) - .075 * localRisk - .03 * (authority?.Society?.Civic?.ReputationLoss ?? 0)
             + LocalHiring(authority, month, shortage) + (old.Community?.EmploymentShift ?? 0) - (old.Communities?.HiringPenalty ?? 0);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers, defense.JobShock + .19 * (restrictions?.Industry ?? 0),
-            hiringAdjustment - InputSecurity.HiringLoss(authority?.Development?.Stocks));
+            hiringAdjustment + ProductionHiring(authority) - InputSecurity.HiringLoss(authority?.Development?.Stocks));
         var services = PlanServiceLabor(old, shortage, civilianWorkers, hiringAdjustment);
 
         var crisis = authority?.EconomyReport?.Crisis;
@@ -228,7 +228,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var publicChange = WorkplaceTerms(authority, month, ref industry, ref services, out var reductions);
         var nominalBase = PriceLevel(month, false) * priceLevel;
         var wageScale = WageScale(old, nominalBase) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old) *
-            ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs);
+            ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs) * NegotiatedPay(authority);
         var renewal = Renewal(month);
         wageScale *= PayrollAdjustment(old.Accounts, (industry.WageBase + services.WageBase) * wageScale, renewal);
         var industryWages = industry.WageBase * wageScale;
@@ -426,6 +426,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             foodPrice *= 1 - .12 * allocation.Rationing + shortfall * allocation.BlackMarket;
         }
         var controls = authority?.CivicAccess;
+        var system = authority?.PublicAffairs?.Production;
+        var priority = authority?.PublicAffairs?.EconomicPolicy?.Priority;
+        var directive = system?.Planning ?? controls?.Planning ?? 0;
         // A subsidised ration and a market basket share the same physical supply.
         // Price controls affect the retail margin, never the invoice paid to the supplier.
         if (controls is { Rationing: > 0 } && staple is { } quote)
@@ -602,6 +605,18 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Change the mix of orders within the funded envelope.
         if (authority?.Progress?.Council is { } plan)
             industryInvestmentShare = Math.Clamp(industryInvestmentShare + plan.IndustryShift, .05, .95);
+        if (system != null)
+        {
+            investmentSpending *= 1 - .25 * system.CapitalFlight - .08 * system.Diversion;
+            var targetMix = priority switch
+            {
+                "industry" => .88,
+                "services" => .16,
+                "essentials" => .68,
+                _ => industryInvestmentShare
+            };
+            industryInvestmentShare += directive * (targetMix - industryInvestmentShare);
+        }
         var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
         var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
         var industryCapacity = (1 - .68 * (restrictions?.Industry ?? 0)) * _industry * _capacityFactor * technology * capacity * (1 - productionLoss) * (1 - defense.CapitalShare);
@@ -611,12 +626,15 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var inventoryTarget = InventoryTargetShare * (calibratedMarket && past is not null
             ? Math.Max(.5 * _industry, past.Production.Industry.RealOutput) : _industry);
         var industryPlan = Math.Max(0, goodsOrders + investmentOrders + constructionOrders + inventoryTarget - openingInventory + industrialTrade.ExportUnits);
-        if (controls is { Planning: > 0 })
+        if (directive > 0)
         {
             // The plan sets desired production only. Labour, energy and capital
             // still bind. Unsold goods stay on the physical inventory ledger.
-            var target = Math.Max(0, _industry * potential + inventoryTarget - openingInventory);
-            industryPlan += .36 * controls.Planning * (target - industryPlan);
+            var hoarding = directive * (system?.Scarcity ?? 0) * (1 - (system?.Quality ?? 0));
+            var quota = priority switch { "industry" => 1.12, "services" => .94, _ => 1 };
+            var target = Math.Max(0, _industry * potential * quota + inventoryTarget * (1 + hoarding) -
+                openingInventory + industrialTrade.ExportUnits);
+            industryPlan += directive * (target - industryPlan);
         }
         var manufactured = Math.Min(Math.Min(industryPlan, industryCapacity), Math.Min(industryLaborCapacity, energyCapacity));
         var industrialEnergy = energyCapacity > 0 ? energy.IndustrialUse * (manufactured / energyCapacity) : 0;
@@ -626,7 +644,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // household basket must not crowd out every replacement machine.
         var goodsReserve = CommittedCapacity(industryAvailable, constructionOrders + investmentOrders,
             demandCalibration?.InvestmentShare ?? 0, renewal);
-        var retailGoods = Math.Min(goodsOrders, industryAvailable - goodsReserve);
+        if (directive > 0 && priority is "industry" or "essentials")
+            goodsReserve += directive * (Math.Min(industryAvailable, constructionOrders + investmentOrders) - goodsReserve);
+        var retailGoods = Math.Min(goodsOrders, Math.Max(0, industryAvailable - goodsReserve));
         var constructionGoods = Math.Min(constructionOrders, Math.Max(0, industryAvailable - retailGoods));
         var capitalGoods = Math.Min(investmentOrders, Math.Max(0, industryAvailable - retailGoods - constructionGoods));
         var industryInventory = industryAvailable - retailGoods - constructionGoods - capitalGoods;
@@ -638,6 +658,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var serviceCapacity = ServiceCapacity(old, services, shortage) * (1 - productionLoss) * potential;
         var travelServices = (visitors?.VisitorServiceUnits ?? 0) + (visitors?.PassengerServiceUnits ?? 0);
         var domesticCapacity = Math.Max(0, serviceCapacity - travelServices);
+        if (system != null)
+            domesticCapacity *= 1 - Math.Min(.15, system.QueueHours / 200 + system.HiddenUnemployment * .15);
         var serviceReserve = CommittedCapacity(domesticCapacity, investmentServiceOrders,
             demandCalibration?.InvestmentShare ?? 0, renewal);
         var residentServices = Math.Min(serviceOrders, domesticCapacity - serviceReserve);
@@ -790,16 +812,22 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 : NextPrice(prices.Services, serviceDemand, serviceCapacity, shortage * 0.01),
             staple.HasValue ? foodPrice / foodBasePrice : NextPrice(prices.Food, foodDemand, Math.Min(foodDemand, foodAvailable), 0));
 
-        var planning = Math.Max(controls?.Planning ?? 0, authority?.Politics?.Direction?.Controls ?? 0);
+        var planning = system?.Prices ?? Math.Max(controls?.Planning ?? 0, authority?.Politics?.Direction?.Controls ?? 0);
         if (planning > 0)
         {
-            var fixedShare = .78 * planning * (1 - (controls?.InformalShare ?? 0));
+            var fixedShare = planning * (1 - (controls?.InformalShare ?? 0));
             nextPrices = nextPrices with
             {
                 Industry = nextPrices.Industry + fixedShare * (prices.Industry - nextPrices.Industry),
                 Services = nextPrices.Services + fixedShare * (prices.Services - nextPrices.Services)
             };
         }
+        if (system is { PriceShock: > 0 })
+            nextPrices = nextPrices with
+            {
+                Industry = nextPrices.Industry * (1 + system.PriceShock),
+                Services = nextPrices.Services * (1 + system.PriceShock)
+            };
         if (crisis is { PriceImpulse: > 0 })
         {
             var factor = 1 + crisis.PriceImpulse;
@@ -1085,6 +1113,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var liquid = Math.Clamp((accounts.HouseholdSavings / proposed - 12) / 24, 0, 1);
         return 1 - renewal * liquid * Math.Clamp(1 - feasible / proposed, 0, .95);
     }
+
+    private static double ProductionHiring(CountryState? c) => c?.PublicAffairs?.Production is { } o
+        ? .35 * o.HiddenUnemployment - .25 * o.Displacement : 0;
+
+    private static double NegotiatedPay(CountryState? c) => c?.PublicAffairs?.Production is { } o
+        ? 1 + .035 * (o.Bargaining - .25) * (1 - o.Planning) + o.Planning * (.45 - o.LabourShare) * .04 : 1;
 
     private double WageScale(RegionState old, double nominalBase) => Math.Sqrt(old.Technology / (old.TechnologyReference ?? 1)) *
         (calibratedMarket ? nominalBase * Math.Pow(old.PriceIndex / nominalBase, 0.4) : Math.Pow(old.PriceIndex, 0.4)) * 0.71 * _wageMultiplier;

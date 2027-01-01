@@ -41,13 +41,19 @@ public static class InstitutionProfiles
         var privateServices = privateIndustry - 0.10;
         OwnershipShares Shares(int? percent, double baseline)
         {
-            if (percent is null) return new(baseline, .90 - baseline, .07, .03);
+            if (percent is null)
+            {
+                if (country.Equity is not { } equity) return new(baseline, .90 - baseline, .07, .03);
+                var workers = equity.Cooperative / 100d;
+                return new(baseline, Math.Max(0, 1 - baseline - workers), workers, 0);
+            }
             var share = percent.Value / 100d;
             var cooperative = (1 - share) * (access!.Planning >= 50 ? .13 : .04);
             return new(share, 1 - share - cooperative, cooperative, 0);
         }
         var practice = new InstitutionRules(InstitutionRules.State, axes,
-            new(Shares(access?.PrivateIndustry, privateIndustry), Shares(access?.PrivateServices, privateServices)),
+            new(Shares(access?.PrivateIndustry, country.Equity?.Industry / 100d ?? privateIndustry),
+                Shares(access?.PrivateServices, country.Equity?.Services / 100d ?? privateServices)),
             new(publicFinance, 0.93 - publicFinance, 0.05, 0.02), market);
         // The practical route to leadership can differ from the legal one.
         // A family-led committee still elects its head through the party.

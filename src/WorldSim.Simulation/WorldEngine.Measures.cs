@@ -112,11 +112,11 @@ public sealed partial class WorldEngine
 
     // Domestic subscriptions use the normal maturity calendar. They are not an
     // external loan, and consume the same issuance ceiling as the monthly budget.
-    private static CountryState SubscribeBonds(CountryState state, double amount)
+    private static CountryState SubscribeBonds(CountryState state, double amount, bool duringSettlement = false)
     {
         var book = state.EconomyReport!.Treasury;
         var dates = BondMaturities.Reconcile(state.Maturities, book)!;
-        var result = TransferCash(state, amount);
+        var result = TransferCash(state, amount, duringSettlement);
         return result with
         {
             Debt = result.Debt + amount,

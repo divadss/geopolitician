@@ -1254,6 +1254,11 @@ export interface TerritorialMandate {
 }
 
 export interface Country extends Territory {
+  ownership?: {
+    shares: { industry: import('./states/production').Equity; services: import('./states/production').Equity }
+    planning?: number | null; labourShare?: number | null; hiddenUnemployment?: number | null
+    strategicControl?: number | null; fulfilment?: number | null
+  } | null
   recreation?: RecreationReport | null
   mandate?: TerritorialMandate | null
   separatePopulation?: number

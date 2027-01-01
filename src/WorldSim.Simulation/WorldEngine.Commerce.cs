@@ -140,6 +140,12 @@ public sealed partial class WorldEngine
             projects[buyer] *= target.EconomyReport?.ExportCycle?.InvestmentFactor ?? 1;
             projects[buyer] *= 1 - .78 * (target.EconomyReport?.Petroleum?.InvestorRisk ?? 0);
             projects[buyer] *= 1 + .35 * returns[buyer] + .10 * NationalReviewModel.Policy(target, "Industry");
+            if (target.PublicAffairs?.Production is { } system)
+            {
+                projects[buyer] *= 1 - system.CapitalFlight;
+                if (target.PublicAffairs.EconomicPolicy is { } policy)
+                    projects[buyer] *= Math.Clamp((policy.ForeignLimit / 100d - system.Sectors.Average(x => x.Foreign)) * 4, 0, 1);
+            }
             if (projects[buyer] <= 0) continue;
             foreach (var (seller, source) in world.Countries.Index())
             {

@@ -182,6 +182,19 @@ const indicators = computed(() => {
       </button>
     </section>
 
+    <details v-if="!region && country.ownership" class="overview-disclosure">
+      <summary>{{ copy('Ownership and production', 'Vlastnictví a výroba') }}</summary>
+      <dl class="overview-facts">
+        <div><dt>{{ copy('Private industry', 'Soukromý průmysl') }}</dt><dd>{{ percentage.format(country.ownership.shares.industry.private) }}</dd></div>
+        <div><dt>{{ copy('State industry', 'Státní průmysl') }}</dt><dd>{{ percentage.format(country.ownership.shares.industry.public) }}</dd></div>
+        <div><dt>{{ copy('Industrial cooperatives', 'Průmyslová družstva') }}</dt><dd>{{ percentage.format(country.ownership.shares.industry.cooperative) }}</dd></div>
+        <div><dt>{{ copy('State share in services', 'Podíl státu ve službách') }}</dt><dd>{{ percentage.format(country.ownership.shares.services.public) }}</dd></div>
+        <div v-if="country.ownership.planning != null"><dt>{{ copy('Planning', 'Míra plánování') }}</dt><dd>{{ percentage.format(country.ownership.planning) }}</dd></div>
+        <div v-if="country.ownership.labourShare != null"><dt>{{ copy('Labour share', 'Podíl práce na příjmech') }}</dt><dd>{{ percentage.format(country.ownership.labourShare) }}</dd></div>
+        <div v-if="country.ownership.hiddenUnemployment != null"><dt>{{ copy('Hidden unemployment', 'Skrytá nezaměstnanost') }}</dt><dd>{{ percentage.format(country.ownership.hiddenUnemployment) }}</dd></div>
+      </dl>
+    </details>
+
     <details v-if="recreation" class="overview-disclosure">
       <summary>{{ copy('Culture and sport', 'Kultura a sport') }}</summary>
       <dl class="overview-facts">

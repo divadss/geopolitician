@@ -155,6 +155,16 @@ internal static class HistoricalWorldLoader
             Banking = banks is null ? scenario.Banking : [.. banks]
         };
         if (file != "world-2000-profile.json") return openingScenario;
+        if (ReadCatalog<Dictionary<string, OpeningOwnership>>(catalog, "ownership-2000.json") is { } equity)
+        {
+            if (equity.Values.Any(e => e.Industry < 0 || e.Services < 0 || e.Cooperative < 0 ||
+                Math.Max(e.Industry, e.Services) + e.Cooperative > 100))
+                throw new InvalidDataException("Invalid opening ownership shares.");
+            openingScenario = openingScenario with
+            {
+                Countries = [.. openingScenario.Countries.Select(c => c with { Equity = equity.GetValueOrDefault(c.Id) })]
+            };
+        }
         var access = ReadCatalog<Dictionary<string, AccessProfile>>(catalog, "access-2000.json");
         if (access != null)
         {

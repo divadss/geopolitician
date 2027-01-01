@@ -162,7 +162,19 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool CanSetPolicyRate = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] DisasterImpact[]? Disasters = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] TerritorialMandate? Mandate = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RecreationReport? Recreation = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] RecreationReport? Recreation = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] OwnershipView? Ownership = null);
+
+internal sealed record OwnershipView(SectorOwnership Shares, double? Planning, double? LabourShare,
+    double? HiddenUnemployment, double? StrategicControl, double? Fulfilment)
+{
+    internal static OwnershipView? Describe(CountryState country)
+    {
+        if (country.Institutions is not { HasState: true } s) return null;
+        var o = country.PublicAffairs?.Production;
+        return new(s.Practice.Ownership, o?.Planning, o?.LabourShare, o?.HiddenUnemployment, o?.StrategicControl, o?.Fulfilment);
+    }
+}
 
 internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
     DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
@@ -1175,6 +1187,7 @@ internal static class WorldViews
                     { AdmissionLimit = migration.AdmissionLimits?.TryGetValue(state.Id, out var cap) == true ? cap : null } : null,
                 Mandate: state.Mandate,
                 Recreation: territoryId == definition.Id ? state.PublicAffairs?.Recreation : null,
+                Ownership: territoryId == definition.Id ? OwnershipView.Describe(state) : null,
                 Disasters: selected && world.Disasters != null
                     ? [.. world.Disasters.History.Where(h => h.Country == state.Id && (territoryId == state.Id || h.Region == territoryId))
                         .Reverse()] : null,

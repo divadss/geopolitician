@@ -84,20 +84,35 @@ internal sealed partial class PoliticalMonth(CountryDefinition country, CountryS
     private static double Score(double value) => Math.Clamp(value, 0, 100);
     private static double Adjust(double current, double target, double rate) => Score(current + (target - current) * rate);
 
+    // A licensed private supply network is costly to dismantle. Where it can
+    // trade and households buy outside the ration system it has political
+    // leverage over annual decisions on licences and joint ventures.
+    internal static double CommercialPressure(InstitutionRules rules, double planning, double rationing)
+    {
+        var firms = .6 * rules.Ownership.Industry.Private + .4 * rules.Ownership.Services.Private;
+        var reach = Math.Min(planning, 1 - firms) * firms * rules.Axes.InternationalOpenness / 100;
+        return Math.Clamp(10 * reach * (1 - rationing), 0, 1.4);
+    }
+
     private InstitutionState EconomicReform(InstitutionState institutions, PowerBalance power,
         ImmutableArray<PoliticalParty> parties)
     {
-        if (state.Access is not { } access || date.Month != 1 || institutions.Transition != null) return institutions;
+        if (date.Month != 1 || institutions.Transition != null || state.PublicAffairs?.EconomicPolicy != null)
+            return institutions;
+        var access = state.CivicAccess;
+        var planning = state.PublicAffairs?.Production?.Planning ?? access?.Planning ?? 0;
+        if (planning < .1) return institutions;
         var factions = parties.MaxBy(p => p.Base)?.Organization?.Wings;
         if (factions is not { Count: >= 3 }) return institutions;
         var reform = factions[0].Share + .35 * factions[2].Share - factions[1].Share - 11;
-        var pressure = access.InformalShare + access.Malnutrition - .4 * access.PatronDependence;
+        var pressure = (access?.InformalShare ?? 0) + (access?.Malnutrition ?? 0) - .4 * (access?.PatronDependence ?? 0);
+        var commercial = CommercialPressure(institutions.Practice, planning, access?.Rationing ?? 0);
         var change = Math.Clamp(.036 * reform + 2.5 * pressure + .020 * (power.ReformPressure - 45)
-            - 2 * (society.Pressure?.Severity ?? 0), -2, 2);
+            + commercial - 2 * (society.Pressure?.Severity ?? 0), -2, 2);
         // Gradual changes in licences and joint ventures do not alter election rules.
         // A lack of legal private ownership does not imply a further annual
         // nationalisation. Reforms slow as they approach either extreme.
-        change *= Math.Clamp((change > 0 ? access.Planning : 1 - access.Planning) * 2, .08, 1);
+        change *= Math.Clamp((change > 0 ? planning : 1 - planning) * 2, .08, 1);
         if (Math.Abs(change) < .15) return institutions;
         OwnershipShares Shift(OwnershipShares shares)
         {

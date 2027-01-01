@@ -12,6 +12,7 @@ using WorldSim.Simulation;
 
 if (args is ["unrest-audit", ..]) return UnrestAudit.Run(args);
 if (args is ["intelligence-audit", ..]) return IntelligenceAudit.Run(args);
+if (args is ["production-audit", ..]) return ProductionAudit.Run(args);
 if (args is ["faith-audit", ..]) return FaithAudit.Run(args);
 if (args is ["community-audit", ..]) return CommunityAudit.Run(args);
 if (args is ["rural-audit", ..]) return RuralAudit.Run(args);

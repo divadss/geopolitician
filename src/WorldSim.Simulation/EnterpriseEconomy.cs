@@ -7,7 +7,7 @@ internal static class EnterpriseEconomy
 {
     // Allocate each parent industry's value added once. Output taxes and public
     // administration stay in the national accounts outside the business sector.
-    private static readonly string[] Names = ["Agriculture", "Energy", "Mining", "Metals", "Chemicals", "Machinery",
+    internal static readonly string[] Names = ["Agriculture", "Energy", "Mining", "Metals", "Chemicals", "Machinery",
         "Vehicles", "Electronics", "Construction", "Transport", "Finance", "Tourism", "IT and communications", "Other services", "Textiles"];
 
     public static ImmutableArray<IndustryBranch> Branches(CountryState country, double agriculture, double energy,
@@ -142,6 +142,16 @@ internal static class EnterpriseEconomy
             {
                 var old = previous.Industries[i];
                 var firms = old.Small + old.Medium + old.Large;
+                if (country.PublicAffairs?.Production is { } system)
+                {
+                    var branch = system.Sectors[i];
+                    // Ration scarce inputs inside each existing envelope. Failure
+                    // to report a shortfall reduces next month's corrective allocation.
+                    var shortage = Math.Clamp((branch.Quota - branch.Reported) / Math.Max(.001, branch.Quota), -.4, .4);
+                    var protectedIndustry = country.PublicAffairs.EconomicPolicy?.Priority == "essentials" && i is 0 or 1 or 9;
+                    var allocation = system.Planning * system.Quality * (.28 * shortage + (protectedIndustry ? .12 : 0));
+                    weights[i] *= 1 + allocation - .04 * system.Diversion * branch.Equity.Public;
+                }
                 weights[i] *= Math.Clamp(1 + .25 * (demand[i] - 1) + .1 * (old.Opened - old.Closed) / Math.Max(1d, firms)
                     - .04 * old.Concentration, .7, 1.3);
             }
@@ -241,7 +251,9 @@ internal static class EnterpriseEconomy
             var workers = jobs * labor[i] / totalLabor;
             var hours = totalHoursWeight > 0 ? workedHours * (intensity[i] / totalHoursWeight) : 0;
             var wages = payroll * (wageShares?[i] ?? share);
-            var ownership = i < 9 || i == 14 ? practice?.Ownership.Industry : practice?.Ownership.Services;
+            var order = country.PublicAffairs?.Production;
+            var equity = order?.Sectors[i];
+            var ownership = equity?.Equity ?? (i < 9 || i == 14 ? practice?.Ownership.Industry : practice?.Ownership.Services);
             var owned = ownership is null ? .18 : ownership.Public / Math.Max(.001, ownership.Total);
             var plantCapital = assets?[i] ?? share * capital;
             var profit = value[i] - wages - plantCapital * (.005 + (country.Banking?.NewLoanRate ?? 0) / 120);
@@ -251,6 +263,12 @@ internal static class EnterpriseEconomy
                 stress = Math.Max(0, stress - .15 * Math.Min(1, positions[i].Cash * deflator / -profit));
             var plant = previous?.Links?.Producers[i];
             stress = Math.Clamp(stress + .31 * (plant?.Risk ?? 0), 0, 1);
+            if (equity != null)
+            {
+                var protectedShare = equity.Rescue / Math.Max(.001, Math.Max(0, -profit));
+                stress = Math.Clamp(stress * (1 - .75 * owned * Math.Min(1, protectedShare)) +
+                    .025 * owned * (1 - order!.Quality) - .01 * equity.Joint * order.Quality, 0, 1);
+            }
             var target = workers / (12 + 30 * owned + 9 * costs[i]);
             var count = old is null ? (long)Math.Round(target) : old.Small + old.Medium + old.Large;
             if (country.Progress?.Review?.Affairs?.Production is { } pipeline)
@@ -259,7 +277,8 @@ internal static class EnterpriseEconomy
                 stress = Math.Clamp(stress + exposed * pipeline.Disruption + .06 * pipeline.Defaults
                     - .04 * pipeline.Reorganization, 0, 1);
             }
-            var entry = .002 + freedom * .004 + Math.Min(.012, foreignInvestment / positive);
+            var entry = (.002 + freedom * .004 + Math.Min(.012, foreignInvestment / positive)) *
+                (1 - .65 * owned * (order?.Planning ?? 0) + .04 * (order?.Innovation ?? 0));
             if (i is 7 or 12 && previous != null)
             {
                 var invested = previous.Industries.Sum(b => b.Investment);
@@ -278,6 +297,8 @@ internal static class EnterpriseEconomy
             var large = (long)Math.Round(count * (.006 + owned * .04 + .2 * consolidated));
             var medium = (long)Math.Round(count * (.065 + owned * .08));
             var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 5 * consolidated + 1 / Math.Sqrt(count));
+            if (country.PublicAffairs?.EconomicPolicy?.Antitrust == true)
+                concentration *= 1 - .22 * (order?.Quality ?? 0) * (1 - owned);
             result.Add(new(Names[i], value[i], wages, workers, plantCapital, i is >= 2 and <= 8 or 14 ? inventory * weights[i] / industrial : 0,
                 Math.Max(0, value[i]) * demand[i], workers > 0 ? value[i] / workers : 0, profit, owned, concentration,
                 count - medium - large, medium, large, opened, closed, investment * (investmentShares?[i] ?? share),
@@ -396,6 +417,12 @@ internal static class EnterpriseEconomy
             - .006 * unstable - .003 * (country.Progress?.Review?.Affairs?.Production.MobilityBarrier ?? 0), .001, .02);
         var skew = Math.Clamp(.5 + .003 * (50 - (country.Institutions?.Practice.Axes.Redistribution ?? 50))
             + .25 * labour.YouthRate - .12 * country.Development.Education + .24 * unstable, .25, .75);
+        if (country.PublicAffairs?.Production is { } system)
+        {
+            mobility *= .7 + .45 * system.Mobility;
+            skew = Math.Clamp(skew + .1 * (system.Wealth - .4) - .06 * system.Bargaining +
+                .035 * (1 - system.HousingAccess) - .08 * system.Aggregate.Industry.Cooperative, .25, .75);
+        }
         double[] Weights(double factor)
         {
             var w = Enumerable.Range(0, 5).Select(i => Math.Exp((i - 2) * factor)).ToArray();
@@ -407,11 +434,20 @@ internal static class EnterpriseEconomy
         {
             // Centre the distribution on the opening income shares while keeping
             // the response to employment, wages, grants and fiscal policy.
-            var tilt = Math.Clamp(skew - .515 - .15 * (country.EconomyReport?.AnnualWageGrowth ?? 0)
-                - .7 * ((country.Budget?.Transfers ?? 0) / Math.Max(1, available) - .07), -.18, .18);
+            // The survey already measures disposable income. Absolute tax and
+            // benefit levels would redistribute the same income a second time.
+            var change = country.EconomyReport?.AnnualWageGrowth ?? 0;
+            var tilt = Math.Clamp(.18 * (skew - .46) - .04 * change, -.055, .055);
             var weights = Weights(tilt);
             var total = sample.Select((s, i) => s * weights[i]).Sum();
             shares = [.. sample.Select((s, i) => s * weights[i] / total)];
+        }
+        // Worker dividends are a redistribution within available income.
+        // Each fifth receives the same worker portion per household.
+        if (available > 0 && country.PublicAffairs?.Production is { } settled)
+        {
+            var pool = Math.Min(.25, settled.Sectors.Sum(b => b.LabourDividend) / available);
+            for (var i = 0; i < shares.Length; i++) shares[i] += pool * (.2 - shares[i]);
         }
         var taxes = Weights(skew + (progressive ? .23 : 0));
         if (sample is not null)
@@ -437,7 +473,9 @@ internal static class EnterpriseEconomy
         var incomes = new double[5];
         for (var i = 0; i < 5; i++)
         {
-            var net = available * shares[i] + Math.Min(tax, Math.Max(0, available) * .5) * (shares[i] - taxes[i]);
+            var net = available * shares[i];
+            if (sample == null)
+                net += Math.Min(tax, Math.Max(0, available) * .5) * (shares[i] - taxes[i]);
             var persistent = priorIncome > 0 ? old!.Groups[i].Income / priorIncome * available : net;
             var income = (net * .65 + persistent * .35) * (1 - mobility) + available * .2 * mobility;
             incomes[i] = income;

@@ -422,6 +422,8 @@ public sealed partial class WorldEngine
                 continue;
             if (_scenario.GlobalCalibration || world.PlayerStates != null)
                 c = SettleRecreation(world, i, c, month, amenities, presence);
+            if (_scenario.GlobalCalibration || world.PlayerStates != null)
+                c = SettleProduction(world, i, c, month, amenities, wars.Any(w => w.Involves(c.Id)));
             var confirmed = FiscalEntries.Confirm(book, c);
             var fighting = wars.Any(d => d.Involves(c.Id));
             states[i] = BudgetProcess.Advance(c, confirmed, world.Date, fighting, proposals[i], events);

@@ -140,7 +140,7 @@ internal static class PoliticalDirection
         var capture = Unit(inherited + (1 - inherited) * pressure * (.025 + .032 * appointments) - recovery * .042);
         var economic = Unit((intent.EconomicRadicalism - .55) / .45) * power * (veto || economicVeto ? 0 : 1);
         var left = p.Market < 50;
-        var shock = change ? Unit(distance * (pressure * 1.8 + economic * (left ? 1.2 : .45))) : old!.MarketShock * .76;
+        var shock = change ? Unit(distance * (pressure * 1.8 + economic * (1.2 - .75 * checks))) : old!.MarketShock * .76;
         var controls = Move(old?.Controls ?? 0, left ? economic : 0, .085);
         var bank = Move(old?.BankPressure ?? 0, Unit(pressure + (left ? .45 : .1) * economic), .065);
         var polarization = Move(old?.Polarization ?? 0, Unit(pressure + .35 * economic + (mandate ? distance : 0) +
@@ -207,7 +207,7 @@ internal static class PoliticalDirection
                         Secularity = Math.Max(0, a.Secularity - pressure * intent.Fundamentalism * .68),
                         Economic = e with
                         {
-                            PropertyRights = Math.Clamp(e.PropertyRights + .3 * recovery - .32 * pressure + (left ? -.55 : .18) * economic, 0, 100),
+                            PropertyRights = Math.Clamp(e.PropertyRights + .3 * recovery - .32 * pressure - .35 * economic * (1 - checks), 0, 100),
                             Choice = Math.Clamp(e.Choice + (left ? -.4 : .22) * economic, 0, 100)
                         }
                     }

@@ -51,7 +51,7 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
                     state = state with { LastChangeId = completed, Since = date };
                 }
             }
-            state = UpdateArrangement(state);
+            state = UpdateArrangement(state, country.PublicAffairs?.Production);
         }
 
         var proposal = _votes.GetValueOrDefault(date) ?? ModelProposal(country, state, date);
@@ -131,11 +131,11 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         return null;
     }
 
-    private static InstitutionState UpdateArrangement(InstitutionState state)
+    private static InstitutionState UpdateArrangement(InstitutionState state, ProductionOrder? order)
     {
         if (state.HasState && state.ContractReform?.Progress >= ContractReforms.Minimal)
             return state with { Arrangement = "Minarchism", CandidateArrangement = null, ArrangementMonths = 0 };
-        var next = Classify(state.Practice, state.Arrangement);
+        var next = Classify(state.Practice, state.Arrangement, order);
         if (next == state.Arrangement)
             return state.CandidateArrangement is null ? state : state with { CandidateArrangement = null, ArrangementMonths = 0 };
         var months = next == state.CandidateArrangement ? state.ArrangementMonths + 1 : 1;
@@ -152,7 +152,7 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         };
     }
 
-    private static string Classify(InstitutionRules rules, string? current)
+    private static string Classify(InstitutionRules rules, string? current, ProductionOrder? order = null)
     {
         if (rules.Authority == InstitutionRules.Community) return "Anarcho-communism";
         if (rules.Authority == InstitutionRules.Contract) return "Anarcho-capitalism";
@@ -160,7 +160,13 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         var publicControl = Math.Min(rules.Ownership.Industry.Public, rules.Ownership.Services.Public);
         var socialControl = Math.Min(rules.Ownership.Industry.Cooperative + rules.Ownership.Industry.Common,
             rules.Ownership.Services.Cooperative + rules.Ownership.Services.Common);
-        if (publicControl >= threshold) return rules.Axes.MarketCoordination >= 55 ? "State capitalism" : "Centrally planned state socialism";
+        var plan = order?.Planning ?? (1 - rules.Axes.MarketCoordination / 100);
+        if (publicControl >= threshold) return plan > .45 ? "Centrally planned state socialism" : "State capitalism";
+        if (order?.StrategicControl >= .65 && rules.Ownership.Industry.Public >= .4)
+        {
+            if (plan >= .65) return "Centrally planned state socialism";
+            return plan <= .45 ? "State capitalism" : "Mixed economy";
+        }
         if (socialControl >= threshold && rules.Axes.MarketCoordination >= 55) return "Market socialism";
         if (rules.Axes.Competition >= 60 && rules.Axes.Redistribution >= 60 && rules.Axes.MarketCoordination >= 55)
             return "Social democracy";

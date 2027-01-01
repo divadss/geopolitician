@@ -183,6 +183,9 @@ internal struct FiscalEntries
         var complete = last with
         {
             Charges = last.Charges with { Chapters = rows },
+            Borrowing = b.NewBorrowing,
+            CashTransferred = last.CashTransferred + (c.PublicAffairs?.Production is { } production &&
+                production.Month == last.First ? production.EquityPurchases : 0),
             Debt = c.Debt,
             Cash = b.Cash,
             Relief = b.DebtRelief,

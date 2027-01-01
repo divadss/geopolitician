@@ -101,6 +101,9 @@ internal static class IndustrialRelations
             var distress = Math.Min(1, losses / payroll);
             var pressure = Math.Clamp(9 + 12 * disparity + 10 * distress + 170 * realWageLoss + 33 * hardship + .43 * gov.Protest + (shortage ? 35 : 0) +
                 .2 * (50 - (c.Politics?.Trust ?? 50)) - (c.PublicAffairs?.Memory.FirstOrDefault(m => m.Group == "labour")?.Balance ?? 0) * .3, 0, 100);
+            if (c.PublicAffairs?.Production is { } system)
+                pressure = Math.Clamp(pressure + 18 * system.Opposition + 10 * system.Displacement -
+                    6 * system.Bargaining, 0, 100);
             if (old != null) pressure = .62 * old.Pressure + .38 * pressure;
             var contract = old?.Contract;
             if (contract?.Until <= on) contract = null;

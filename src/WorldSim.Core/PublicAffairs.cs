@@ -23,6 +23,9 @@ public sealed record RecreationReport(DateOnly Month, double CulturePaid, double
     double Culture, double Facilities, double Participation, double ParticipationGain, double SportStrength, double SoftPower);
 public sealed record PublicAffairs
 {
+    public ProductionPolicy? EconomicPolicy { get; init; }
+    public DateOnly? EconomicSince { get; init; }
+    public ProductionOrder? Production { get; init; }
     public RecreationPolicy? Grants { get; init; }
     public RecreationReport? Recreation { get; init; }
     public DateOnly? Reviewed { get; init; }

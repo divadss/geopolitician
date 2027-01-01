@@ -76,8 +76,18 @@ internal sealed partial class PowerMarket
                 contract = null;
             if (contract == null)
             {
-                var best = spare.Where(s => s.Value > 0 && Access(s.Key, buyer) > 0)
-                    .MaxBy(s => s.Value * Access(s.Key, buyer));
+                // No eligible supplier leaves the order pending. MaxBy throws
+                // for an empty sequence of non-nullable key/value pairs.
+                KeyValuePair<string, double> best = default;
+                var score = 0d;
+                foreach (var offer in spare)
+                {
+                    if (offer.Value <= 0) continue;
+                    var accessible = offer.Value * Access(offer.Key, buyer);
+                    if (accessible <= score) continue;
+                    best = offer;
+                    score = accessible;
+                }
                 if (best.Key == null) continue;
                 var volume = Math.Min(best.Value, Math.Max(.08 * buyer.Plants[3].Capacity,
                     Math.Min(1.5 * buyer.Plants[3].Capacity, 1.15 * fuel.Pending)));

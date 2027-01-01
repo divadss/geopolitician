@@ -345,3 +345,12 @@ Těžbu lze nastavit od 0 do 120 % běžného výkonu, podíl chráněného lesa
 Jednorázová podpora představuje 1 až 5 ‰ měsíčního výkonu země. Hradí se při schválení z volných prostředků, každý druh lze uhradit jednou za měsíc. Sklady, závlahy, osivo, zemědělské stroje, zalesnění a pily mění fyzické podmínky výroby. Provozní podpora farem a sleva na naftu pomáhají s běžnými náklady. Vypršením mandátu se ruší pravidla. Už zaplacené opatření se vypořádá v další uzávěrce.
 
 [Výpočet bilancí a kalibrace](PRIMARY-SECTOR.md)
+
+### Vlastnictví a výroba
+
+V Kanceláři vlády otevři **Program → Vlastnictví a výroba**. Strategie zůstává v platnosti i bez přihlášení. Na konci plánu vláda přepočte výrobní cíle na další období. Změna strategie stojí tři body politického kapitálu, vyvlastnění bez náhrady devět.
+
+- Zvol jedno odvětví nebo všechna. Privatizace vyžaduje úspory kupujících. U znárodnění můžeš povolit i pětileté dluhopisy. Vláda respektuje rezervu, úvěrový limit a strop zadlužení. Vyvlastnění bez náhrady blokují silné ústavní pojistky. Restituce vrací jen majetek, který stát dosud drží a k němuž trvá nárok.
+- Při převodu do družstev pracovníci získávají účast na zisku. Chceš-li změnit pouze regulaci a priority, zvol **Zachovat vlastnictví**. Míru plánování výroby, regulaci cen i strop zahraniční účasti lze nastavit každou zvlášť. Změny mají postupný náběh.
+- Volba odvětví platí pro převody vlastnictví. Podpora ztrátových podniků, ochrana hospodářské soutěže a investiční priorita platí pro celou ekonomiku. U pomoci podnikům sleduj vyplacenou částku a skrytou nezaměstnanost.
+- V přehledu odvětví porovnej skutečnou výrobu s cílem a hlášením podniků. Šipka označuje výpadek přes 5 %. Při silném odporu a slabé podpoře vlády může reforma skončit předčasně. Ukončení strategie ponechá dosavadní vlastnictví v platnosti.
