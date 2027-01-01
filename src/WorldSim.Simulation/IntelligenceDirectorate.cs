@@ -12,6 +12,17 @@ internal static class IntelligenceDirectorate
     internal static IntelligencePolicy Instructions(CountryState c) =>
         c.Bureau is { Policy: { } p } b && b.Term == c.GovernmentTerm ? p : DefaultPolicy;
 
+    // Shift existing personnel between branches, with no free increase in capacity.
+    internal static IntelligencePolicy Allocation(CountryState c, bool war, bool threatened, bool rivalry)
+    {
+        var guard = (threatened ? 5 : 0) + (c.Institutions?.Government?.Protest >= 35 ? 3 : 0);
+        var military = war ? 10 : rivalry ? 3 : 0;
+        var counter = (c.Politics?.Power.Corruption >= 50 ? 3 : 0) +
+            (c.Bureau?.Cases.Any(f => f.Closed == null && f.Kind is not ("extremism" or "violence" or "abuse")) == true ? 5 : 0);
+        return new(Foreign: 35 - guard - counter - military / 2, Counter: 30 + counter - (military + 1) / 2,
+            Military: 25 + military, Guard: 10 + guard, Harden: war && counter >= 5);
+    }
+
     internal static ServiceSkills Train(CountryState c, int quality, IntelligencePolicy p, DateOnly on)
     {
         var previous = c.Bureau?.Skills?.Training ?? quality / 2;
@@ -93,10 +104,13 @@ internal static class IntelligenceDirectorate
     internal static ForeignNetwork Expel(ForeignNetwork network, DateOnly date) =>
         network with { Reach = 0, Exposure = 0, ClosedUntil = date.AddDays(180) };
 
-    internal static ServiceCase Investigate(ServiceCase item, DateOnly date, int skill, string? suspect, double error)
+    internal static ServiceCase Investigate(ServiceCase item, DateOnly date, int skill, string? suspect, double error,
+        double leads = .5)
     {
         if (item.Closed != null || date <= item.On) return item;
-        var evidence = Score(item.Evidence + 5 + .18 * skill);
+        // Evidence must be recoverable. A cold case stays cold across monthly reviews
+        // and a defunded service cannot turn the passage of time into proof.
+        var evidence = Score(item.Evidence + .20 * skill * (.2 + 1.4 * leads));
         if (evidence < 68 && date.DayNumber - item.On.DayNumber < 150) return item with { Evidence = evidence };
         var finding = evidence < 55 || item.Origin == null ? null : error < .12 * (1 - skill / 100d) ? suspect : item.Origin;
         return item with

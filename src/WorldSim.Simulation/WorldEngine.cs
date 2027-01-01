@@ -444,7 +444,7 @@ public sealed partial class WorldEngine
         if (result.Date.Day == 1 && (effective._scenario.GlobalCalibration || result.PlayerStates != null))
             result = effective.For(result).ClosePublicAffairs(result);
         if (result.Date.Day == 1 && effective._scenario.GlobalCalibration)
-            result = effective.For(result).CloseIntelligence(result);
+            result = effective.For(result).CloseIntelligence(result, ObserveThreats);
         if (result.PlayerStates != null) result = ReviewPlayerStates(result, state);
         // A stand-down or change of government approved today takes precedence over departure.
         if (result.Security?.Preparations is { Length: > 0 })

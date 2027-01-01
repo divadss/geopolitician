@@ -43,7 +43,7 @@ public sealed partial class WorldEngine
 
     // One simultaneous monthly round. Selection reads the opening snapshot, never a
     // rival's decisions later in this loop. Bound work by active files, not all pairs.
-    internal WorldState CloseIntelligence(WorldState world)
+    internal WorldState CloseIntelligence(WorldState world, Action<ThreatReview>? audit = null)
     {
         if (world.Security is not { Intelligence: { Length: > 0 } services } security) return world;
         var date = world.Date;
@@ -52,7 +52,22 @@ public sealed partial class WorldEngine
         var events = world.Events.ToBuilder();
         var rivals = (security.Geopolitics?.Rivalries ?? []).ToLookup(r => r.Actor);
         var groups = (security.Geopolitics?.Organizations ?? []).ToLookup(g => g.Host);
-        var wars = security.Disputes.Where(w => w.WarSince != null && w.PeaceOn == null).ToArray();
+        var wars = security.Disputes.Where(w => w.WarSince <= date && w.PeaceOn == null).ToArray();
+        var plans = new (IntelligencePolicy Policy, string? Target, string Focus, string Risk)[countries.Count];
+        var threatened = groups.Where(g => g.Any(x => x.Strength > 20)).Select(g => g.Key).ToHashSet();
+        var conflicts = new HashSet<string>();
+        var hostile = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Include only active belligerents. A domestic faction is not a foreign country.
+        foreach (var w in wars)
+        {
+            foreach (var id in new[] { w.SideA, w.SideB }.Concat(w.Members().Select(m => m.CountryId)))
+            {
+                if (!w.Involves(id, date)) continue;
+                conflicts.Add(id);
+                var other = w.SideOf(id) == w.SideA ? w.SideB : w.SideA;
+                if (w.Opposes(id, other, date)) hostile.TryAdd(id, other);
+            }
+        }
         var active = new List<int>();
         var military = security.Defense.ToDictionary(f => f.CountryId);
         var violence = new List<(string Country, string Role, bool Fatal)>();
@@ -62,9 +77,21 @@ public sealed partial class WorldEngine
             var c = countries[i];
             if (c.Institutions is not { HasState: true } || c.Bureau?.Reviewed >= date) continue;
             var bureau = Bureau.Open(c);
-            var p = Instructions(c);
+            var directed = bureau.Policy != null || c.DeploymentMandate != null || world.PlayerStates?.Find(c.Id)?.HasExecutive == true;
+            var rivalry = rivals[c.Id].Where(r => r.HybridMonths > 0 ||
+                r.Pressure >= 8 && (r.Claim > 0 || r.AccessLoss > 0 || r.MinorityGrievance > 0))
+                .OrderByDescending(r => r.HybridMonths > 0).ThenByDescending(r => r.Pressure).FirstOrDefault();
+            var enemy = hostile.GetValueOrDefault(c.Id);
+            var p = directed ? Instructions(c) :
+                Allocation(c, conflicts.Contains(c.Id), threatened.Contains(c.Id), rivalry != null);
+            var campaign = directed ? null : enemy ?? rivalry?.Target;
+            var focus = directed ? p.Focus : enemy != null ? "disruption" : rivalry == null ? "research" :
+                rivalry.HybridMonths > 0 ? "pressure" : "influence";
+            var risk = directed ? p.Risk : enemy != null || rivalry?.HybridMonths > 0 ? "high" : "balanced";
+            plans[i] = (p, campaign, focus, risk);
             var skills = Train(c, c.IntelligencePosts == 0 ? 0 : service.Quality, p, date);
-            var targets = (p.Priorities ?? []).Concat(rivals[c.Id].OrderByDescending(r => r.Pressure).Select(r => r.Target))
+            var targets = (p.Priorities ?? []).Concat(campaign == null ? [] : new[] { campaign })
+                .Concat(rivals[c.Id].OrderByDescending(r => r.Pressure).Select(r => r.Target))
                 .Concat(service.Reports.Select(r => r.Subject)).Concat((service.Assessments ?? []).Select(x => x.Subject))
                 .Where(id => id != c.Id && _countryIndex.TryGetValue(id, out var index) &&
                     world.Countries[index].Institutions?.HasState == true).Distinct().Take(5).ToArray();
@@ -85,7 +112,7 @@ public sealed partial class WorldEngine
                 var host = world.Countries[_countryIndex[target]];
                 var familiarity = Affinity(c, host);
                 var growth = skills.Foreign == 0 ? -8 : 1 + (skills.Human + familiarity) / 30 +
-                    ((p.Priorities ?? []).Contains(target) ? 2 : 0);
+                    (campaign == target || (p.Priorities ?? []).Contains(target) ? 2 : 0);
                 var reach = IntelligenceDirectorate.Score((old?.Reach ?? 0) * .96 + growth);
                 if (reach == 0) continue;
                 networks.Add(new(target, reach, Math.Max(0, (old?.Exposure ?? 0) - 3),
@@ -112,8 +139,11 @@ public sealed partial class WorldEngine
                 });
             foreach (var file in bureau.Cases.Where(x => x.Closed == null))
             {
-                var candidate = targets.FirstOrDefault(t => t != file.Origin);
-                var updated = Investigate(file, date, skills.Counter, candidate, ServiceDraw(date, file.Id, "attribution"));
+                // Keep the quality of the original evidence fixed, even across a reload.
+                var leads = ServiceDraw(file.On, file.Id, "leads");
+                var candidate = targets.Where(t => t != file.Origin)
+                    .MaxBy(t => ServiceDraw(file.On, file.Id + "/" + t, "suspect"));
+                var updated = Investigate(file, date, skills.Counter, candidate, ServiceDraw(date, file.Id, "attribution"), leads);
                 if (updated.Closed != null)
                 {
                     bureau = bureau.Note(new(date, "inquiry", updated.Finding, file.Region, updated.Evidence));
@@ -148,15 +178,12 @@ public sealed partial class WorldEngine
             var c = countries[i];
             var b = c.Bureau!;
             var skills = b.Skills!;
-            var policy = Instructions(c);
-            var candidate = rivals[c.Id].Where(r => r.HybridMonths > 0).MaxBy(r => r.Pressure);
-            var directed = b.Policy != null || c.DeploymentMandate != null || world.PlayerStates?.Find(c.Id)?.HasExecutive == true;
-            var focus = directed ? policy.Focus : candidate != null ? "pressure" : "research";
+            var (policy, campaign, focus, risk) = plans[i];
             var priorities = policy.Priorities ?? [];
             var network = b.Networks.Where(n => n.ClosedUntil == null &&
                 (priorities.Length == 0 || priorities.Contains(n.Country)) &&
-                (directed || candidate == null || n.Country == candidate.Target))
-                .OrderByDescending(n => n.Reach + (n.Country == candidate?.Target ? 30 : 0) +
+                (campaign == null || n.Country == campaign))
+                .OrderByDescending(n => n.Reach +
                     (priorities.Length == 0 ? 0 : (3 - priorities.IndexOf(n.Country)) * 6) + ServiceDraw(date, c.Id + "/" + n.Country, "watch") * 20)
                 .FirstOrDefault();
             if (network == null || skills.Foreign == 0) continue;
@@ -165,7 +192,6 @@ public sealed partial class WorldEngine
             if (host.Bureau?.Skills is not { } defence) continue;
             var key = c.Id + "/" + host.Id;
             double Draw(string kind) => ServiceDraw(date, key, kind);
-            var risk = !directed ? candidate != null ? "high" : "balanced" : policy.Risk;
             var aggressive = focus is "influence" or "pressure" or "disruption";
             var ally = (security.DefensePacts ?? []).Any(t => t.DissolvedOn == null && t.Since <= date &&
                 t.Members.Contains(c.Id) && t.Members.Contains(host.Id));
@@ -181,7 +207,11 @@ public sealed partial class WorldEngine
                 countries[targetIndex] = host with { Bureau = file.Note(new(date, "network")) };
                 countries[i] = c with
                 {
-                    Bureau = (b with { Networks = b.Networks.Replace(network, Expel(network, date)) })
+                    Bureau = (b with
+                    {
+                        Networks = b.Networks.Replace(network, Expel(network, date)),
+                        LastOperation = operation ? date : b.LastOperation
+                    })
                         .Note(new(date, "lost", host.Id))
                 };
                 continue;
@@ -233,12 +263,14 @@ public sealed partial class WorldEngine
                     areas = free;
                     var j = areas[(int)(Draw("region") * areas.Length) % areas.Length];
                     var area = regions[j];
-                    var severity = (.001 + .004 * Draw("severity")) * (Instructions(host).Harden ? .45 : 1) *
+                    // Capital destroyed is a fraction of a region, separate from the temporary outage.
+                    var hardened = plans[targetIndex].Policy?.Harden ?? Instructions(host).Harden;
+                    var severity = (.00005 + .00045 * Draw("severity")) * (hardened ? .45 : 1) *
                         (1 - .004 * defence.Counter);
                     regions[j] = area with { ServiceDamage = new(date, kind, severity) };
                     if (kind is "supply" or "transport" && force != null)
                     {
-                        var hit = StrikeOperations.Disrupt(force, area.Id, date, false, 90 * severity);
+                        var hit = StrikeOperations.Disrupt(force, area.Id, date, false, 900 * severity);
                         security = security with { Defense = security.Defense.Replace(force, hit) };
                         military[host.Id] = hit;
                     }
@@ -265,9 +297,8 @@ public sealed partial class WorldEngine
             foreach (var i in active)
             {
                 var country = countries[i];
-                var threatened = groups[country.Id].Any(g => g.Strength > 20);
-                var conflict = wars.Any(w => w.Involves(country.Id));
-                countries[i] = PoliticalViolence(rule, country, date, threatened, conflict, events, violence);
+                countries[i] = PoliticalViolence(rule, country, date, threatened.Contains(country.Id),
+                    conflicts.Contains(country.Id), events, violence, audit);
             }
         }
         world = world with

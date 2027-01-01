@@ -47,6 +47,30 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void BureauColdCasesCanCloseWithoutAnAccusation()
+    {
+        var date = February.Value.Date;
+        var item = WorldEngine.NewCase(date, "CZE", "network", null, "USA", 35, false, 0);
+        ServiceCase Follow(int skill, double leads)
+        {
+            var result = item;
+            for (var month = 1; month <= 6; month++)
+                result = IntelligenceDirectorate.Investigate(result, date.AddMonths(month), skill, "CHN", .9, leads);
+            Assert.NotNull(result.Closed);
+            return result;
+        }
+        var unpaid = Follow(0, 1);
+        Assert.Equal(item.Evidence, unpaid.Evidence);
+        Assert.Null(unpaid.Finding);
+        var cold = Follow(55, 0);
+        Assert.Null(cold.Finding);
+        Assert.False(cold.Domestic);
+        var solved = Follow(55, 1);
+        Assert.Equal(item.Origin, solved.Finding);
+        Assert.True(solved.Closed < cold.Closed);
+    }
+
+    [Fact]
     public void BureauEnquiriesDoNotConflateSuspicionAndResponsibility()
     {
         var date = February.Value.Date;
@@ -134,13 +158,17 @@ public sealed partial class WorldIntegrationTests
             {
                 Bureau = Bureau.Open(source) with
                 {
-                    Reviewed = null, Policy = policy, Networks = [new(target.Id, 95, 0, world.Date)]
+                    Reviewed = null,
+                    Policy = policy,
+                    Networks = [new(target.Id, 95, 0, world.Date)]
                 }
             };
             var receiver = target with { Bureau = Bureau.Open(target) with { Policy = new(Harden: protect) } };
             return engine.CloseIntelligence(world with
             {
-                Security = security, Date = date, Events = [],
+                Security = security,
+                Date = date,
+                Events = [],
                 Countries = world.Countries.Replace(source, sender).Replace(target, receiver)
             });
         }
@@ -156,6 +184,94 @@ public sealed partial class WorldIntegrationTests
         Assert.Equal(source.Id, file.Origin);
         Assert.Null(file.Finding);
         Assert.DoesNotContain(hit.Events, e => e.PartnerCountryId == source.Id);
+    }
+
+    [Fact]
+    public void BureauReallocatesStaffWithoutAddingCapacityOrUsingSecretAttribution()
+    {
+        var c = RegimeCountry("UGA");
+        var open = Bureau.Open(c) with { Cases = [] };
+        var baseline = IntelligenceDirectorate.Allocation(c with { Bureau = open }, false, false, false);
+        var file = WorldEngine.NewCase(February.Value.Date, c.Id, "transport", "r", "KEN", 20, false, 0);
+        IntelligencePolicy AtWar(ServiceCase f) => IntelligenceDirectorate.Allocation(
+            c with { Bureau = open with { Cases = [f] } }, true, true, true);
+        var policy = AtWar(file);
+        Assert.True(policy.Valid(c.Id, February.Value.Countries));
+        Assert.True(policy.Military > baseline.Military && policy.Guard > baseline.Guard);
+        Assert.True(policy.Foreign < baseline.Foreign);
+        Assert.True(policy.Harden);
+        Assert.Equal(policy, AtWar(file with { Origin = null }));
+        Assert.False(AtWar(file with { Closed = February.Value.Date }).Harden);
+    }
+
+    [Fact]
+    public void BureauAuditMeasuresExposureWithoutChangingOutcomes()
+    {
+        var world = February.Value;
+        var engine = new WorldEngine(Scenario);
+        world = world with { Date = world.Date.AddMonths(1), Events = [] };
+        var normal = engine.CloseIntelligence(world);
+        var exposure = new List<WorldEngine.ThreatReview>();
+        var measured = engine.CloseIntelligence(world, exposure.Add);
+        Assert.Equal(normal.Events.ToArray(), measured.Events.ToArray());
+        Assert.Equal(JsonSerializer.Serialize(normal.Countries.Select(c => c.Bureau)),
+            JsonSerializer.Serialize(measured.Countries.Select(c => c.Bureau)));
+        Assert.True(exposure.Count > 150);
+        Assert.All(exposure, e =>
+        {
+            Assert.InRange(e.ExpectedLeaderAttempts, 0, e.ExpectedPlots);
+            Assert.InRange(e.ExpectedLeaderDeaths, 0, .25 * e.ExpectedLeaderAttempts);
+        });
+        Assert.InRange(exposure.Sum(e => e.ExpectedLeaderDeaths) * 12, .1, 1.5);
+        var c = RegimeCountry("USA");
+        var hit = WorldEngine.ApplyViolence(c, world.Date, "executive", "miss", false,
+            ImmutableArray.CreateBuilder<WorldEvent>(), []);
+        Assert.Equal(world.Date, hit.Bureau!.LastAttack);
+        Assert.Null(hit.Bureau.IncapacitatedUntil);
+        Assert.Equal(c.GovernmentTerm, hit.GovernmentTerm);
+        Assert.Equal("miss", WorldEngine.ViolenceOutcome(c.Bureau!.Skills!, .99, .9, true));
+    }
+
+    [Fact]
+    public void BureauFollowsActualBelligerentsAndEndsWartimeDisruptionOnPeace()
+    {
+        var world = February.Value;
+        var engine = new WorldEngine(Scenario);
+        var source = RegimeCountry("USA");
+        var target = RegimeCountry("CHN");
+        var service = world.Security!.Intelligence!.Value.Single(s => s.CountryId == source.Id);
+        var war = new DisputeState("audit", "Audit", source.Id, target.Id, "", "", -80, -80,
+            world.Date, null, null, "", []);
+        WorldState Round(DateOnly date, DisputeState w, IntelligencePolicy? policy = null)
+        {
+            var country = source with
+            {
+                Bureau = Bureau.Open(source) with
+                {
+                    Reviewed = null,
+                    Policy = policy,
+                    Networks = [new(target.Id, 96, 0, world.Date)]
+                }
+            };
+            return engine.CloseIntelligence(world with
+            {
+                Date = date,
+                Events = [],
+                Countries = world.Countries.Replace(source, country),
+                Security = world.Security with { Intelligence = [service], Disputes = [w], Geopolitics = null }
+            });
+        }
+        var hit = Enumerable.Range(1, 120).Select(m => Round(world.Date.AddMonths(m), war))
+            .First(x => x.Events.Any(e => e.Type == "service_outage"));
+        Assert.Equal(target.Id, Assert.Single(hit.Events, e => e.Type == "service_outage").CountryId);
+        foreach (var other in new[]
+        {
+            Round(hit.Date, war with { PeaceOn = hit.Date }),
+            Round(hit.Date, war with { WarSince = hit.Date.AddDays(1) }),
+            Round(hit.Date, war with { DomesticOpposition = new("internal", "Internal", 10, 10, "test") }),
+            Round(hit.Date, war, new IntelligencePolicy(Focus: "observe", Priorities: [target.Id]))
+        })
+            Assert.DoesNotContain(other.Events, e => e.Type == "service_outage");
     }
 
     [Fact]

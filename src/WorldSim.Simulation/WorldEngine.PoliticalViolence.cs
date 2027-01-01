@@ -81,12 +81,22 @@ public sealed partial class WorldEngine
         };
     }
 
+    // Optional CLI observer. Only the audit receives conditional probabilities, never the player API.
+    internal Action<ThreatReview>? ObserveThreats { get; init; }
+    internal readonly record struct ThreatReview(string Country, double ExpectedPlots, double ExpectedLeaderAttempts,
+        double ExpectedLeaderDeaths, bool LeaderTarget);
+
+    // All political offices, including intercepted plots. The M5 catalogue covers only fatal succession.
+    internal const double AnnualPlotRisk = .035;
+    private const double FatalShare = .25;
+    private static double Interception(ServiceSkills skills) => .16 + .005 * skills.Guard + .002 * skills.Counter;
+
     internal static double ViolenceRisk(CountryState c, bool extremist, bool war, double annual)
     {
         var safety = c.Safety?.SenseOfSafety ?? 55;
         var polarization = c.Politics?.Direction?.Polarization ?? 0;
         var protest = c.Institutions?.Government?.Protest ?? 0;
-        var tension = .12 + Math.Max(0, 60 - safety) / 30 + polarization +
+        var tension = .55 + Math.Max(0, 60 - safety) / 30 + polarization +
             Math.Max(0, 45 - c.GovernmentSupport) / 40 + protest / 80 + (extremist ? 1.3 : 0) +
             (war ? .8 : 0) + (c.Bureau?.Unrest ?? 0) / 30d;
         return Math.Clamp(annual * tension * (1.25 - .009 * (c.Bureau?.Skills?.Guard ?? 0)), 0, .15);
@@ -94,32 +104,48 @@ public sealed partial class WorldEngine
 
     // Threats arise from domestic conditions, not a player-selected target.
     private CountryState PoliticalViolence(EventDefinition rule, CountryState c, DateOnly date, bool extremist, bool war,
-        ImmutableArray<WorldEvent>.Builder events, List<(string, string, bool)> vacancies)
+        ImmutableArray<WorldEvent>.Builder events, List<(string, string, bool)> vacancies,
+        Action<ThreatReview>? audit)
     {
         if (c.Institutions?.Government is not { } g || c.Bureau is not { Skills: { } skills } b ||
             b.IncapacitatedUntil > date || b.LastAttack is { } previous && date.DayNumber - previous.DayNumber < 180)
             return c;
         double Draw(string key) => ServiceDraw(date, c.Id, key);
-        var risk = ViolenceRisk(c, extremist, war, rule.Runtime?.Probability ?? rule.BaseProbability);
-        if (Draw("political violence") >= 1 - Math.Pow(1 - risk, 1d / 12)) return c;
-        var role = "executive";
+        var risk = ViolenceRisk(c, extremist, war, AnnualPlotRisk);
+        var probability = 1 - Math.Pow(1 - risk, 1d / 12);
+        var attack = Draw("political violence") < probability;
+        if (!attack && audit == null) return c;
+        var fatalEligible = b.LastFatal == null || date.AddMonths(-rule.CooldownMonths) >= b.LastFatal.Value;
+        var sovereign = g.Charter?.SovereignExecutive == true && g.Crown is { Health: > 0 } &&
+            g.Charter.Crown?.Rule != SuccessionLaw.ExOfficio;
+        var separate = GovernmentMarket.SeparatePresident(c) && g.Indirect?.Acting != true && g.Presidency?.Acting != true;
+        var royal = !sovereign && g.Crown is { Health: > 0 } && g.Charter?.Crown?.Rule != SuccessionLaw.ExOfficio;
+        var opposition = c.Politics?.Parties.Any(p => p.Admitted && p.Id != g.GoverningParty &&
+            c.Assembly?.Cabinet?.Contains(p.Id) != true) == true;
+        var ministers = c.Politics?.Ministers ?? [];
+        // Absent offices contribute no weight. A ceremonial president is separate from the executive.
+        var ministerWeight = ministers.IsEmpty ? 0 : .22;
+        var headWeight = separate || royal ? .12 : 0;
+        var oppositionWeight = opposition ? .20 : 0;
+        var leaderWeight = 1 - ministerWeight - headWeight - oppositionWeight;
         var draw = Draw("office");
-        if (draw < .22 && c.Politics?.Ministers is { Length: > 0 } ministers)
-            role = ministers[(int)(Draw("minister") * ministers.Length) % ministers.Length].Office;
-        else if (draw < .45 && GovernmentMarket.SeparatePresident(c) && g.Indirect?.Acting != true)
-            role = "presidency";
-        else if (draw < .62 && c.Politics?.Parties.Any(p => p.Admitted && p.Id != g.GoverningParty &&
-            c.Assembly?.Cabinet?.Contains(p.Id) != true) == true)
-            role = "opposition";
-        else if (g.Crown is { Health: > 0 } && g.Charter?.Crown?.Rule != SuccessionLaw.ExOfficio && (draw < .84 || g.Charter?.SovereignExecutive == true)) role = "crown";
-        var outcome = ViolenceOutcome(skills, Draw("guard"), Draw("severity"),
-            b.LastFatal == null || date.AddMonths(-rule.CooldownMonths) >= b.LastFatal.Value);
+        var leader = draw < leaderWeight;
+        if (audit != null)
+        {
+            var attempts = probability * leaderWeight * (1 - Interception(skills));
+            audit(new(c.Id, probability, attempts, fatalEligible ? attempts * FatalShare : 0, attack && leader));
+        }
+        if (!attack) return c;
+        var role = leader ? sovereign ? "crown" : "executive" :
+            draw < leaderWeight + ministerWeight ? ministers[(int)(Draw("minister") * ministers.Length)].Office :
+            draw < leaderWeight + ministerWeight + headWeight ? separate ? "presidency" : "crown" : "opposition";
+        var outcome = ViolenceOutcome(skills, Draw("guard"), Draw("severity"), fatalEligible);
         return ApplyViolence(c, date, role, outcome, extremist, events, vacancies);
     }
 
     internal static string ViolenceOutcome(ServiceSkills skills, double guard, double severity, bool fatalEligible) =>
-        guard < .16 + .005 * skills.Guard + .002 * skills.Counter ? "prevented" :
-        fatalEligible && severity < .45 ? "fatal" : "injury";
+        guard < Interception(skills) ? "prevented" :
+        fatalEligible && severity < FatalShare ? "fatal" : severity < .55 ? "injury" : "miss";
 
     internal static CountryState ApplyViolence(CountryState c, DateOnly date, string role, string outcome,
         bool extremist, ImmutableArray<WorldEvent>.Builder events, List<(string, string, bool)> vacancies)
@@ -131,6 +157,7 @@ public sealed partial class WorldEngine
         {
             "fatal" => "Politický atentát",
             "injury" => "Zranění při atentátu",
+            "miss" => "Atentát bez zranění",
             _ => "Zmařený pokus o atentát"
         };
         var function = role switch
@@ -142,7 +169,7 @@ public sealed partial class WorldEngine
             _ => "ministerstvo"
         };
         var text = fatal ? "Probíhá předání pravomocí." : injury ? "Pravomoci dočasně přebírá zástupce." :
-            "Ochrana útoku zabránila.";
+            outcome == "miss" ? "Útok nezpůsobil zranění." : "Ochrana útoku zabránila.";
         events.Add(new($"{date:yyyyMMdd}/politics/{c.Id}", "political_" + outcome, date, c.Id, null,
             title, $"Cílem bylo {function}. {text}", null));
         var b = OpenCase(bureau, date, c.Id, extremist ? "extremism" : "violence", null, null, 30, false);
