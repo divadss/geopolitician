@@ -59,7 +59,8 @@ internal static class WartimeDiplomacy
             var book = Book(m.Recipient);
             var opposed = wars.Any(w => w.Opposes(m.Recipient, m.Donor, date));
             var active = !opposed && (m.Delivered || barred?.Contains(m.Donor) != true) &&
-                wars.Any(w => (w.ActiveWarId ?? w.Id) == m.War && w.Involves(m.Recipient, date));
+                wars.Any(w => (w.ActiveWarId ?? w.Id) == m.War && w.Involves(m.Recipient, date) &&
+                    (m.Delivered || WarStrategyCalendar.Mandate(w.Chronicle?.Strategy, m.Recipient, true)?.Limits?.Directive?.Aid != "domestic"));
             if (m.Release <= date || !active)
             {
                 if (opposed)
@@ -194,6 +195,7 @@ internal static class WartimeDiplomacy
                 .ThenBy(c => c.War.Id, StringComparer.Ordinal).ThenBy(c => c.Recipient, StringComparer.Ordinal))
             {
                 var key = w.ActiveWarId ?? w.Id;
+                if (WarStrategyCalendar.Mandate(w.Chronicle?.Strategy, recipient, true)?.Limits?.Directive?.Aid == "domestic") continue;
                 var opponent = recipient == w.SideA ? w.SideB : w.SideA;
                 var response = w.Responsibility;
                 var defensive = response?.Defender == recipient && response.Severity >= .5;

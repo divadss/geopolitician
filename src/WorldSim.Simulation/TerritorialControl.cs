@@ -92,7 +92,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         foreach (var peace in state.Disputes.Where(d => d.PeaceOn == date && d.DomesticOpposition == null &&
             d.Decision != SecuritySimulation.ExpiredMandate))
         {
-            if (CampaignAims.Active(peace)?.Targets != null) continue;
+            if (CampaignPolicy.RestoreBorders(peace) || CampaignAims.Active(peace)?.Targets != null) continue;
             var eligible = occupations.Values.Where(o => o.DisputeId == peace.Id && o.WarId == (peace.ActiveWarId ?? peace.Id)
                 && governments?.GetValueOrDefault(o.Sovereign)?.DeploymentMandate == null
                 && o.CessionOn == null && !peace.Battles.Any(b => b.Id == o.BattleId && b.Line?.LimitedTheatre == true)
@@ -188,6 +188,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                         s.Regions.Contains(region) && s.Since <= current.WarSince);
                 var term = current.Decision == SecuritySimulation.ExpiredMandate || local != null && negotiated is not { Accepted: true } ? TerritorialTerm.ReturnControl :
                     negotiated is { Accepted: true } ? negotiated.Term :
+                    CampaignPolicy.RestoreBorders(current) ? TerritorialTerm.ReturnControl :
                     CampaignAims.Term(current, state, occupation) is { } imposed ? imposed :
                     reclaimed ? TerritorialTerm.Cede :
                     governments?.GetValueOrDefault(occupation.Sovereign)?.DeploymentMandate != null && defenderExhaustion < 95 ?

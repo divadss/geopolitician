@@ -400,6 +400,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
         }
         var dispatched = DeploymentLogistics.Dispatched(groups, date);
         var allowance = Math.Max(0, limit - dispatched);
+        var foreignRoom = CampaignPolicy.AbroadRoom(day.Security, force, groups, _owners);
         bool Mandate(OverseasCampaign c) => day.CanDispatch(c, id) && (force.Governance?.CanAuthorize != false ||
             force.Governance.CanContinue && (c.Theatre?.AuthorizedBy == id ||
                 groups.Any(g => g.Mission?.BattleId == c.Id && g.Mission.Lift is { Returning: false }) ||
@@ -1101,6 +1102,8 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                     // in transit. Falling capacity never removes troops ashore.
                     if (site.Mode == "port" && supported.TryGetValue(c.Id, out var sustainable))
                         wave = Math.Min(wave, sustainable - delivered);
+                    var abroad = c.Initiators.Contains(id) || c.Destination != null && _owners.GetValueOrDefault(c.Destination) != id;
+                    if (abroad) wave = Math.Min(wave, foreignRoom);
                     var staged = assembly.GetValueOrDefault(site.RegionId)?.FirstOrDefault(g =>
                         c.Initiators.Contains(id) ? g.Mission!.BattleId == "staging/" + c.Defender :
                             c.Initiators.Any(a => g.Mission!.BattleId == "staging/" + a));
@@ -1263,6 +1266,7 @@ internal sealed partial class OverseasCalendar(Scenario scenario)
                         Sustainment = rate
                     };
                     if (staged != null) convoys.Track(staged, -count);
+                    if (abroad) foreignRoom -= count;
                     if (home.Personnel == count)
                     {
                         groups.Remove(home);

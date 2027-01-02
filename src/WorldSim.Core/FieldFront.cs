@@ -33,6 +33,10 @@ public sealed partial record FieldForce(int Committed, int Engaged, double Deliv
     double Damage, double Repair, int Isolation, int Rest, int Routes, double Distance, double Aid,
     double Stress, double Desertion, int Aircraft, int Vehicles, int Guns, int Ships)
 {
+    public double Cohesion { get; init; } = .7;
+    public double Trauma { get; init; }
+    public double Wear { get; init; }
+    public int LineDays { get; init; }
     // Only needed until the national ledger closes on the same day.
     [JsonIgnore]
     public ImmutableArray<(string Country, int Guns, int Vehicles, int Aircraft)> Contributions { get; init; } = [];

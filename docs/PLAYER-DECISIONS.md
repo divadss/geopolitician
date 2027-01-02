@@ -247,6 +247,19 @@ Při vyhlášení války lze zaškrtnout **Stanovit meze války**. Při pozděj�
 
 V části **Od poslední návštěvy** jsou aktualizovaná vojenská hlášení. Generální štáb rozlišuje hlášené a potvrzené padlé. Celkové ztráty zahrnují i zraněné a nezvěstné. Po válce lze v přehledu otevřít poválečné hodnocení.
 
+##### Podrobný mandát a automatické reakce
+
+Vláda může při vyhlášení i při změně pokynu pro mírová jednání omezit délku útoku, výši dluhu, podíl aktivního vojska mimo zemi a podíl povolaných záloh. Doba útoku se počítá od vstupu do konfliktu. Doba delegování běží od vydání pokynu. Předvolby 91, 183 a 274 herních dní odpovídají při tempu čtvrt roku za den přibližně jednomu, dvěma a třem skutečným dnům. Po vypršení platnosti přechází štáb do obrany. Nulový podíl záloh nebo zahraničního nasazení je zákaz dalšího čerpání. Nula u délky, dluhu a přijatelného pokroku danou hranici vypíná.
+
+Osobní stavy jsou společné pro všechny války. Platí nejpřísnější souběžný limit. Při snížení se zastaví nové výjezdy nad limit. Přeprava už vyslaných jednotek a návraty pokračují. Změny priorit rozdělují dostupnou kapacitu. Případné mimořádné financování musí předem schválit rozpočtový proces. Pokyn sám nepovoluje nové výdaje.
+
+- Pro jednodenní nepřítomnost nastavte platnost na 91 dní. Jako první pravidlo zvolte obranu při podpoře nejvýše 30 %. Druhé pravidlo pozastaví útok při zásobování nejvýše 35 % nebo připravenosti nejvýše 40 %. Po sedmi dnech bez potíží se štáb může vrátit k běžným operacím.
+- Meze mají přednost před podmíněnými pravidly. Při překryvu má první pravidlo přednost. Pokud na frontě po dobu 14 dnů chybí potvrzení ztrát, štáb s aktivními pravidly přejde do obrany. Chybějící pozemní fronta nepředstavuje nulovou připravenost.
+- Pokyn k jednání po dosažení přijatelného výsledku platí v automatickém režimu. Při ručním ukončení nebo čekání na úplné splnění cíle má přednost výslovná volba vlády. Jednání vyžaduje souhlas protistrany. Původní hranice neanulují již podepsané územní dohody.
+- V přehledu **Válečný štáb** lze vybrat frontu, zobrazit zásobování, soudržnost, munici či opotřebení, přejít na mapu a prohlédnout vývoj od vstupu do války. Barva odpovídá nejslabší hodnotě v regionu. Při opotřebení je horší vyšší hodnota. Počet nasazených zahrnuje vojáky přímo v boji. Posily na cestě jsou uvedené zvlášť.
+
+[Pravidla štábu, metodika a ověření](CAMPAIGN-MANDATES.md)
+
 #### Ukončení války
 
 Při vyhlášení zvolíš pravidlo pro tuto válku. Později ho můžeš změnit v části **Mírová jednání** volbou **Pokyn k ukončení války**. Úprava se schvaluje jako rozhodnutí o míru. Nová volba ruší předchozí potvrzení v rozepsaném formuláři.

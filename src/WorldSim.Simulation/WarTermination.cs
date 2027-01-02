@@ -40,9 +40,15 @@ public static class WarTermination
             member.Country != war.Initiator || member.Left != null || member.Consent?.Permitted == false ||
             force?.Governance?.CanContinue == false || force?.ActivePersonnel == 0 ||
             government.Institutions?.HasState == false || war.Surrender?.SignedOn != null)
-            return member with { PeaceMode = null, Limits = null };
-        if (member.PeaceMode == null) return member;
-        var seek = member.PeaceMode == "urgent" || member.PeaceMode == "objective" && Achieved(war, security, member.Primary);
+            return member with { PeaceMode = null, Limits = null, Issued = null,
+                Review = member.Review is {} record ? record with
+                {
+                    ClearSince = null,
+                    Current = record.Current with { Action = "normal", Reason = "mandate" }
+                } : null };
+        var delegated = member.PeaceMode == null && member.Limits != null && member.Review?.Current.Action == "talks";
+        if (member.PeaceMode == null && !delegated) return member;
+        var seek = delegated || member.PeaceMode == "urgent" || member.PeaceMode == "objective" && Achieved(war, security, member.Primary);
         if (!seek)
             return !member.OpenToPeace && member.Willingness == 0 ? member :
                 member with { OpenToPeace = false, Willingness = 0, Position = "Continue fighting" };
@@ -54,7 +60,7 @@ public static class WarTermination
                 Willingness = 100,
                 Minimum = minimum,
                 ContinueUntil = null,
-                Position = member.PeaceMode == "urgent" ? "Seek a settlement" : "Objective reached"
+                Position = delegated || member.PeaceMode == "urgent" ? "Seek a settlement" : "Objective reached"
             };
     }
 
@@ -94,6 +100,14 @@ public static class WarTermination
         {
             PeaceMode = mode == "automatic" ? null : mode,
             Limits = limits,
+            Issued = world.Date,
+            OrderedByTerm = limits?.Directive?.Aim is "limit" or "defence" ? government.GovernmentTerm : prior.OrderedByTerm,
+            OriginalTheatre = prior.OriginalTheatre ?? war.Battles.FirstOrDefault()?.RegionId,
+            Review = prior.Review is {} old ? old with
+            {
+                ClearSince = null,
+                Current = old.Current with { Action = "normal", Reason = "mandate" }
+            } : null,
             Term = government.GovernmentTerm,
             OpenToPeace = false,
             Willingness = 0,

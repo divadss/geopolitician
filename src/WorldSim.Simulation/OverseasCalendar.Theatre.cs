@@ -421,7 +421,8 @@ internal sealed partial class OverseasCalendar
                 if (force.Governance?.CanContinue == false) return Wait("No authority");
                 if (force.Composition == null || Fleet(force, date) <= 0) return Wait("Fleet unavailable");
                 var mandate = history.Strategy?.Members.FirstOrDefault(m => m.Country == country && m.Left == null);
-                if (mandate is { Consent.Permitted: false } or { LowSupportMonths: >= 2, OpenToPeace: true })
+                if (!CampaignPolicy.Allowed(d, country, region, date, force, pending: battles.Count - d.Battles.Length) ||
+                    mandate is { Consent.Permitted: false } or { LowSupportMonths: >= 2, OpenToPeace: true })
                     return Wait("No offensive mandate");
                 var prior = d.Battles.Where(b => b.RegionId == region).ToArray();
                 var last = prior.MaxBy(b => b.OpenedOn);

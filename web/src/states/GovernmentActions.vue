@@ -187,7 +187,8 @@ const disable = computed(() => props.busy || !law.value || !!law.value.obstacle 
   (timing.value && peaceMode.value === war.value?.peaceMode &&
     limits.value?.scope === war.value?.limits?.scope && limits.value?.response === war.value?.limits?.response &&
     limits.value?.military === war.value?.limits?.military && limits.value?.civilian === war.value?.limits?.civilian &&
-    limits.value?.outputPercent === war.value?.limits?.outputPercent) ||
+    limits.value?.outputPercent === war.value?.limits?.outputPercent &&
+    JSON.stringify(limits.value?.directive ?? null) === JSON.stringify(war.value?.limits?.directive ?? null)) ||
   (action.value === 'minister' && !nominations.value?.some(p => p.id === option.value)) ||
   ((territorial.value || option.value === 'territory') && !selectable.value.includes(region.value)) ||
   (action.value === 'treaty' && (!choices.value.includes(option.value) || option.value === 'guarantee' && !region.value)) ||
@@ -324,7 +325,7 @@ watch(selectable, items => {
 watch([option, target], () => { years.value = 0; share.value = 100 })
 watch([timing, target, () => war.value?.peaceMode], () => {
   if (timing.value) {
-    limits.value = war.value?.limits ? { ...war.value.limits } : undefined
+    limits.value = war.value?.limits ? JSON.parse(JSON.stringify(war.value.limits)) : undefined
     peaceMode.value = war.value?.peaceMode ?? 'automatic'
   }
 }, { flush: 'sync' })

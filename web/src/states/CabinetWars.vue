@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import RegionInset from './RegionInset.vue'
+import WarRoom from './WarRoom.vue'
+import { decision } from './campaign'
 import StaffBrief from './StaffBrief.vue'
 import { durationLabel } from '../format'
 import { computed, ref } from 'vue'
@@ -86,8 +88,9 @@ function vote(target: string, option: string) {
         <template v-if="w.limits.military"> · {{ tx('Military deaths', 'Padlí') }} {{ decimal(w.limits.military) }}</template>
         <template v-if="w.limits.civilian"> · {{ tx('Civilian deaths', 'Civilní oběti') }} {{ decimal(w.limits.civilian) }}</template>
         <template v-if="w.limits.outputPercent"> · {{ w.limits.outputPercent }} % {{ tx('GDP', 'HDP') }}</template>
-        · {{ w.limits.response === 'defend' ? tx('Defend', 'Přejít do obrany') : tx('Contain', 'Omezit útok') }}
+        · {{ decision(w.limits.response) }}
       </small>
+      <WarRoom v-if="w.briefing?.review" :review="w.briefing.review" :report="w.briefing" :limits="w.limits" @locate="emit('locate',$event)" />
       <StaffBrief v-if="w.briefing" :report="w.briefing" />
       <div v-if="power && (w.peaceMode || w.truce || w.conference || w.districts?.length)" class="state-actions">
         <button type="button" :disabled="busy || !!power.obstacle" @click="emit('peace', w.id)">Peace talks</button>
@@ -98,6 +101,7 @@ function vote(target: string, option: string) {
       <summary>{{ tx('Postwar reviews', 'Poválečná hodnocení') }} · {{ cabinet.afterAction.length }}</summary>
       <article v-for="w in cabinet.afterAction" :key="w.id" class="state-file">
         <b>{{ place(w.sideA) }} / {{ place(w.sideB) }}</b>
+        <WarRoom v-if="w.briefing.review" :review="w.briefing.review" :report="w.briefing" @locate="emit('locate',$event)" />
         <StaffBrief :report="w.briefing" />
       </article>
     </details>

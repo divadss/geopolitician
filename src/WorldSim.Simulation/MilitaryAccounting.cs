@@ -126,7 +126,7 @@ internal static class MilitaryAccounting
     public static DefenseState Settle(DefenseState state, DefenseDefinition definition, DateOnly month,
         double? spending, double workerCapacity, bool hasAuthority, bool standDown = false, bool existential = false, int campaignDays = 0, double effort = 0, double conversion = 0,
         string? depot = null, int? eligible = null, int? equipment = null, bool localAction = false, bool expeditionOnly = false,
-        int? callupCeiling = null)
+        int? callupCeiling = null, string? drawdown = null)
     {
         var composition = state.Composition;
         var payrollShare = PayrollShare(composition);
@@ -233,8 +233,10 @@ internal static class MilitaryAccounting
             }
             else if (!mobilizing)
             {
+                var pace = (int)Math.Min(int.MaxValue, Math.Ceiling(policy.MonthlyReleases *
+                    (drawdown switch { "early" => 1.5, "phased" => .6, _ => 1 })));
                 if (composition != null && cohorts.Any(c => c.Assigned > 0))
-                    composition = RotateReservists(composition, ref cohorts, month, false, policy.MonthlyReleases);
+                    composition = RotateReservists(composition, ref cohorts, month, false, pace);
                 var remaining = ImmutableArray.CreateBuilder<ReserveCohort>();
                 foreach (var cohort in cohorts)
                 {
@@ -242,7 +244,7 @@ internal static class MilitaryAccounting
                     var discharged = hasAuthority && !standDown && monthsServed < (policy.CommitmentMonths ?? 0) ? 0
                         : Math.Min(cohort.Personnel - cohort.Assigned, Math.Max(0, Math.Min(serving, composition?.UnassignedPersonnel ?? serving) - releases));
                     discharged = Math.Min(discharged, (int)Math.Min(int.MaxValue,
-                        policy.MonthlyReleases * (standDown ? 2L : 1L)) - releases);
+                        pace * (standDown ? 2L : 1L)) - releases);
                     if (target is { } keep && hasAuthority && !standDown)
                         discharged = Math.Min(discharged, Math.Max(0, state.MobilizedPersonnel - keep - releases));
                     releases += discharged;

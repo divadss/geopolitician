@@ -145,7 +145,10 @@ internal static class GeneralStaff
     internal static double Tempo(WarCouncil? council, DateOnly date)
     {
         if (council == null) return 1;
-        if (Holding(council, date)) return .6;
+        if (Holding(council, date)) return council.Orders.Posture switch
+        {
+            "preserve" => .42, "elastic" => .72, "hold" => .54, _ => .6
+        };
         return Math.Clamp(1 + (council.Orders.Tempo switch { "economize" => -.18, "accelerate" => .14, _ => 0 }) +
             (council.Orders.Posture switch { "offensive" => .14, "attrition" => -.08, _ => 0 }) +
             (council.Orders.Risk switch { "bold" => .1, "cautious" => -.1, _ => 0 }) +
@@ -243,14 +246,17 @@ internal static class GeneralStaff
             { Isolation: >= 5 } or { Delivery: < .25, Engaged: > 0 }));
             council = TrackLosses(council, wars, id);
             var hit = council.LimitReached || o.LossLimit is { } ceiling && council.ReportedLosses >= ceiling;
-            var due = council.Met == null || date.DayNumber - council.Met.Value.DayNumber >= 14;
+            var margin = .45 * force.Readiness + 35 * (force.Stores?.Availability ?? .7) +
+                20 * (force.Sustainment?.Officers ?? .6);
+            var interval = (int)Math.Clamp(4 + margin / 7 - Math.Max(0, wars.Count() - 1), 3, 17);
+            var due = council.Met == null || date.DayNumber - council.Met.Value.DayNumber >= interval;
             var priorityChanged = old?.Orders.Theatre != o.Theatre || old?.Orders.PauseUntil != o.PauseUntil;
             if (!due && !hit && !danger && !priorityChanged && council.Response != "fallback")
             {
                 if (old != council) revised[i] = force with { Council = council };
                 continue;
             }
-            var insufficient = force.Stores?.Availability < .4 || force.Readiness < 40;
+            var insufficient = margin < (council.Response == "resupply" ? 51 : 45) || force.Stores?.Availability < .3 || force.Readiness < 30;
             var strained = country.Budget?.PaymentArrears > 0 || country.BudgetBalance < -2 * force.ApprovedMonthlyBudget;
             var service = IntelligenceCalendar.Service(security, id);
             var quality = service?.MilitaryQuality ?? service?.Quality ?? 0;

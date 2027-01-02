@@ -230,7 +230,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 history = history with { Strategy = prior };
                 war = war with { Chronicle = history };
             }
-            expedite = current.PeaceMode != null && current.OpenToPeace;
+            expedite = (current.PeaceMode != null || current.Review?.Current.Action == "talks") && current.OpenToPeace;
         }
         // A recorded unanimous vote can arrive between two strategy reviews.
         // Lock it in before the next monthly negotiation overwrites the vote.
@@ -565,6 +565,14 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             var directed = entry.OrderedByTerm == govt.GovernmentTerm && govt.DeploymentMandate != null &&
                 consent?.Permitted != false;
             if (directed && !repulsed) revised = primary;
+            // A cabinet can renounce a claim. A new demand still requires a mandate.
+            if (directed && !invaded && !repulsed && id == war.Initiator)
+                revised = entry.Limits?.Directive?.Aim switch
+                {
+                    "limit" when primary.Goal != "Limited action" => new("Limited action", null, 40, 0),
+                    "defence" when primary.Goal != "Defend territory" => new("Defend territory", null, 65, 0),
+                    _ => revised
+                };
             if (revised != primary)
             {
                 secondary = primary;
@@ -765,9 +773,14 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
     private static WarStrategy Sign(WarStrategy council, DateOnly date) =>
         council with { Accepted = true, AcceptedOn = date, FrozenSince = null };
 
-    private static SettlementLimits? Terms(IReadOnlyDictionary<string, CountryState>? governments, string id) =>
-        governments?.GetValueOrDefault(id) is { DeploymentMandate: not null, Directives: { Settlement: { } limits } orders } country &&
-        orders.Term == country.GovernmentTerm ? limits : null;
+    private static SettlementLimits? Terms(IReadOnlyDictionary<string, CountryState>? governments, WarMandate member)
+    {
+        if (governments?.GetValueOrDefault(member.Country) is not { DeploymentMandate: not null } country) return null;
+        var limits = country.Directives is { } orders && orders.Term == country.GovernmentTerm ? orders.Settlement : null;
+        if (member.Term != country.GovernmentTerm || member.Limits?.Directive is not { } d) return limits;
+        return new(Math.Min(d.Reparations, limits?.Reparations ?? 100),
+            d.Observers || d.Settlement == "supervised" || limits?.Observers == true);
+    }
 
     internal static bool PermittedSettlement(WarStrategy council, IReadOnlyDictionary<string, CountryState>? governments)
     {
@@ -775,7 +788,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var last = council.Bids.LastOrDefault();
         foreach (var member in council.Members)
         {
-            if (member.Left != null || Terms(governments, member.Country) is not { } terms) continue;
+            if (member.Left != null || Terms(governments, member) is not { } terms) continue;
+            if (member.Limits?.Directive?.Settlement == "borders" && last is { ShareA: not 50 }) return false;
             if (terms.Observers && last?.Observers != true || last?.Payer == member.Country &&
                 last.ReparationsUsd > Math.Max(0, member.Entry.Output) * terms.Reparations / 100) return false;
         }
@@ -805,7 +819,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
             Math.Clamp(author == a ? lower : upper, 30, 70);
         var share = last != null && !overlap ? .8 * compromise + .2 * last.ShareA : compromise;
         var emergency = a.Position == "Unable to continue" || b.Position == "Unable to continue";
-        if (emergency) share = 50;
+        if (emergency || active.Any(m => m.Limits?.Directive?.Settlement == "borders")) share = 50;
         var observers = history.Grievance > 40 || war.MediationOfferedOn != null || last?.Observers == true ||
             WarAccountability.Severe(war) && history.FrontDays >= 30;
         var limited = council.Scale == "Limited war" || council.Character.HasFlag(WarCharacter.Border);
@@ -830,7 +844,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         {
             foreach (var member in active)
             {
-                if (Terms(governments, member.Country) is not { } terms) continue;
+                if (Terms(governments, member) is not { } terms) continue;
                 if (terms.Observers && !observers)
                 {
                     observers = true;
@@ -1011,6 +1025,8 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
         var consent = council.Accepted;
         var settled = consent ? Math.Min(20, h.QuietDays * .08 + h.Rounds) : 0;
         double Vote(WarMandate m) => consent ? Math.Clamp(m.Willingness + settled, 55, 100) : Math.Min(99, m.Willingness);
+        var relations = consent ? council.Members.Where(m => m.Left == null).Sum(m =>
+            m.Limits?.Directive?.Relations switch { "dialogue" => -3, "guard" => 2, _ => 0 }) : 0;
         return d with
         {
             Chronicle = h with
@@ -1018,7 +1034,7 @@ internal sealed class WarStrategyCalendar(Scenario scenario)
                 Rounds = h.Rounds + 1,
                 ConsentA = Vote(left),
                 ConsentB = Vote(right),
-                Grievance = Points(.97 * h.Grievance + (h.QuietDays > 14 ? -1 : 1) + .015 * (left.Radicalization + right.Radicalization))
+                Grievance = Points(relations + .97 * h.Grievance + (h.QuietDays > 14 ? -1 : 1) + .015 * (left.Radicalization + right.Radicalization))
             },
             Terms = terms with
             {

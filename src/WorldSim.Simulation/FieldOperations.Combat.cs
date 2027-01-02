@@ -154,6 +154,9 @@ internal sealed partial class FieldOperations
         double width, double intensity, double weather, bool domestic, bool coastal, string? posture, Ground ground, int attempts,
         out double strain)
     {
+        var commander = flank == ConflictSide.A ? battle.LocalParties?.SideA ?? war.SideA : battle.LocalParties?.SideB ?? war.SideB;
+        var directive = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, commander, true)?.Limits?.Directive;
+        var leadership = forces.GetValueOrDefault(commander)?.Sustainment?.Officers ?? .6;
         var contributions = ImmutableArray.CreateBuilder<(string, int, int, int)>();
         var lots = new List<FieldLot>(old?.Report?.Lots.Length ?? 0);
         var units = new List<UnitArrival>(old?.Report?.Units.Length ?? 0);
@@ -428,16 +431,24 @@ internal sealed partial class FieldOperations
             (1 - Math.Max(dispersion, echelonRate))), capacity));
         var reserve = Unit((committed - supportPersonnel - engaged) / (double)n);
         var echelon = ForcePlanning.Echelon(committed - supportPersonnel - engaged, engaged);
+        var conserve = directive?.Preserve == true && experience > .45;
         var rotation = Math.Clamp((old?.Fatigue ?? 0) + (old?.Stress ?? 0) * .5, 0, 1);
-        var relief = Math.Min(echelon, (int)(reserve * n * Math.Min(.22 + .13 * rotation, effort * .42) * supplyRatio));
+        var relief = Math.Min(echelon, (int)(reserve * n * Math.Min(.22 + .13 * rotation, effort * (conserve ? .58 : .42)) * supplyRatio));
         if (isolation == 0 && old is { Fatigue: > .16 } && engaged > 0)
             rotated = Math.Max(rotated, relief / (double)engaged);
         if (presence && isolation == 0 && old?.Fatigue > .45 && supplyRatio > .5)
             rotated = Math.Max(rotated, Math.Min(.18, reserve * effort * supplyRatio));
-        var rest = old is { Rest: > 0 } ? old.Rest - 1 : old?.Fatigue >= .85 && isolation == 0 ? 4 : 0;
+        var rest = old is { Rest: > 0 } ? old.Rest - 1 : old?.Fatigue >= (conserve ? .69 : .85) && isolation == 0 ? 4 : 0;
         var fatigue = Unit((old?.Fatigue ?? 0) * (1 - rotated) + strain * (.006 + .006 * intensity) + (rest > 0 ? -.11 :
             .014 * intensity + .009 * (1 - supplyRatio) - .009 * reserve - .003 * supplyRatio));
-        var stress = Unit(.06 * suppressed / n + .97 * (old?.Stress ?? 0) + .022 * fatigue +
+        var days = !presence || rest > 0 ? 0 : (int)Math.Round((old?.LineDays ?? 0) * (1 - rotated)) + 1;
+        var newcomers = Unit(units.Sum(g => g.Integrating) / (double)n);
+        var trauma = Unit((old?.Trauma ?? 0) * (1 - rotated) * (rest > 0 || !presence ? .94 : .993) +
+            (presence ? intensity * (.001 + .002 * fatigue + .001 * strain) : 0));
+        var cohesion = Unit(.92 * (old?.Cohesion ?? .7) + .08 * Unit(.34 + .26 * leadership +
+            .22 * experience + .18 * supplyRatio - .26 * fatigue - .31 * newcomers - .17 * trauma));
+        fatigue = Unit(fatigue + .002 * trauma + .002 * Unit((days - 30) / 60d));
+        var stress = Unit(.004 * trauma + .003 * (.7 - cohesion) + .06 * suppressed / n + .97 * (old?.Stress ?? 0) + .022 * fatigue +
             .012 * Math.Min(1, isolation / 10d) + .013 * strain);
         var mutiny = presence && stress > .78 && isolation >= 7 && (old?.Ammunition ?? 1) < .3 &&
             Draw(battle.Id, date, "refusal-" + flank) < .04 * (1 - experience);
@@ -445,6 +456,10 @@ internal sealed partial class FieldOperations
         var desertion = Unit((mutiny ? .06 : 0) + Math.Max(0, stress - .55) *
             (.025 + .025 * (1 - Unit(training / n))) + (isolation > 15 ? .01 : 0));
         var repair = Math.Min(old?.Damage ?? 0, .018 * supplyRatio * (old?.Parts ?? 1) * (.3 + resupply / n));
+        var repairPriority = directive?.Spending switch { "repair" => 1.15, "transport" or "civil" => .9, _ => 1 };
+        repair = Math.Min(old?.Damage ?? 0, repairPriority * repair);
+        var wear = Unit((old?.Wear ?? 0) * (1 - rotated) + (presence ? .003 * intensity : 0)
+            - (rest > 0 ? .022 : .002) * supplyRatio * (old?.Parts ?? 1) * repairPriority);
         var damage = Unit((old?.Damage ?? 0) + (presence ? intensity : 0) * (.004 + .006 * (1 - supplyRatio)) - repair);
         var consumption = rest > 0 ? .25 : intensity * (posture switch
         {
@@ -483,7 +498,7 @@ internal sealed partial class FieldOperations
         var fuel = Stock(old?.Fuel ?? .75 + .2 * openingStock, Math.Min(supplyRatio * report.Distribution, Unit(1 - missingFuel / n)), fuelDemand, 7);
         var parts = Stock(old?.Parts ?? .8 + .2 * openingStock, Math.Min(supplyRatio, Unit(1 - missingParts / n)) *
             report.Compatibility, .22 + damage + .24 * consumption + .12 * ground.Wear, 15);
-        var working = (1 - damage) * (.45 + .55 * parts);
+        var working = (1 - .18 * wear) * (.93 + .1 * cohesion) * (1 - damage) * (.45 + .55 * parts);
         var arms = Unit((report.Armour + report.Firepower + .24 * report.Protection + .25 * assistance / n) * working) *
             (1 - .55 * Unit(rifleShortage / n));
         var drones = Unit(unmanned / n + .25 * report.Fpv) * weather * parts;
@@ -518,6 +533,7 @@ internal sealed partial class FieldOperations
             isolation, rest, paths, distance / n, Unit(health / n * (.45 + .55 * supplyRatio)),
             stress, desertion, aircraft, vehicles, guns, ships)
         {
+            LineDays = days, Cohesion = cohesion, Trauma = trauma, Wear = wear,
             Report = report with
             {
                 ReservePersonnel = Math.Max(0, committed - engaged - supportPersonnel - forming),
@@ -656,8 +672,13 @@ internal sealed partial class FieldOperations
         double Cover(string key) => atlas?.LandCover?.Shares.GetValueOrDefault(key) ?? 0;
         weather = TheatreEngineering.Weather(atlas, date.Month, region.Latitude, Draw(region.Id, week, "rain"), weather);
         rough = Unit(rough + .24 * Cover("Forest") + .15 * Cover("Wetland vegetation"));
+        var scars = battle.Line?.Damage ?? 0;
+        if (battle.Line == null && battle.PreviousBattleId is { } predecessor &&
+            war.Battles.FirstOrDefault(b => b.Id == predecessor && b.RegionId == battle.RegionId)
+                is { Line: { } former, ClosedOn: { } ended })
+            scars = former.Damage * Math.Exp(-Math.Max(0, date.DayNumber - ended.DayNumber) / 730d);
         var ground = new Ground(urban, rough, Cover("Forest"), Unit(Cover("Wetland vegetation") + .55 * (1 - weather)),
-            Cover("Bare ground"), Math.Max(0, season), battle.Line?.Damage ?? 0, Cover("Water"));
+            Cover("Bare ground"), Math.Max(0, season), scars, Cover("Water"));
         if (fieldTuning?.Invoke(date).TerrainTrial is { } trial)
         {
             urban = trial == "open" ? .05 : .72;
@@ -1061,7 +1082,7 @@ internal sealed partial class FieldOperations
             breach ? "Breakthrough" : reversing ? "Counterattack" : "Advance";
         var exposure = Unit((.12 + .45 * density + .43 * urban) * (siege ? 1 : .35 + .5 *
             sectors.Average(s => 1 - Math.Abs(s.A - s.B))) * intensity);
-        var damage = Unit((prior?.Damage ?? 0) + .004 * exposure + .001 * intensity * (a.Air + b.Air + a.Sea + b.Sea));
+        var damage = Unit(scars + .004 * exposure + .001 * intensity * (a.Air + b.Air + a.Sea + b.Sea));
         var line = new FieldFront(date, phase, bearing,
             width, urban, weather, rough, intensity, a, b, sectors, mines, damage, exposure)
         {

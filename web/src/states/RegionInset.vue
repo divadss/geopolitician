@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRegionSheets } from './regionSheets'
 import { t } from '../observer/locale'
 import { place } from './catalog'
-const props = defineProps<{ country: string; caption?: string; region: string; available: Set<string> }>()
+const props = defineProps<{ country: string; caption?: string; region: string; available: Set<string>; shading?: Map<string,string> }>()
 const overview = ref(false)
 const emit = defineEmits<{ pick: [region: string] }>()
 const sheets = useRegionSheets(() => [props.country])
@@ -34,11 +34,11 @@ const bounds = computed(() => {
       <g fill-rule="evenodd">
         <path
           v-for="area in shapes" :key="area.id" :d="area.d" vector-effect="non-scaling-stroke"
-          :class="{ unavailable: !available.has(area.id) }" @click="available.has(area.id) && emit('pick', area.id)"
+          :style="{ fill: shading?.get(area.id) }" :class="{ unavailable: !available.has(area.id) }" @click="available.has(area.id) && emit('pick', area.id)"
         >
           <title>{{ place(area.id) }}</title>
         </path>
-        <path :d="current.d" class="chosen" vector-effect="non-scaling-stroke" />
+        <path :d="current.d" class="chosen" :style="{ fill: shading?.get(region) }" vector-effect="non-scaling-stroke" />
       </g>
     </svg>
     <button type="button" :aria-label="overview ? t('Show nearby regions') : t('Show entire country')" :aria-pressed="overview" @click="overview = !overview">

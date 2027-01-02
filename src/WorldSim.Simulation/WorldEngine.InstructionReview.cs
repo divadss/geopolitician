@@ -206,8 +206,8 @@ public sealed partial class WorldEngine
             return metric switch
             {
                 "duration" => on.DayNumber - w.WarSince!.Value.DayNumber,
-                "killed" => member?.Killed ?? double.NaN,
-                "cost" => member?.Entry.Output > 0 ? 100 * member.CostUsd / member.Entry.Output : double.NaN,
+                "killed" => member?.Briefing?.Reported ?? member?.Killed ?? double.NaN,
+                "cost" => member?.Entry.Output > 0 ? 100 * member.CostUsd / (12 * member.Entry.Output) : double.NaN,
                 "support" => member?.Support ?? double.NaN,
                 "exhaustion" => member?.Exhaustion ?? double.NaN,
                 _ => double.NaN

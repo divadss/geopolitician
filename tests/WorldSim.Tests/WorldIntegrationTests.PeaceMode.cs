@@ -18,7 +18,12 @@ public sealed partial class WorldIntegrationTests
         var target = StateFrontier.Read(Scenario, world, actor).With(other)!.TerritorialTargets[0];
         var order = new PlayerOrder(Guid.NewGuid(), Guid.NewGuid(), actor, world.PlayerStates!.Find(actor)!.Office!.Leader.Mandate,
             "war", other, "territory", Confirm: true, Region: target, Seat: seat)
-        { PeaceMode = mode, Limits = new("regional", 100, 50, 5, "defend") };
+        {
+            PeaceMode = mode, Limits = new("regional", 100, 50, 5, "defend")
+            {
+                Directive = new() { Home = 55, DelegatedDays = 91, First = new("support", 10, "recover") }
+            }
+        };
         Assert.Throws<InvalidOperationException>(() => engine.Govern(world,
             order with { Limits = new("regional", -1, 0, 0, "defend") }));
         Assert.Throws<InvalidOperationException>(() => engine.Govern(world, order with { PeaceMode = "force" }));
@@ -64,6 +69,30 @@ public sealed partial class WorldIntegrationTests
             Security = pending.Security! with { Disputes = pending.Security.Disputes.Replace(war, repeated) }
         }, true);
         Assert.Contains(obsolete.PlayerStates!.Find(actor)!.Office!.Minutes, m => m.MotionId == change.Id && m.Result == "cancelled");
+    }
+
+    [Theory]
+    [InlineData("CZE", "SVK")]
+    [InlineData("SVK", "CZE")]
+    public void CabinetStandingOrderNeverOverridesManualPeaceOrAChangeOfGovernment(string actor, string rival)
+    {
+        var world = February.Value;
+        var government = world.Countries.Single(c => c.Id == actor) with { DeploymentMandate = "territorial" };
+        var security = world.Security!;
+        var force = security.Defense.Single(f => f.CountryId == actor);
+        var war = new DisputeState("war", "", actor, rival, "", "", 0, 0, world.Date, null, null, "", [], Initiator: actor);
+        var m = DelegateFor(actor, actor) with { Term = government.GovernmentTerm, Joined = world.Date,
+            OpenToPeace = false, Limits = new("regional", 0, 0, 0, "defend")
+            { Directive = new() { First = new("duration", 91, "talks") } } };
+        var report = StaffReports.CloseMember(war, m, world.Date.AddDays(91));
+        m = m with { Review = CampaignObservations.Close(war, m, report, government), Briefing = report };
+        Assert.Equal("talks", m.Review.Current.Action);
+        Assert.True(WarTermination.Resolve(m, war, security, government, force).OpenToPeace);
+        Assert.False(WarTermination.Resolve(m with { PeaceMode = "manual" }, war, security, government, force).OpenToPeace);
+        var expired = WarTermination.Resolve(m, war, security, government with { DeploymentMandate = null }, force);
+        Assert.Null(expired.Limits);
+        Assert.False(CampaignPolicy.Constrained(expired));
+        Assert.False(expired.OpenToPeace);
     }
 
     [Fact]

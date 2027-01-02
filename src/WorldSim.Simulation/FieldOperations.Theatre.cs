@@ -16,8 +16,11 @@ internal sealed partial class FieldOperations
         var share = left ? battle.Line?.ControlA : battle.Line?.ControlB;
         var member = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, force.CountryId, active: true);
         var limit = member?.Limits;
-        var restricted = member != null && limit?.Reached(member) == true;
-        var defend = !home && (restricted && limit!.Response == "defend" ||
+        var reaction = CampaignPolicy.Reaction(member);
+        var restricted = reaction != null;
+        var recover = reaction == "recover" && !home;
+        var defend = !home && (reaction is "defend" or "talks" ||
+            member != null && CampaignPolicy.Outside(member, battle.RegionId) ||
             limit?.Scope == "objective" && member?.Primary.Region is { } goal && goal != battle.RegionId);
         if (home) restricted = false;
         var command = force.Command;
@@ -30,7 +33,7 @@ internal sealed partial class FieldOperations
         var previous = last?.Order;
         var order = previous;
         if (previous == null || date >= previous.Review || previous.Restricted != (defend || restricted) ||
-            own.Isolation == 1 || previous.Restricted && (previous.Mission == "Defend") != defend)
+            own.Isolation == 1 || previous.Restricted && (previous.Mission == "Recover") != (recover && !defend) || previous.Restricted && (previous.Mission == "Defend") != defend)
         {
             var progress = (share ?? 0) - (previous?.Baseline ?? 0);
             var failures = previous?.Mission is "Advance" or "Counter" && progress < .004
@@ -42,7 +45,7 @@ internal sealed partial class FieldOperations
             var exhausted = own.Fatigue > .77 || own.Delivery < .24 || own.Ammunition < .18;
             var vulnerable = intel.Confirmed && intel.Confidence > .45 &&
                 (intel.Supply < .34 || intel.Strength < own.Engaged * .65 || intel.Readiness < .27);
-            var next = defend ? "Defend" : restricted ? "Contain" : exhausted ? "Recover" :
+            var next = defend ? "Defend" : recover ? "Recover" : restricted ? "Contain" : exhausted ? "Recover" :
                 home ? vulnerable && share < .95 ? "Counter" : "Defend" :
                 intel.Alert && !vulnerable ? "Secure" : previous?.Next ?? "Prepare";
             if (!home && !defend && !restricted && failures >= 2 && previous?.Mission == "Advance") next = "Reform";

@@ -155,7 +155,7 @@ internal sealed partial class FieldOperations
             .ThenBy(r => routes.Distance(r, goal != null && owners.ContainsKey(goal) ? goal : stalled.RegionId))
             .ThenBy(r => r, StringComparer.Ordinal)
             .FirstOrDefault(r => Reachable(force, r, day) && LandAccess(attacker, r, day, []).Routes > 0);
-        if (target == null) return war;
+        if (target == null || !CampaignPolicy.Allowed(war, attacker, target, date, force, replacing: true)) return war;
         var key = $"{war.ActiveWarId ?? war.Id}-redirect-{target}";
         var old = stalled with { ClosedOn = date, Suspended = false, PauseReason = null, Outcome = "Deployment redirected" };
         var next = new BattleState(key, target, defender, date, 0, 0, 0, 0, [0], Dynamic: true);

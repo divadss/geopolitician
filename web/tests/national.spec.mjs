@@ -371,6 +371,14 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   await ceilings.locator('input').first().fill('500')
   await ceilings.locator('select').first().selectOption('regional')
   await ceilings.locator('select').last().selectOption('contain')
+  const mandate = ceilings.locator('.campaign-plan')
+  await mandate.locator('input[type=checkbox]').first().check()
+  await mandate.locator('.presets button').nth(1).click()
+  const rule = mandate.locator('.rule').first()
+  await rule.locator('input[type=checkbox]').first().check()
+  await rule.locator('.pairs input[type=checkbox]').check()
+  await rule.locator('select').nth(1).selectOption('true')
+  await rule.locator('input[type=number]').nth(1).fill('30')
   await war.locator('input[type=checkbox]').last().check()
   await peaceMode.selectOption('objective')
   await expect(war.locator('input[type=checkbox]').last()).not.toBeChecked()
@@ -391,7 +399,9 @@ test('keep or replace the regime, then govern a whole country from the cabinet',
   await expect(war.locator('.state-note')).toContainText('Slovensko')
   await expect(war.locator('.state-error')).toHaveCount(0)
   expect((await mine()).cabinet.office.agenda.some(o => o.action === 'war' && o.target === 'SVK' && o.preparation === 'immediate' && o.region === district && o.peaceMode === 'objective' &&
-    o.limits?.military === 500 && o.limits?.scope === 'regional' && o.limits?.response === 'contain')).toBe(true)
+    o.limits?.military === 500 && o.limits?.scope === 'regional' && o.limits?.response === 'contain' &&
+    o.limits.directive?.delegatedDays === 183 && o.limits.directive?.first?.either &&
+    o.limits.directive.first.threshold === 30)).toBe(true)
   await command('step')
   const after = (await mine()).cabinet
   expect(after.office.minutes.findLast(n => n.action === 'war')?.result).toBe('implemented')

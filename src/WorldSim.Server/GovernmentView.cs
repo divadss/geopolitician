@@ -5,9 +5,46 @@ namespace WorldSim.Server;
 
 internal static class GovernmentView
 {
-    private static object? Report(WarMandate? member) => member?.Briefing is { } r ? new
+    private static IEnumerable<object> Sectors(DisputeState war, WarMandate member, DateOnly on)
+    {
+        foreach (var b in war.Battles)
+        {
+            if (b.Line is not {} line || line.On != on) continue;
+            var left = member.Side == (b.LocalParties?.SideA ?? war.SideA);
+            if (!left && member.Side != (b.LocalParties?.SideB ?? war.SideB)) continue;
+            var f = left ? line.Left : line.Right;
+            var units = f.Report?.Units.Where(u => u.Country == member.Country).ToArray() ?? [];
+            var present = units.Length != 0 ? units.Sum(u => u.Present) :
+                member.Country == member.Side && !(f.Report?.Units.Length > 0) ? f.Committed : 0;
+            if (present == 0 && !units.Any(u => u.Incoming > 0)) continue;
+            yield return new
+            {
+                b.Id, b.RegionId, b.Administrator, line.Phase, present, f.Cohesion, f.Wear, f.LineDays,
+                f.Delivery, f.Ammunition, f.Isolation, f.Fatigue, f.Withdrawal, f.Trauma, f.Routes,
+                Incoming = units.Sum(u => u.Incoming), Failures = f.Order?.Failures ?? 0,
+                Condition = f.Report?.Lots.Where(l => l.Country == member.Country).GroupBy(l => l.Role)
+                    .Select(g => new { Role = g.Key, Ready = g.Sum(l => l.Ready), Assigned = g.Sum(l => l.Assigned),
+                        Transit = g.Sum(l => l.Transit), Unserviceable = g.Sum(l => l.Unserviceable) })
+            };
+        }
+    }
+
+    private static object? Report(SecurityState security, DisputeState war, WarMandate? member) => member?.Briefing is { } r ? new
     {
         r.On,
+        member.Review,
+        PublicDeaths = r.Confirmed,
+        Assistance = security.WarRelations?.Missions.Where(m => m.Recipient == member.Country && m.War == (war.ActiveWarId ?? war.Id))
+            .Select(m => new { m.Donor, m.Delivered, m.Kits, m.Volunteers, m.DefenceOnly, Usable = m.Delivered ? (int)(m.Kits * m.Compatibility) : 0 }).ToArray(),
+        member.Wounded,
+        member.DiedOfWounds,
+        member.Entry.Personnel,
+        AnnualOutput = member.Entry.Output * 12,
+        member.Support,
+        member.Exhaustion,
+        member.CivilDeaths,
+        SecondaryAim = member.Secondary.Goal,
+        Fronts = Sectors(war, member, r.On).ToArray(),
         r.ConfirmedOn,
         r.Reported,
         r.Confirmed,
@@ -19,7 +56,7 @@ internal static class GovernmentView
         r.Advances,
         r.PeakCommitment,
         r.Assessment,
-        Limited = member.Limits?.Reached(member) == true
+        Limited = member.Limits?.Reached(member) == true || member.Review?.Current.Action is "defend" or "recover" or "contain" or "talks"
     } : null;
 
     internal static object? Defence(WorldState world, Scenario scenario, string id, bool executive)
@@ -534,7 +571,7 @@ internal static class GovernmentView
                     PeaceMode = player.InOffice ? WarTermination.Mode(w, c) : null,
                     Limits = player.InOffice ? w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
                         m.Country == c.Id && m.Left == null && m.Term == c.GovernmentTerm)?.Limits : null,
-                    Briefing = player.InOffice ? Report(w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
+                    Briefing = player.InOffice ? Report(security, w, w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
                         m.Country == c.Id && m.Left == null)) : null,
                     Aim = player.InOffice ? w.Chronicle?.Strategy?.Members.FirstOrDefault(m =>
                         m.Country == c.Id && m.Left == null)?.Primary : null,
@@ -554,7 +591,7 @@ internal static class GovernmentView
                     w.SideA,
                     w.SideB,
                     w.PeaceOn,
-                    Briefing = Report(w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Id))
+                    Briefing = Report(security, w, w.Chronicle?.Strategy?.Members.FirstOrDefault(m => m.Country == c.Id))
                 }).Where(x => x.Briefing != null) : null,
             Settlements = clauses.TakeLast(24).Reverse().Select(t => new
             {

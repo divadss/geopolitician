@@ -558,6 +558,7 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             }
             timer.Next("deploy.merge");
             // Reserve capacity for current assignments before considering any additional travel.
+            var foreignRoom = CampaignPolicy.AbroadRoom(security, force, groups, _owners);
             var pool = fronts.Length == 0 ? null : new DispatchRoster(groups, date);
             DeploymentLogistics.SupportRoom? remainingRoom = null;
             DeploymentLogistics.SupportRoom Room() => !scenario.GlobalCalibration || policy == null
@@ -757,6 +758,12 @@ internal sealed partial class FormationDeployments(Scenario scenario, FormationR
             void Deploy(FormationFront front, int index, int people, string region, FormationRoute route)
             {
                 var source = groups[index];
+                if (_owners[source.RegionId] == force.CountryId && _owners[front.RegionId] != force.CountryId)
+                {
+                    if (foreignRoom <= 0) return;
+                    people = Math.Min(people, foreignRoom);
+                    foreignRoom -= people;
+                }
                 var group = source with
                 {
                     HomeRegionId = source.Home,

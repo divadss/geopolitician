@@ -465,13 +465,15 @@ internal sealed partial class AirCampaignCalendar(Scenario scenario, SecurityDef
                 candidates.Clear();
                 var mandate = WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true);
                 var goal = mandate?.Primary;
-                var defensive = mandate?.Limits is { } limits && limits.Reached(mandate);
+                var reaction = CampaignPolicy.Reaction(mandate);
+                var defensive = reaction != null;
                 if (defensive) missionLimit = Math.Max(1, missionLimit / 2);
                 var observer = RandomEventCalendar.Append(RandomEventCalendar.Hash(id), "/");
                 foreach (var c in known)
                 {
                     if (c.War != war.Id || !hostiles[id].Contains(c.Enemy) || blocked.Contains(c.Region) || areas.UnderCeasefire(c) ||
-                        (mandate?.Consent is { Permitted: false } || defensive && mandate?.Limits?.Response == "defend") &&
+                        (mandate?.Consent is { Permitted: false } || reaction is "defend" or "recover" or "talks" ||
+                        mandate != null && CampaignPolicy.Outside(mandate, c.Region)) &&
                         (controllers.GetValueOrDefault(c.Region) ?? _owners.GetValueOrDefault(c.Region)) != id) continue;
                     if (!GeneralStaff.StrikeAllowed(wing.Force.Council, date,
                         (controllers.GetValueOrDefault(c.Region) ?? _owners.GetValueOrDefault(c.Region)) == id, c.Target)) continue;

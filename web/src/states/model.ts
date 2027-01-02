@@ -123,10 +123,41 @@ export type Proposal = {
 export type ProgrammeTerm = { months: number; share: number }
 export type FiscalTerms = { value: number; option?: string | null; plan?: ProgrammeTerm | null; region?: string | null }
 export type ProgrammeProposal = { target: string; option: string; value: number; region?: string; plan: ProgrammeTerm }
-export type CampaignLimits = { scope: 'general' | 'regional' | 'objective'; response: 'defend' | 'contain'
+export type WarReaction = 'defend' | 'contain' | 'recover' | 'talks'
+export type CampaignRule = { metric: string; value: number; action: WarReaction; also?: string | null
+  threshold: number; either: boolean; resumeDays: number }
+export type CampaignDirective = {
+  days: number; overseas: number; home: number; callup: number; debt: number; acceptable: number; delegatedDays: number
+  aim: string; priority: string; reinforce: string; spending: string; aid: string; boundary: string
+  audit: boolean; preserve: boolean; observers: boolean; reparations: number
+  settlement: string; recovery: string; withdrawal: string; relations: string
+  first?: CampaignRule | null; second?: CampaignRule | null
+}
+export type CampaignObservation = {
+  on: string; committed: number; engaged: number; supply: number; readiness: number; equipment: number
+  losses: number; progress: number; action: string; reason: string; fronts: number; isolated: number
+  enemyReported: number; lastContact?: string | null; confidence: number; discrepancies: number
+  correction: number; secondary: number; costUsd: number; relief: number; worn: number
+}
+export type CampaignRecord = {
+  issued: string; clearSince?: string | null; stalledSince?: string | null; current: CampaignObservation
+  history: CampaignObservation[]; decisions: {on: string; decision: string; basis: string; theatre?: string | null}[]
+}
+export type StaffFront = {
+  id: string; regionId: string; administrator: string; phase: string; present: number; cohesion: number; wear: number
+  lineDays: number; delivery: number; ammunition: number; isolation: number; fatigue: number; withdrawal?: string | null
+  trauma: number; routes: number; incoming: number; failures: number
+  condition?: { role: string; ready: number; assigned: number; transit: number; unserviceable: number }[] | null
+}
+export type CampaignLimits = { scope: 'general' | 'regional' | 'objective'; response: WarReaction
+  directive?: CampaignDirective | null
   military: number; civilian: number; outputPercent: number }
 export type StaffReport = { on: string; confirmedOn: string; reported: number; confirmed: number; contactDays: number
   shortages: number; overloaded: number; retreats: number; blackouts: number; advances: number; peakCommitment: number
+  fronts?: StaffFront[]; review?: CampaignRecord | null; personnel?: number; annualOutput?: number
+  publicDeaths?: number; wounded?: number; diedOfWounds?: number
+  assistance?: { donor: string; delivered: boolean; kits: number; volunteers: number; defenceOnly: boolean; usable: number }[] | null
+  secondaryAim?: string; support?: number; exhaustion?: number; civilDeaths?: number
   limited: boolean; assessment?: string | null }
 export type PeaceMode = 'automatic' | 'manual' | 'objective' | 'urgent'
 export const preparationModes = ['automatic', 'immediate', 'rapid', 'standard', 'thorough', 'covert'] as const

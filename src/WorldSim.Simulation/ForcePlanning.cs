@@ -218,6 +218,12 @@ internal static class ForcePlanning
             if (previous != null && !limited && !localAction && !defend && share > 0 &&
                 previous.Requested > 0 && !WarStrategyCalendar.Paused(war))
                 share = Math.Min(band.High, .65 * share + .35 * previous.Requested / active);
+            var directive = member?.Limits?.Directive;
+            if (!defend && directive != null)
+            {
+                share = Math.Min(share, Math.Min(100 - directive.Home, directive.Overseas) * .01);
+                if (directive.Spending == "civil") share *= .8;
+            }
             var wanted = (int)Math.Round(active * share);
             var interruption = areas.Any(f => f.Condition is { Engaged: > 0 } && f.Contact > 0) ? null :
                 group.All(w => CeasefireNegotiations.CoversFronts(w, id)) ? "Ceasefire" :
@@ -258,6 +264,13 @@ internal static class ForcePlanning
             var priority = (1 + urgency + .2 * missing / Math.Max(1, wanted)) *
                 ReservePriority(previous, areas.Any(f => f.Contact > 0)) * (defend ? 1.3 :
                     operation?.Command?.Members.Any(m => m.Country == id && !m.Priority) == true ? .78 : 1);
+            if (directive != null)
+            {
+                if (directive.Priority == "home") priority *= defend ? 1.4 : .65;
+                if (directive.Spending == "transport") priority *= expedition ? 1.18 : .92;
+                if (directive.Reinforce == "replace") priority *= previous?.Assigned > 0 ? 1.18 : .8;
+                if (directive.Reinforce == "expand") priority *= previous?.Assigned > 0 ? .9 : 1.2;
+            }
             if (force.Council is { } staff)
             {
                 if (staff.Orders.Theatre != null && group.Any(w => w.Id == staff.Orders.Theatre &&

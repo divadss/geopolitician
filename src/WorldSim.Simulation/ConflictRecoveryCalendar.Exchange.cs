@@ -42,7 +42,8 @@ internal sealed partial class ConflictRecoveryCalendar
             else
             {
                 if (date.Day != 1) continue;
-                if (war.MediationOfferedOn <= date)
+                if (war.MediationOfferedOn <= date || war.Chronicle?.Strategy?.Members.Any(m =>
+                    m.Left == null && m.Limits?.Directive?.Settlement == "exchange" && m.OpenToPeace) == true)
                 {
                     if (!Trade(group)) continue;
                 }

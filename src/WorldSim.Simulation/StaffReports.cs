@@ -6,7 +6,7 @@ namespace WorldSim.Simulation;
 internal static class StaffReports
 {
     // Bounded per-member accumulators. The personnel ledger remains authoritative.
-    internal static SecurityState Close(SecurityState state, DateOnly date)
+    internal static SecurityState Close(SecurityState state, DateOnly date, IReadOnlyDictionary<string, CountryState>? countries = null)
     {
         ImmutableArray<DisputeState>.Builder? changes = null;
         for (int i = 0; i < state.Disputes.Length; i++)
@@ -19,14 +19,19 @@ internal static class StaffReports
                 var member = members[j];
                 if (member.Left < date || member.Briefing?.On >= date) continue;
                 var report = CloseMember(war, member, date);
-                if (report.Reported > report.Confirmed &&
+                if (report.Reported > report.Confirmed && member.Limits?.Directive?.Audit != true &&
                     state.Defense.FirstOrDefault(f => f.CountryId == member.Country)?.Council is { Distortion: > 0 } staff)
                     report = report with
                     {
                         Reported = report.Confirmed +
                         (long)Math.Round((report.Reported - report.Confirmed) * (1 - .55 * staff.Distortion))
                     };
-                members[j] = member with { Briefing = report };
+                members[j] = member with
+                {
+                    Briefing = report,
+                    OriginalTheatre = member.OriginalTheatre ?? war.Battles.FirstOrDefault()?.RegionId,
+                    Review = CampaignObservations.Close(war, member, report, countries?.GetValueOrDefault(member.Country))
+                };
             }
             (changes ??= state.Disputes.ToBuilder())[i] = war with
             { Chronicle = war.Chronicle with { Strategy = council with { Members = members.MoveToImmutable() } } };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CampaignPlan from './CampaignPlan.vue'
 import { computed } from 'vue'
 import { tx } from './catalog'
 import { peaceLabel } from './actions'
@@ -26,7 +27,7 @@ const help = computed(() => {
 </script>
 
 <template>
-  <label>{{ tx('When to seek peace', 'Ukončení války') }}
+  <label class="peace-rule">{{ tx('When to seek peace', 'Ukončení války') }}
     <select v-model="mode" data-testid="peace-mode" required>
       <option v-for="item in modes" :key="item" :value="item">
         {{ peaceLabel(item) }}{{ item === current ? tx(' (current)', ' (platí)') : '' }}
@@ -63,15 +64,24 @@ const help = computed(() => {
     <label>{{ tx('When reached', 'Po dosažení hranice') }}
       <select v-model="limits.response">
         <option value="defend">{{ tx('Switch to defence', 'Přejít do obrany') }}</option>
+        <option value="recover">{{ tx('Pause to resupply', 'Přerušit útok a doplnit zásoby') }}</option>
+        <option value="talks">{{ tx('Defend and request talks', 'Bránit se a navrhnout jednání') }}</option>
         <option value="contain">{{ tx('Limit the offensive', 'Omezit ofenzivu') }}</option>
       </select>
     </label>
     <small>{{ tx('Reports can be delayed. The peace instruction still applies.',
                  'Hlášení mohou mít zpoždění. Pravidlo pro sjednání míru zůstává v platnosti.') }}</small>
+    <CampaignPlan v-model="limits.directive" :mode="mode" />
   </fieldset>
 </template>
 
 <style scoped>
+.peace-rule { display: grid; gap: .3rem; }
+.peace-rule + small { display: block; margin-block: .4rem; }
+.war-limits input[type=number], .war-limits :deep(.campaign-plan input[type=number]) {
+  box-sizing: border-box; border: 1px solid var(--line,#87978b80); color: inherit; background: transparent;
+  border-radius: .25rem; padding: .36rem .5rem; min-height: 2.4rem; font: inherit; font-variant-numeric: tabular-nums;
+}
 .risk-toggle { display: flex; align-items: center; gap: .55rem; }
 .risk-toggle input { width: auto; margin: 0; }
 .war-limits { display: grid; min-width: 0; gap: .55rem; padding: .65rem; margin: 0; border: 1px solid #87978b80; }

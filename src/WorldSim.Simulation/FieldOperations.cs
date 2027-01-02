@@ -46,8 +46,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                 state.Defense.FirstOrDefault(d => d.CountryId == actor)?.Governance?.CanAuthorize == false) ||
             war.Politics == null && WarEffort.Level(war) < .6 ||
             war.Politics?.GoalA == "Seek a settlement" || war.Politics?.GoalB == "Seek a settlement" ||
-            CeasefireNegotiations.Between(war, war.SideA, war.SideB) ||
-            war.Battles.Any(b => b.LocalParties == null && b.OpenedOn > date.AddDays(-28))) return war;
+            CeasefireNegotiations.Between(war, war.SideA, war.SideB)) return war;
         bool Assigned(BattleState battle) => war.Initiator is { } id
             ? WarEffort.Commands(war, battle, id) : battle.LocalParties == null;
         var lead = state.Defense.FirstOrDefault(d => d.CountryId == war.Initiator);
@@ -61,7 +60,8 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
             if (limits.Reached(member) || limits.Scope == "objective") return war;
             if (limits.Scope == "regional") limit = Math.Min(2, limit);
         }
-        if (open >= limit) return war;
+        if (open >= limit || war.Battles.Any(b => b.ClosedOn == null && Assigned(b) &&
+            date.DayNumber - b.OpenedOn.DayNumber < CampaignPolicy.ParallelDelay(lead, open))) return war;
         // RegionalConflicts manages local occupations with their actual belligerents.
         var held = (state.Occupations ?? []).Where(o => o.DisputeId == war.Id && o.WarId == (war.ActiveWarId ?? war.Id) && o.CessionOn == null &&
             o.WithdrawalOn == null && !war.Battles.Any(b => b.Id == o.BattleId && b.LocalParties != null)).ToArray();
@@ -100,7 +100,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                 .OrderByDescending(r => r == WarStrategyCalendar.Target(war, attacker))
                 .ThenByDescending(r => orders.Any(o => o.Expansion == r))
                 .ThenBy(r => r, StringComparer.Ordinal).FirstOrDefault();
-            if (border == null) return war;
+            if (border == null || !CampaignPolicy.Allowed(war, attacker, border, date, lead)) return war;
             var battleId = $"{war.ActiveWarId ?? war.Id}-border-{border}";
             events.Add(new(battleId + "/opening", "crisis_spreads", date, attacker, border,
                 "Regional conflict joins the war", war.Name, null, PartnerCountryId: defender));
@@ -145,7 +145,7 @@ internal sealed partial class FieldOperations(Scenario scenario, FormationNetwor
                 Regrouped(last[x.Region], date, war.Chronicle?.Strategy?.Members
                     .FirstOrDefault(m => m.Country == x.Origin.Controller)?.Exhaustion ?? 0) && !day.Blocked(x.Region) && !day.Contested.Contains(x.Region) &&
                 state.Defense.FirstOrDefault(d => d.CountryId == x.Origin.Controller) is { } force &&
-                force.Governance?.CanAuthorize != false && DeploymentLogistics.CanDeploy(force, x.Region, date) &&
+                CampaignPolicy.Allowed(war, x.Origin.Controller, x.Region, date, force) && DeploymentLogistics.CanDeploy(force, x.Region, date) &&
                 Reachable(force, x.Region, day) && LandAccess(x.Origin.Controller, x.Region, day, []).Routes > 0)
             .OrderBy(x => x.Origin.Controller == war.Initiator ? distance.GetValueOrDefault(x.Region, int.MaxValue) : int.MaxValue)
             .ThenByDescending(x => ports.Contains(x.Region) || airfields.Contains(x.Region))

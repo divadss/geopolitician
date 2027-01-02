@@ -395,9 +395,14 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
                     !forces.TryGetValue(zone.Controller, out var occupier)) continue;
                 var area = ScenarioIndex.For(scenario).Regions[zone.RegionId];
                 var share = OccupationSecurity.Coverage(occupier, zone, area);
+                var occupation = state.Disputes.FirstOrDefault(w => w.Id == zone.DisputeId);
+                var policy = WarStrategyCalendar.Mandate(occupation?.Chronicle?.Strategy, zone.Controller)?.Limits?.Directive;
+                var services = .5 * (region.HealthCoverage + region.EducationCoverage);
+                if (policy?.Recovery == "security") { share = Math.Min(1, share * 1.15); services *= .9; }
+                if (policy?.Recovery == "services") { share *= .85; services = Math.Min(1, services * 1.1); }
                 var barriers = region.Communities is { } d && d.Authority == zone.Controller ? .2 * d.Exclusion : 0;
                 var resistance = CampaignEconomy.Resistance(Math.Min(1, zone.Resistance + .18 * zone.ControlLoss), Math.Max(0, region.Satisfaction - barriers),
-                    .5 * (region.HealthCoverage + region.EducationCoverage), share);
+                    services, share);
                 var cooperation = Math.Clamp(.83 * zone.Cooperation + .17 * share * (1 - resistance), 0, 1);
                 var parallel = Math.Clamp(zone.ParallelAuthority + .12 * resistance * (1 - share) - .08 * cooperation, 0, 1);
                 var insurgency = resistance > (zone.Insurgency ? .42 : .63) && parallel > (zone.Insurgency ? .14 : .27);
@@ -550,11 +555,24 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             if (callupLimit > 0 && CommandLaw.Profile(governments[item.CountryId])?.ExecutiveReserveLimit != null &&
                 state.Disputes.Any(w => w.Initiator == item.CountryId && w.Involves(item.CountryId) &&
                     w.OpeningConsent is { Permitted: true, Basis: not ConsentBasis.Scenario })) callupLimit = null;
+            foreach (var war in state.Disputes)
+            {
+                if (war.Initiator != item.CountryId || war.WarSince == null || war.PeaceOn != null ||
+                    WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, item.CountryId, true)?.Limits?.Directive
+                        is not { Callup: < 100 } directive) continue;
+                var authorized = (int)Math.Min(int.MaxValue,
+                    ((item.Reserves ?? 0) + (double)item.MobilizedPersonnel) * directive.Callup / 100);
+                callupLimit = Math.Min(callupLimit ?? int.MaxValue, authorized);
+            }
+            var drawdown = item.MobilizedPersonnel > 0 ? state.Disputes
+                .Where(w => w.Initiator == item.CountryId && w.PeaceOn <= date && w.PeaceOn > date.AddDays(-180))
+                .OrderByDescending(w => w.PeaceOn).Select(w => WarStrategyCalendar.Mandate(w.Chronicle?.Strategy, item.CountryId))
+                .FirstOrDefault(m => m?.Term == governments[item.CountryId].GovernmentTerm)?.Limits?.Directive?.Withdrawal : null;
             var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority,
                 _field != null && standingDown.Contains(item.CountryId), existential, campaignDays, mobilization, industry, depot,
                 scenario.GlobalCalibration ? (int)Math.Min(int.MaxValue,
                     accountable.Sum(r => entering.GetValueOrDefault(r.Id) ?? r.Population / 65d) / 12) : null, equipped, localActions.Contains(item.CountryId),
-                expeditionOnly, callupLimit);
+                expeditionOnly, callupLimit, drawdown);
             if (_evolution != null && next.LastCallups > 0)
                 events.Add(new($"{date:yyyyMMdd}/mobilization/{item.CountryId}", "reserve_callup", date,
                     item.CountryId, null, "Reservists called up", FormattableString.Invariant($"{next.LastCallups} reservists called up."), null));
@@ -1289,7 +1307,7 @@ internal sealed partial class SecuritySimulation(Scenario scenario, SecurityDefi
             }
             clock.Next("accounts");
             detail.Next("other");
-            return StaffReports.Close(ForwardSupply.Close(finished, date), date);
+            return StaffReports.Close(ForwardSupply.Close(finished, date), date, governments);
         }
     }
 

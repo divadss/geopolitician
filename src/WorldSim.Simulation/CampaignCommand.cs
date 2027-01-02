@@ -68,6 +68,8 @@ internal static class CampaignCommand
         var priority = force.Orders?.Front is { } selected && fronts.Any(f => f.BattleId == selected) ? selected : null;
         var continuing = old?.Until > date && (priority == null || priority == old.Axis) &&
             fronts.Any(f => f.BattleId == old.Axis && f.Condition?.Isolation is not >= 10 &&
+                (date.DayNumber - old.From.DayNumber < 14 || f.Condition is not
+                    ({ Order.Failures: >= 2 } or { Ammunition: < .18 } or { Cohesion: < .35 })) &&
                 (date.DayNumber - old.From.DayNumber < 28 || f.Condition is not { Delivery: < .25 })) &&
             !fronts.Any(f => f.BattleId != old.Axis && f.Urgency >= .9 && f.AidRequested > 0 && date.DayNumber - old.From.DayNumber >= 10);
         var instruction = force.Orders?.Doctrine;
@@ -124,8 +126,22 @@ internal static class CampaignCommand
             .SelectMany(w => w.EarlierWars ?? []).Where(e => e.EndedOn < date && e.Chronicle?.ServiceDeaths > 0)
             .Sum(e => Math.Exp(-(date.DayNumber - e.EndedOn.DayNumber) / 3650d));
         practice = Math.Min(1, practice + .15 * Math.Min(2, experience));
+        // Compare a relief effort, a fresh axis and continuing the current operation
+        // using only information local commands have passed on.
+        double Alternative(FormationFront f)
+        {
+            if (f.Condition is not { } line) return 0;
+            var failed = Math.Min(4, line.Order?.Failures ?? 0);
+            var held = line.Withdrawal != null || line.Isolation > 0;
+            var relief = held ? 24 * f.Urgency : 0;
+            var advance = 9 * (line.Cohesion - .5) + 6 * (line.Ammunition - .5) -
+                5 * failed - 10 * line.Fatigue - 7 * line.Wear;
+            var opportunity = line.Intelligence is { Confirmed: true, Blackout: false } seen ?
+                8 * seen.Confidence * (1 - seen.Readiness) : 0;
+            return staff * (held ? relief : advance + opportunity);
+        }
         var ordered = fronts.OrderByDescending(f => f.BattleId == priority && f.Condition?.Isolation is not >= 10)
-            .ThenByDescending(f => (f.Objective ? 40 : 0) + (f.Reinforce ? 18 : 0) + 10 * f.Effort + 32 * f.Urgency -
+            .ThenByDescending(f => (f.Objective ? 40 : 0) + (f.Reinforce ? 18 : 0) + 10 * f.Effort + 32 * f.Urgency + Alternative(f) -
             (18 + 24 * practice + 14 * (resources?.Lessons ?? 0)) * Risk(f) + (1 - staff) * 15 * RandomEventCalendar.Sample(seed, date, id, f.BattleId))
             .ThenBy(f => f.BattleId, StringComparer.Ordinal).ToArray();
         var axis = ordered[0];

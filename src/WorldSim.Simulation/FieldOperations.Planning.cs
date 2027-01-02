@@ -167,6 +167,14 @@ internal sealed partial class FieldOperations
 
         using var influence = new PressureMap(routes.Network, sources, r => !Blocked(r) &&
             owners.TryGetValue(r, out var owner) && (owner == id || opponents.ContainsKey(owner)));
+        Dictionary<string, WarMandate>? instructions = null;
+        foreach (var war in state.Disputes)
+        {
+            if (war.Initiator != id || war.PeaceOn != null || war.WarSince == null ||
+                WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, id, true) is not { Limits: not null } member) continue;
+            foreach (var b in war.Battles)
+                if (b.ClosedOn == null) (instructions ??= [])[b.Id] = member;
+        }
         var orders = new List<FrontOrder>(fronts.Length);
         var main = previous?.Orders.Where(o => o.Main).Select(o => o.Battle).ToHashSet();
         foreach (var f in fronts)
@@ -181,6 +189,19 @@ internal sealed partial class FieldOperations
                 + (home ? .35 : -.15) * pressure + 16 * supply + 8 * f.Effort
                 + (main?.Contains(f.BattleId) == true ? 6 : 0);
             var phase = Decompose(f, home, blocked, air, sea);
+            if (instructions?.GetValueOrDefault(f.BattleId) is {} mandate)
+            {
+                var policy = mandate.Limits!.Directive;
+                if (policy?.Priority == "secondary")
+                {
+                    if (f.Objective) utility -= 24;
+                    if (f.RegionId == mandate.Secondary.Region) utility += 36;
+                }
+                if (policy?.Priority == "home") utility += home ? 26 : -12;
+                if (policy?.Reinforce == "replace" && f.Reinforce || policy?.Reinforce == "expand" && f.ActiveDays < 10)
+                    utility += 14;
+                if (!home && (CampaignPolicy.Constrained(mandate) || CampaignPolicy.Outside(mandate, f.RegionId))) phase = mandate.Review?.Current.Action == "recover" ? "Resupply" : "Cover";
+            }
             var plan = day.Theatre(force.Deployment, f.BattleId);
             foreach (var command in plan?.Commands ?? [])
             {

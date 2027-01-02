@@ -221,11 +221,15 @@ internal sealed class ConflictEvolution(Scenario scenario, Func<DateOnly, Calibr
                 agreement = new(d.Surrender?.SignedOn != null ? d.Surrender.Kind : totalDays == 0 ? "De-escalation" : autonomy ? "Regional autonomy" : payer != null ? "Reconstruction payments" :
                     d.Campaign?.Theatre != null && observer ? "Monitored ceasefire" : "Mutual recognition",
                     autonomy, observer, Math.Clamp(100 - old.Grievance * .65, 0, 100), payer, damages);
-                if (WarAccountability.Severe(d) && totalDays > 0 && !expired && !Microstates.Invaded(d))
+                var supervised = observer && d.Initiator is {} sponsorId &&
+                    WarStrategyCalendar.Mandate(old.Strategy, sponsorId)?.Limits?.Directive?.Settlement == "supervised";
+                if ((WarAccountability.Severe(d) || supervised) && totalDays > 0 && !expired && !Microstates.Invaded(d))
                 {
-                    var responsibility = d.Responsibility!;
-                    var defendant = responsibility.Defender;
-                    var witnesses = (responsibility.Suppliers ?? []).Where(id =>
+                    var defendant = d.Responsibility?.Defender ?? (d.Initiator == d.SideA ? d.SideB : d.SideA);
+                    var backing = d.Responsibility?.Suppliers ?? [];
+                    var candidates = supervised ? backing.Concat(d.Members().Where(p => p.Ally == defendant)
+                        .Select(p => p.CountryId)).Distinct() : backing;
+                    var witnesses = candidates.Where(id =>
                         forces.TryGetValue(id, out var sponsor) && sponsor.Readiness >= 40 &&
                         sponsor.Governance?.CanAuthorize != false && !after.AtWar(id, defendant, date))
                         .OrderByDescending(id => forces[id].Readiness).ThenBy(id => id, StringComparer.Ordinal).Take(3).ToImmutableArray();

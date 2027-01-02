@@ -82,6 +82,18 @@ internal sealed partial class FieldOperations
                 .Select(p => (Member: p, Line: u.Line!, u.Participation))).ToLookup(x => x.Member.CountryId);
         if (fought.Count == 0 && !security.Defense.Any(f => f.FieldInventory.HasValue || f.SupportWork.HasValue || f.EquipmentPurchases?.Any(p => p.FieldLoss?.InRepair > 0) == true)) return security;
         var updated = security.Defense.ToBuilder();
+        Dictionary<string, double>? priorities = null;
+        foreach (var war in security.Disputes)
+        {
+            if (war.Initiator is not { } sponsor || war.WarSince == null || war.PeaceOn != null ||
+                WarStrategyCalendar.Mandate(war.Chronicle?.Strategy, sponsor, true)?.Limits?.Directive is not { } policy) continue;
+            var weight = policy.Spending switch { "repair" => 1.15, "transport" or "civil" => .9, _ => 1 };
+            if (weight != 1)
+            {
+                priorities ??= [];
+                priorities[sponsor] = Math.Min(priorities.GetValueOrDefault(sponsor, weight), weight);
+            }
+        }
         var incidents = security.BattleUpdates.Where(u => u.Calculation != null && u.Line is { Unopposed: false })
             .SelectMany(u => (u.Line!.Left.Report?.Incidents ?? []).Concat(u.Line.Right.Report?.Incidents ?? [])).ToArray();
         static EquipmentCategory? Category(FieldIncident i) => Enum.TryParse<EquipmentType>(i.Role, out var type)
@@ -137,6 +149,7 @@ internal sealed partial class FieldOperations
                 ? Unit((plants.Domestic + plants.Imports) / plants.Budget) * (force.Stores?.Availability ?? 1) : 0;
             var workshop = engagements.Select(x => x.Line.Side(x.Member.Side).Report?.Workshop ?? 1)
                 .DefaultIfEmpty(1).Average() * (.35 + .65 * industry) * (force.Sustainment?.Capacity?.Specialists ?? 1);
+            workshop *= priorities?.GetValueOrDefault(country, 1) ?? 1;
             var transport = (force.SupportWork ?? []).ToDictionary(x => x.Role,
                 x => Service(x, supply, workshop, date.Day == 1 ? (int)Math.Ceiling(x.Missing * industry * .1) : 0));
             foreach (var hit in incidentsHere.Where(i => Category(i) == null))

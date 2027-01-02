@@ -24,7 +24,7 @@ public enum WarCharacter
     Entrenched = 32, Asymmetric = 64, Ideological = 128, Existential = 256, Total = 512
 }
 
-public sealed record WarMandate(string Country, string Side, DateOnly Joined, EntryConditions Entry,
+public sealed partial record WarMandate(string Country, string Side, DateOnly Joined, EntryConditions Entry,
     int Term, string? Regime, WarObjective Primary, WarObjective Secondary, double Support,
     double Exhaustion = 0, double Perceived = 0, double Optimism = 0, double Radicalization = 0,
     double PrestigeCost = 0, double Minimum = 50, double Willingness = 0, int StalledMonths = 0,
