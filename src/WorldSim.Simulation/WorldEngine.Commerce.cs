@@ -78,11 +78,11 @@ public sealed partial class WorldEngine
 
     // Imported turbines and machinery peak during installation. Staging matters
     // because equipment is paid abroad while civil works use local resources.
-    private static double ProjectImports(CountryState country, DateOnly month)
+    private static double ProjectImports(CountryState country)
     {
         if (country.Progress?.Finance.ProjectFundingUsd is not > 0) return 0;
         var share = country.Progress.Industry is { Sector: "Hydropower" } ?
-            .05 + .62 * Math.Clamp((month.Year - 2001 + (month.Month - 1) / 12d) / 4, 0, 1) : .42;
+            .05 + .62 * Math.Clamp(country.Progress.Industry.Progress, 0, 1) : .42;
         return share * country.Progress.Finance.ProjectFundingUsd;
     }
 
@@ -152,7 +152,7 @@ public sealed partial class WorldEngine
                 if (seller == buyer || budget[seller] <= 0 || sanctioned.Contains(target.Id) && un!.Contains(source.Id)
                     || sanctions?.Contains(keys[buyer, seller]) == true
                     || wars.Count > 0 && wars.Contains(keys[buyer, seller])
-                    || TradeAccess.Fraction(source.Id, target.Id, month, TradeSector.Investment) <= 0) continue;
+                    || TradeAccess.Fraction(source.Id, target.Id, month, TradeSector.Investment, world.Security) <= 0) continue;
                 var ties = CivilRelations.Link(target, source.Id)?.Commerce ?? 0;
                 var supplier = accounts[buyer].Investors.ContainsKey(source.Id);
                 var network = Residents(source, target.Id);
@@ -467,7 +467,8 @@ public sealed partial class WorldEngine
             funding *= 1 + .025 * NationalReviewModel.Policy(country, "Security") * strain;
             funding *= 1 - .22 * strain - .12 * (plan?.Flight ?? 0);
             var orders = output[i] * (share.Imports * (1 + network) * farmScale + farmInputs) * (1 + accession + importAccess * (emerging?.Imports ?? 0));
-            if (country.Id == "ZAF") orders *= 1 + .28 * integration * integration;
+            var minerals = MaterialMarket.Mining(country);
+            orders *= 1 + .28 * minerals.Exposure * integration * integration;
             var cycle = prior?.ExportCycle;
             if (cycle != null)
                 orders *= Math.Clamp(1 - ExportMarkets.Elasticity(country.Id) * (.23 * (cycle.Competitiveness - 1) + .09 * cycle.Risk), .55, 1.24);
@@ -507,7 +508,7 @@ public sealed partial class WorldEngine
             substitutes[i] += contingency;
             components[i] += contingency;
             orders += contingency;
-            machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country, month);
+            machinery[i] = Math.Min(output[i] * .06, investment * .55) + reinvested + ProjectImports(country);
             machinery[i] *= 1 - .52 * (oil?.ExchangeControls ?? 0) - (oil?.Leakage ?? 0);
             var quoted = Math.Max(0, orders + machinery[i]);
             var requestedValue = quoted;
@@ -522,8 +523,12 @@ public sealed partial class WorldEngine
                 var exposure = unpaid / Math.Max(.001, prior.External.ImportsUsd);
                 funding *= 1 - .18 * exposure * ledger.Fx.Shortage - .06 * ledger.Bonds.Crowding;
             }
-            var renewal = RenewalCapacity(prior?.Merchandise?.History.Length ?? 0, prior?.Links?.Integration ?? 0);
-            var funded = requestedValue * Math.Clamp(funding * renewal, 0, 1);
+            var traded = prior?.Merchandise?.History.Length ?? 0;
+            var renewal = RenewalCapacity(traded, prior?.Links?.Integration ?? 0);
+            // Start-up orders overlap with pre-financed contracts. Only
+            // replacement orders need fresh credit on both sides at once.
+            var contracted = Math.Clamp(1 - traded / 12d, 0, 1);
+            var funded = requestedValue * Math.Clamp(funding * (renewal + .5 * contracted * (1 - renewal)), 0, 1);
             demand[i] = funded;
             if (country.Access?.FinancialAccess < .6 && prior?.External is { ImportsUsd: > 0 } fx)
             {
@@ -540,8 +545,12 @@ public sealed partial class WorldEngine
                 InputCoverage = components[i] > 0 ? 0 : 1
             };
             var input = prior?.External.Other?.InputCoverage ?? 1;
+            // Parts already in inventory help complete existing commitments.
+            // Exclude earmarked reserves, adapting goods and cargo at sea.
+            if (contracted > 0 && input < 1 && country.Development?.Stocks is { DemandUsd: > 0 } parts)
+                input += Math.Min(1 - input, contracted * Math.Max(0, parts.ClosingUsd - parts.StrategicUsd) / parts.DemandUsd);
             capacity[i] = output[i] * share.Exports * (1 + accession + integration * (emerging?.Exports ?? 0));
-            capacity[i] *= renewal;
+            capacity[i] *= renewal + contracted * (1 - renewal);
             capacity[i] *= (1 + network) * (1 - .18 * strain);
             if (RuralProfile.For(source) is { Farm: { } farmers } rural)
                 capacity[i] *= ProcessingCapacity(share.Exports, farmers, rural.Smallholders, integration);
@@ -550,14 +559,9 @@ public sealed partial class WorldEngine
             if (cycle != null)
                 capacity[i] *= Math.Clamp(1 + 1.5 * cycle.Orders + ExportMarkets.Elasticity(country.Id) *
                     (.85 * (cycle.Competitiveness - 1) + cycle.Exposure * cycle.CommodityCycle), .55, 2.2);
-            if (country.Id == "ZAF" && country.Progress is { } mining)
-            {
-                var gross = mining.Minerals.Sum(m => m.Exported * m.WorldPrice);
-                var full = mining.Minerals.Sum(m => m.Capacity * m.UnitCost);
-                // Adjust existing export offers, never book a second invoice.
-                if (full > 0) capacity[i] *= 1 + .24 * Math.Clamp(gross / full - .68, -.68, .8);
-            }
-            if (country.Id == "CHE" && prior is { History.Length: > 0 })
+            capacity[i] *= 1 + .24 * minerals.Margin;
+            var feeShare = AlpineEconomy.Fees(country);
+            if (feeShare > 0 && prior is { History.Length: > 0 })
             {
                 var currency = _countryCurrencies[i];
                 var relative = world.Currencies[currency].UnitsPerDollar / _scenario.Currencies[currency].UnitsPerDollar;
@@ -570,10 +574,11 @@ public sealed partial class WorldEngine
                 // Contracted volumes adjust gradually. Exporters absorb part of an appreciation in margins.
                 var lagged = .8 * (prior.External.Other?.RealExchangeIndex ?? 1) + .2 * competitiveness;
                 priceIndex[i] = lagged;
-                capacity[i] *= Math.Pow(lagged, sensitivity) * Math.Pow(competitiveness, .18);
+                var exposure = Math.Min(1, feeShare / .025);
+                capacity[i] *= Math.Pow(lagged, exposure * sensitivity) * Math.Pow(competitiveness, exposure * .18);
             }
             // Asset management is a share of the service invoice. Client principal is never output.
-            var fees = AlpineEconomy.Fees(country.Id) * output[i] *
+            var fees = feeShare * output[i] *
                 Math.Clamp(1 - stress - 4 * (prior?.Finance.RunShare ?? 0), 0, 1);
             capacity[i] *= prior?.Links?.ExportFactor ?? 1;
             (capacity[i], serviceShares[i]) = ExportOffer(capacity[i], fees, input);
@@ -595,6 +600,16 @@ public sealed partial class WorldEngine
         var quotes = books.Select(b => b.Quoted).ToArray();
         var global = Math.Max(.001, quotes.Sum());
         var legacy = Math.Exp(-Math.Max(0, month.DayNumber - _scenario.Start.DayNumber) / 4383d);
+        // Existing supply contracts diversify the buyer's sourcing.
+        // The size of an exporter alone need not displace a small incumbent.
+        // Fade this preference as market participants replace their contracts.
+        var incumbency = new double[count];
+        for (var j = 0; j < count; j++)
+        {
+            var history = world.Countries[j].EconomyReport?.Merchandise?.History.Length ?? 0;
+            var renewal = Math.Clamp(1 - history / 12d, 0, 1);
+            incumbency[j] = 1 + .85 * renewal * Math.Clamp(1 - count * supply[j] / Math.Max(.001, total), 0, 1);
+        }
         var weights = new double[checked(count * count)];
         var channels = world.International?.Channels.ToDictionary(c => BilateralDiplomacy.Key(c.A, c.B),
             c => c.Stage switch { "severed" => .5, "talks" => .75, "restored" => 1.08, _ => .88 });
@@ -624,7 +639,7 @@ public sealed partial class WorldEngine
                 if (restrictions.Contains((buyer.Id, seller.Id)) || restrictions.Contains((seller.Id, buyer.Id))) fraction *= .45;
                 // A goods embargo need not ban licensed services. Both sectors
                 // require payment access and are screened individually in Bid.
-                fraction *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments);
+                fraction *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments, world.Security);
                 if (fraction <= 0) continue;
                 var ties = CivilRelations.Link(buyer, seller.Id)?.Commerce ?? 0;
                 var preference = seller.EconomyReport?.ExportCycle is { } exports
@@ -645,7 +660,7 @@ public sealed partial class WorldEngine
                 var history = books[i].Last.GetValueOrDefault(seller.Id);
                 var share = (history?.Amount ?? 0) / Math.Max(.001, books[i].Past);
                 var friction = DeliveryFriction(history, average, TrialDuty(seller.Id, buyer.Id), books[i].GoodsShare);
-                var loyalty = .66 * legacy * lane.Share + (.68 - .5 * legacy) * share;
+                var loyalty = .66 * legacy * lane.Share * incumbency[j] + (.68 - .5 * legacy) * share;
                 var gravity = supply[j] / total * (1 + 4 * repeatable * repeat) * (1 + 3 * ties);
                 var strategic = books[i].Policy;
                 if (strategic?.Partner == seller.Id && ties > 0) preference *= 1.6;

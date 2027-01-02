@@ -58,7 +58,7 @@ internal sealed partial class PowerMarket
             // Restrict commercial services, retaining access for safe operations.
             if (restrictions?.Any(r => r.Country == supplier && r.Since <= month && month < r.Until) == true)
                 restricted = Math.Max(.5, restricted);
-            return (1 - restricted) * (1 - .5 * scrutiny) * TradeAccess.Fraction(supplier, buyer.Id, month, TradeSector.Energy);
+            return (1 - restricted) * (1 - .5 * scrutiny) * TradeAccess.Fraction(supplier, buyer.Id, month, TradeSector.Energy, world.Security);
         }
 
         // Clear firm commitments before allocating new contracts. Keep blocked orders on the books.

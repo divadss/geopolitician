@@ -2,6 +2,8 @@
 
 V běžné hře připraví `AutonomousWorld.Open` pracovní kopii scénáře před sestavením jednotlivých částí enginu. Dříve vzniklé závazky a výchozí podmínky mohou být pro jednotlivé země různé. Katalogy zůstávají dostupné pro kontrolní pokusy. Přepínač CLI `--calibration historical` zpřístupní referenční řady a původní záznamy scénáře. Nevrací staré verze algoritmů. Režimy `no-migration` a `no-vitals` jsou také experimenty. Hra i výchozí CLI používají `free`.
 
+Novější [kontrola ekonomických pravidel](economy.md) používá vlastní dvouletý panel. Dlouhodobá čísla níže popisují předchozí verzi.
+
 ## Výsledky kalibrace 2000–2025
 
 Každý ze tří závěrečných běhů zahrnuje 9 497 dní a 3 470 regionů. Všechny prošly kontrolou enginu, kontrolou ročních panelů i rozkladem dovozu, pohybu rezerv a produkce. Srovnávací panel začíná se 198 zeměmi. Nové státy se promítají do světových součtů, nemají vlastní srovnatelnou řadu od roku 2000.

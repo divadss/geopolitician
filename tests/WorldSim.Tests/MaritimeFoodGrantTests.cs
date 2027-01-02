@@ -20,21 +20,42 @@ public sealed class MaritimeFoodGrantTests
         var receiving = scenario.Countries.Single(c => c.Id == "PRK").Regions.Select(r => r.Id).ToHashSet();
         Assert.True(receiving.SetEquals(grant.RecipientRegions));
         Assert.Contains(scenario.Countries.Single(c => c.Id == "JPN").Regions, r => r.Id == grant.FromRegionId);
-        var engine = new WorldEngine(scenario);
+        Assert.Empty(AutonomousWorld.Open(scenario).FoodMarket!.MaritimeGrants);
+        var engine = new WorldEngine(scenario with { ReferenceExperiment = true });
         var state = engine.Create();
         while (state.Date < new DateOnly(2000, 6, 1)) state = engine.Advance(state, true);
         // May is inside the window but its demand is still covered.
         Assert.Equal(0, state.Regions.Single(r => r.Id == grant.FromRegionId).Accounts!.Food!.AidSent);
+        // Exercise an actual shortfall independently of the trade path.
+        // Leave the donor a surplus and keep both commercial orders and
+        // the three-month reserve protection in the settlement.
+        var demand = market.Regions.Single(r => r.RegionId == grant.FromRegionId).MonthlyDemand;
+        state = state with
+        {
+            Regions = [.. state.Regions.Select(r => receiving.Contains(r.Id) ? r with { FoodStock = 0 } :
+                r.Id == grant.FromRegionId ? r with { FoodStock = 12 * demand + grant.MonthlyUnits } : r)]
+        };
         var opening = state;
         var until = state.Date.AddMonths(1);
         while (state.Date < until) state = engine.Advance(state, true);
 
         var transfer = state.Regions.Single(r => r.Id == grant.FromRegionId).Accounts!.Food!.AidSent;
         Assert.True(transfer > 0 && transfer <= grant.MonthlyUnits);
-        var received = state.Regions.Where(r => receiving.Contains(r.Id)).Select(r => r.Accounts!.Food!).ToArray();
-        Assert.Equal(transfer, received.Sum(r => r.AidReceived), 7);
-        Assert.True(received.Count(r => r.AidReceived > 0) > 1);
-        Assert.All(received.Where(r => r.AidReceived > 0), r => Assert.Equal(0, r.ClosingStock, 7));
+        // Other donors also respond to the shortfall. Replay the same
+        // settlement without this programme to isolate its contribution.
+        var controlEngine = new WorldEngine(scenario with
+        {
+            ReferenceExperiment = true, FoodMarket = market with { MaritimeGrants = [] }
+        });
+        var control = opening;
+        while (control.Date < until) control = controlEngine.Advance(control, true);
+        var received = state.Regions.Zip(control.Regions)
+            .Where(pair => receiving.Contains(pair.First.Id))
+            .Select(pair => (Food: pair.First.Accounts!.Food!, Other: pair.Second.Accounts!.Food!.AidReceived)).ToArray();
+        Assert.Equal(transfer, received.Sum(r => r.Food.AidReceived - r.Other), 7);
+        var beneficiaries = received.Where(r => r.Food.AidReceived > r.Other).ToArray();
+        Assert.True(beneficiaries.Length > 1);
+        Assert.All(beneficiaries, r => Assert.Equal(0, r.Food.ClosingStock, 7));
         Assert.Contains(state.Events, e => e.Type == "aid_delivered" && e.CountryId == "PRK" && e.PartnerCountryId == "JPN");
         var commercial = state.FoodMarket!.Flows;
         var paid = commercial.Single(l => l.FromRegionId == grant.FromRegionId && l.ToRegionId == grant.ToRegionId);

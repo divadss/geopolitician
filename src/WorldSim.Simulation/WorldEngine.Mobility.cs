@@ -64,13 +64,9 @@ public sealed partial class WorldEngine
         var offered = new double[owners.Length];
         var interest = new double[pools.Length];
         var departures = new double[pools.Length];
-        var newCommuters = new List<(int From, int To, double Weight, double Spare)>();
         var month = world.Date.AddMonths(-1);
-        var firstPermits = _scenario.Civil is { } data && month.Year is 2000 or 2001
-            ? data.Permits[month.Year - 1999] / 12d : 0;
-        var crossings = Exposure.LandCrossings(_scenario);
-        if (_scenario.Id == "world-2000")
-            crossings = crossings.Append(("SE-M", "DK-84")).Append(("SE-K", "DK-84")).Append(("DK-81", "NO-10"));
+        var crossings = Exposure.LandCrossings(_scenario)
+            .Concat(EconomicHistory.CommuterLinks.Select(link => (link.From, link.To)));
         foreach (var edge in crossings)
         {
             if (!_regionIndex.TryGetValue(edge.From, out var from)
@@ -89,59 +85,32 @@ public sealed partial class WorldEngine
             var openBorder = opening.Europe?.OpenBorder(source.Id, destination.Id) == true;
             var permission = AccessModel.Permission(source.TravelAccess, destination.TravelAccess, false, affinity, labourAccess, openBorder);
             permission *= Math.Min(CivilRelations.Access(source, destination.Id), CivilRelations.Access(destination, source.Id));
-            var attraction = Math.Clamp(1 - pools[home].Wage / pools[host].Wage, 0, .8);
             var origin = world.Regions[from].Accounts!;
             var target = world.Regions[to].Accounts!;
-            if (destination.Id == "CHE")
-            {
-                var pay = (target.Production.Industry.Wages + target.Production.Services.Wages) /
-                    Math.Max(1, target.Production.Industry.Jobs + target.Production.Services.Jobs) /
-                    opening.Currencies[_regionCurrencies[to]].UnitsPerDollar;
-                attraction = Math.Clamp(1 - pools[home].Wage / Math.Max(1e-10, pay), 0, .8);
-            }
             var workers = origin.LaborForce ?? 0;
             var jobs = target.Production.Industry.Jobs + target.Production.Services.Jobs;
-            // Small employment centres draw on much larger neighbouring populations.
-            var hub = destination.Id is "LUX" or "LIE" or "MCO" or "SMR" or "VAT";
+            if (workers <= 0 || jobs <= 0) continue;
+            var pay = (target.Production.Industry.Wages + target.Production.Services.Wages) /
+                jobs / opening.Currencies[_regionCurrencies[to]].UnitsPerDollar;
+            var attraction = Math.Clamp(1 - pools[home].Wage / Math.Max(1e-10, pay), 0, .8);
+            // A small, concentrated labour market can draw a large share of
+            // its workforce from outside, provided the border is accessible.
+            var hub = Math.Clamp(1 - 4 * pools[host].Jobs / Math.Max(1d, pools[home].Jobs), 0, 1)
+                * Math.Min(1, 3 * jobs / Math.Max(1d, pools[host].Jobs));
             var vacancies = Math.Clamp(world.Regions[to].Employment - .75, 0, .25) * 4;
-            var applicants = workers * (hub ? .09 : .009) * attraction *
+            var applicants = workers * (.009 + .081 * hub) * attraction *
                 (labourAccess ? 1.15 : 1) * (openBorder ? 1.10 : 1);
-            var positions = jobs * (hub ? .24 : .012) * vacancies;
-            // Approximate opening commuter corridors. The later payroll, job and household caps still apply.
-            var corridor = (source.Id, destination.Id) switch
-            {
-                ("PSX", "ISR") => 10d,
-                ("MYS", "SGP") => 5,
-                ("MEX", "USA") => 2.2,
-                ("FRA" or "ITA" or "DEU" or "AUT", "CHE") => 4.8 * AlpineEconomy.Access(_regions[to].Id, month, world.Regions[to]),
-                _ => 1
-            };
+            var positions = jobs * (.012 + .228 * hub) * vacancies;
+            var corridor = Math.Sqrt(AlpineEconomy.Access(world.Regions[from]) * AlpineEconomy.Access(world.Regions[to]))
+                * (1 + 2 * attraction + (labourAccess ? .5 : 0));
             corridor *= NorthSeaEconomy.Crossing(_regions[from].Id, _regions[to].Id, month);
             var count = Math.Min(applicants, positions) * corridor * permission;
-            if (firstPermits > 0 && source.Id == "CZE" && destination.Id == "DEU" && !labourAccess &&
-                applicants > 0 && positions > applicants && permission > 0)
-                newCommuters.Add((from, to, applicants, (positions - applicants) * permission));
             if (count < 1) continue;
             demand.Add((from, to, count));
             requested[from] += count;
             offered[to] += count;
             interest[host] += count;
             departures[home] += count;
-        }
-
-        // The register counts first permits, not the existing commuter stock.
-        // Offer one month's new entrants across eligible land crossings, subject
-        // to the same job, wage and home labour limits as continuing workers.
-        var totalWeight = newCommuters.Sum(c => c.Weight);
-        foreach (var route in newCommuters)
-        {
-            var count = Math.Min(route.Spare, firstPermits * route.Weight / totalWeight);
-            if (count < 1) continue;
-            demand.Add((route.From, route.To, count));
-            requested[route.From] += count;
-            offered[route.To] += count;
-            interest[owners[route.To]] += count;
-            departures[owners[route.From]] += count;
         }
 
         static double Scale(double available, double wanted) => wanted <= 0 ? 1 : Math.Clamp(available / wanted, 0, 1);
@@ -153,7 +122,7 @@ public sealed partial class WorldEngine
             var recipient = pools[home];
             var regional = world.Regions[to].Accounts!.Production;
             var localJobs = regional.Industry.Jobs + regional.Services.Jobs;
-            var limit = countries[home].Id == "PSX" && countries[host].Id == "ISR" ? .22 : .08;
+            var limit = .08 + .14 * Math.Clamp(1 - 2 * recipient.Wage / payer.Wage, 0, 1);
             var supply = Math.Min(Scale(limit * (world.Regions[from].Accounts!.LaborForce ?? 0), requested[from]),
                 Scale(recipient.Jobs - recipient.Temporary, departures[home]));
             var hiring = Math.Min(Scale(.55 * localJobs, offered[to]), Scale(payer.Jobs - payer.Temporary, interest[host]));

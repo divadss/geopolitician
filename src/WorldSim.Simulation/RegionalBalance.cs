@@ -44,20 +44,13 @@ internal static class RegionalBalance
         return Math.Clamp(.94 * previous + .06 * target, -.035, .02);
     }
 
-    internal static double RecoveryHiring(string country, double openingEmployment, double years, double shortage)
+    internal static double FiscalPower(double delegation, double authority, bool autonomous) =>
+        autonomous ? 1 : Math.Clamp((.8 * delegation + .2 * authority - 28) / 42, 0, 1);
+
+    internal static double RecoveryHiring(double demand, double openingEmployment, double years, double shortage)
     {
-        // Fraction of spare labour reabsorbed over the first four years.
-        // Transition economies differ in how quickly export recovery creates jobs.
-        var absorption = country switch
-        {
-            "DZA" => .51,
-            "IRN" => .19,
-            "RUS" => .82,
-            "KAZ" or "UKR" or "AZE" or "UZB" or "TKM" or "TJK" or "LTU" => .46,
-            "BLR" or "LVA" or "EST" or "MDA" => .20,
-            _ => 0
-        };
-        var slack = Math.Clamp(.96 - openingEmployment, 0, country == "DZA" ? .26 : .095);
+        var absorption = Math.Clamp(demand, 0, .82);
+        var slack = Math.Clamp(.96 - openingEmployment, 0, .26);
         return absorption * slack * Math.Clamp(years / 4, 0, 1) * Math.Clamp(1 - 2 * shortage, 0, 1);
     }
 

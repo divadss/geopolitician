@@ -42,13 +42,13 @@ internal static class NorthSeaEconomy
 
     internal static double Crossing(string a, string b, DateOnly month)
     {
-        if ((a, b) is ("DK-84", "SE-M") or ("SE-M", "DK-84"))
+        foreach (var link in EconomicHistory.CommuterLinks)
         {
-            var elapsed = (month.Year - 2000) * 12 + month.Month - 7;
-            // A ferry service precedes the fixed link. Recruitment takes time.
-            return elapsed < 0 ? .35 : 1.8 + 4.5 * (1 - Math.Exp(-elapsed / 40d));
+            if (!(a == link.From && b == link.To || b == link.From && a == link.To)) continue;
+            if (link.Commissioning is not { } start || month < start) return link.Ferry;
+            var elapsed = (month.Year - start.Year) * 12 + month.Month - start.Month;
+            return link.Initial + link.Additional * (1 - Math.Exp(-elapsed / link.RampMonths));
         }
-        return (a, b) is ("DK-84", "SE-K") or ("SE-K", "DK-84") or
-            ("DK-81", "NO-10") or ("NO-10", "DK-81") ? .18 : 1;
+        return 1;
     }
 }

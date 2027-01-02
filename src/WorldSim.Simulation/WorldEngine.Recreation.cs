@@ -95,6 +95,9 @@ public sealed partial class WorldEngine
             var active = Math.Clamp(old.Participation + .04 * ((.35 * facilities + 12 * r.HealthCoverage) * access - old.Participation), 0, 100);
             regions[i] = r with
             {
+                Accounts = paid > 0 && r.Accounts is { } account
+                    ? account with { DirectInvestment = account.DirectInvestment + localCulture + localSport }
+                    : r.Accounts,
                 Recreation = old with
                 {
                     Culture = appeal,

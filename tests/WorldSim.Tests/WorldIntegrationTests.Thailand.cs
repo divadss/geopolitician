@@ -113,12 +113,14 @@ public sealed partial class WorldIntegrationTests
     [Fact]
     public void UniversalInsuranceReachesRuralDistrictsAndNeedsFunding()
     {
-        var start = PublicServiceModel.HealthPlan("THA", new(2000, 1, 1), 1, .2)!.Value;
-        var full = PublicServiceModel.HealthPlan("THA", new(2003, 1, 1), 1, .2)!.Value;
-        var cut = PublicServiceModel.HealthPlan("THA", new(2003, 1, 1), 0, .2)!.Value;
-        Assert.Equal(start, cut);
+        var start = PublicServiceModel.HealthPlan(.67, null, .8, .2, 1, 0);
+        var full = start;
+        for (var i = 0; i < 36; i++)
+            full = PublicServiceModel.HealthPlan(.67, full.Share, .8, .2, 1, .5);
+        var cut = PublicServiceModel.HealthPlan(.67, full.Share, .8, .2, 0, .5);
+        Assert.True(cut.Share < full.Share && cut.Capacity == 0);
         Assert.True(full.Share > start.Share && full.Capacity > start.Capacity);
-        Assert.Null(PublicServiceModel.HealthPlan("USA", new(2003, 1, 1), 1, .2));
+        Assert.True(PublicServiceModel.HealthPlan(null, null, .8, .2, 1, .5).Share > 0);
         var care = February.Value.Regions.Single(r => r.Id == "TH-37").PublicServices!.Healthcare!;
         Assert.InRange(care.InsuredShare!.Value, .55, .91);
         Assert.True(care.CareProvided <= care.Capacity.UsableUnits);

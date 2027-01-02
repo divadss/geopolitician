@@ -1,0 +1,5 @@
+{
+  "oresund": {"From":"SE-M", "To":"DK-84", "Ferry":0.35, "Commissioning":"2000-07-01", "Initial":1.8, "Additional":4.5, "RampMonths":40},
+  "baltic": {"From":"SE-K", "To":"DK-84", "Ferry":0.18},
+  "skagerrak": {"From":"DK-81", "To":"NO-10", "Ferry":0.18}
+}

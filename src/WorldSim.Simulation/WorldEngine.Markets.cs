@@ -31,6 +31,7 @@ public sealed partial class WorldEngine
         CustomsMonth? customs, IReadOnlyDictionary<string, long> presence, WaterwayMonth? waterways)
     {
         var accounts = world.Countries.Select(_ => new CrossBorder()).ToArray();
+        var feeShares = world.Countries.Select(AlpineEconomy.Fees).ToArray();
         var owners = CommercialNetwork.AccountingOwners(_regionCountries, moved);
         int Owner(string id) => owners[_regionIndex[id]];
         double Rate(int c) => opening.Currencies[_countryCurrencies[c]].UnitsPerDollar;
@@ -74,7 +75,7 @@ public sealed partial class WorldEngine
             foreach (var (buyer, weight, access) in markets)
             {
                 var value = supply * weight / size * access *
-                    TradeAccess.Fraction(c.Id, world.Countries[buyer].Id, world.Date.AddMonths(-1), TradeSector.Services);
+                    TradeAccess.Fraction(c.Id, world.Countries[buyer].Id, world.Date.AddMonths(-1), TradeSector.Services, world.Security);
                 if (value <= 0) continue;
                 offers.Add((seller, buyer, value, royalties / supply));
                 requested[buyer] += value;
@@ -215,9 +216,9 @@ public sealed partial class WorldEngine
                     openness = Math.Min(1, openness * 1.15);
                 var risk = target.Banking?.Balance.Equity < 0 ? 1 : target.Banking?.Balance.NonperformingShare ?? 0;
                 // Tag matched shares of existing non-loan assets and wholesale funding.
-                var assets = Math.Max(0, (.1 + 6 * AlpineEconomy.Fees(source.Id)) * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);
-                var funding = Math.Max(0, (.1 + 6 * AlpineEconomy.Fees(target.Id)) * (target.Banking?.Balance.OtherFunding ?? 0) / Rate(buyer) - accounts[buyer].Funding);
-                var claim = Math.Min(Math.Min(assets, funding), amount * (2 + 60 * AlpineEconomy.Fees(source.Id)) * openness);
+                var assets = Math.Max(0, (.1 + 6 * feeShares[seller]) * (source.Banking?.Balance.OtherAssets ?? 0) / Rate(seller) - accounts[seller].Claims);
+                var funding = Math.Max(0, (.1 + 6 * feeShares[buyer]) * (target.Banking?.Balance.OtherFunding ?? 0) / Rate(buyer) - accounts[buyer].Funding);
+                var claim = Math.Min(Math.Min(assets, funding), amount * (2 + 60 * feeShares[seller]) * openness);
                 accounts[seller].Claims += claim;
                 accounts[buyer].Funding += claim;
                 accounts[seller].AtRisk += claim * risk;
@@ -231,7 +232,7 @@ public sealed partial class WorldEngine
                 {
                     var ties = source.Progress?.Diaspora.FirstOrDefault(x => x.Host == target.Id)?.Residents ?? 0;
                     var network = Math.Min(.18, ties * 12d / Math.Max(1L, source.Development?.Observation.Population ?? 0));
-                    fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment)
+                    fdi = TradeAccess.Fraction(source.Id, target.Id, world.Date.AddMonths(-1), TradeSector.Investment, world.Security)
                         * (amount * .065) * openness * (1 - risk) * (1 - .6 * stress)
                         * (.45 + Appeal(target) + network) * (1 - .55 * (strain.GetValueOrDefault(target.Id)?.Recovery ?? 0));
                 }
@@ -421,16 +422,16 @@ public sealed partial class WorldEngine
                 if (EconomicHistory.OpenMarket(country.Id))
                     localCost *= Math.Exp(Math.Clamp(1.2 * (region.Employment - .94) +
                         .35 * (before.Community?.EmploymentShift ?? 0), -.12, .12));
-                if (country.Id == "JPN")
+                if (old?.BalanceSheet is { } previousSheet)
                 {
                     var vacant = before.Housing?.Vacancy ?? .06;
-                    localCost *= Math.Clamp(1.04 - .85 * vacant - .12 * (old?.BalanceSheet?.Deleveraging ?? .7), .68, 1.08);
+                    localCost *= Math.Clamp(1.04 - .85 * vacant - .12 * previousSheet.Deleveraging, .68, 1.08);
                 }
                 localCost *= before.Community?.Autonomy?.CostIndex ?? 1;
                 var housingCapacity = dwellings?.GetValueOrDefault(region.Id) ?? residents;
-                if (country.Id == "JPN" && previousHousing == null)
+                if (previousHousing == null && EconomicHistory.OpeningFinance(country.Id).Vacancy is { } openingVacancy)
                 {
-                    var vacancy = Math.Clamp(.115 - 4 * (RegionalProfile.For(region.Id)?.AnnualPopulationTrend ?? 0), .075, .16);
+                    var vacancy = Math.Clamp(openingVacancy - 4 * (RegionalProfile.For(region.Id)?.AnnualPopulationTrend ?? 0), .075, .16);
                     housingCapacity = Math.Max(housingCapacity, (long)Math.Round(residents / (1 - vacancy)));
                 }
                 var housing = MarketDynamics.Housing(previousHousing, (long)Math.Round(residents * (1 + .12 * (country.Society?.Civic?.IntegrationLoad ?? 0))), housingCapacity,
@@ -663,18 +664,18 @@ public sealed partial class WorldEngine
                 });
             if (history.Length < 13 && prices is { } past)
                 report = report with { PreviousPrices = [.. past.TakeLast(11), point.Prices] };
-            if (MatureEconomy.Applies(country.Id))
+            if (MatureEconomy.Applies(country))
             {
                 var sheet = MatureEconomy.Close(country, report, opening.Currencies[currency].PolicyRate, quote,
-                    _scenario.Currencies[currency].UnitsPerDollar);
+                    _scenario.Currencies[currency].UnitsPerDollar, !commonCurrency && !pegged && !band);
                 var exportExposure = Math.Clamp(external.ExportsUsd * quote / Math.Max(1, nominal), 0, .65);
-                var supplierDamage = country.Id == "JPN" ? ids.Sum(i =>
-                    (opening.Regions[i].District?.Damage ?? 0) * opening.Regions[i].NominalOutput) / Math.Max(1, nominal) : 0;
+                var supplierDamage = ids.Sum(i =>
+                    (opening.Regions[i].District?.Damage ?? 0) * opening.Regions[i].NominalOutput) / Math.Max(1, nominal);
                 var cycleChange = Math.Clamp(flow.PartnerCycle * quote / Math.Max(1, nominal), -.07, .06);
                 report = report with
                 {
                     BalanceSheet = sheet,
-                    DemandFactor = demand * (1 - (country.Id == "JPN" ? .034 : .013) * sheet.Stagnation - .08 * exportExposure * sheet.Appreciation + .28 * cycleChange),
+                    DemandFactor = demand * (1 - (.013 + .028 * sheet.Deleveraging) * sheet.Stagnation - .08 * exportExposure * sheet.Appreciation + .28 * cycleChange),
                     CapacityFactor = capacity * (1 - .014 * sheet.DistressedFirms - .08 * sheet.OffshoreShare - .35 * supplierDamage)
                 };
             }
@@ -786,7 +787,20 @@ public sealed partial class WorldEngine
                     flows[index].Flows, opening, world.Security, Math.Clamp(damage, 0, 1),
                     links?[index].NetBorrowingUsd ?? 0);
                 if (report.Merchandise is { Support: > 0 } commerce && country.Budget != null)
-                    country = BookInvestment(country, commerce.Support * quote, duringSettlement: true);
+                {
+                    var payment = commerce.Support * quote;
+                    var baseValue = ids.Sum(i => regions[i].Accounts?.Production.Industry.GrossOutput ?? 0);
+                    country = BookInvestment(country, payment, duringSettlement: true);
+                    foreach (var i in ids)
+                    {
+                        if (regions[i].Accounts is not { } account) continue;
+                        var share = baseValue > 0 ? account.Production.Industry.GrossOutput / baseValue : 1d / ids.Length;
+                        regions[i] = regions[i] with
+                        {
+                            Accounts = account with { DirectInvestment = account.DirectInvestment + payment * share }
+                        };
+                    }
+                }
                 countries[index] = country with
                 {
                     EconomyReport = settled,

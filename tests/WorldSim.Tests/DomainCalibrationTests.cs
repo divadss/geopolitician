@@ -10,6 +10,9 @@ public sealed class DomainCalibrationTests
     public void ExternalGrantsMustBeFundedWithoutSpendingTheStabilizationFund()
     {
         var budget = new BudgetAccounts(9, 2, 1, 0, 0, 0, 10) { StabilizationFund = 7 };
+        var fractional = budget with { Cash = 1, StabilizationFund = .1 };
+        Assert.Equal(.1, fractional.PayGrant(fractional.GrantCapacity).Cash);
+        Assert.Equal(.1, WorldEngine.TransferBalance(fractional, -fractional.GrantCapacity));
         var paid = budget.PayGrant(2).PayGrant(1);
         Assert.Equal(0, paid.GrantCapacity);
         Assert.Equal(7, paid.Cash);

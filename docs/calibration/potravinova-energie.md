@@ -183,6 +183,8 @@ Ve třetím roce byla poptávka KLDR v obou bězích pokryta. Ve všech zemích 
 
 ## Japonská pomoc KLDR přes WFP
 
+Tato část popisuje historický experiment. V běžné simulaci se pomoc schválená až po začátku hry neplánuje podle kalendáře. Potravinovou pomoc může vyvolat skutečná krize. Podrobnosti uvádí [kontrola ekonomických pravidel](world-autonomy/economy.md).
+
 [Záznamy o pomoci](../../data/research/inbox/m5-food-balances/japan-wfp-north-korea-emergency-food-2000/packet.json) oddělují místo nákupu, financování a doručení. [Japonské ministerstvo zahraničí 17. března 2000](https://www.mofa.go.jp/announce/press/2000/3/317.html) uvádí příspěvek přibližně 3,84 miliardy jenů pro Světový potravinový program (WFP) na nákup přibližně 100 000 tun rýže v Japonsku. [Zpráva ze 7. srpna](https://www.mofa.go.jp/mofaj/press/kaiken/jikan/j_0008.html) potvrzuje japonské státní zásoby a 90 000 tun již předaných v rámci téhož závazku. [Říjnová rekapitulace](https://www.mofa.go.jp/announce/press/2000/10/1006.html) datuje první zásilku do května a dokončení přepravy do srpna. Samostatnou [pomoc 500 000 tun v roce 2001](https://www.mofa.go.jp/mofaj/gaiko/bluebook/2002/gaikou/html/honpen/chap01_03_04.html) pilot nezahrnuje.
 
 Na tuto konkrétní zásilku se vztahuje převod [WFP a UNHCR, příloha III](https://www.unhcr.org/us/sites/en-us/files/legacy-pdf/3b9cbef7a.pdf#page=11) ve výši 360 kcal na 100 g. Objem 100 000 tun odpovídá 360 miliardám kcal, tedy 102,8571 jednotky jídla. Při rovnoměrném rozložení do čtyř měsíců vychází odhad stropu 25,7143 jednotky za měsíc. Stav k 7. srpnu ukazuje, že skutečná přeprava byla rychlejší než toto zjednodušení.

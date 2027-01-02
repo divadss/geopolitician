@@ -221,7 +221,9 @@ internal static class EnterpriseEconomy
             for (int i = 0; i < labor.Length; i++)
                 labor[i] = basis[Group(i)] > 0 ? labor[i] / basis[Group(i)] * targets[Group(i)] : 0;
         }
-        if (country.Id == "ZAF" && country.Development.Observation.EnergyCoverage < 1)
+        // Survey weights already incorporate the opening energy supply.
+        // Reallocate payroll jobs only after a shortfall has been observed.
+        if (previous != null && country.Development.Observation.EnergyCoverage < 1)
         {
             var gap = 1 - country.Development.Observation.EnergyCoverage;
             for (int i = 2; i < 9; i++) labor[i] *= 1 - (i is 2 or 3 or 4 ? .64 : .34) * gap;

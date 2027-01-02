@@ -45,7 +45,7 @@ internal readonly record struct LicenceIncome(double InwardUsd, double OutwardUs
                 if (fleet.Institutions is { HasState: false } or { UsesMoney: false }) continue;
                 var blocked = Math.Max(coast.Exposure?.PaymentBlock ?? 0, fleet.Exposure?.PaymentBlock ?? 0);
                 var funding = 1 - (fleet.EconomyReport?.Funding?.Stress ?? 0);
-                var access = TradeAccess.Fraction(id, coast.Id, world.Date, TradeSector.Payments);
+                var access = TradeAccess.Fraction(id, coast.Id, world.Date, TradeSector.Payments, world.Security);
                 // The first payment is due before a month's production has been observed.
                 var output = fleet.Development?.Observation.NominalOutputUsd ??
                     (j < openingOutput.Length && j < currencies.Length

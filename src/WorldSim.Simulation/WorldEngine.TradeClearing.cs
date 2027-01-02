@@ -102,7 +102,7 @@ public sealed partial class WorldEngine
                 var seller = books[from].Country.Id;
                 var buyer = books[to].Country.Id;
                 if (TradeTrial?.CutTransit == seller || TradeTrial?.CutTransit == buyer ||
-                    TradeAccess.Fraction(seller, buyer, date, TradeSector.Industry) <= 0) return 0;
+                    TradeAccess.Fraction(seller, buyer, date, TradeSector.Industry, world.Security) <= 0) return 0;
                 return order;
             }, .4);
         var routes = new List<Quote>(n * 28);
@@ -143,8 +143,8 @@ public sealed partial class WorldEngine
                 q.Control = unfair ? .08 : 0;
                 q.PaymentRisk = settlement[i] == settlement[j] ? 0 : .16 * b.FxRisk + .08 * a.FxRisk;
                 var defaultRisk = (q.Prior?.Arrears ?? 0) / Math.Max(.001, q.Prior?.Amount ?? 0);
-                q.Industrial = TradeAccess.Fraction(seller.Id, buyer.Id, date, TradeSector.Industry);
-                q.Services = TradeAccess.Fraction(seller.Id, buyer.Id, date, TradeSector.Services);
+                q.Industrial = TradeAccess.Fraction(seller.Id, buyer.Id, date, TradeSector.Industry, world.Security);
+                q.Services = TradeAccess.Fraction(seller.Id, buyer.Id, date, TradeSector.Services, world.Security);
                 var adjacent = roads?.Adjacent(i, j) == true;
                 var inland = _inland?.Overseas(seller.Id, buyer.Id) == true;
                 var empty = Math.Clamp(1 - (reverse?.Amount ?? 0) / value, 0, 1);

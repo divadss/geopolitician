@@ -110,6 +110,8 @@ public sealed partial class WorldEngine
     private WorldState LiftMeasures(WorldState world, PlayerState sponsor, string peer)
     {
         if (sponsor.Diplomacy is not { } foreign) return world;
+        if (world.Security is { } security)
+            world = world with { Security = TradeAccess.Lift(security, sponsor.Id, peer, world.Date) };
         sponsor = sponsor with
         {
             Diplomacy = foreign with

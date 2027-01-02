@@ -137,7 +137,7 @@ public sealed partial class WorldEngine
                     7 * controls.Exit + 8 * controls.Rationing * AccessModel.RationBurden(c) : 0));
             // JGSS measures current happiness and specific domains separately
             // from life satisfaction. Use it only after the fieldwork closed.
-            var survey = _scenario.Civil?.Household(c.Id, date);
+            var survey = _scenario.ReferenceExperiment ? _scenario.Civil?.Household(c.Id, date) : null;
             if (survey != null) standard = .9 * standard + 5 * (survey.Nonfinancial + survey.Happiness);
             var standardShift = InterventionMarket.Residual(prior?.StandardShift, standard);
             standard += standardShift;
@@ -307,20 +307,10 @@ public sealed partial class WorldEngine
             autonomy = HomeRule.Close(charter, r, country, date, old?.Autonomy, receipts, grant, budget, blocked);
         }
         StateBudget? ledger = null;
-        if (country.Id == "CHE")
-        {
-            var own = Math.Clamp(receipts, 0, Math.Max(0, budget - transfer));
-            var shared = Math.Max(0, budget - transfer - own);
-            var debt = old?.StateBudget?.Debt ?? Math.Max(0, a.Production.Gdp) * 1.2;
-            var interest = Math.Min(.1 * budget, debt * .0025);
-            var repayment = Math.Min(.08 * budget, debt / 360);
-            var borrowing = Math.Clamp((.98 - r.Employment) * budget, 0, Math.Max(0, 40 * budget - debt));
-            budget = Math.Max(0, own + shared + transfer + borrowing - interest - repayment);
-            ledger = new(own, shared, transfer, debt, borrowing, interest, repayment, debt + borrowing - repayment,
-                budget, 0, 0, services);
-            receipts = own;
-        }
-        if (country.Id is "BRA" or "ZAF")
+        // Debt survives a withdrawal of spending powers. Amortise it without
+        // new advances until the treasury can close the local account.
+        var fiscalPower = RegionalBalance.FiscalPower(delegation, council?.Authority ?? 50, autonomy != null);
+        if (fiscalPower > 0 || old?.StateBudget?.Debt > .000001)
         {
             // State liabilities to the federation cancel on consolidation. Debt service
             // and advances redistribute an existing appropriation inside government.
@@ -328,17 +318,18 @@ public sealed partial class WorldEngine
             var jobs = Unit(.17 + .22 * (1 - industry) + .28 * (1 - r.Employment) +
                 .14 * (1 - r.EducationCoverage) + .35 * informal - .11 * (old?.Delivery ?? .5));
             var informalWork = Ease(previous?.InformalWork, jobs, .055);
-            var own = Math.Min(Math.Max(0, budget - transfer), Math.Max(0, .35 * a.IncomeTax + .45 * a.Production.ProductTaxes));
+            transfer = Math.Min(transfer, budget);
+            var own = Math.Min(budget - transfer, Math.Max(0, fiscalPower * (.35 * a.IncomeTax + .45 * a.Production.ProductTaxes)));
             var shared = budget - transfer - own;
-            var openingDebt = previous?.Debt ?? Math.Max(0, a.Production.Gdp) * 12 * (.07 + .10 * urban);
+            var openingDebt = previous?.Debt ?? Math.Max(0, a.Production.Gdp) * 12 * (.07 + .10 * urban) * fiscalPower;
             var interest = Math.Min(.24 * budget, openingDebt * (.005 + .25 * (report.ExportCycle?.Spread ?? 0) / 12));
-            var repayment = Math.Min(openingDebt, Math.Min(.12 * budget, openingDebt / 300));
+            var repayment = Math.Min(openingDebt, Math.Min(.12 * budget, Math.Max(.000001, openingDebt / (fiscalPower > 0 ? 300 : 60))));
             var borrowing = Math.Min(Math.Max(0, 48 * budget - openingDebt),
-                budget * Unit((1 - r.Employment) + informal + (old?.Stress ?? 0)) * .16);
+                budget * Unit((1 - r.Employment) + informal + (old?.Stress ?? 0)) * .16 * fiscalPower);
             budget += borrowing - interest - repayment;
             var debt = openingDebt + borrowing - repayment;
             receipts = own;
-            var coverage = Unit(.15 + .5 * services + .25 * (old?.Delivery ?? .5) - .2 * informal);
+            var coverage = fiscalPower * Unit(.15 + .5 * services + .25 * (old?.Delivery ?? .5) - .2 * informal);
             var aid = Math.Min(a.Transfers, previous?.Coverage * FamilyNeed(old, def.MonthlyOutputMillions) ?? 0);
             informal = Math.Max(0, informal - .13 * aid / Math.Max(.001, def.MonthlyOutputMillions));
             ledger = new(own, shared, transfer, openingDebt, borrowing, interest, repayment, debt, budget,
@@ -358,12 +349,12 @@ public sealed partial class WorldEngine
         if (ledger != null)
             delivery = Unit(delivery + .04 * ledger.Coverage - .06 * ledger.InformalWork -
                 .12 * ledger.Interest / Math.Max(.001, budget));
-        if (country.Id == "JPN" && RegionalProfile.For(r.Id) is { Farm: not null } profile)
+        if (residents < def.Population || r.Housing?.Vacancy > .12)
         {
             var decline = Math.Clamp(1 - residents / (double)Math.Max(1, def.Population), 0, .45);
             var excess = Math.Max(0, (r.Housing?.Vacancy ?? 0) - .12);
             delivery = Unit(delivery - .012 * decline - .008 * excess);
-            shift = Math.Clamp(shift + .05 * profile.AnnualPopulationTrend - .001 * decline, -.12, .12);
+            shift = Math.Clamp(shift - .001 * decline - .002 * excess, -.12, .12);
         }
         var operating = old == null ? 0 : delivery * Unit(old.LocalBudget / Math.Max(.001, a.Production.PublicServices));
         var waterEffort = old?.Priority == "Water" ? operating : 0;

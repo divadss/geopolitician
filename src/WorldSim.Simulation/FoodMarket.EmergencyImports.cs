@@ -94,7 +94,7 @@ internal sealed partial class FoodMarket
                 }
                 else capacity *= Math.Clamp(InlandTrade.CorridorAccess(world, buyer, transit.Id), 0, 1);
             }
-            capacity *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments);
+            capacity *= TradeAccess.Fraction(seller.Id, buyer.Id, month, TradeSector.Payments, world.Security);
             capacity = Math.Min(capacity, Math.Min(gap, offers[from]));
             if (capacity <= CapacityAllocator.QuantityTolerance) continue;
             active[j] = route with { Capacity = capacity };

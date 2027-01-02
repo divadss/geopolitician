@@ -220,9 +220,14 @@ public sealed class EnergySystemTests
         var nuclear = canada.Plants[3].Output;
         var hydro = canada.Plants[4].Output;
         var other = canada.Generation - nuclear - hydro;
-        Assert.Equal(hydro * 37851680 / 353302367 + nuclear * 59829405 / 68678620
-            + other * (152928031 - 37851680 - 59829405) / (583373353 - 353302367 - 68678620),
-            provinces["CA-ON"].Generation, 1e-10);
+        // Reserve generation is dispatched separately on each isolated
+        // grid. Only the connected share is distributed across provinces.
+        var otherBase = 583373353d - 353302367 - 68678620;
+        var ontario = hydro * 37851680 / 353302367 + nuclear * 59829405 / 68678620
+            + other * (152928031 - 37851680 - 59829405) / otherBase;
+        var disconnected = hydro * (298697 + 259449) / 353302367 + other * (252237 + 214432 + 36960) / otherBase;
+        var connected = canada.Generation - provinces["CA-YT"].Generation - provinces["CA-NT"].Generation - provinces["CA-NU"].Generation;
+        Assert.Equal(ontario * connected / (canada.Generation - disconnected), provinces["CA-ON"].Generation, 1e-10);
         foreach (var territory in new[] { "CA-YT", "CA-NT", "CA-NU" })
             Assert.Equal(0, provinces[territory].NetIn);
         Assert.Contains(canada.Purchases, f => f.Supplier == "USA" && f.Carrier == 4 && f.Volume > 0);

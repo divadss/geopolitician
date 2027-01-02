@@ -92,7 +92,7 @@ internal sealed class PublicServiceModel
             var player = world.Security?.PlayerEffects?.GetValueOrDefault(previous.Id);
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
             // The census already includes newcomers. Only additional language and intake work is added.
-            var agePressure = _modeled && MatureEconomy.Applies(administration) &&
+            var agePressure = _modeled &&
                 payer?.Development is { } demographic
                 ? MatureEconomy.SeniorPressure(demographic) : 0;
             var onboarding = payer?.Society?.Civic?.IntegrationLoad ?? 0;
@@ -185,8 +185,10 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var insurance = _modeled ? HealthPlan(administration, month, operation,
-                    _regions[index].OpeningUrban ?? .5) : null;
+                (double Share, double Capacity)? insurance = _modeled ? HealthPlan(
+                    EconomicHistory.OpeningFinance(administration).Insured, previous.PublicServices?.Healthcare?.InsuredShare,
+                    previous.HealthCoverage, _regions[index].OpeningUrban ?? .5,
+                    operation * clinic * clinicians, payer?.Effect("Healthcare") ?? 0) : null;
                 if (insurance != null) enrolment[index] = insurance.Value.Share;
                 // Reassign part of the uncommitted service appropriation to
                 // contracted care. Capacity, staff and funding remain binding.
@@ -283,8 +285,8 @@ internal sealed class PublicServiceModel
                 care = new(month, health, local[index], treatedAway[index], incoming[index], cause)
                 {
                     InsuredShare = enrolment.TryGetValue(index, out var share) ? share : null,
-                    CareQuality = EconomicHistory.OpenMarket(Authority(index)?.Id ?? _countryIds[index]) ?
-                        Math.Clamp(.36 + .28 * _regions[index].OpeningTechnology +
+                    CareQuality = _modeled ?
+                        Math.Clamp(.36 + .28 * world.Regions[index].Technology +
                             .19 * Math.Min(1, health.StaffedUnits / Math.Max(1d, health.Demand)) +
                             .17 * Math.Min(1, health.FundedUnits / Math.Max(1d, health.Demand)), 0, 1) : null
                 };
@@ -299,17 +301,20 @@ internal sealed class PublicServiceModel
 
     private static long WholeUnits(double value) => (long)Math.Floor(Math.BitIncrement(value));
 
-    internal static (double Share, double Capacity)? HealthPlan(string country, DateOnly month, double operation, double urban)
+    internal static (double Share, double Capacity) HealthPlan(double? initial, double? enrolled,
+        double coverage, double urban, double funding, double policy)
     {
-        // Thailand's 2001 pilot, followed by national enrolment. Existing
-        // schemes favour cities. Rollout closes more of the gap in rural areas.
-        if (EconomicHistory.OpenMarket(country) || country is "JPN" or "KOR")
-            return (country is "IRL" or "NLD" ? .96 : .995, .06 * Math.Clamp(operation, 0, 1));
-        if (country != "THA") return null;
-        var start = Math.Clamp(.67 + .24 * (urban - .315), .55, .91);
-        var months = (month.Year - 2001) * 12 + month.Month - 3;
-        var expansion = (.97 - start) * Math.Clamp(months / 18d, 0, 1) * Math.Clamp(operation, 0, 1);
-        return (start + expansion, .54 * expansion);
+        // Insurance is an entitlement stock. Interrupted service reduces renewals
+        // gradually, even though the capacity to treat patients can fall at once.
+        var start = initial ?? Math.Clamp(.12 + .58 * coverage + .20 * urban, .05, .95);
+        var previous = enrolled ?? Math.Clamp(start + .24 * (urban - .315) *
+            Math.Clamp((.95 - start) / .28, 0, 1), .02, .995);
+        var resources = Math.Clamp(funding, 0, 1.2);
+        var target = Math.Clamp(.25 + .45 * resources + .24 * coverage + .16 * policy, .05, .995);
+        var speed = target > previous ? .035 * resources : .012;
+        var share = Math.Clamp(previous + speed * (target - previous), 0, 1);
+        var capacity = .06 * Math.Clamp((share - .7) / .28, 0, 1) + .54 * Math.Max(0, share - start);
+        return (share, Math.Min(.18, capacity) * Math.Min(1, resources));
     }
 
     // Coverage changes affect how many people can use the existing time,

@@ -139,8 +139,10 @@ public sealed partial class WorldEngine
         switch (action)
         {
             case "lift":
-                if (!office.Active("sanctions", partner, date) && !office.Active("embargo", partner, date))
+                if (!office.Active("sanctions", partner, date) && !office.Active("embargo", partner, date)
+                    && !TradeAccess.CanLift(security, player.Id, partner, date))
                     return Deny("changed");
+                security = TradeAccess.Lift(security, player.Id, partner, date);
                 office = office with
                 {
                     Treaties = [.. office.Treaties.Select(t => t.Partner == partner && t.InForce(date) &&

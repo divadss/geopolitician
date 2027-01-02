@@ -231,7 +231,7 @@ public sealed record BudgetAccounts(
     {
         if (!double.IsFinite(amount) || amount < 0 || amount > GrantCapacity)
             throw new ArgumentOutOfRangeException(nameof(amount));
-        return this with { Cash = Cash - amount, ExternalGrantsPaid = ExternalGrantsPaid + amount };
+        return this with { Cash = Math.Max(StabilizationFund, Cash - amount), ExternalGrantsPaid = ExternalGrantsPaid + amount };
     }
 
     public double PrimaryBalance => Revenue - ExternalGrantsPaid + CustomsSettlement + CompactNet + DevelopmentAid + EuropeanGrants - EuropeanContribution - PublicConsumption - Transfers - PublicInvestment;

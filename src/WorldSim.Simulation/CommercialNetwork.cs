@@ -198,7 +198,7 @@ internal sealed class CommercialNetwork
                 var standingOrder = standing?.GetValueOrDefault(seller.Id);
                 // Separate binding restrictions from routine delivery friction. Only
                 // unrestricted partners can expand their orders in response to tariffs.
-                var sectorAccess = TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry);
+                var sectorAccess = TradeAccess.Fraction(seller.Id, buyer.Id, world.Date, TradeSector.Industry, world.Security);
                 var restricted = quota < 1 || sectorAccess < 1 || payments < 1;
                 if (CivilRelations.Link(buyer, seller.Id) is { } civic)
                 {

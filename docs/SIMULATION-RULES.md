@@ -39,6 +39,10 @@ U každé nezbytné výjimky zaznamenej v dokumentaci dotčené oblasti důkaz a
 - **Nezávislost na budoucích datech.** Při stejném počátečním stavu, verzi parametrů a semenu změň nebo vynech pozdější srovnávací řadu. Výsledek běžné simulace musí zůstat stejný.
 - **Plný svět.** Ověř běžný krok World 2000, uložení a načtení i související bilance. U pravděpodobnostních dějů porovnej více semen, různé typy států a země nepoužité k ladění. Shodné datum ve dvou bězích je podnět k prověření skutečné příčiny.
 
+### Kontrola přímých podmínek
+
+Před odesláním spusť `python3 scripts/test-world-autonomy.py` a `python3 scripts/world-autonomy.py --base origin/master`. CI blokuje nové přímé větvení podle země či regionu v projektech Simulation a Core i bez konkrétního letopočtu. Vstupy jako polohy, původní pravomoci a závazky ulož do dat s oddělenou logikou použití a zániku. U nových koeficientů ověř i dopad na země, které pravidlo nově využijí. Příklady a výsledky uvádí [kalibrace ekonomických pravidel](calibration/world-autonomy/economy.md).
+
 ## Společná pravidla pro World 2000
 
 Číslování odpovídá [implementaci a kontrole plné simulace](calibration/world-autonomy/README.md). Při dalším rozšiřování zachovej výchozí stav světa a samostatné testovací scénáře. Odstraň původní zásah současně se zapojením náhrady, aby se dopad nezapočítal dvakrát.

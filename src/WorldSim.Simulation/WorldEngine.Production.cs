@@ -250,7 +250,8 @@ public sealed partial class WorldEngine
                     Accounts = a with
                     {
                         HouseholdSavings = a.HouseholdSavings + bought * weight - debit,
-                        BusinessCash = a.BusinessCash + rescued * weight
+                        BusinessCash = a.BusinessCash + rescued * weight,
+                        DirectInvestment = a.DirectInvestment + rescued * weight
                     }
                 };
             }

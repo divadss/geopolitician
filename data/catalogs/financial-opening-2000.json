@@ -1,0 +1,16 @@
+{
+  "AUT": {"Insured": 0.995},
+  "BEL": {"Insured": 0.995},
+  "DNK": {"Insured": 0.995},
+  "FIN": {"Insured": 0.995},
+  "IRL": {"Insured": 0.96},
+  "ISL": {"Insured": 0.995},
+  "ITA": {"PublicAssets": 0.14},
+  "JPN": {"Insured": 0.995, "Stagnation": 0.72, "Repair": 0.75, "CentralShare": 0.075, "PublicAssets": 0.60, "ForeignHeld": 0.035, "ForeignCurrency": 0.002, "Vacancy": 0.115, "ExpectedInflation": -0.005},
+  "KOR": {"Insured": 0.995, "CentralShare": 0.025, "PublicAssets": 0.32},
+  "NLD": {"Insured": 0.96},
+  "NOR": {"Insured": 0.995},
+  "PRT": {"Insured": 0.995},
+  "SWE": {"Insured": 0.995},
+  "THA": {"Insured": 0.67}
+}

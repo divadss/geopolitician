@@ -154,13 +154,13 @@ public sealed class EconomicAccountsTests
                 }
                 if (development is not null && government.EconomyReport is { } report &&
                     (government.PublicAccounts?.Law.Retirement is { } age && report.Labour.RetirementAge != age.OpeningMean ||
-                        MatureEconomy.Applies(owner)))
+                        MatureEconomy.Applies(government)))
                 {
                     var baseline = scenario.Countries.First(c => c.Id == owner).Regions.Sum(r => r.Population);
                     var pensionShare = (double)scenario.Pensions!.Value.First(p => p.CountryId == owner).OpeningBeneficiaries / baseline;
                     var pensionBasis = Math.Round(residents * Math.Clamp(development.Ages.Seniors /
                         (development.Observation.Population * development.Ages.InitialSeniorShare), 0.5, 2));
-                    if (MatureEconomy.Applies(owner))
+                    if (MatureEconomy.Applies(government))
                     {
                         var additionalSeniors = Math.Clamp((double)development.Ages.Seniors / development.Observation.Population
                             - development.Ages.InitialSeniorShare, 0, .22);

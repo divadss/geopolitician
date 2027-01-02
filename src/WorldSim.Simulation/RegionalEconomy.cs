@@ -115,11 +115,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var payroll = .68 * (local + directServices) + privatePay * (1 - deduction) + defense.Payroll + civilPay;
         var scale = privatePay * (1 - deduction) / Math.Max(.001, industry.WageBase + services.WageBase);
         var relief = reductions.Relief(payrollContributionRate, civilPay, industry.WageBase * scale, services.WageBase * scale);
-        var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
-            authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate :
-            assessment?.UpperBandsOnly == true ? 1 : incomeTaxRate,
+        var incomeTax = IncomeTax(payroll, assessment?.UpperBandsOnly == true ? 1 :
+            old.Community?.Autonomy?.TaxRate ?? AlpineEconomy.Tax(incomeTaxRate, old.Community?.StateBudget),
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
-            (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
+            (old.Community?.StateBudget is { Coverage: > 0 } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         incomeTax *= ContractReforms.IncomeFactor(authority, region.Id);
         if (assessment != null)
@@ -172,8 +171,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var disruption = progress?.FarmDisruption ?? 0;
         potential *= (1 - .51 * disruption) * (1 - .07 * (progress?.Care?.Burden ?? 0));
         potential *= 1 + (progress?.Industry?.CapacityGain ?? 0);
-        if (authority?.Id == "NRU")
-            potential *= 1 - .04 * (progress?.Minerals.FirstOrDefault(m => m.Mineral == "Phosphate rock")?.Depletion ?? 0);
+        if (authority != null && progress != null)
+            potential *= 1 - .04 * MaterialMarket.Mining(authority).Loss;
         if (authority != null && ExporterProfile.For(authority.Id) is { } exporter &&
             demandCalibration is { OpeningGasTwh: > 0, OpeningOilTwh: > 0 } startFlow && fuels is { Length: >= 2 })
         {
@@ -271,11 +270,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             Math.Min(.65 * industryWages, compensation * (assessment == null ? payrollContributionRate * .84 : .145))) : 0;
         industryWages -= entitlement;
         var payroll = compensation - entitlement;
-        var incomeTax = IncomeTax(payroll, authority?.Id == "CHE" ? AlpineEconomy.Tax(region.Id, incomeTaxRate, old.Community?.StateBudget) :
-            authority?.Id == "DNK" ? old.Community?.Autonomy?.TaxRate ?? incomeTaxRate :
-            assessment?.UpperBandsOnly == true ? 1 : incomeTaxRate,
+        var incomeTax = IncomeTax(payroll, assessment?.UpperBandsOnly == true ? 1 :
+            old.Community?.Autonomy?.TaxRate ?? AlpineEconomy.Tax(incomeTaxRate, old.Community?.StateBudget),
             taxBaseRatio) * NorthSeaEconomy.Compliance(authority, old) * (1 - .5 * (old.District?.Movement?.ControlLoss ?? 0)) *
-            (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } stateBudget
+            (old.Community?.StateBudget is { Coverage: > 0 } stateBudget
                 ? Math.Clamp(1 + .25 * (.38 - stateBudget.InformalWork), .85, 1.08) : 1);
         incomeTax *= ContractReforms.IncomeFactor(authority, region.Id);
         var payrollContributions = Math.Max(0, (assessment == null ? compensation : payroll) * payrollContributionRate -
@@ -294,14 +292,17 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         pensionPayments -= insuredPensions;
         var transfers = TransferFloor(authority, resources, flexibleTransfers, pensionPayments)
             + resources * (extraTransfers + shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
-        if (authority?.Id is "BRA" or "ZAF" && old.Community?.StateBudget is { } funded)
+        if (old.Community?.StateBudget is { Coverage: > 0 } funded)
             transfers += funded.Coverage * WorldEngine.FamilyNeed(old.Community, resources);
-        if (authority?.Development is { } age && MatureEconomy.Applies(authority.Id))
+        if (authority?.Development is { } age && MatureEconomy.Applies(authority))
         {
             // Long-term care allowances and income support are paid through the budget.
             var stress = Math.Clamp((authority.EconomyReport?.Treasury.DebtRatio ?? 0) - 1.9, 0, .7);
-            var support = authority.Id == "JPN" ? (.043 + .012 * (authority.EconomyReport?.BalanceSheet?.Stagnation ?? .72))
-                * (1 - stress) : 0;
+            // The opening pension and transfer schedules already pay for
+            // routine care. Add only the exceptional countercyclical burden.
+            var strain = authority.EconomyReport?.BalanceSheet?.Stagnation ?? 0;
+            var support = MatureEconomy.Ageing(age) * .055 * Math.Clamp((strain - .20) / .55, 0, 1)
+                * (1 - stress) * Math.Clamp((authority.Institutions?.Practice.Axes.ExecutiveChecks ?? 60) / 80, 0, 1);
             transfers += resources * nominalBase * (support + .10 * MatureEconomy.SeniorPressure(age));
         }
         transfers = hasState ? transfers + defense.VeteranBenefits + resources * ((power?.ReliefShare ?? 0) +
@@ -797,7 +798,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var parallelCost = 1 + .5 * (authority?.EconomyReport?.Petroleum?.Informal ?? 0) + .15 * Math.Min(3, crisis?.ParallelPremium ?? 0);
         // Local price indices follow the currency board. Consolidated invoices stay
         // in national units at the current cross rate.
-        var exchangeIndex = authority?.Id == "CHN" && EconomicHistory.Local(region.Id) != null
+        var exchangeIndex = EconomicHistory.Local(region.Id) != null
             ? 1 : exchangeRate / referenceExchangeRate;
         var importCost = Math.Sqrt(exchangeIndex * dollarPrices * benchmark * parallelCost);
         var landedCost = Math.Min(.25, tariffCost) * benchmark;
@@ -1010,8 +1011,6 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private double LocalHiring(CountryState? authority, DateOnly month, double shortage)
     {
         if (!calibratedMarket || authority is null) return 0;
-        if (authority.Id == "CHE" && authority.EconomyReport is { } report)
-            return -AlpineEconomy.Matching(region, report);
         var years = (month.Year - start.Year) + (month.Month - start.Month) / 12d;
         if (authority.EconomyReport?.Labour is { Residents: { } cohorts } labour)
         {
@@ -1038,7 +1037,21 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             matching = (.72 + .12 * NationalReviewModel.Policy(authority, "Households")) * slack * access * (.55 + .45 * development.Education) *
                 Math.Clamp((years - 5) / 10, 0, 1);
         }
-        return matching - disruption + RegionalBalance.RecoveryHiring(authority.Id, _opening.Employment, years, shortage)
+        var demand = authority.EconomyReport is { } report
+            ? Math.Clamp(1.5 * (report.AnnualGrowth ?? 0) + 1.5 * report.Labour.Vacancies / Math.Max(1, report.Labour.Workforce)
+                - (report.Funding?.Stress ?? 0), 0, .8) : 0;
+        // A recovery in commodity receipts supports local hiring only
+        // where there is slack and the proceeds can pay domestic suppliers.
+        if (authority.EconomyReport is { ExportCycle: { } cycle } exporter && authority.Development is { } economy)
+        {
+            var receipts = Math.Clamp(exporter.External.ExportsUsd / Math.Max(.001, economy.Observation.NominalOutputUsd), 0, 1);
+            var access = Math.Clamp(1 - cycle.Risk - (exporter.Funding?.Stress ?? 0), 0, 1);
+            demand += .85 * receipts * cycle.Exposure * access * Math.Clamp(1 + cycle.CommodityCycle, 0, 1);
+        }
+        var friction = authority.EconomyReport is { } market
+            ? Math.Min(1, AlpineEconomy.Fees(authority) / .025) * AlpineEconomy.Matching(region, market) : 0;
+        var rebound = RegionalBalance.RecoveryHiring(demand, _opening.Employment, years, shortage);
+        return Math.Max(matching, rebound) - disruption - friction
             + RegionalBalance.EmployerShock(region.Id, authority.EconomyReport);
     }
 

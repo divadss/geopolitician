@@ -73,14 +73,14 @@ public sealed partial class WorldIntegrationTests
         var report = c.EconomyReport!;
         var treasury = report.Treasury;
         var gross = treasury.ShortBonds + treasury.MediumBonds + treasury.LongBonds;
-        var easing = MatureEconomy.Close(c, report with { Inflation = -.01 }, 0, 108, 108);
+        var easing = MatureEconomy.Close(c, report with { Inflation = -.01 }, 0, 108, 108, true);
         Assert.True(easing.Easing);
         Assert.True(easing.Purchases > 0);
         Assert.Equal(gross, easing.Banks + easing.CentralBank + easing.PensionFunds + easing.Insurers +
             easing.OtherDomestic + treasury.ForeignHeld, 4);
         Assert.True(easing.NetDebtRatio < treasury.DebtRatio);
         Assert.InRange(treasury.ForeignHeld / gross, .025, .06);
-        var tightening = MatureEconomy.Close(c, report, .04, 100, 108);
+        var tightening = MatureEconomy.Close(c, report, .04, 100, 108, true);
         Assert.False(tightening.Easing);
         Assert.True(tightening.Purchases < 0);
         Assert.Equal(easing.NetDebtRatio, tightening.NetDebtRatio);

@@ -93,8 +93,8 @@ public sealed partial class WorldIntegrationTests
         var slump = report with { Industries = [.. report.Industries.Select(i => i with { Demand = 0 })] };
         Assert.True(RegionalBalance.EmployerShock("RU-KEM", slump) < 0);
         Assert.Equal(0, RegionalBalance.EmployerShock("RU-MOS", slump));
-        Assert.True(RegionalBalance.RecoveryHiring("RUS", .88, 3, 0) > 0);
-        Assert.Equal(0, RegionalBalance.RecoveryHiring("RUS", .88, 3, 1));
+        Assert.True(RegionalBalance.RecoveryHiring(.51, .88, 3, 0) > 0);
+        Assert.Equal(0, RegionalBalance.RecoveryHiring(.51, .88, 3, 1));
     }
 
     [Fact]

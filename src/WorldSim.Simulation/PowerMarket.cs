@@ -336,10 +336,10 @@ internal sealed partial class PowerMarket
         {
             var key = BilateralDiplomacy.Key(a, b);
             if (wars.Contains(key) || bans.GetValueOrDefault((a, b)) > 0 || bans.GetValueOrDefault((b, a)) > 0 ||
-                TradeAccess.Fraction(a, b, month, TradeSector.Energy) < 1 ||
-                TradeAccess.Fraction(b, a, month, TradeSector.Energy) < 1 ||
-                TradeAccess.Fraction(a, b, month, TradeSector.Payments) < 1 ||
-                TradeAccess.Fraction(b, a, month, TradeSector.Payments) < 1) return false;
+                TradeAccess.Fraction(a, b, month, TradeSector.Energy, world.Security) < 1 ||
+                TradeAccess.Fraction(b, a, month, TradeSector.Energy, world.Security) < 1 ||
+                TradeAccess.Fraction(a, b, month, TradeSector.Payments, world.Security) < 1 ||
+                TradeAccess.Fraction(b, a, month, TradeSector.Payments, world.Security) < 1) return false;
             var relations = BilateralDiplomacy.Score(a, b, null, disputes.GetValueOrDefault(key),
                 world.Security?.DiplomaticRelations, key);
             var worst = Math.Min(relations.FromFirst, relations.FromSecond);

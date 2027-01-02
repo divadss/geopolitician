@@ -516,19 +516,31 @@ internal static partial class MaterialMarket
         return (retained.MoveToImmutable(), released.MoveToImmutable());
     }
 
-    internal static double Corridor(WorldState world)
+    internal static double Corridor(RegionalTransport transport, double queue)
     {
-        double rail = 0;
-        var count = 0;
-        foreach (var r in world.Regions)
-            if (r.Id is "ZA-NC" or "ZA-NW" or "ZA-MP" or "ZA-LP" && r.Transport is { } t)
-            {
-                rail += Math.Clamp(.008 * t.RailAccess + .012 * t.RailQuality, 0, 1);
-                count++;
-            }
-        var ports = world.CivilTransport?.Maritime?.Ports.Where(p => p.CountryId == "ZAF").ToArray() ?? [];
-        var queue = ports.Sum(p => p.Waiting) / Math.Max(1, ports.Sum(p => p.Capacity));
-        return (.36 + .64 * (count == 0 ? 1 : rail / count)) / (1 + Math.Min(3, queue));
+        var rail = transport.RailAccess * transport.RailQuality / 10000;
+        var road = transport.MotorwayAccess * transport.MotorwayQuality / 10000;
+        var water = transport.Activity?.Navigability ?? 0;
+        return Math.Clamp(.65 + .52 * rail + .35 * road + .25 * water, .65, 1) / (1 + Math.Clamp(queue, 0, 3));
+    }
+
+    // Only the part of economic activity exposed to domestic extraction is at risk.
+    internal static (double Exposure, double Loss, double Margin) Mining(CountryState country)
+    {
+        if (country.Progress is not { } p || country.Development?.Observation.NominalOutputUsd is not > 0) return default;
+        double full = 0, depleted = 0, margin = 0;
+        foreach (var m in p.Minerals)
+        {
+            var capacity = Math.Max(m.Capacity, m.Deposit is { Finite: true } mine ? mine.AnnualTonnes / 12 : 0) * m.UnitCost;
+            full += capacity;
+            depleted += capacity * Math.Clamp(m.Depletion, 0, 1);
+            // Domestic use is not an export loss. Only the sold part
+            // of domestic production earns a world-price margin.
+            margin += Math.Min(m.Exported, m.Extracted) * (m.MinePrice - m.UnitCost);
+        }
+        if (full <= 0) return default;
+        var exposure = Math.Clamp(full / (country.Development.Observation.NominalOutputUsd * 1e6 * .2), 0, 1);
+        return (exposure, exposure * depleted / full, exposure * Math.Clamp(margin / full, -.68, .8));
     }
 
     private static readonly (string Sector, string? Input, int[] Minerals)[] Recipes =

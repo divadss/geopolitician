@@ -4,6 +4,10 @@
     <InternalsVisibleTo Include="WorldSim.Simulation" />
     <InternalsVisibleTo Include="WorldSim.Cli" />
     <InternalsVisibleTo Include="WorldSim.Tests" />
+    <EmbeddedResource Include="../../data/catalogs/commuter-links-2000.json" LogicalName="commuter-links-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/trade-restrictions-2000.json" LogicalName="trade-restrictions-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/local-boards-2000.json" LogicalName="local-boards-2000.json" />
+    <EmbeddedResource Include="../../data/catalogs/financial-opening-2000.json" LogicalName="financial-opening-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/south-africa-2000.json" LogicalName="south-africa-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/japan-2000.json" LogicalName="japan-2000.json" />
     <EmbeddedResource Include="../../data/catalogs/venezuela-2000.json" LogicalName="venezuela-2000.json" />

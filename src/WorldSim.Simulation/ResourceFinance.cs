@@ -40,7 +40,7 @@ internal static class ResourceFinance
                 var value = oil.Production * price;
                 if (value <= 0 || market <= 0) continue;
                 var blocked = Math.Max(holder.Exposure?.PaymentBlock ?? 0, producer.Exposure?.PaymentBlock ?? 0);
-                var access = TradeAccess.Fraction(producer.Id, holder.Id, world.Date, TradeSector.Payments);
+                var access = TradeAccess.Fraction(producer.Id, holder.Id, world.Date, TradeSector.Payments, world.Security);
                 var claim = value * right.Fraction * terms.ResourceRate.Value * Math.Clamp(access * (1 - blocked), 0, 1);
                 if (claim <= 0) continue;
                 var take = OilRate(producer.Id, producer.EconomyReport?.Petroleum, producer.PublicAccounts?.Law.Taxes.ResourceRate);
@@ -161,14 +161,14 @@ internal static class ResourceFinance
     {
         var liquid = Balance(prior?.StabilizationFund ?? 0, saving, budget, prior?.PaymentArrears ?? 0);
         var funded = Math.Min(saving, Math.Max(0, budget.Balance - (prior?.PaymentArrears ?? 0)));
-        var deposit = portfolio.Sale > 0 || budget.PaymentArrears > 0 ? 0 : abroad * Math.Min(liquid, funded);
+        var deposit = portfolio.Sale > 0 || budget.PaymentArrears > 0 ? 0 : Math.Clamp(abroad, 0, 1) * Math.Min(liquid, Math.Max(0, funded));
         var purchase = deposit - portfolio.Sale;
         return budget with
         {
             ForeignFundUsd = Math.Max(0, portfolio.AssetsUsd + purchase / unitsPerDollar),
             ForeignFundPurchase = purchase,
             Cash = budget.Cash - deposit,
-            StabilizationFund = liquid - deposit
+            StabilizationFund = Math.Max(0, liquid - deposit)
         };
     }
 

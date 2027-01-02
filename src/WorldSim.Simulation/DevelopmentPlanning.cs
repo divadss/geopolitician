@@ -12,13 +12,13 @@ internal static class DevelopmentPlanning
         return 1 - coverage * (limit == 1 ? .23 : limit == 2 ? .085 : .015);
     }
 
-    internal static bool Registration(string country, string region) =>
-        country == "VNM" || country == "CHN" && EconomicHistory.Province(region) != null;
+    internal static bool Registration(CountryState country, string? region = null) =>
+        country.CivicAccess?.Residence >= .35 && (region == null || EconomicHistory.Local(region)?.SeparateResidence != true);
 
     internal static long? Nonlocal(CountryState country, RegionState region, long people, long arrivals,
         long departures, double urban)
     {
-        if (!Registration(country.Id, region.Id)) return null;
+        if (!Registration(country, region.Id)) return null;
         var before = region.District?.Market?.Nonlocal ?? EconomicHistory.Province(region.Id)?.Nonlocal ??
             (long)Math.Round(people * .08 * urban);
         // Temporary residents leave more often. Local registration changes

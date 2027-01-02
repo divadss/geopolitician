@@ -29,6 +29,16 @@ internal sealed partial class FoodMarket
     private readonly int _openingYear;
     private readonly IReadOnlyDictionary<string, long>? _openingPopulation;
 
+    internal static double Delivery(RegionalTransport road, double congestion)
+    {
+        // The configured route already includes ordinary regional roads.
+        var paved = road.MotorwayAccess * road.MotorwayQuality / 10000;
+        var rail = road.RailAccess * road.RailQuality / 10000;
+        var water = road.Activity?.Navigability ?? 0;
+        return Math.Clamp(.89 + .22 * paved + .16 * rail + .12 * water, .89, 1) *
+            (1 - .18 * Math.Clamp(congestion, 0, 1));
+    }
+
     public FoodMarket(FoodMarketDefinition definition, IReadOnlyDictionary<string, int> regionIndex, DateOnly start,
         IReadOnlyDictionary<string, long>? openingPopulation = null, InlandTrade? inland = null, Scenario? scenario = null)
     {
@@ -41,15 +51,13 @@ internal sealed partial class FoodMarket
                     ?? ExporterProfile.For(country.Id)?.FoodReserve ?? EconomicHistory.Emerging(country.Id)?.FoodReserve ?? 0;
                 foreach (var region in country.Regions)
                 {
-                    if (country.Id is "CHE" or "NLD" or "SGP" or "LIE" or "JPN")
-                    {
-                        var urban = region.OpeningUrban ?? .7;
-                        var terrain = region.Id is "CH-UR" or "CH-VS" or "CH-GR" or "CH-OW" or "CH-GL" ? .45 : 1;
-                        var land = Math.Clamp(400 * region.AreaKm2 / Math.Max(1, region.Population), .04, 1);
-                        _landRoom[regionIndex[region.Id]] = .19 * terrain * land * (1 - .75 * urban);
-                    }
-                    var target = country.Id == "JPN" ? region.Id == "JP-47" ? 5 : 3.5 :
-                        HomeRule.Applies(country.Id, region.Id) ? 4 : months;
+                    var density = region.Population / Math.Max(1d, region.AreaKm2);
+                    var urban = region.OpeningUrban ?? .5;
+                    if (density >= 300 || density >= 100 && urban >= .8)
+                        _landRoom[regionIndex[region.Id]] = .19 * Math.Clamp(400 / density, .04, 1) * (1 - .75 * urban);
+                    var target = HomeRule.Applies(country.Id, region.Id) ? 4 : months;
+                    if (density >= 300 && urban >= .65)
+                        target = Math.Max(target, 2 + 1.5 * Math.Clamp(density / 750, 0, 1));
                     if (target > 0) _reserveMonths[regionIndex[region.Id]] = target;
                 }
             }
@@ -183,18 +191,15 @@ internal sealed partial class FoodMarket
         }
         // Farm-to-market capacity responds to the last completed transport month,
         // before any port or shipping allocation. Never mutate the opening routes.
-        if (owners != null && world.Countries.Any(c => c.Id == "BRA"))
+        if (owners != null)
         {
             foreach (var (i, route) in routes.Index())
             {
-                if (world.Countries[owners[route.From]].Id != "BRA" ||
-                    world.Regions[route.From].Transport is not { } road) continue;
+                if (world.Regions[route.From].Transport is not { } road) continue;
                 if (ReferenceEquals(routes, _routes)) routes = (CapacitatedLink[])_routes.Clone();
-                var water = road.Activity?.Navigability ?? 0;
-                var access = .64 + .003 * road.MotorwayAccess + .002 * road.RailAccess + .19 * water;
                 var external = owners[route.From] != owners[route.To];
                 var congestion = external ? world.Regions[route.From].Community?.Resilience?.Congestion ?? 0 : 0;
-                routes[i] = route with { Capacity = route.Capacity * Math.Min(1, access) * (1 - .28 * congestion) };
+                routes[i] = route with { Capacity = route.Capacity * Delivery(road, congestion) };
             }
         }
         if (_inland != null)

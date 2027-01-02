@@ -107,9 +107,11 @@ public sealed partial class WorldIntegrationTests
         var power = February.Value.Power!.Countries["CHE"];
         Assert.InRange(power.ReservoirTwh, 0, 8.8);
         Assert.True(power.Imports > 0 && power.Exports > 0);
-        Assert.True(AlpineEconomy.Tax("CH-ZG", .2, null) < AlpineEconomy.Tax("CH-GE", .2, null));
+        var budget = new StateBudget(90, 10, 0, 0, 0, 0, 0, 0, 100, 0, 0, 1);
+        Assert.True(AlpineEconomy.Tax(.2, budget) < AlpineEconomy.Tax(.2, budget with { Interest = 12 }));
+        Assert.Equal(.2, AlpineEconomy.Tax(.2, null));
         Assert.True(AlpineEconomy.Elasticity("Tourism") > AlpineEconomy.Elasticity("Pharmaceuticals"));
-        Assert.True(AlpineEconomy.HavenDemand("CHE", .6, .9) > AlpineEconomy.HavenDemand("CHE", 0, .9));
+        Assert.True(AlpineEconomy.HavenDemand(.12, .6, .9) > AlpineEconomy.HavenDemand(.12, 0, .9));
         foreach (var r in February.Value.Regions.Where(r => r.Id.StartsWith("CH-", StringComparison.Ordinal)))
         {
             var ledger = r.Community!.StateBudget!;

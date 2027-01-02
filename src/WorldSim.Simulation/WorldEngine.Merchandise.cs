@@ -185,7 +185,7 @@ public sealed partial class WorldEngine
                 hostile.Contains(BilateralDiplomacy.Key(c.Id, x.Seller))).Sum(x => x.Amount);
             b.Policy = ActiveCommerce(c, world);
             b.Focus = Array.IndexOf(Products, b.Policy?.Product);
-            b.SupportBudget = Math.Max(0, c.Budget?.Cash ?? 0) / world.Currencies[_countryCurrencies[i]].UnitsPerDollar;
+            b.SupportBudget = (c.Budget?.GrantCapacity ?? 0) / world.Currencies[_countryCurrencies[i]].UnitsPerDollar;
             b.Skills = Math.Clamp(r?.Labour.SkilledShare ?? ids.Select(j => world.Regions[j].EducationCoverage).DefaultIfEmpty().Average(), 0, 1);
             var tech = ids.Select(j => world.Regions[j].Technology).DefaultIfEmpty().Average();
             var navigation = 0d;

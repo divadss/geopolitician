@@ -928,7 +928,7 @@ public sealed partial class WorldEngine
                 {
                     var delayed = (long)Math.Round(pensionBasis * pension.BeneficiariesPerResident * (1 - eligible));
                     workingAgeChange += delayed;
-                    if (MatureEconomy.Applies(previous.Id) && previous.Development is { } demographic)
+                    if (MatureEconomy.Applies(previous) && previous.Development is { } demographic)
                     {
                         // Part-time work after retirement is compatible with a pension.
                         var demand = Math.Clamp(10 * prior.Labour.Vacancies / Math.Max(1, prior.Labour.Workforce), 0, .35);
@@ -1618,8 +1618,7 @@ public sealed partial class WorldEngine
             if (_scenario.GlobalCalibration && state.Countries[index].Institutions is { HasState: false } institutions)
                 funding = institutions.Practice.ProviderChoice / 100;
             foreach (var region in regions) regionalFunding[region] = funding;
-            if (_scenario.Id == "world-2000" && country.Fiscal != null && funding > 0 &&
-                (EconomicHistory.Advanced(country.Id) != null || RegionalProfile.LargeMarket(country.Id) || regions.Any(i => RegionalProfile.For(_regions[i].Id) != null)))
+            if (_scenario.GlobalCalibration && country.Fiscal != null && funding > 0 && regions.Length > 1)
             {
                 RegionalBalance.Equalize(regions, regionalFunding,
                     i => Economy.PublicServiceBudget(_regions[i].MonthlyOutputMillions, state.Regions[i].PriceIndex) *
@@ -1627,7 +1626,7 @@ public sealed partial class WorldEngine
                     i => Math.Max(1, _regions[i].Population + residents.GetValueOrDefault(_regions[i].Id)) *
                         (1 + .22 * RegionalBalance.Isolation(_regions[i]) + .25 * (1 - state.Regions[i].Employment)) *
                         HomeRule.Weight(country.Id, _regions[i].Id),
-                    EconomicHistory.Advanced(country.Id)?.Devolution ?? (country.Id == "RUS" ? .26 : .16));
+                    Math.Clamp(.004 * (state.Countries[index].Institutions?.Practice.Axes.Decentralization ?? 40), 0, .40));
             }
         }
         return plans;
@@ -1929,9 +1928,10 @@ public sealed partial class WorldEngine
                     currency.PolicyRate - state.Currencies[_dollar].PolicyRate, measured,
                     mandates.GetValueOrDefault(_dollar)?.Inflation, _scenario.GlobalCalibration ? elapsed : 0),
                     aggregate.WeightedOpenness / aggregate.Weight);
-            if (mandate?.BalanceSheet is { } sheet)
-                rateEffect += .007 * sheet.Deleveraging + (sheet.Easing ? .002 : 0)
-                    - .005 * Math.Clamp(1 - sheet.Deleveraging / .7, 0, 1);
+            // The mere presence of a balance sheet is not a permanent
+            // appreciation premium. Price only actual deleveraging and QE.
+            if (!common && !FixedRate(index, external) && mandate?.BalanceSheet is { } sheet)
+                rateEffect += .007 * Math.Max(0, sheet.Deleveraging - .10) + (sheet.Easing ? .002 : 0);
             var reference = _scenario.GlobalCalibration && !FixedRate(index, external) ? dollarInflation : .02 / 12;
             var priceChange = (monthlyInflation - reference) / (1 + reference) + rateEffect;
             // Use evidence of a sustained expansion from the published accounts.
@@ -1967,7 +1967,7 @@ public sealed partial class WorldEngine
             var (growth, jobGap, weight) = (area.Growth, area.JobGap, area.Weight);
             var decision = MarketDynamics.MonetaryPolicy(currency, target, inflationSignal, (external?.Independence ?? .6) * (1 - interference),
                 weight > 0 ? growth / weight : mandate?.QuarterGrowth ?? 0, weight > 0 ? jobGap / weight : 0);
-            if (mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
+            if (!common && !FixedRate(index, external) && mandate?.BalanceSheet is { ExpectedInflation: < .004 } balance &&
                 balance.Deleveraging > .15 && inflationSignal < .03)
             {
                 var floor = Math.Clamp(.0005 + .4 * balance.ExpectedInflation, 0, .0025);

@@ -5,17 +5,32 @@ namespace WorldSim.Simulation;
 // Ratios to opening prices unless noted. Portfolios belong to clients, not the bank.
 internal static class AlpineEconomy
 {
-    internal static double Fees(string id) => id switch
+    // The banking balance and annual output are both in local currency.
+    // Foreign funding and asset depth support intermediation, but distress
+    // and a closed capital account can remove the advantage again.
+    internal static double Fees(CountryState country)
     {
-        "CHE" => .025,
-        "LUX" => .04,
-        "SGP" => .018,
-        _ => 0
-    };
+        if (country.Banking?.Balance is not { Assets: > 0, Equity: > 0 } bank ||
+            country.EconomyReport is not { Treasury.AnnualNominal: > 0 } report) return 0;
+        var depth = Math.Clamp((bank.Assets / report.Treasury.AnnualNominal.Value - .8) / 2, 0, 1);
+        var business = Math.Clamp((bank.OtherAssets + bank.OtherFunding) / bank.Assets, 0, 1);
+        var access = Math.Clamp(report.External.Openness - (report.Funding?.Stress ?? 0), 0, 1);
+        return .04 * depth * Math.Min(1, 2 * business) * access;
+    }
 
-    internal static double HavenDemand(string id, double stress, double confidence) =>
-        (id switch { "CHE" => .12, "JPN" => .045, "USA" => .025, _ => 0 }) *
-        Math.Clamp(stress, 0, 1) * Math.Clamp(confidence, 0, 1);
+    internal static double Haven(CountryState country)
+    {
+        if (country.Banking?.Balance is not { Equity: > 0 } bank || country.EconomyReport is not { } report) return 0;
+        var trust = Math.Clamp((report.External.Credibility - .55) / .35, 0, 1);
+        var safety = Math.Clamp(1 - 4 * bank.NonperformingShare - 10 * report.Finance.RunShare
+            - 3 * Math.Abs(report.External.ExchangePressure) - (report.Funding?.Stress ?? 0), 0, 1);
+        // Even a credible issuer needs a liquid market for reserve assets.
+        var depth = Math.Clamp(bank.Assets / Math.Max(.001, report.Treasury.AnnualNominal ?? double.MaxValue) - .8, 0, 1);
+        return Math.Min(.12, .025 * depth + 3 * Fees(country)) * safety * trust;
+    }
+
+    internal static double HavenDemand(double haven, double stress, double confidence) =>
+        haven * Math.Clamp(stress, 0, 1) * Math.Clamp(confidence, 0, 1);
 
     internal static double Elasticity(string? sector) => sector switch
     {
@@ -27,17 +42,12 @@ internal static class AlpineEconomy
         _ => .65
     };
 
-    internal static double Tax(string region, double federal, StateBudget? ledger)
+    internal static double Tax(double federal, StateBudget? ledger)
     {
-        var local = region switch
-        {
-            "CH-ZG" or "CH-SZ" or "CH-NW" => -.22,
-            "CH-GE" or "CH-VD" or "CH-NE" or "CH-JU" => .12,
-            "CH-ZH" or "CH-OW" => -.06,
-            _ => .02
-        };
-        var service = ledger is { Spending: > 0 } ? Math.Clamp(ledger.Interest / ledger.Spending - .04, -.04, .1) : 0;
-        return Math.Clamp(federal * (1 + local + service), 0, .6);
+        if (ledger is not { Spending: > 0, Coverage: > 0 }) return federal;
+        var service = ledger.Interest / ledger.Spending;
+        var resources = ledger.OwnReceipts / ledger.Spending;
+        return Math.Clamp(federal * (1 + ledger.Coverage * Math.Clamp(service - .10 * resources, -.10, .12)), 0, .60);
     }
 
     internal static double Matching(RegionDefinition region, EconomicReport report)
@@ -51,17 +61,9 @@ internal static class AlpineEconomy
             - .05 * commute, 0, .045);
     }
 
-    internal static double Access(string region, DateOnly month, RegionState destination)
+    internal static double Access(RegionState destination)
     {
-        var phase = month < new DateOnly(2002, 6, 1) ? 1 : month < new DateOnly(2004, 6, 1) ? 1.08 :
-            month < new DateOnly(2007, 6, 1) ? 1.17 : 1.25;
-        var border = region switch
-        {
-            "CH-GE" or "CH-TI" or "CH-BS" => 1.35,
-            "CH-NE" or "CH-JU" or "CH-BL" or "CH-SH" => 1.15,
-            _ => .9
-        };
         var capacity = destination.Transport is { } t ? .65 + .0035 * (t.MotorwayAccess + t.RailAccess) : 1;
-        return phase * border * capacity * (1 - InfrastructureLedger.Transport(destination));
+        return capacity * (1 - InfrastructureLedger.Transport(destination));
     }
 }

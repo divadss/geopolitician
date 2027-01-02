@@ -72,7 +72,7 @@ internal sealed partial class PowerMarket
     // a line cannot provide the same assurance as a paid reservation.
     internal static double FirmCapacity(string buyer, IReadOnlyList<EnergyContract> deals, EnergyLine[]? lines,
         IReadOnlySet<string> wars, DateOnly month, double target, double outageRisk, bool opening,
-        double outageAllowance = 0)
+        double outageAllowance = 0, SecurityState? security = null)
     {
         double reserved = 0;
         for (var i = 0; i < deals.Count; i++)
@@ -95,7 +95,7 @@ internal sealed partial class PowerMarket
                         available -= earlier.Minimum;
             }
             if (available <= 0) continue;
-            reserved += Math.Min(c.Minimum, available) * TradeAccess.Fraction(c.Supplier, buyer, month, TradeSector.Energy);
+            reserved += Math.Min(c.Minimum, available) * TradeAccess.Fraction(c.Supplier, buyer, month, TradeSector.Energy, security);
         }
         // A supply interruption already raises the local reserve margin. Only
         // the uncovered part of the same risk should call for additional plant.
@@ -127,7 +127,7 @@ internal sealed partial class PowerMarket
         if (fastGrid) target *= 1.16;
         IReadOnlyList<EnergyContract> deals = old?.Contracts is { } prior ? prior : b.Contracts;
         var reserved = FirmCapacity(b.Id, deals, old?.Lines, wars, month, target, outageRisk, old == null,
-            load * outageRisk);
+            load * outageRisk, world.Security);
         // Power supplied under joint ownership may already be part of a
         // firm purchase. Do not count the same import twice.
         var entitlement = Itaipu(b, world);
@@ -312,8 +312,8 @@ internal sealed partial class PowerMarket
         {
             var partner = a == b.Id ? other : a;
             if (capacity <= 0 || wars.Count > 0 && wars.Contains(BilateralDiplomacy.Key(b.Id, partner))) return;
-            exchangeRoom += capacity * (expected > 0 ? TradeAccess.Fraction(b.Id, partner, month, TradeSector.Energy) :
-                TradeAccess.Fraction(partner, b.Id, month, TradeSector.Energy));
+            exchangeRoom += capacity * (expected > 0 ? TradeAccess.Fraction(b.Id, partner, month, TradeSector.Energy, world.Security) :
+                TradeAccess.Fraction(partner, b.Id, month, TradeSector.Energy, world.Security));
         }
         if (old?.Lines is { } lines)
         {

@@ -274,6 +274,7 @@ public sealed partial class WorldEngine
                 CanGuarantee(world, player, target!, motion.Region ?? player.Region)),
             "treaty" when choice is "sanctions" or "embargo" or "lift" => foreign && player.Diplomacy is { } foreignOffice &&
                 (choice == "lift" ? foreignOffice.Active("sanctions", target!, world.Date) || foreignOffice.Active("embargo", target!, world.Date)
+                    || TradeAccess.CanLift(world.Security, player.Id, target!, world.Date)
                     : !foreignOffice.Active(choice, target!, world.Date)),
             "treaty" when choice == "citizenship" => foreign && target == player.Parent,
             "treaty" => foreign && choice is "transit" or "embassy" or "banking" or "loan" or "federation" or

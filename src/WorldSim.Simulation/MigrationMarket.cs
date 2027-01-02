@@ -221,7 +221,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
                     var pressure = (target.Community?.InformalHousing ?? 0) - (origin.Community?.InformalHousing ?? 0);
                     jobs += Math.Clamp(.8 * opportunity - .45 * pressure, -.12, .12);
                 }
-                if (from == to && DevelopmentPlanning.Registration(to, target.Id))
+                if (from == to && DevelopmentPlanning.Registration(states[to], target.Id))
                 {
                     var urban = (target.Community?.Urban ?? .5) - (origin.Community?.Urban ?? .5);
                     var market = target.District?.Market;
@@ -282,7 +282,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             if (persecution == 0 && home == null && host == null && !(states[from].Politics?.Direction?.Capture > .1)) return new Offer(route, from, to, requested, requested);
             var affinity = from == to ? 0 : AccessModel.Affinity(scenario, world, from, to);
             var permits = AccessModel.Permission(home, host, from == to, affinity, freeMovement);
-            if (from == to && DevelopmentPlanning.Registration(to, target.Id))
+            if (from == to && DevelopmentPlanning.Registration(states[to], target.Id))
             {
                 var temporary = Math.Clamp(target.Employment - (target.Housing?.RentBurden ?? .23), 0, 1);
                 permits += .35 * (1 - permits) * temporary;

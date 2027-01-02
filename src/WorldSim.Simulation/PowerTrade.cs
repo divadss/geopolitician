@@ -97,10 +97,10 @@ internal sealed partial class PowerMarket
                 if (link?.Line is not { Carrier: 1, Capacity: > 0 } gas) continue;
                 if (sellers.TryGetValue(gas.A, out var a))
                     a.PipelineCapacity += gas.Capacity * Access(gas.A, gas.B) *
-                        TradeAccess.Fraction(gas.A, gas.B, month, TradeSector.Energy);
+                        TradeAccess.Fraction(gas.A, gas.B, month, TradeSector.Energy, world.Security);
                 if (sellers.TryGetValue(gas.B, out var b))
                     b.PipelineCapacity += gas.Capacity * Access(gas.B, gas.A) *
-                        TradeAccess.Fraction(gas.B, gas.A, month, TradeSector.Energy);
+                        TradeAccess.Fraction(gas.B, gas.A, month, TradeSector.Energy, world.Security);
             }
         }
 
@@ -116,7 +116,7 @@ internal sealed partial class PowerMarket
             }
             var pair = BilateralDiplomacy.Key(b.Id, s.Id);
             var access = Access(s.Id, b.Id, pair);
-            if (TradeAccess.Fraction(s.Id, b.Id, month, TradeSector.Energy) == 0) return null;
+            if (TradeAccess.Fraction(s.Id, b.Id, month, TradeSector.Energy, world.Security) == 0) return null;
             var prior = s.Id;
             foreach (var id in route.Via)
             {

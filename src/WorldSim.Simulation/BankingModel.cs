@@ -63,8 +63,9 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var newlyNonperforming = Math.Min(performing - principalPaid,
             (performing - principalPaid) * (definition.MonthlyDefaultShare + 0.03 * proportionOfOutputLost +
                 (shock?.ExtraDefaultShare ?? 0) + (exposure?.DefaultPremium ?? 0)) + (principalDue - principalPaid) * (calibrated ? 0.18 : 1));
-        var repair = definition.CountryId == "JPN" && cycle != null ?
-            Math.Clamp((month.Year - 2001 + month.Month / 12d) / 3, 0, 1) * cycle.Deleveraging : 0;
+        // Restructure impaired loans as liabilities are worked down, subject to bank capital.
+        var repair = cycle == null ? 0 : cycle.Deleveraging * Math.Clamp(12 * old.NonperformingShare, 0, 1)
+            * Math.Clamp(18 * old.Equity / Math.Max(.001, old.Assets), 0, 1);
         var writtenOff = old.NonperformingLoans * Math.Min(1, definition.MonthlyWriteOffShare + .013 * repair);
         var cured = calibrated ? (old.NonperformingLoans - writtenOff) * (.02 + .015 * repair) * (1 - proportionOfOutputLost) : 0;
         var securitiesInterest = calibrated ? Math.Min(Math.Max(0, sovereignInterest) * 0.45,

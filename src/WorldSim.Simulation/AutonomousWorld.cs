@@ -19,6 +19,12 @@ internal static class AutonomousWorld
             {
                 ObservedHarvests = weather.ObservedHarvests?.Where(h => h.Month <= input.Start).ToImmutableArray()
             } : null,
+            // A dated relief commitment made after the opening belongs to
+            // the reference run. CrisisRelief still responds to actual needs.
+            FoodMarket = free.FoodMarket is { } food ? food with
+            {
+                MaritimeGrants = [.. food.MaritimeGrants.Where(g => g.FirstMonth <= input.Start)]
+            } : null,
             InstitutionalReforms = [],
             History = input.History is { } history ? history with { MonetaryCalendar = null } : null,
             Security = input.Security is { } security ? security with

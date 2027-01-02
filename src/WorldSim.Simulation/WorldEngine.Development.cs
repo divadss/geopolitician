@@ -508,7 +508,7 @@ public sealed partial class WorldEngine
                 trend *= 1 + .55 * drain;
                 education = Math.Clamp(education + .12 * (movesByAge.Arrivals.Educated - movesByAge.Departures.Educated) / basis, 0, 1);
             }
-            var ageingRisk = MatureEconomy.Applies(country.Id) ? 3.25 : .85;
+            var ageingRisk = .85 + 2.4 * Math.Clamp((ages.Seniors / (double)basis - .10) / .075, 0, 1);
             // Only sustained changes in regular activity affect the baseline.
             if (country.PublicAffairs?.Production is { } industryOrder)
             {

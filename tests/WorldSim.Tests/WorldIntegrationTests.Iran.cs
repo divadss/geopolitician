@@ -45,8 +45,8 @@ public sealed partial class WorldIntegrationTests
         Assert.True(supplied.IrrigationShortage < outage.IrrigationShortage);
         Assert.True(supplied.ElectricityShare > outage.ElectricityShare);
         Assert.True(supplied.Groundwater < outage.Groundwater);
-        Assert.True(RegionalBalance.RecoveryHiring("DZA", .70, 4, 0) > .10);
-        Assert.Equal(0, RegionalBalance.RecoveryHiring("DZA", .70, 4, 1));
+        Assert.True(RegionalBalance.RecoveryHiring(.51, .70, 4, 0) > .10);
+        Assert.Equal(0, RegionalBalance.RecoveryHiring(.51, .70, 4, 1));
     }
 
     [Fact]
