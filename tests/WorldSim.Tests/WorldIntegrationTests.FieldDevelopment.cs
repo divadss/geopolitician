@@ -155,7 +155,11 @@ public sealed partial class WorldIntegrationTests
     {
         var country = PoolMember("ZWE", 100, 100, 100);
         var old = country.EconomyReport!;
-        var crisis = new FinancialCrisis(0, 0, 0, 1, 0, false, 0, 0, 0, 10000, 0);
+        // Past price growth alone does not close the official window after stabilisation.
+        var stable = new FinancialCrisis(0, 0, 0, 1, 0, false, 0, 0, 0, 10000, 0);
+        var crisis = stable with { Hyperinflation = true, MonthlyInflation = .6 };
+        Assert.Equal(1, EconomicFinance.OfficialWindow(stable, .8, false));
+        Assert.True(EconomicFinance.OfficialWindow(crisis, .8, false) < 1);
         ExternalAccounts Close(int month, ExternalAccounts? previous = null, bool collapse = true, bool reference = true) =>
             EconomicFinance.External(country with
             {
@@ -184,13 +188,14 @@ public sealed partial class WorldIntegrationTests
     {
         var country = PoolMember("ZWE", 100, 100, 140);
         var old = country.EconomyReport!;
-        var crisis = new FinancialCrisis(0, 0, 0, 1, 0, false, 0, 0, 0, 10000, 0);
+        var crisis = new FinancialCrisis(0, .8, .6, 2, .5, true, 0, 0, 0, 10000, 0);
         ExternalAccounts Close(FinancialCrisis? shock) => EconomicFinance.External(country with
         {
             EconomyReport = old with { Crisis = shock }
         }, 500, 140, 100, 0, 0, 0, 0, .02, .02, false, 1, integration: 1);
         var before = Close(null);
         var after = Close(crisis);
+        Assert.InRange(EconomicFinance.OfficialWindow(crisis, .8, false), .03, .04);
         Assert.True(after.BufferMonths < before.BufferMonths);
         Assert.True(after.ReservesUsd < before.ReservesUsd);
         Assert.True(after.PortfolioUsd < before.PortfolioUsd);
