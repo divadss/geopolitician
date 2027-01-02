@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import TreatyMap from './visual/TreatyMap.vue'
 import InsetAtlas from './InsetAtlas.vue'
 import {copy} from './folio'
 import { reportText } from './observer/reports'
@@ -61,6 +63,7 @@ export type SecurityFilters = {
   bilateralOpen: boolean
 }
 const props = defineProps<{
+  dates?: string[]
   location:(id:string)=>string
   journeys: Journey[]
   intervention?: InterventionContext
@@ -779,6 +782,10 @@ async function loadDay(date: string, continuous = false) {
         </section>
         <section v-if="fieldInventory.length">
           <h3>Equipment losses and repairs</h3>
+          <Signals
+            :title="copy('Equipment in service workshops','Technika v opravnách')" :format="numbers.format"
+            :rows="fieldInventory.map(row=>({name:equipmentNames[row.category],value:row.inRepair,detail:t('Repaired')+' · '+numbers.format(row.repaired)}))"
+          />
           <details v-for="row in fieldInventory" :key="row.category" class="security-relation">
             <summary>
               <EquipmentIcon :kind="row.category" compact />{{ equipmentNames[row.category] }} · {{ numbers.format(row.destroyed + row.abandoned - row.replaced) }} {{ t('awaiting replacement') }}
@@ -975,6 +982,7 @@ async function loadDay(date: string, continuous = false) {
       <button v-if="national && profile.intelligence?.quality" class="overview-link" type="button" @click="emit('perspective', profile.countryId)">
         {{ t('Country perspective') }} · {{ t('Intelligence map') }} →
       </button>
+      <TreatyMap v-if="national" :key="profile.countryId" :profile="profile" :dates="dates??[]" :world-id="worldId" :on="archiveDate||currentDate" :name="location" />
       <ForeignOfficePanel
         v-if="national && profile.office" :key="profile.countryId" :office="profile.office"
         @trace="emit('trace', $event)" @inspect="emit('perspective', profile!.countryId, $event)"
@@ -1497,6 +1505,10 @@ async function loadDay(date: string, continuous = false) {
         </details>
       </template>
       <template v-if="national && profile.sanctions.length">
+        <Signals
+          :title="copy('Sanctions · restricted share','Sankce · omezený podíl')" :limit="1" :format="percent.format"
+          :rows="profile.sanctions.map(s=>({name:localCountry(s.issuer)+' → '+localCountry(s.target),value:s.restrictedShare,detail:s.record.lastSettledMonth?s.record.lastSettledMonth.slice(0,7)+' · '+numbers.format(s.record.lastContractUnitsRestricted)+' '+t('units'):undefined}))"
+        />
         <h3>Economic sanctions</h3>
         <details v-for="item in profile.sanctions" :key="item.record.id" class="security-relation">
           <summary>{{ localCountry(item.issuer) }} → {{ localCountry(item.target) }} · {{ item.record.endedOn ? 'Ended' : item.record.implementedOn ? 'In effect' : 'Approved' }}</summary>

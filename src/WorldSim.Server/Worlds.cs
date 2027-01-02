@@ -206,7 +206,9 @@ internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, 
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int CorrectiveSeats = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] NonresidentTally? Nonresident = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SupplementaryVoteView? Supplementary = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SupplementaryReturnView? LastSupplementary = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SupplementaryReturnView? LastSupplementary = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PreviousGroup>? Previous = null);
+internal sealed record PreviousGroup(string Id, string Name, int Seats);
 internal sealed record SupplementaryVoteView(DateOnly Due, int DistrictSeats, int ListSeats);
 internal sealed record SupplementaryAward(string Party, int Seats);
 internal sealed record SupplementaryReturnView(DateOnly On, int Unfilled, IReadOnlyList<SupplementaryAward> Gains);
@@ -481,7 +483,8 @@ internal static class WorldViews
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
             groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
                 state.Pending?.Parties.Select(Party).ToArray(),
-            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince, state.CorrectiveSeats, state.Nonresident, poll, last);
+            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional, state.Constituent, state.OutgoingSince, state.CorrectiveSeats, state.Nonresident, poll, last,
+            state.PreviousSeats?.Select(g => new PreviousGroup(g.Key, Party(g.Key), g.Value)).ToArray());
     }
 
     private static string[] GoverningParties(CountryDefinition definition, CountryState state,

@@ -23,6 +23,16 @@ const busy=ref(false)
 const retry=ref(0)
 const land=ref('')
 const selected=ref('')
+const zoom=ref(1)
+const centre=ref({x:360,y:180})
+const viewport=computed(()=>{
+ const w=720/zoom.value,h=360/zoom.value
+ return [Math.max(0,Math.min(720-w,centre.value.x-w/2)),Math.max(0,Math.min(360-h,centre.value.y-h/2)),w,h].join(' ')
+})
+function enlarge(d:{x:number;y:number;id:string}){
+ selected.value=d.id;centre.value=d;zoom.value=Math.min(8,zoom.value*2)
+}
+watch([material,mode,focus],()=>zoom.value=1)
 const shown=ref(10)
 const tonnes=numberFormat({maximumSignificantDigits:4}).format
 watch([opened,material,()=>props.scenario,()=>props.snapshot,()=>props.period,retry],async([open,ore,world,at],_,cleanup)=>{
@@ -92,15 +102,24 @@ const keys=computed(()=>rows.value.map(r=>r.id).sort((a,b)=>name(a).localeCompar
     <p v-if="busy" role="status">{{ tx('Loading map…','Načítám mapu…') }}</p>
     <button v-else-if="failed" type="button" @click="retry++">{{ tx('Reload map','Znovu načíst mapu') }}</button>
     <template v-else-if="opened">
-      <svg viewBox="0 0 720 360" role="img" :aria-label="t(material)">
+      <div v-if="mode==='deposits'">
+        <button type="button" :disabled="zoom===1" @click="zoom=1">{{ tx('Whole world','Celý svět') }}</button>
+        <select :aria-label="tx('Zoom to deposit','Přiblížit ložisko')" :value="selected" @change="enlarge(dots.find(d=>d.id===($event.target as HTMLSelectElement).value)!)">
+          <option value="" disabled>{{ tx('Zoom to deposit','Přiblížit ložisko') }}</option><option v-for="d in dots" :key="d.id" :value="d.id">{{ d.label }}</option>
+        </select>
+      </div>
+      <svg :viewBox="viewport" role="img" :aria-label="t(material)">
         <path :d="land" fill="#435563" fill-rule="evenodd" stroke="#1b2b35" stroke-width=".6" />
         <g v-if="mode==='deposits'">
           <circle
-            v-for="(d,i) in dots" :key="i" :cx="d.x" :cy="d.y" :r="4+10*Math.sqrt(d.amount/(dots[0]?.amount??1))"
-            :fill="d.id===legend?.id?'#fff':'#fac76e'" fill-opacity=".85" stroke="#4c3824" @click="selected=d.id"
+            v-for="(d,i) in dots" :key="i" :cx="d.x" :cy="d.y" :r="(4+10*Math.sqrt(d.amount/(dots[0]?.amount??1)))/zoom"
+            :fill="d.id===legend?.id?'#fff':'#fac76e'" fill-opacity=".85" stroke="#4c3824" @click="enlarge(d)"
           >
             <title>{{ d.label }} · {{ tonnes(d.amount) }} t</title>
           </circle>
+          <g v-if="zoom>1" fill="none" stroke="#262f39" stroke-width="1.4" style="pointer-events:none">
+            <path v-for="d in dots" :key="d.id" :transform="'translate('+d.x+' '+d.y+') scale('+(1/zoom)+')'" d="M-4-4Q1-5 5 1L1-1 -4 5 -5 4 0-2Z" />
+          </g>
         </g>
         <g v-else>
           <g

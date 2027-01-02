@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AgePyramid from './visual/AgePyramid.vue'
 import {computed,ref,watch} from 'vue'
 import {type Country,request,type World} from './api'
 import {copy} from './folio'
@@ -45,6 +46,7 @@ const bands=computed(()=>{
 })
 </script>
 <template>
+  <AgePyramid v-if="country.ageBands" :country="country.id" :bands="country.ageBands" />
   <button v-if="datesList.length>1" :aria-pressed="play" @click="if(!play&&then===datesList.at(-1))then='';play=!play">{{ play?copy('Stop','Zastavit'):copy('Play archive','Přehrát archiv') }}</button>
   <select v-if="dates.length" v-model="then" :aria-label="copy('Age structure comparison','Porovnání věkové struktury')">
     <option value="">{{ copy('Compare with a saved date','Porovnat s uloženým datem') }}</option>

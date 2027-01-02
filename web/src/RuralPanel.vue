@@ -172,6 +172,17 @@ const risks=computed(()=>{
           <option value="volume">{{ tx('Standing volume','Zásoba dříví v lese') }} (m³)</option>
         </select>
       </label>
+      <details v-if="history.length">
+        <summary>{{ tx('Seasonal calendar','Sezónní kalendář') }}</summary>
+        <div class="crop-calendar">
+          <div v-for="m of history.slice(-12)" :key="m.date">
+            <time>{{ m.date.slice(0,7) }}</time>
+            <meter min="0" :max="Math.max(1,m.food,m.demand)" :value="m.food" :aria-label="tx('Food production','Výroba potravin')" />
+            <strong :class="m.food<m.demand?'decline':'growth'">{{ fmt(m.food) }} / {{ fmt(m.demand) }}</strong>
+          </div>
+        </div>
+        <small>{{ tx('Food production / demand by settled month','Výroba potravin a poptávka po uzavřených měsících') }}</small>
+      </details>
       <p v-if="trend.length < 2" class="folio-note">{{ tx("Trend starts with the second monthly report","Vývoj se zobrazí po druhé měsíční uzávěrce") }} · {{ fmt(trend[0]??0) }}</p>
       <svg v-else viewBox="0 0 300 65" class="history" role="img" :aria-label="tx('Monthly values','Měsíční hodnoty')">
         <g v-for="(v,i) in trend" :key="i">
@@ -309,6 +320,7 @@ const risks=computed(()=>{
 </template>
 
 <style scoped>
+.crop-calendar{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:7px}.crop-calendar div{padding:6px;border:1px solid var(--line);font-size:13px}.crop-calendar meter{width:100%;display:block}
 .rural,.rural-body,.rural details{min-width:0;overflow-wrap:anywhere}
 .rural-body{font-variant-numeric:tabular-nums;padding:.5rem 0}
 summary{cursor:pointer;font-weight:600}

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+
 import { computed } from 'vue'
 import { numberFormat } from './format'
 import { fieldEquipmentName } from './equipment'
@@ -88,6 +90,10 @@ const constraints = computed(() => {
     <p>{{ t('Operational reserve') }} {{ amount(report.reservePersonnel ?? 0) }}
       <template v-if="report.requested"> · {{ t('Allied help requested') }} {{ amount(report.requested) }}</template>
     </p>
+    <Signals
+      v-if="incoming.length" :title="t('Reinforcements')" kind="flow" :format="amount"
+      :rows="incoming.map(r=>({name:r.country+' · '+t(modes[r.mode]??r.mode),value:r.incoming,detail:r.days?t('Arrival in days')+' '+r.days:t('Awaiting clearance')}))"
+    />
     <table v-if="incoming.length">
       <thead><tr><th>{{ t('Reinforcements') }}</th><th>{{ t('Personnel') }}</th><th>{{ t('Arrival in days') }}</th></tr></thead>
       <tbody>

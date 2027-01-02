@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+
 import { computed } from 'vue'
 import { copy } from './folio'
 import { numberFormat, dateFormat } from './format'
@@ -40,6 +42,10 @@ function label(key:string) {
   <section class="works">
     <details v-if="plan && last">
       <summary>{{ copy('Production and deliveries','Výroba a dodávky') }} · {{ date.format(new Date(last.on)) }}</summary>
+      <Signals
+        :title="copy('Equipment in units','Počty kusů techniky')" :format="count.format"
+        :rows="[{name:copy('Manufactured','Vyrobeno'),value:last.built},{name:copy('Delivered','Dodáno'),value:last.delivered},{name:copy('Replaced losses','Náhrada ztrát'),value:plan.receipts.filter(r=>r.on.slice(0,7)===last!.on.slice(0,7)).reduce((n,r)=>n+r.restored,0)},{name:copy('Retired','Vyřazeno'),value:last.retired}]"
+      />
       <dl>
         <div><dt>{{ copy('Completed here / exported','Dokončeno v zemi / vyvezeno') }}</dt><dd>{{ count.format(last.built) }} / {{ count.format(last.exported) }}</dd></div>
         <div><dt>{{ copy('Received / imported','Převzato / dovezeno') }}</dt><dd>{{ count.format(last.delivered) }} / {{ count.format(last.imported) }}</dd></div>

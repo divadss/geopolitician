@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import { copy } from './folio'
 import { numberFormat } from './format'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
@@ -165,6 +167,13 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
       <template v-if="!fleetOnly || personnel">
         <section v-if="formations.length" class="formations">
           <h3>{{ t(fleetOnly ? 'Naval formations' : 'Formations') }} <span>{{ number.format(formations.length) }}</span></h3>
+          <details>
+            <summary>{{ copy('Force structure','Struktura sil') }}</summary>
+            <Signals
+              v-for="branch in [...new Set(formations.map(f=>f.branch))]" :key="branch" kind="flow" :title="t(branches[branch]??branch)" :format="number.format"
+              :rows="formations.filter(f=>f.branch===branch).map((f,i)=>({name:(i+1)+' · '+localPlace(f.home)+' · '+t(f.mobility??f.serviceType??branch),value:f.personnel,detail:t('Fatigue')+' '+Math.round(f.fatigue)+' / 100'}))"
+            />
+          </details>
           <table :aria-label="t(fleetOnly ? 'Naval formations' : 'Formation roster')">
             <thead>
               <tr>

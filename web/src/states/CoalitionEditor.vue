@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { term } from './actions'
 import { dated } from './catalog'
 import CoalitionBalance from './CoalitionBalance.vue'
+import ParliamentChart from './ParliamentChart.vue'
 import type { Cabinet, CoalitionSeat } from './model'
 
 const props = defineProps<{ cabinet: Cabinet }>()
@@ -35,6 +36,7 @@ function set(id: string, field: 'mode' | 'portfolio' | 'pledge', event: Event) {
 <template>
   <div class="state-coalition" data-testid="coalition-editor">
     <CoalitionBalance :cabinet="cabinet" :members="members" />
+    <ParliamentChart v-if="cabinet.office.party" :people="cabinet.people" :partners="members" :draft="cabinet.office.party" />
     <p v-if="!own">Your party has no seats in this chamber.</p>
     <p v-else-if="!groups.length">No other party holds seats.</p>
     <template v-else>

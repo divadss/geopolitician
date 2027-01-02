@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import {samples,linePath} from './visual/history'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
 import { chartMetric } from './observer/trend-metrics'
@@ -245,15 +246,6 @@ function download() {
   setTimeout(() => URL.revokeObjectURL(link.href), 5000)
 }
 
-function spark(row: RankedCountry) {
-  const history = row.history
-  const values = history.map(item => metric.value === 'population' || metric.value === 'populationGrowth'
-    ? item.population : metric.value === 'realGdp' || metric.value === 'growth' ? item.realOutputUsd
-      : metric.value === 'perCapita' ? item.nominalOutputUsd / Math.max(1, item.population) : item.nominalOutputUsd)
-  const low = Math.min(...values)
-  const range = Math.max(...values) - low
-  return values.map((n, i) => (2 + 72 * i / Math.max(1, values.length - 1)) + ',' + (range ? 23 - 20 * (n - low) / range : 13)).join(' ')
-}
 </script>
 
 <template>
@@ -408,10 +400,10 @@ function spark(row: RankedCountry) {
                 <div class="measure">
                   <span :title="formatValue(row, key)">{{ cell(row, key) }}</span>
                   <svg
-                    v-if="key === metric && ['gdp','perCapita','realGdp','population'].includes(key) && row.history.length > 1"
+                    v-if="key === metric && samples(row,key).length > 1"
                     class="spark" viewBox="0 0 76 26" role="img" :aria-label="displayCountry(row) + ' · ' + t('Monthly trend')"
                   >
-                    <polyline :points="spark(row)" fill="none" stroke="currentColor" stroke-width="2" />
+                    <polyline :points="linePath(samples(row,key))" fill="none" stroke="currentColor" stroke-width="2" />
                   </svg>
                 </div>
                 <div v-if="key === metric && row[key] != null" class="track">

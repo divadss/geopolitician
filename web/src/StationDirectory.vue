@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InsetAtlas from './InsetAtlas.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { SecurityProfile, Site } from './api'
 import { copy } from './folio'
@@ -111,6 +112,10 @@ async function track(unit:string) {
     </div>
     <RoutePages v-if="sites.length" v-slot="{start,end}" v-model="page" kind="stations" :summary="copy('Present / capacity','Přítomní / kapacita')" :count="rows.length" :total="sites.length" :active="selected" @reset="reset">
       <p v-if="!rows.length">{{ copy('No bases match these filters.','Filtrům neodpovídá žádná základna.') }}</p>
+      <InsetAtlas
+        v-if="rows.slice(start,end).some(r=>r.s.country!==r.s.host)" stations wide
+        :ids="rows.slice(start,end).filter(r=>r.s.country!==r.s.host).map(r=>r.s.region)" :label="copy('Foreign bases','Zahraniční základny')"
+      />
       <details v-for="{s,name,country,host,people} in rows.slice(start,end)" :key="s.id" class="base-entry">
         <summary>
           {{ name }} · {{ t(s.branch) }}

@@ -1,16 +1,25 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import { copy } from './folio'
 import { computed } from 'vue'
 import type { FrontMonth } from './api'
 
 const props = defineProps<{ reports: FrontMonth[]; location: (id: string) => string }>()
 const months = computed(() => [...props.reports].reverse())
 const n = Math.round
+const causes=computed(()=>{
+ const sum=(k:'killed'|'diedOfWounds'|'shellingDeaths'|'crewDeaths')=>months.value.reduce((n,r)=>n+r[k],0)
+ return [{name:copy('Shelling','Ostřelování'),value:sum('shellingDeaths')},{name:copy('Vehicle crews','Posádky vozidel'),value:sum('crewDeaths')},
+ {name:copy('Died of wounds','Úmrtí na zranění'),value:sum('diedOfWounds')},
+ {name:copy('Other combat deaths','Ostatní bojové ztráty'),value:sum('killed')-sum('shellingDeaths')-sum('crewDeaths')-sum('diedOfWounds')}]
+})
 </script>
 
 <template>
   <details v-if="months.length" class="front-months">
     <summary><strong>Monthly ground losses</strong> · <span>{{ months.length }}</span></summary>
     <p>Both sides combined. Deaths from wounds are counted in the month of injury.</p>
+    <Signals v-if="causes.some(r=>r.value)" kind="ring" :title="copy('Causes of death · reported months','Příčiny úmrtí za vykázané měsíce')" :rows="causes" />
     <details v-for="r in months" :key="r.battle + r.month">
       <summary>
         <time :datetime="r.month.slice(0, 7)">{{ r.month.slice(0, 7) }}</time>

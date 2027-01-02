@@ -83,7 +83,7 @@ const label = (id: string | null) => people.value.parties?.find(p => p.id === id
   <p v-if="office.auditDue">Audit in progress · {{ dated(office.auditDue) }}</p>
   <template v-if="people.parties?.length">
     <h4 class="office-rule">Parties and seats</h4>
-    <ParliamentChart v-if="people.seats" :people="people" />
+    <ParliamentChart v-if="people.seats" :people="people" :partners="partners" :approval="cabinet.powers.find(p=>p.id==='reform')?.approval" />
     <table class="state-groups" :class="{ 'state-two-houses': people.upper }">
       <thead><tr><th>Party</th><th>Support</th><th>Polls</th><th>Seats</th><th v-if="people.upper">Upper chamber</th></tr></thead>
       <tbody><tr v-for="p in people.parties" :key="p.id">

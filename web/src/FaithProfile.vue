@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+
 import { computed, ref } from 'vue'
 import { numberFormat } from './format'
 import { t } from './observer/locale'
@@ -31,6 +33,7 @@ const drivers = computed(() => {
     <h3>{{ t('Religion') }}</h3>
     <p v-if="report?.site">{{ t('Sacred site') }} · {{ report.site }}</p>
     <p v-if="report?.law">{{ report.law.established ? t('Established religion') + ' · ' + t(report.law.established) : t('Secular state') }}</p>
+    <Signals v-if="ordered.length" :title="t('Religion')" kind="ring" :format="percentage.format" :rows="ordered.map(([name,value])=>({name,value}))" />
     <div v-for="[name, share] in expanded ? ordered : ordered.slice(0,5)" :key="name" class="belief-row">
       <span>{{ t(name) }}</span><strong>{{ share < .0001 ? '&lt; 0.01 %' : percentage.format(share) }}</strong>
       <i><b :style="{width:share*100+'%'}" /></i>
@@ -69,6 +72,7 @@ const drivers = computed(() => {
       </dl>
       <details v-if="drivers.length">
         <summary>{{ t('Sources of tension') }}</summary>
+        <Signals :title="t('Sources of tension')" :limit="100" :rows="drivers.map(([name,value])=>({name,value}))" />
         <dl><div v-for="[cause,value] in drivers" :key="cause"><dt>{{ t(cause) }}</dt><dd>{{ Math.round(value) }}/100</dd></div></dl>
       </details>
     </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import { copy } from './folio'
 import InsetAtlas from './InsetAtlas.vue'
 import FieldEquipment from './FieldEquipment.vue'
 import { computed, ref, watch } from 'vue'
@@ -115,6 +117,10 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
     </details>
     <details class="security-relation">
       <summary>{{ t('Forces and logistics') }}</summary>
+      <Signals
+        v-for="(force,i) in [line.left,line.right]" :key="i" :title="(i?b:a)+' · '+t('Supply coverage')" :limit="1" :format="percent.format"
+        :rows="[{name:'Supply coverage',value:force.delivery},{name:'Ammunition',value:force.ammunition},{name:'Fuel',value:force.fuel},{name:'Fatigue',value:force.fatigue,color:'var(--bad)'},{name:'Stress',value:force.stress,color:'var(--bad)'}]"
+      />
       <table>
         <thead><tr><th>{{ t('Indicator') }}</th><th>A</th><th>B</th></tr></thead>
         <tbody>
@@ -162,6 +168,10 @@ const groups: [string, [Exclude<keyof FieldForce, 'posture' | 'doctrine' | 'supp
       :line="line" :flank="flank" :label="flank === 'left' ? a : b" :history="trend"
     />
     <template v-if="trend.length > 1">
+      <Signals
+        kind="line" :title="copy('Territorial control','Kontrola území')+' · '+a" :format="percent.format"
+        :rows="trend.map(d=>({name:d.date,value:d.line!.controlA,detail:b+' · '+percent.format(d.line!.controlB)}))"
+      />
       <div class="trend" aria-hidden="true">
         <div v-for="day of trend" :key="day.date">
           <i :style="{ height: day.line!.controlA * 100 + '%' }" /><i :style="{ height: day.line!.controlB * 100 + '%' }" />

@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import { localList } from './folio'
+import { indicators as metrics, formatValue } from './rankings'
+import Spark from './visual/MiniTrend.vue'
+import { samples } from './visual/history'
 import { copy } from './folio'
 import { currencyUnits } from './money'
 import CreditButton from './CreditButton.vue'
@@ -137,6 +142,14 @@ const indicators = computed(() => {
   )
   return cards
 })
+const favorites=localList<Indicator>('atlas-indicators')
+const ranked=computed(()=>props.rows.find(r=>r.id===props.country.id))
+const available=computed(()=> (Object.keys(metrics) as Indicator[]).filter(k=>ranked.value?.[k]!=null))
+const saved=computed(()=>available.value.filter(k=>favorites.value.includes(k)))
+const ownershipRows=(item:NonNullable<Country['ownership']>['shares']['industry'])=>[
+ {name:copy('Private','Soukromé'),value:item.private},{name:copy('Public','Státní'),value:item.public},
+ {name:copy('Cooperatives','Družstva'),value:item.cooperative},{name:copy('Common','Společné'),value:item.common},
+]
 </script>
 
 <template>
@@ -174,7 +187,7 @@ const indicators = computed(() => {
           <dd v-if="intervention && editing && editing.metric === item.stat?.metric">
             <InlineIntervention v-bind="intervention" :inline="editing" @close="editing = undefined" @applied="emit('applied')" />
           </dd>
-          <dd v-else>{{ item.value }}<small v-if="item.unit">{{ item.unit }}</small></dd>
+          <dd v-else><Spark v-if="ranked&&!region" :values="samples(ranked,item.id)" /><span :key="item.value" class="updated-number">{{ item.value }}</span><small v-if="item.unit">{{ item.unit }}</small></dd>
         </div>
       </dl>
       <button v-if="region?.causeId" type="button" class="overview-link overview-explanation" @click="emit('cause', region.causeId)">
@@ -182,8 +195,25 @@ const indicators = computed(() => {
       </button>
     </section>
 
+    <section v-if="!region&&ranked" class="overview-section reading-list">
+      <details>
+        <summary>{{ copy('My indicators','Moje ukazatele') }} · {{ saved.length }}</summary>
+        <div class="choose-metrics">
+          <label v-for="k in available" :key="k"><input v-model="favorites" type="checkbox" :value="k"> {{ t(metrics[k][0]) }}</label>
+        </div>
+      </details>
+      <dl class="overview-facts">
+        <div v-for="k of saved" :key="k"><dt>{{ t(metrics[k][0]) }}</dt>
+          <dd><Spark :values="samples(ranked,k)" /><span :key="ranked[k]??k" class="updated-number">{{ formatValue(ranked,k) }}</span></dd></div>
+      </dl>
+    </section>
     <details v-if="!region && country.ownership" class="overview-disclosure">
       <summary>{{ copy('Ownership and production', 'Vlastnictví a výroba') }}</summary>
+
+      <Signals
+        v-for="area of (['industry','services'] as const)" :key="area" kind="ring" :title="area==='industry'?copy('Industrial ownership','Vlastnictví průmyslu'):copy('Ownership of services','Vlastnictví služeb')"
+        :format="percentage.format" :rows="ownershipRows(country.ownership.shares[area])"
+      />
       <dl class="overview-facts">
         <div><dt>{{ copy('Private industry', 'Soukromý průmysl') }}</dt><dd>{{ percentage.format(country.ownership.shares.industry.private) }}</dd></div>
         <div><dt>{{ copy('State industry', 'Státní průmysl') }}</dt><dd>{{ percentage.format(country.ownership.shares.industry.public) }}</dd></div>
@@ -401,6 +431,11 @@ const indicators = computed(() => {
       </dl>
       <section v-if="populationBalance && (populationBalance.month || openingRates.length)" class="overview-subsection" aria-label="Population balance">
         <template v-if="populationBalance.month && populationBalance.births != null && populationBalance.baselineDeaths != null">
+          <Signals
+            :title="copy('Population flows','Pohyby obyvatelstva')" :format="population.format"
+            :rows="[{name:'Births',value:populationBalance.births},{name:'Deaths',value:-populationBalance.baselineDeaths},
+                    ...migration&&migration.month===populationBalance.month?[{name:'Arrivals',value:migration.arrivals},{name:'Departures',value:-migration.departures}]:[]]"
+          />
           <div class="overview-section-header">
             <h4>Births and deaths</h4>
             <time :datetime="populationBalance.month">{{ periodLabel(populationBalance.month) }}</time>
@@ -528,4 +563,10 @@ const indicators = computed(() => {
 .vote-shares { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .vote-split { margin-block: 4px 8px; height: 7px; background: var(--gold); }
 .vote-split span { display: block; height: 100%; background: var(--mint); }
+</style>
+
+<style scoped>
+.choose-metrics{max-height:250px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
+.choose-metrics label{padding:7px;cursor:pointer;overflow-wrap:anywhere}
+.reading-list dd{overflow-wrap:anywhere}
 </style>

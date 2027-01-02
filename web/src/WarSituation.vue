@@ -79,7 +79,7 @@ const active=computed(()=>e.value.fronts.filter(f=>f.openedOn&&now.value&&f.open
       <button v-if="!geo?.world.value?.historical" :aria-pressed="index>=0" @click="toggle">{{ index>=0?copy('★ Following','★ Sleduji'):copy('☆ Follow conflict','☆ Sledovat konflikt') }}</button>
     </div>
     <button v-if="!e.end && fronts.size && !e.domestic" :aria-pressed="isolated" @click="isolate">{{ isolated?copy('All conflicts','Všechny konflikty'):copy('Only these fronts on the map','Na mapě jen tyto fronty') }}</button>
-    <InsetAtlas wide :ids="bell.regions.length?bell.regions:[e.sideA,e.sideB]" :routes="routes" :label="e.name" />
+    <InsetAtlas wide moving directed :ids="bell.regions.length?bell.regions:[e.sideA,e.sideB]" :routes="routes" :label="e.name" />
     <small v-if="routes.length">{{ copy('Dashed lines connect reported supply stops','Čárkovaně jsou spojeny hlášené zásobovací uzly') }}</small>
     <div class="teams">
       <div v-for="(side,i) of sides" :key="i" class="side">

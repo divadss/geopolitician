@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import PartyCompass from './visual/PartyCompass.vue'
 import { reportText } from './observer/reports'
 import { t } from './observer/locale'
 import { localRegion } from './observer/place-names'
@@ -7,6 +9,10 @@ import { percentLabel, periodLabel, durationLabel, numberFormat } from './format
 import { computed, ref } from 'vue'
 import FederalResults from './FederalResults.vue'
 import RegimeTimeline from './RegimeTimeline.vue'
+import SeatMap from './visual/SeatMap.vue'
+import { partyIndices } from './visual/seating'
+import { ink } from './visual/ink'
+import { tx } from './states/catalog'
 import PartyExplorer from './PartyExplorer.vue'
 import type { Country, PoliticalReport } from './api'
 
@@ -21,7 +27,6 @@ const region = computed(() => props.life.regions.find(r => r.id === props.region
 const fmt = numberFormat({ maximumFractionDigits: 1 })
 const n = (value: number) => fmt.format(value)
 const pct = (value: number) => percentLabel(value / 100)
-const colors = ['#7ddac4', '#78aff2', '#f4c274', '#be99ef', '#e88e91', '#a8cf82']
 const axes: Record<string, string> = {
   market: 'Economic freedom', taxes: 'Taxation', welfare: 'Social protection', progress: 'Social change',
   migration: 'Migration', openness: 'Foreign openness', integration: 'Integration', environment: 'Environment',
@@ -31,21 +36,12 @@ const seats = (id: string) => props.assembly?.groups.find(g => g.id === id)?.sea
 const model = computed(() => props.life.partiesDetail)
 const name = (id: string) => props.life.parties.find(p => p.id === id)?.name ??
   props.assembly?.groups.find(g => g.id === id)?.name ?? model.value?.archive.find(p => p.id === id)?.name ?? t('Independent (nonpartisan)')
-const color = (id: string) => {
-  const index = props.life.parties.findIndex(p => p.id === id)
-  return index < 0 ? '#8596a7' : colors[index] ?? 'hsl(' + (index * 137 % 360) + ' 64% 67%)'
-}
-const arcs = computed(() => {
-  const chamber = props.assembly
-  if (!chamber?.seats) return []
-  let angle = Math.PI
-  const xy = (a: number) => [150 + 108 * Math.cos(a), 135 - 108 * Math.sin(a)].join(' ')
-  return [...chamber.groups].sort((a, b) => Number(b.governing) - Number(a.governing)).map(g => {
-    const start = angle
-    angle -= Math.PI * g.seats / chamber.seats
-    return { ...g, cabinet: g.governing, d: 'M' + xy(start) + ' A108 108 0 0 1 ' + xy(angle) }
-  })
-})
+const colors = computed(()=>partyIndices([...props.life.parties,...props.assembly?.groups??[],...props.assembly?.previous??[]].map(p=>p.id)))
+const color = (id:string)=>ink(colors.value.get(id)??-1)
+const senate=computed(()=>Object.entries(props.life.senate??{}).map(([id,count])=>{
+ const g=props.assembly?.groups.find(g=>g.id===id)
+ return {...g,id,name:name(id),seats:count}
+}))
 const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000)
 </script>
 
@@ -71,6 +67,13 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
       {{ t(power.charterAdopted ? 'Constitution adopted' : power.charterMonths >= 66 ? 'Party registration' :
         power.charterMonths >= 42 ? 'Public consultations' : 'Drafting the constitution') }}
     </p>
+    <details v-if="order">
+      <summary>{{ tx('Social tension','Společenské napětí') }}</summary>
+      <Signals
+        :title="tx('Pressure on the government','Tlak na vládu')" :limit="100"
+        :rows="[{name:tx('Protest','Protesty'),value:order.protest},{name:tx('Organised opposition','Organizovaná opozice'),value:order.organization},{name:tx('Rival control','Kontrola soupeřů'),value:order.rivalControl},{name:tx('Corruption','Korupce'),value:power.corruption}]"
+      />
+    </details>
     <p v-if="power.crisisMonths" class="warning">Leadership crisis · {{ durationLabel(power.crisisMonths, 'month') }}</p>
     <dl>
       <div><dt>Governing basis</dt><dd>{{ life.agreement }}</dd></div>
@@ -113,21 +116,14 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
     <details class="assembly">
       <summary>{{ closed ? 'Representation and opinion blocs' : 'Parties, seats and polls' }}</summary>
       <template v-if="assembly">
-        <p>{{ assembly.chamber }} · {{ n(assembly.seats) }} seats</p>
-        <svg class="chamber" viewBox="0 0 300 145" role="img" :aria-label="assembly.groups.map(g => t(g.name) + ' ' + g.seats).join(', ')">
-          <path
-            v-for="segment in arcs" :key="segment.id" :d="segment.d" fill="none"
-            :stroke="color(segment.id)" :stroke-width="segment.cabinet ? 36 : 24"
-          >
-            <title>{{ segment.name }} · {{ segment.seats }}</title>
-          </path>
-          <text x="150" y="106">{{ assembly.governmentSeats ?? '—' }} / {{ assembly.seats }}</text>
-          <text x="150" y="125">Majority · {{ assembly.majority }}</text>
-        </svg>
-        <div v-for="g of assembly.groups" :key="g.id" class="row">
-          <i :style="{ background: color(g.id) }" />
-          <span>{{ g.name }}<small v-if="g.governing"> · Cabinet</small></span><b>{{ n(g.seats) }}</b>
-        </div>
+        <SeatMap
+          :title="t(assembly.chamber)" :groups="assembly.groups" :majority="assembly.majority" :previous="assembly.previous"
+          :total="assembly.seats" :colors="color" :closed="closed" @select="focus=$event"
+        />
+        <SeatMap
+          v-if="senate.length&&life.system.upperSeats" :title="tx('Upper chamber','Horní komora')" :groups="senate"
+          :total="life.system.upperSeats" :colors="color" :closed="closed" @select="focus=$event"
+        />
       </template>
       <p v-if="closed || life.parties.some(p => p.admitted)">
         {{ t(life.system.method) }}<template v-if="life.system.threshold">
@@ -137,6 +133,11 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <template v-if="life.system.preferential"> · Preferential</template>
       </p>
       <p v-if="!closed && life.turnout != null">Turnout on {{ life.pollDate }} · {{ pct(life.turnout) }}</p>
+      <PartyCompass :life="life" :color="color" @select="focus=$event" />
+      <Signals
+        v-if="power.blocs?.length" :title="tx('Balance of power','Rozložení moci')" :limit="100"
+        :rows="power.blocs.map(b=>({name:b.name,value:b.influence,detail:tx('Loyalty','Loajalita')+' '+n(b.loyalty)}))"
+      />
       <table aria-label="Party support">
         <thead><tr><th>Party or bloc</th><th>Support</th><th v-if="!closed">Poll</th></tr></thead>
         <tbody>
@@ -242,6 +243,10 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
         <div>{{ bill.title }}</div>
         <small v-if="bill.sponsor">Sponsor · {{ name(bill.sponsor) }}</small>
         <small v-if="bill.amendment">Amendment · {{ name(bill.amendment) }}</small>
+        <Signals
+          v-if="bill.decided&&bill.total" kind="ring" :title="tx('Recorded vote','Výsledek hlasování')+' · '+bill.decided"
+          :rows="[{name:tx('In favour','Pro'),value:bill.yes},{name:tx('Other mandates','Ostatní mandáty'),value:bill.total-bill.yes}]"
+        />
         <details v-if="bill.division && Object.keys(bill.division).length">
           <summary>Votes in favour by party</summary>
           <div v-for="(yes, id) in bill.division" :key="id" class="row"><span>{{ name(id) }}</span>{{ yes }}</div>
@@ -310,9 +315,6 @@ const duration = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
 .metrics strong { display: block; margin-top: 3px; font-size: 1.15rem; }
 .metrics meter { width: 100%; }
 .row { display: flex; align-items: center; }
-.chamber { display:block; width:100%; max-width:320px; margin:auto; }
-.chamber text { text-anchor:middle; fill: currentColor; font-size:12px; }
-.chamber text:first-of-type { font-size:19px; font-weight:700; }
 .row { gap: 8px; margin: 5px 0; font-variant-numeric: tabular-nums; }
 .row span { flex: 1; }
 .row i { height: 9px; width: 9px; border-radius: 50%; }

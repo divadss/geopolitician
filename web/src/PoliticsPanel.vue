@@ -6,6 +6,8 @@ import { numberFormat, dateFormat } from './format'
 import { computed, defineAsyncComponent, ref } from 'vue'
 import ConstitutionPanel from './ConstitutionPanel.vue'
 import PoliticalLife from './PoliticalLife.vue'
+import SeatMap from './visual/SeatMap.vue'
+import { tx } from './states/catalog'
 import type { Country, InstitutionProfile, Region, World } from './api'
 import { politicalAxes } from './political-axes'
 
@@ -146,6 +148,14 @@ const preferenceGroups = computed(() => {
         {{ t('Leadership challenge defeated') }}
       </p>
     </section>
+    <details v-if="!country.politics && country.assembly?.seats" class="assembly">
+      <summary>{{ tx('Parliamentary seats','Rozložení mandátů') }}</summary>
+      <SeatMap
+        :key="country.id" :title="t(country.assembly.chamber)" :groups="country.assembly.groups"
+        :majority="country.assembly.majority" :previous="country.assembly.previous" :total="country.assembly.seats"
+        :closed="country.assembly.governmentSeats == null || country.assembly.groups.filter(g=>g.seats>0).length<2"
+      />
+    </details>
     <details v-if="worldId" class="assembly" @toggle="showComparison = ($event.target as HTMLDetailsElement).open">
       <summary>{{ t('Compare institutions') }}</summary>
       <InstitutionComparison

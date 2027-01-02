@@ -20,12 +20,14 @@ function baseMap() {
 let background: string | undefined
 </script>
 <script setup lang="ts">
-import {computed,inject} from 'vue'
+import {computed,inject,useId} from 'vue'
 import {atlasContext} from './atlas-context'
 import {localRegion} from './observer/place-names'
 import {displayCountry} from './observer/preferences'
-const props=defineProps<{ids:string[];label:string;routes?:string[][];colors?:Record<string,string>;wide?:boolean}>()
+const props=defineProps<{ids:string[];label:string;routes?:string[][];colors?:Record<string,string>;wide?:boolean;directed?:boolean;moving?:boolean;interactive?:boolean;stations?:boolean}>()
 const geo=inject(atlasContext)
+const marker=useId()
+const emit=defineEmits<{choose:[id:string]}>()
 const land = background ??= baseMap()
 const extent=computed(()=>{
   const points=Array.from(new Set([...props.ids,...(props.routes?.flat()??[])])).flatMap(id=>{
@@ -55,16 +57,26 @@ const extent=computed(()=>{
   <svg v-if="extent.points.length" class="inset-atlas" :class="{wide}" :viewBox="extent.view" role="img" :aria-label="label">
     <image :href="land" width="720" height="360" />
     <image v-if="extent.left<0||extent.left+extent.width>720" :href="land" width="720" height="360" :x="extent.left<0?-720:720" />
-    <path v-for="(line,index) in extent.lines" :key="index" :d="line" stroke="#764221" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="4 2" />
-    <circle
-      v-for="p in extent.points" :key="p.id" :cx="p.x" :cy="p.y" :r="extent.width*(wide?.009:.029)"
-      :fill="colors?.[p.id]??'#a74225'" stroke="white" stroke-width="1.2" vector-effect="non-scaling-stroke"
-    >
-      <title>{{ p.name }}</title>
-    </circle>
+    <defs v-if="directed">
+      <marker :id="marker" markerUnits="userSpaceOnUse" :markerWidth="extent.width*.035" :markerHeight="extent.width*.035" viewBox="0 0 10 10" refX="8" refY="5" orient="auto">
+        <path d="M1 1L9 5 1 9z" fill="#613214" />
+      </marker>
+    </defs>
+    <path v-for="(line,index) in extent.lines" :key="index" :d="line" :class="{moving}" :marker-end="directed?'url(#'+marker+')':undefined" stroke="#764221" fill="none" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-dasharray="4 2" />
+    <g v-for="p in extent.points" :key="p.id" :style="{cursor:interactive?'pointer':undefined}" @click="interactive&&emit('choose',p.id)">
+      <path v-if="stations" :transform="'translate('+p.x+' '+p.y+') scale('+extent.width*.0015+')'" d="M-8 -8H8V8H-8zM-8-8L8 8M-8 8L8-8" :fill="colors?.[p.id]??'#16406d'" stroke="white" stroke-width="1.8"><title>{{ p.name }}</title></path>
+      <circle
+        v-else :cx="p.x" :cy="p.y" :r="extent.width*(wide?.009:.029)"
+        :fill="colors?.[p.id]??'#a74225'" stroke="white" stroke-width="1.2" vector-effect="non-scaling-stroke"
+      >
+        <title>{{ p.name }}</title>
+      </circle>
+    </g>
   </svg>
 </template>
 <style scoped>
-svg.inset-atlas{background:#668f9e;display:block;width:118px;height:auto;float:right;margin:4px 0 8px 12px}
+@keyframes supply-flow{to{stroke-dashoffset:-24}}
+@media(prefers-reduced-motion:no-preference){:root:not(.still) path.moving{animation:supply-flow 2.4s linear infinite}}
+svg.inset-atlas{overflow:hidden;background:#668f9e;display:block;width:118px;height:auto;float:right;margin:4px 0 8px 12px}
 svg.inset-atlas.wide{width:100%;margin:12px auto;float:none}
 </style>

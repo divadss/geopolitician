@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import InsetAtlas from './InsetAtlas.vue'
 import { computed, ref, watch } from 'vue'
 import type { FoodMarket, World } from './api'
 import { copy } from './folio'
@@ -60,7 +61,7 @@ const connections = computed(() => {
     const ports = ship ? fold([ship.fromPort, ship.toPort, localPlace(ship.fromPort), localPlace(ship.toPort)].join(' ')) : ''
     const volume = 'capacity' in route ? route.delivered : 'moved' in route ? route.moved : route.away
     const emergency = ship && ship.emergencyImport && volume > 0
-    return { route, from, to, ports, flow, volume, emergency, id:'id' in route ? route.id : a + '/' + b }
+    return { a,b,route, from, to, ports, flow, volume, emergency, id:'id' in route ? route.id : a + '/' + b }
   })
 })
 const directions = computed(() => new Set(connections.value.map(row => row.flow)))
@@ -130,6 +131,7 @@ const summary = computed(() => {
       <RoutePages v-slot="{start,end}" v-model="page" :count="visible.length" :total="routes.length" :active="active" :summary="summary" @reset="reset">
         <p v-if="!visible.length" class="scope-note">{{ copy('No routes match these filters.','Žádná trasa neodpovídá filtrům.') }}</p>
         <p v-else-if="kind==='food'" class="scope-note">{{ t('Dispatched / capacity') }}</p>
+        <InsetAtlas v-if="kind==='migration'" :ids="[]" wide directed :routes="visible.slice(start,end).flatMap(r=>r.a&&r.b&&r.volume>0?[[r.a,r.b]]:[])" :label="label" />
         <ol v-if="visible.length" :start="start+1">
           <li v-for="{id,from,to,flow,route} in visible.slice(start,end)" :key="id">
             <b>{{ from.name }} → {{ to.name }}</b>

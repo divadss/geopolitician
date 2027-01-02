@@ -121,6 +121,7 @@ public sealed class AssemblyCalendarTests
         var assembly = electedCountry.Assembly!;
         var appointment = assembly.Pending!;
         Assert.Equal(elected.Date, assembly.Election);
+        Assert.Equal(czechia.Assembly!.Seats, assembly.PreviousSeats);
         Assert.Equal(200, assembly.Seats.Values.Sum());
         Assert.Equal(70, assembly.Seats["CZ2"]);
         Assert.Equal(31, assembly.Seats["CZ680"]);
@@ -132,6 +133,7 @@ public sealed class AssemblyCalendarTests
         Assert.Equal(czechia.GovernmentTerm, electedCountry.GovernmentTerm);
 
         var restoredCountry = JsonSerializer.Deserialize<CountryState>(JsonSerializer.Serialize(electedCountry))!;
+        Assert.Equal(czechia.Assembly!.Seats.OrderBy(p => p.Key), restoredCountry.Assembly!.PreviousSeats!.OrderBy(p => p.Key));
         var restored = engine.RestoreElections(WithCountry(elected, restoredCountry, appointment.Date.AddDays(-1)));
         var appointed = engine.Advance(restored, true);
         var government = GetCountry(appointed, "CZE");

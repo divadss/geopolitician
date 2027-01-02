@@ -476,6 +476,17 @@ public sealed partial class WorldEngine
                 result = current.CloseCommunities(current.CloseFaith(result, false), false);
             }
         }
+        // Retain one prior term, including during review of a provisional return.
+        for (var i = 0; i < result.Countries.Length; i++)
+        {
+            var country = result.Countries[i];
+            if (country.Assembly is not { } chamber || chamber.Election != result.Date) continue;
+            var before = i < state.Countries.Length && state.Countries[i].Id == country.Id
+                ? state.Countries[i] : state.Countries.FirstOrDefault(c => c.Id == country.Id);
+            if (before?.Assembly is not { Provisional: false } old || old.Election >= chamber.Election) continue;
+            var updated = country with { Assembly = chamber with { PreviousSeats = old.Seats } };
+            result = result with { Countries = result.Countries.SetItem(i, updated) };
+        }
         return result;
     }
 

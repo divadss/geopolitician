@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+
 import { computed, ref, watch } from 'vue'
 import { groupName, type PopulationProfile } from './communities'
 import { numberFormat } from './format'
@@ -30,6 +32,10 @@ const scores = computed(()=>[
     </div>
     <p v-if="tab==='learned'">{{ tx('Share of all residents who learned each language. One person may know several.','Podíl všech obyvatel, kteří se jazyk naučili jako další. Jeden člověk může ovládat více jazyků.') }}</p>
     <p v-if="tab==='nationalities'">{{ tx('Self-identification can differ from citizenship.','Národnost se může lišit od občanství.') }}</p>
+    <Signals
+      v-if="rows.length" :title="tabs[tab]" :kind="tab==='learned'?'bar':'ring'" :format="percent.format"
+      :rows="rows.map(r=>({name:groupName(r.name),value:r.share}))"
+    />
     <div v-for="row in more ? rows : rows.slice(0,5)" :key="row.name" class="group-share">
       <span>{{ groupName(row.name) }}</span><strong>{{ percent.format(row.share) }}</strong>
       <i><b :style="{width:100*row.share+'%'}" /></i>

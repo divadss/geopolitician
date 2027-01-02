@@ -44,7 +44,7 @@ function restore() {
             <button type="button" :disabled="prefs.scale>=125" :aria-label="copy('Larger text','Zvětšit text')" @click="prefs.scale+=5">A+</button>
           </div>
         </div>
-        <label>Accessible map palette<input v-model="prefs.contrast" type="checkbox"></label>
+        <label>{{ copy('Accessible colours for maps and charts','Barvy map a grafů pro poruchy barvocitu') }}<input v-model="prefs.contrast" aria-label="Accessible map palette" type="checkbox"></label>
         <div class="reset">
           <button v-if="previous && !modified" @click="restore">{{ copy('Undo appearance reset','Vrátit změnu vzhledu') }}</button>
           <button v-else :disabled="!modified" @click="reset">{{ copy('Reset appearance','Obnovit výchozí vzhled') }}</button>

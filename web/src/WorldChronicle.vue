@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EventStamp from './visual/EventStamp.vue'
 import {copy} from './folio'
 import { reportText } from './observer/reports'
 import { displayCountry } from './observer/preferences'
@@ -82,7 +83,7 @@ watch([year, local, section, page, retry, () => props.selected, () => props.revi
           <button :disabled="(page + 1) * data.pageSize >= data.total" @click="page++">Next</button>
         </div>
         <article v-for="story in list ? data.items : data.highlights" :key="story.id">
-          <time>{{ story.date }}</time>
+          <time><EventStamp :kind="story.type" /> {{ story.date }}</time>
           <div>
             <small>{{ names.get(story.countryId) ?? 'World' }}<template v-if="story.partnerCountryId"> · {{ names.get(story.partnerCountryId) }}</template></small>
             <h4><button @click="emit('open', story)">{{ story.title }}</button></h4>

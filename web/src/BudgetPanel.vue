@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import { copy } from './folio'
 import { computed, ref, watch } from 'vue'
 import type { BudgetVote, FiscalPeriod, PublicAccounts } from './api'
 import { cashFlow, chapters, fiscalYear, incomeLines, outlayKinds, statement } from './budget'
@@ -138,6 +140,20 @@ watch([choice, annual, closed, () => props.ledger.trailing], () => {
         </select>
       </label>
     </div>
+    <details v-if="actual || reference" class="spending-graph">
+      <summary>{{ copy('Where the money goes','Kam směřují peníze') }} · {{ actual ? copy('Actual','Skutečnost') : referenceLabel }}</summary>
+      <template v-for="book in [actual??reference!]" :key="book.income">
+        <Signals
+          :title="copy('Sources of revenue','Příjmy rozpočtu')" kind="flow" :format="money"
+          :rows="book.revenue.map((value,i)=>({name:Object.values(incomeLines)[i]!,value})).filter(r=>r.value!==0)"
+        />
+        <p style="text-align:center">↓ {{ money(book.income) }} · {{ copy('Balance','Saldo') }} {{ money(book.balance) }} ↓</p>
+        <Signals
+          :title="copy('Spending by chapter','Výdaje podle kapitol')" kind="ring" :format="money"
+          :rows="book.costs.map((value,i)=>({name:chapters[i]!,value})).filter(r=>r.value!==0)"
+        />
+      </template>
+    </details>
     <div class="statement" :class="{ wide: full }">
       <div class="row heading" :class="{ single: !reference }">
         <span>{{ annual ? fiscalYear(law.start) : 'Period' }}</span>

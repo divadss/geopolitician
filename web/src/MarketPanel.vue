@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import { copy } from './folio'
 import { displayCountry } from './observer/preferences'
 import CommercePanel from './CommercePanel.vue'
 import EconomicHistory from './EconomicHistory.vue'
@@ -62,6 +64,14 @@ const point = computed(() => series.value[focus.value ?? -1] ?? series.value.at(
 const contributions = computed(() => [...props.report.contributions].sort((a, b) => Math.abs(b.points) - Math.abs(a.points)))
 const change = computed(() => contributions.value.reduce((sum, row) => sum + row.points, 0))
 const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Math.abs(row.points))))
+const debtStock=computed(()=>tax.value.shortBonds+tax.value.mediumBonds+tax.value.longBonds)
+const quintiles=computed(()=>living.value.groups.map((g,i)=>({
+ name:(20*i)+'–'+(20*i+20)+' %',value:g.income,detail:copy('Essential expenses','Nezbytné výdaje')+' '+pct(g.essentialShare)
+})))
+const wages=computed(()=>series.value.filter(s=>s.realWage>0))
+const supplierRows=computed(()=>props.report.suppliers.filter(r=>r.deliveredUsd>0).sort((a,b)=>b.deliveredUsd-a.deliveredUsd).map(r=>({
+ name:partner(r.supplier),value:r.deliveredUsd,detail:pct(r.deliveredUsd/deliveries.value)
+})))
 </script>
 
 <template>
@@ -107,6 +117,15 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details>
       <summary>Households and living standards</summary>
+      <Signals
+        v-if="wages.length>1" kind="line" :title="copy('Wage purchasing power · first month = 100','Kupní síla mzdy · první měsíc = 100')"
+        :rows="wages.map(x=>({name:month(x.month),value:x.realWage/wages[0]!.realWage*100}))"
+      />
+      <Signals :title="copy('Income by population fifth','Příjmy podle pětin obyvatelstva')" :rows="quintiles" :format="money" @pick="fifth=$event" />
+      <Signals
+        :title="copy('Net financial position by fifth','Čisté finanční jmění podle pětin')" :note="copy('Savings less debt, excluding property','Úspory po odečtení dluhů, bez nemovitostí')"
+        :rows="living.groups.map((g,i)=>({name:quintiles[i]!.name,value:g.savings-g.debt,detail:copy('Reserves in months','Rezervy v měsících')+' '+fmt(g.reserveMonths)}))" :format="money" @pick="fifth=$event"
+      />
       <dl>
         <div><dt>Real GDP per person · month</dt><dd>{{ fmt(report.realPerCapita) }} USD</dd></div>
         <div><dt>Purchasing power</dt><dd>{{ fmt(report.purchasingPowerPerCapita) }} int. dollars</dd></div>
@@ -133,6 +152,10 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details>
       <summary>Industries and businesses · {{ report.industries.length }}</summary>
+      <Signals
+        kind="ring" :title="copy('Value added by sector','Přidaná hodnota podle odvětví')" :format="money"
+        :rows="report.industries.map(b=>({name:b.name,value:b.valueAdded,icon:b.name}))" @pick="selected=$event"
+      />
       <select v-model="selected" aria-label="Industry breakdown">
         <option v-for="(item, i) in report.industries" :key="item.name" :value="i">{{ item.name }}</option>
       </select>
@@ -222,6 +245,7 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     <CommercePanel v-if="worldId==='world-2000'" :world-id="worldId" :country="country" :period="report.month" :archive="archive" />
     <details>
       <summary>Trade and suppliers · {{ report.suppliers.length }}</summary>
+      <Signals v-if="supplierRows.length" kind="flow" :title="copy('Deliveries by supplier','Dodávky podle dodavatele')" :rows="supplierRows" :format="usd" />
       <dl>
         <div><dt>Exports / imports</dt><dd>{{ usd(foreign.exportsUsd) }} / {{ usd(foreign.importsUsd) }}</dd></div>
         <template v-if="foreign.other">
@@ -347,6 +371,11 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
     </details>
     <details v-if="isState">
       <summary>Taxes, public spending and debt</summary>
+      <Signals
+        :title="copy('Debt and exposure','Zadlužení a expozice')" :format="pct" :limit="1"
+        :rows="[{name:'Debt / GDP',value:tax.debtRatio},{name:copy('Foreign creditors','Zahraniční věřitelé'),value:debtStock?tax.foreignHeld/debtStock:NaN},{name:copy('Foreign currency','Cizí měna'),value:debtStock?tax.foreignCurrency/debtStock:NaN}]"
+        :note="copy('Credit rating','Úvěrové hodnocení')+' · '+tax.rating+' · '+copy('Months in distress','Měsíce v tísni')+' '+tax.distressMonths"
+      />
       <p v-if="tax.annualNominal != null">Debt uses twelve months of nominal GDP in local currency.</p>
       <p>{{ tax.progressive ? 'Progressive' : 'Flat' }} income tax distribution · {{ pct(tax.informalShare) }} informal activity</p>
       <dl>
@@ -401,6 +430,10 @@ const scale = computed(() => Math.max(.001, ...contributions.value.map(row => Ma
   </section>
   <details v-if="home" class="housing">
     <summary>Housing · {{ home.phase }}</summary>
+    <Signals
+      :title="copy('Rent burden','Zatížení domácností nájemným')" :format="pct" :limit="1"
+      :rows="[{name:copy('Share of income','Podíl příjmů'),value:home.rentBurden}]"
+    />
     <dl>
       <div><dt>Dwellings / completed</dt><dd>{{ count(home.homes) }}<CreditButton metric="homes" /> / {{ count(home.built) }}<CreditButton metric="construction" /></dd></div>
       <div><dt>Vacancy rate</dt><dd>{{ pct(home.vacancy) }}</dd></div>

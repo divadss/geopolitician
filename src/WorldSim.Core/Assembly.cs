@@ -154,6 +154,9 @@ public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string
     public bool Constituent { get; init; }
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, int>? PreviousSeats { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ExecutiveCaucus? OpeningExecutive { get; init; }
 
     // Majority corrections and overhang seats expire at the next election.

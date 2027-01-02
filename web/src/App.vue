@@ -2829,6 +2829,7 @@ onUnmounted(() => {
                 </template>
                 <SecurityPanel
                   v-else-if="scenario?.hasSecurity && world && (tab === 'diplomacy' || tab === 'military' || tab === 'battle')"
+                  :dates="savedDates"
                   :intervention="inlineContext" :journeys="world.journeys"
                   :mode="tab" :location="dispatchLocation" :world-id="scenario.id"
                   :territory-id="selected" :archive-date="date" :current-date="world.date" :country-name="displayCountry(country)" :revision="world.revision"

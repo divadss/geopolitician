@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import education from './visual/education-2000.json'
+import Signals from './visual/MetricPlot.vue'
+
 import DisasterPanel from './DisasterPanel.vue'
 import DiasporaRoutes from './DiasporaRoutes.vue'
 import AgeComparison from './AgeComparison.vue'
@@ -18,6 +21,12 @@ import { formatMoney } from './money'
 const props = defineProps<{ dates:string[]; country:Country; report:CountryProgress; countries:Country[]; region?:Region; atlas:AtlasCountry[]; snapshot:string; scenario?:string }>()
 const names = computed(()=>new Map(props.countries.map(c=>[c.id,displayCountry(c)])))
 const insurance = computed(() => props.region?.district?.insurance)
+const attainment = computed(() => {
+  const values = (education as Record<string,(number|null)[]>)[props.country.id]
+  if (!values || props.scenario !== 'world-2000') return
+  const names = [tx('Primary','Základní (1. stupeň)'), tx('Lower secondary','Základní (2. stupeň)'), tx('Upper secondary','Střední'), tx('Short-cycle tertiary','Krátký terciární program')]
+  return { year: values[0], rows: values.slice(1).flatMap((v,i) => v == null ? [] : [{ name:names[i]!, value:v/10000 }]) }
+})
 const domestic = (value: number) => formatMoney(value, props.country.currency, props.country.unitsPerDollar)
 const area = computed(()=>props.region?.district ?? props.report)
 const money = (x:number)=>formatMoney(x,'USD',1)
@@ -105,7 +114,16 @@ const recovery = computed(()=>props.report.reconstruction)
     </template>
     <details>
       <summary>Age and social mobility</summary>
+      <Signals
+        v-if="country.economyReport" :title="tx('Skills in the labour force','Kvalifikace pracovní síly')" kind="ring" :format="v=>pct(v)"
+        :rows="[{name:tx('Skilled','Kvalifikovaní'),value:country.economyReport.labour.skilledShare},{name:tx('Other workers','Ostatní pracovníci'),value:1-country.economyReport.labour.skilledShare}]"
+      />
       <AgeComparison :country="country" :dates="dates" :snapshot="snapshot" />
+      <Signals
+        v-if="attainment" :title="tx('Completed education · age 25+','Dokončené vzdělání · věk 25+')+' · '+attainment.year"
+        :limit="1" :rows="attainment.rows" :format="v=>pct(v)"
+        :note="tx('Each level includes people with a higher qualification.','Každý stupeň zahrnuje i lidi s vyšším vzděláním.')"
+      />
       <p>Relative poverty <b>{{ pct(country.economyReport?.households.poverty ?? 0) }}</b></p>
       <p>Moving up / down one fifth <b>{{ num(report.upwardMoves) }} / {{ num(report.downwardMoves) }}</b></p>
       <p>Regional income gap <b>{{ num(report.regionalGap,3) }}</b></p>
@@ -132,6 +150,10 @@ const recovery = computed(()=>props.report.reconstruction)
     <RuralPanel :country="country.id" :region="region?.id" :snapshot="snapshot" :scenario="scenario" :period="report.published" :atlas="atlas" />
     <details>
       <summary>Strategic minerals</summary>
+      <Signals
+        v-if="report.minerals.some(m=>m.demand)" kind="tanks" :title="tx('Inventory in days of demand','Zásoby ve dnech poptávky')"
+        :rows="report.minerals.filter(m=>m.demand>0).map(m=>({name:m.mineral,value:30*m.inventory/m.demand,detail:tonnes(m.inventory)}))"
+      />
       <MineralAtlas :names="report.minerals.map(m=>m.mineral)" :country="country.id" :atlas="atlas" :snapshot="snapshot" :scenario="scenario" :period="report.published" />
       <details v-for="m in report.minerals" :key="m.mineral">
         <summary>{{ t(m.mineral) }} · {{ tonnes(m.reserves) }} <span v-if="m.demand && m.processing && m.processing.componentOutput < .85*m.demand" class="state-negative"> · {{ tx('Shortage','Nedostatek') }}</span></summary>
@@ -149,6 +171,10 @@ const recovery = computed(()=>props.report.reconstruction)
         <p>Inventory <b>{{ tonnes(m.inventory) }}</b></p>
         <p v-if="m.demand">{{ tx('Days of consumption','Dny spotřeby') }} <b>{{ num(30*m.inventory/m.demand) }}</b></p>
         <template v-if="m.processing">
+          <Signals
+            kind="flow" :title="tx('Supply and use','Dodávky a využití')" :format="tonnes"
+            :rows="[{name:tx('Extraction','Těžba'),value:m.extracted},{name:tx('Imports','Dovoz'),value:m.imported},{name:tx('Recycling','Recyklace'),value:m.processing.recycled},{name:tx('Use','Spotřeba'),value:m.used},{name:tx('Component output','Výstup komponent'),value:m.processing.componentOutput}]"
+          />
           <p>{{ tx('State reserve within stocks','Z toho státní rezerva') }} <b>{{ tonnes(m.processing.strategicStock) }}</b></p>
           <p v-if="m.processing.released">{{ tx('Released from reserve','Uvolněno z rezervy') }} <b>{{ tonnes(m.processing.released) }}</b></p>
           <p>{{ tx('Processing capacity','Kapacita zpracování') }} <b>{{ tonnes(m.processing.refiningCapacity) }}</b></p>

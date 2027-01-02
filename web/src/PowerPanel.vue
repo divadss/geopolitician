@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import Signals from './visual/MetricPlot.vue'
+import SectorIcon from './visual/SectorIcon.vue'
+import {ink} from './visual/ink'
 import BalanceBars from './BalanceBars.vue'
 import CreditButton from './CreditButton.vue'
 import { computed } from 'vue'
@@ -36,7 +39,8 @@ const last = computed(() => p.value?.history.at(-1))
 const mix = computed(() => p.value?.plants.map(x=>x.output) ?? origin.value.generation)
 const total = computed(() => mix.value.reduce((sum,x)=>sum+x,0))
 const sources = ['Coal','Natural gas','Oil and residual','Nuclear power','Hydropower','Wind','Solar','Other renewables']
-const colors = ['#9caec2','#67c6c0','#df9978','#b196e6','#71acff','#99d384','#f4c664','#d2a0b7']
+const colors = computed(()=>sources.map((_,i)=>ink([11,2,1,4,0,7,3,5][i]!)))
+const icons=['Coal','Gas','Oil','Nuclear','Hydro','Wind','Solar','Renewables']
 const carriers = ['Crude oil','Natural gas','Coal','Refined products','Electricity']
 const sectors = ['Industry','Agriculture','Transport','Households','Services']
 const layers:Indicator[] = ['generation','powerPrice','unserved','independence','cleanPower','energyPoverty']
@@ -53,7 +57,8 @@ const deals = computed(() => [...(p.value?.purchases ?? []).map(f=>({f,id:f.supp
   .filter(x=>carrier.value === null || carrier.value < 0 || x.f.carrier === carrier.value).sort((a,b)=>b.f.volume-a.f.volume))
 const smallAmount = numberFormat({ maximumFractionDigits: 5 })
 const amount = numberFormat({ maximumFractionDigits: 3 })
-const num = (x:number) => (Math.abs(x) < .1 ? smallAmount : amount).format(x)
+const tinyAmount = numberFormat({ maximumSignificantDigits: 2 })
+const num = (x:number) => (x !== 0 && Math.abs(x) < .00001 ? tinyAmount : Math.abs(x) < .1 ? smallAmount : amount).format(x)
 const pct = numberFormat({style:'percent', maximumFractionDigits:1}).format
 const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(last.value.month) : t('Opening year 2000'))
 </script>
@@ -89,6 +94,10 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         <i v-for="(value,i) in mix" :key="i" :title="t(sources[i]!)+' · '+num(value)+' TWh · '+pct(value/total)" :style="{width:100*value/total+'%', background:colors[i]}" />
       </div>
       <div class="key">
+        <Signals
+          v-if="total" kind="ring" :title="copy('Electricity mix','Skladba výroby elektřiny')" :format="v=>num(v)+' TWh'"
+          :rows="mix.map((value,i)=>({name:sources[i]!,value,color:colors[i],icon:icons[i]})).filter(r=>r.value>0)"
+        />
         <template v-for="(value,i) in mix" :key="i">
           <span v-if="value>0"><i :style="{background:colors[i]}" />{{ t(sources[i]!) }} · {{ pct(value/total) }}</span>
         </template>
@@ -129,6 +138,11 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         </details>
         <details>
           <summary>Fuel stocks and refining</summary>
+          <Signals kind="tanks" :title="copy('Days of fuel in storage','Zásoby paliv ve dnech')" :rows="p.fuels.map((f,i)=>({name:carriers[i]!,value:f.reserveDays,detail:num(f.closing)+' TWh'}))" />
+          <Signals
+            :title="copy('Imports / demand','Dovoz vůči poptávce')" :limit="1" :format="pct"
+            :rows="p.fuels.flatMap((f,i)=>f.demand>0?[{name:carriers[i]!,value:f.imports/f.demand}]:[])"
+          />
           <article v-for="(f,i) in p.fuels" :key="i">
             <div class="line"><strong>{{ t(carriers[i]!) }}</strong><b>{{ num(f.reserveDays) }} {{ t('days') }}</b></div>
             <p>Production · {{ num(f.production) }} / {{ num(f.capacity) }} TWh<CreditButton v-if="i < 3 && f.capacity" :metric="i === 0 ? 'oilProduction' : i === 1 ? 'gasProduction' : 'coalProduction'" /></p>
@@ -147,6 +161,10 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
         </details>
         <details>
           <summary>Energy trade and routes</summary>
+          <Signals
+            v-if="p.lines?.some(l=>l.carrier===4&&l.capacity)" :title="copy('Power line utilisation','Vytížení elektrického vedení')" :limit="1" :format="pct"
+            :rows="p.lines!.filter(l=>l.carrier===4&&l.capacity).map(l=>({name:location(l.a)+' ↔ '+location(l.b),value:l.used/l.capacity,color:l.used/l.capacity>=.95?'var(--bad)':ink(0)}))"
+          />
           <div v-if="p.trade" class="figures">
             <div><small>Energy purchases</small><b>{{ num(p.trade.purchasesUsd) }} M USD</b></div>
             <div><small>Energy sales</small><b>{{ num(p.trade.salesUsd) }} M USD</b></div>
@@ -205,7 +223,7 @@ const period = computed(() => last.value ? t('Closed month')+' · '+periodLabel(
           <p>Efficiency index · {{ num(p.efficiency) }}<CreditButton metric="efficiency" /></p>
           <template v-for="(g,i) in p.plants" :key="i">
             <article v-if="g.capacity || g.building">
-              <div class="line"><strong>{{ t(sources[i]!) }}</strong>{{ location(g.region) }}</div>
+              <div class="line"><strong><SectorIcon :name="icons[i]!" /> {{ t(sources[i]!) }}</strong>{{ location(g.region) }}</div>
               <p>{{ num(g.output) }} / {{ num(g.capacity) }} TWh · {{ durationLabel(g.age,'year') }} · {{ num(g.cost) }} USD/MWh</p>
               <p v-if="g.maintenanceBacklog">Maintenance backlog · {{ pct(g.maintenanceBacklog) }}</p>
               <small>Offline · {{ num(g.offline) }} TWh · Retired · {{ num(g.retired) }} TWh</small>

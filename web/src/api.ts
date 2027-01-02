@@ -1320,6 +1320,7 @@ export interface Country extends Territory {
     seats: number
     majority: number
     governmentSeats: number | null
+    previous?: {id:string; name:string; seats:number}[]
     groups: { id: string; name: string; seats: number; governing: boolean; supportsGovernment: boolean; toleratesGovernment?: boolean }[]
     appointment: string | null
     proposedParties: string[] | null
