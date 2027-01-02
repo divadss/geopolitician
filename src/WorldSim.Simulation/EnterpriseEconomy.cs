@@ -36,17 +36,18 @@ internal static class EnterpriseEconomy
         var network = country.Progress?.Review?.Network;
         var positions = network?.Sectors.Length == Names.Length ? network.Sectors : [];
         var demand = new double[Names.Length];
-        for (var i = 0; i < Names.Length; i++)
+        // A supply chain can outlive a boom, but cannot be inferred
+        // from nationality. Preserve the observed mix when a survey exists.
+        if (previous?.Industries is { Length: > 0 } incumbents)
         {
-            var specialization = (country.Id, Names[i]) switch
+            var baseShare = Math.Max(.001, incumbents.Sum(b => b.ValueAdded));
+            for (int i = 2; i < Math.Min(Names.Length, incumbents.Length); i++)
             {
-                ("DEU" or "JPN" or "CZE" or "SVK" or "MEX", "Vehicles") => 1.65,
-                ("TWN" or "KOR" or "CHN" or "MYS" or "SGP", "Electronics") => 1.8,
-                ("BGD" or "VNM" or "PAK" or "IND" or "TUR", "Textiles") => 2.2,
-                ("USA" or "CHE" or "BEL", "Chemicals") => 1.4,
-                _ => 1
-            };
-            weights[i] *= specialization;
+                var b = incumbents[i];
+                if (b.Name != Names[i]) continue;
+                var depth = Math.Clamp(5 * b.ValueAdded / baseShare + .3 * b.Concentration, 0, 1);
+                weights[i] *= 1 + .08 * depth;
+            }
         }
         // The observed part replaces the opening estimates. Retain the model
         // mix for unclassified manufacturing and let current conditions move it.
@@ -289,6 +290,13 @@ internal static class EnterpriseEconomy
             }
             // Keep fractional flows separate from whole businesses. A missing formal
             // producer is independent production until a complete entry accumulates.
+            if (plant != null)
+            {
+                var persistentLoss = Math.Clamp(plant.Loss / Math.Max(.001, plant.Installed), 0, 1);
+                stress = Math.Clamp(stress + .09 * persistentLoss, 0, 1);
+                entry *= Math.Clamp(1 - .45 * plant.Scarring - .12 * (old?.Concentration ?? 0)
+                    + .08 * (previous?.Links?.Cycle?.ForeignCapital ?? 0), .35, 1.1);
+            }
             var entries = (old?.EntryRemainder ?? 0) + (Math.Max(0, target - count) * .06 + target * entry) * (1 - stress);
             var exits = Math.Min(count, EconomicLinksModel.Acquisitions(old, plant) + (old?.ExitRemainder ?? 0) + Math.Max(0, count - target) * .06 +
                 count * (.003 + stress * .035 + .015 * Math.Max(0, (old?.Concentration ?? 0) - .55)));
@@ -298,6 +306,12 @@ internal static class EnterpriseEconomy
             var consolidated = (double)EconomicLinksModel.Acquisitions(old, plant) / Math.Max(1, count);
             var large = (long)Math.Round(count * (.006 + owned * .04 + .2 * consolidated));
             var medium = (long)Math.Round(count * (.065 + owned * .08));
+            if (old != null && plant != null)
+            {
+                var scale = Math.Clamp(plant.LargeEfficiency - plant.SmallEfficiency, -.5, .5);
+                large = Math.Clamp((long)Math.Round(.75 * old.Large + .25 * large * (1 + scale)), 0, count);
+                medium = Math.Clamp((long)Math.Round(.8 * old.Medium + .2 * medium), 0, count - large);
+            }
             var concentration = count == 0 ? 0 : Math.Min(1, .15 + owned * .45 + 5 * consolidated + 1 / Math.Sqrt(count));
             if (country.PublicAffairs?.EconomicPolicy?.Antitrust == true)
                 concentration *= 1 - .22 * (order?.Quality ?? 0) * (1 - owned);
@@ -463,6 +477,14 @@ internal static class EnterpriseEconomy
         var consumption = groupExpenses ?? Weights(skew * .58);
         var debts = Weights(skew * .62);
         var reserves = Weights(skew * 1.55);
+        if (old is { Groups.Length: 5 })
+        {
+            // Outstanding loans age more slowly than the income distribution.
+            var stock = old.Groups.Sum(g => g.Debt);
+            if (stock > 0)
+                for (int i = 0; i < debts.Length; i++)
+                    debts[i] = .92 * old.Groups[i].Debt / stock + .08 * debts[i];
+        }
         var groups = ImmutableArray.CreateBuilder<IncomeGroup>();
         var rate = country.Banking?.PortfolioRate ?? .05;
         var debt = finance.ConsumerLoans + finance.Mortgages;
@@ -471,6 +493,16 @@ internal static class EnterpriseEconomy
         var openingSavings = Math.Max(0, savings + spent - available);
         var previousSavings = old?.Groups.Sum(g => g.Savings) ?? 0;
         var carried = old is null ? null : PopulationDynamics.SavingsChanges(old.Groups, mobility);
+        // Deaths transfer the existing estate. Keep the same aggregate
+        // savings, with some bequests crossing quintiles.
+        if (old != null && previousSavings > 0 && carried != null)
+        {
+            var people = country.Development.Observation;
+            var succession = Math.Clamp(people.Deaths / (double)Math.Max(1, people.Population), 0, .02);
+            for (int i = 0; i < 5; i++)
+                carried[i] += succession * (.2 * previousSavings - old.Groups[i].Savings)
+                    * (.12 + 6 * mobility);
+        }
         var cash = new double[5];
         var incomes = new double[5];
         for (var i = 0; i < 5; i++)
@@ -507,7 +539,9 @@ internal static class EnterpriseEconomy
         }
         for (var i = 0; i < 5; i++)
         {
-            var service = debts[i] * debt * (rate + .075) / 12;
+            var coupon = country.EconomyReport?.Links?.Credit.MortgageRate ?? rate;
+            var service = debts[i] * (finance.ConsumerLoans * (rate + .075)
+                + finance.Mortgages * (coupon + .035)) / 12;
             var necessary = essential / 5 + housing.RentBurden * purchases[i] + service;
             var closing = Math.Max(0, cash[i] - purchases[i]);
             groups.Add(new(i + 1, incomes[i], purchases[i], closing, debts[i] * debt, tax * taxes[i],

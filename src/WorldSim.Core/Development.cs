@@ -40,4 +40,8 @@ public sealed record Development(CountryObservation Observation, AgeStructure Ag
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public InputStocks? Stocks { get; init; }
+
+    // Previously demonstrated methods survive a temporary loss of productive capital.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double KnowHow { get; init; }
 }

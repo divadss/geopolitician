@@ -1671,11 +1671,22 @@ public sealed partial class WorldEngine
         previouslyPaid = Math.Max(0, previouslyPaid - (government.Budget?.BilateralInterest ?? 0) - (government.Budget?.TreatyInterest ?? 0));
         var savings = _scenario.Countries[countryIndex].OpeningDemand?.GrossSavingShare ?? 0;
         var capitalBudget = _scenario.GlobalCalibration ? Math.Max(0, nominalOutput) * savings * 0.18 : 0;
+        var memory = government.EconomyReport?.Links?.Cycle;
+        var guarantee = BankMandate(state, government, month);
+        if (memory != null)
+        {
+            creditFactor = Math.Max(.15, creditFactor * (1 + .08 * memory.Standards - .28 * memory.CreditScar));
+            // An insured run can authorise a limited public equity purchase.
+            // BankInterventions charges cash and debt only for the actual gap.
+            if (guarantee == null && memory.InsuranceCost > 0 && treasuryCash.HasValue &&
+                government.PublicAccounts?.Law.Status != "Shutdown" && state.PlayerStates?.Find(government.Id) == null)
+                guarantee = new(month, .1, .7 * memory.InsuranceCost, .3 * memory.InsuranceCost);
+        }
         return (model.Prepare(previous, month, currency.TransmittedRate ?? currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit,
             creditFactor, businessOutput, previouslyPaid, capitalBudget, government.EconomyReport?.Finance,
             (government.Society?.Civic?.RiskPremium ?? 0) + (government.PlayerEffect?.LoanPremium ?? 0)
                 + .026 * (government.Politics?.Direction?.Risk ?? 0), government.EconomyReport?.BalanceSheet,
-            BankMandate(state, government, month)), totalSurplus);
+            guarantee), totalSurplus);
     }
 
     private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,

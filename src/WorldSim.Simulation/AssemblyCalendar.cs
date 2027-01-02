@@ -35,7 +35,7 @@ internal static class AssemblyCalendar
     {
         if (state.Assembly is not null || definition.Assembly is not { } profile || profile.ConvenesOn != date) return state;
 
-        var chamber = profile.Chamber ?? definition.ElectionLaw!.Chamber;
+        var chamber = profile.Chamber ?? definition.ElectionLaw?.Chamber ?? "legislature";
         const string type = "legislature_convened";
         events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
             "Legislature convenes", FormattableString.Invariant($"The {chamber} convened with {profile.Opening.Size} seats."), null));
@@ -123,8 +123,12 @@ internal static class AssemblyCalendar
         ImmutableArray<WorldEvent>.Builder? events, double legislativeSupport)
     {
         var profile = definition.Assembly!;
-        var law = definition.ElectionLaw!;
-        var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true,
+        // A newly enfranchised chamber may have no election statute in the
+        // opening scenario. Use the operative charter in that case.
+        var law = definition.ElectionLaw;
+        var formsGovernment = law?.FormsGovernment ?? (state.Institutions?.Government?.Charter?.Executive is
+            ExecutiveModel.Parliamentary or ExecutiveModel.AssemblyPresident or ExecutiveModel.Directory);
+        var (seats, ballots) = Allocate(definition, profile, state, poll, law?.SharedSchedule?.RenewsInParts == true,
             out var nonresident, legislativeSupport: legislativeSupport);
         var available = seats.Where(pair => pair.Value > 0 && !PoliticalBallots.Vacant(pair.Key) &&
                 pair.Key != state.Institutions?.Government?.SuppressedParty &&
@@ -152,9 +156,9 @@ internal static class AssemblyCalendar
                 state.Assembly is { } old && state.Politics?.System is { Method: "Transferable vote" } system
                 ? Math.Max(0, seats.Values.Sum() - old.OrdinarySize(system.Act)) : 0
         };
-        if (law.FormsGovernment && !provisional && state.Politics != null && PremierCalendar.Law(state, definition) != null)
+        if (formsGovernment && !provisional && state.Politics != null && PremierCalendar.Law(state, definition) != null)
             assembly = PremierCalendar.Concurrent(state, assembly, poll, "general_election");
-        else if (law.FormsGovernment && !provisional && (winner != null || state.Politics != null))
+        else if (formsGovernment && !provisional && (winner != null || state.Politics != null))
         {
             var majority = assembly.Majority();
             if (state.Politics is { } politics)
@@ -204,7 +208,7 @@ internal static class AssemblyCalendar
             }
         }
 
-        if (!law.FormsGovernment && state.Institutions?.Government?.Charter?.Articles?.Ministry is { } ministry &&
+        if (!formsGovernment && state.Institutions?.Government?.Charter?.Articles?.Ministry is { } ministry &&
             state.Assembly is { } previous)
         {
             // A new chamber does not by itself remove a presidential appointee.
@@ -221,12 +225,12 @@ internal static class AssemblyCalendar
         }
 
         const string type = "general_election";
-        var chamber = profile.Chamber ?? law.Chamber;
+        var chamber = profile.Chamber ?? law?.Chamber ?? "legislature";
         var explanation = winner is null
             ? $"Voters elected the {chamber}."
             : FormattableString.Invariant($"{winner.Party} won the most seats in the {chamber} with {seats[winner.PartyId]}.");
         events?.Add(new(ElectionCalendar.EventId(poll, type, definition.Id), type, poll, definition.Id, null,
-            provisional ? "Provisional legislative result" : law.FormsGovernment ? "General election" : "Legislative election",
+            provisional ? "Provisional legislative result" : formsGovernment ? "General election" : "Legislative election",
             explanation, causeId, winner));
 
         if (!provisional) assembly = ByElectionCalendar.AfterPoll(state, profile, assembly, ballots, poll);

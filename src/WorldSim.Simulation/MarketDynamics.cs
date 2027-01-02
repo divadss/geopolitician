@@ -205,7 +205,7 @@ internal static class MarketDynamics
 
     public static HousingMarket Housing(HousingMarket? old, long population, long openingCapacity, double investment,
         double reference, double rate, double employment, double creditShare, double householdSize = 2.55, double damage = 0, double annualPressure = 0,
-        double location = 1, double visitorLoad = 0, double? initialRent = null, double incomeLevel = 1, double construction = 1)
+        double location = 1, double visitorLoad = 0, double? initialRent = null, double incomeLevel = 1, double construction = 1, Transmission? cycle = null)
     {
         var required = Math.Max(1, population / householdSize);
         var openingHomes = old?.Homes ?? Math.Max(required, openingCapacity / householdSize);
@@ -219,12 +219,21 @@ internal static class MarketDynamics
         var overcrowding = Math.Max(0, required / openingHomes - 1);
         built += openingHomes * Math.Clamp(annualPressure + overcrowding - .01, 0, .09) / 12 * tight * financed;
         built *= construction;
+        var distress = cycle?.ForcedSales ?? 0;
+        var delays = Math.Clamp(.5 * (cycle?.CreditScar ?? 0) + .3 * distress, 0, .85);
+        var unfinished = old?.Unfinished ?? 0;
+        var completed = unfinished * .18 * (1 - delays);
+        unfinished = unfinished * .995 - completed + built * delays;
+        built = built * (1 - delays) + completed;
+        var sales = Math.Min(openingHomes * .015, openingHomes * distress * .008 *
+            Math.Clamp(old?.MortgageBurden ?? 0, 0, 1));
         var homes = Math.Max(1, openingHomes * .9995 + built);
         var usable = Math.Max(1, homes * (1 - damage) * (1 - Math.Min(.07, .16 * visitorLoad)));
         var vacancy = Math.Max(0, 1 - required / usable);
         var tightness = Math.Clamp(required / usable - .94, -.25, .25);
         var momentum = Math.Clamp(.09 * tightness + .003 * creditShare - .035 * (rate - .05)
-            - .014 * (.9 - employment) - .006 * (oldPrice - location), -.04, .035);
+            - .014 * (.9 - employment) - .006 * (oldPrice - location) - 3 * sales / openingHomes
+            - .014 * Math.Max(0, (old?.MortgageBurden ?? 0) - .45) * Math.Min(1, creditShare), -.04, .035);
         var price = Math.Clamp(oldPrice * (1 + momentum), .35, 4);
         var baseRent = old?.Rent ?? initialRent ?? location;
         var rent = Math.Clamp(baseRent * (1 + .04 * tightness) + .015 * (price - baseRent), .45, 3.5);
@@ -237,7 +246,8 @@ internal static class MarketDynamics
         return new(homes, built, vacancy, price, rent, cost, mortgage,
             oldPrice > 1.25 * normalPrice && momentum < -.005 ? "Correction" :
             price > 1.45 * normalPrice && price / rent > 1.1 * normalPrice / normalRent ? "Bubble risk" :
-            cost > .32 || required > usable ? "Shortage" : vacancy > .17 ? "Excess supply" : "Balanced");
+            cost > .32 || required > usable ? "Shortage" : vacancy > .17 ? "Excess supply" : "Balanced")
+        { Unfinished = unfinished, ForcedSales = sales };
     }
 
     public static double Informality(CountryState country) =>

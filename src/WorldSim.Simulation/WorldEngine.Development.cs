@@ -323,6 +323,8 @@ public sealed partial class WorldEngine
             }
 
             var trend = old?.Trend ?? 1;
+            var knowHow = Math.Max(trend, (old?.KnowHow ?? 0) * .9997);
+            var openingPhase = date <= _scenario.Start.AddYears(5);
             if (_scenario.GlobalCalibration && country.EconomyReport is { } labourMarket)
             {
                 // Weak replacement investment and low entry in mature economies can stall productivity.
@@ -348,6 +350,10 @@ public sealed partial class WorldEngine
             if (country.Society?.Civic is { } civic)
             {
                 var overhang = Math.Max(0, civic.ReputationLoss - .15);
+                // Once the opening recovery model gives way to actual replacement
+                // investment, the same disruption cannot idle the same plant twice.
+                if (!openingPhase && knowHow > 0)
+                    overhang = Math.Max(0, overhang - 3 * (1 - trend / knowHow));
                 var financed = country.EconomyReport?.Industries.Sum(b => b.Investment) ?? 0;
                 var innovative = Math.Min(1, civic.VentureCapital / Math.Max(.001, financed) * 50);
                 ventureReturn = .006 * innovative * Math.Max(0, 1 + civic.TechCycle);
@@ -356,7 +362,7 @@ public sealed partial class WorldEngine
             // The expenditure ledger records investment once, upon purchase.
             // Only completed projects enter the productivity channel.
             var installedShare = nominal > 0 ? Math.Clamp(installedInvestment / nominal, 0, 1) : 0;
-            if (date <= _scenario.Start.AddYears(5) && definition.OpeningDemand is { } openingDemand)
+            if (openingPhase && definition.OpeningDemand is { } openingDemand)
             {
                 // Compare investment with the opening share. The separate return
                 // on new capital depends on the remaining productivity gap.
@@ -378,7 +384,7 @@ public sealed partial class WorldEngine
                     openingDemand.PotentialGrowth + .5 * openingDemand.OpeningCycle);
                 trend *= Math.Pow(1 + .06 * gain + recoveryRate + catchUp * learning * energy * coverage - overlap, 1d / 12);
             }
-            else if (date > _scenario.Start.AddYears(5))
+            else if (!openingPhase)
             {
                 // Research already raises sector productivity via technology adoption.
                 // Only investment above the replacement benchmark adds to this trend.
@@ -456,6 +462,8 @@ public sealed partial class WorldEngine
                 var growth = (dividend + carry) / Math.Sqrt(Math.Max(1, trend)) + Math.Min(0, investmentGap) * .12
                     + (observation.Employment - .88) * .025 - (1 - energy) * .04;
                 trend *= Math.Pow(1 + Math.Clamp(growth + labourGrowth, -0.025, 0.055 + .50 * carry + labourGrowth), 1d / 12);
+                trend += DevelopmentModel.Rebuild(trend, knowHow, installedShare, observation.Employment,
+                    energy, coverage, learning, country.EconomyReport?.Funding?.Stress ?? 0);
             }
             if (country.EconomyReport?.Links is { } supply)
             {
@@ -527,7 +535,7 @@ public sealed partial class WorldEngine
                 GovernmentSupport = observation.Support,
                 Development = new(observation, ages,
                     policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality, rural)
-                { Stocks = stocks }
+                { Stocks = stocks, KnowHow = knowHow }
             };
 
             void Publish(string type, string title, string reason, string? cause = null, string? partner = null) =>

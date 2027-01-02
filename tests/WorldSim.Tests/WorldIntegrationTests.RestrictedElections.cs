@@ -6,6 +6,20 @@ namespace WorldSim.Tests;
 
 public sealed partial class WorldIntegrationTests
 {
+    [Fact]
+    public void LegislativePollCanRenewAnAssemblyWithoutAnOpeningElectionLaw()
+    {
+        var c = RegimeCountry("JOR");
+        var d = PoliticalOpening.Prepare(Scenario.Countries.Single(x => x.Id == c.Id), Scenario.Start);
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var vote = ElectionCalendar.Advance(c, d with { ElectionLaw = null, Assembly = d.Assembly! with { Chamber = null } },
+            c.NextElection, events, seed: Scenario.EventSeed);
+        Assert.Equal(c.NextElection, vote.Assembly!.Election);
+        Assert.True(vote.NextElection > vote.Assembly.Election);
+        Assert.Equal(c.Assembly!.Seats.Values.Sum(), vote.Assembly.Seats.Values.Sum());
+        Assert.Contains(events, e => e.Type == "general_election");
+    }
+
     [Theory]
     [InlineData("JOR", "Single non-transferable vote", 2001, 80, false)]
     [InlineData("LSO", "Plurality", 2000, 80, true)]

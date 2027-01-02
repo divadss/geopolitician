@@ -52,6 +52,19 @@ public sealed partial class WorldIntegrationTests
     }
 
     [Fact]
+    public void OnlyHouseholdsPayingEssentialsCanReplaceLostCashFromTheirOwnReserve()
+    {
+        static double Orders(double savings, double committed)
+        {
+            var prior = Budgets(savings, savings, savings, savings, savings);
+            return HouseholdBudget.Plan(prior, 100, savings * 5, committed, 50, .95, 1, 1)!.Orders;
+        }
+        Assert.Equal(Orders(0, 0), Orders(120, 0), 9);
+        Assert.True(Orders(0, 20) < Orders(120, 20));
+        Assert.True(Orders(120, 20) < Orders(120, 0));
+    }
+
+    [Fact]
     public void SpendingOnlyReboundsFromPersistentCashBuffersAndLowExpenses()
     {
         static double Orders(double savings, double spent, double stress = 0)

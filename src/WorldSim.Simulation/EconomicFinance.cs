@@ -83,6 +83,14 @@ internal static class EconomicFinance
             share *= .45 * (1 - issuer.ReserveDemand);
         if (before.Id != "USD" && old == null && prior == null)
             share = EconomicHistory.OpeningFinance(opening.Id).ForeignCurrency ?? share;
+        if (prior != null && before.Id != "USD" && opening.EconomyReport?.Links is { } history)
+        {
+            // New loans only. An exchange shock cannot change the currency
+            // of principal already outstanding.
+            share *= Math.Clamp(1 + .6 * (history.Bonds.ForeignDemand - .2)
+                - .5 * history.Fx.Shortage, .35, 1.4);
+            share = Math.Clamp(share, 0, 1);
+        }
         var rate = before.UnitsPerDollar;
         var openingForeign = old?.Principal * rate ?? (before.Id == "USD" ? 0 : prior?.ForeignCurrency ?? opening.Debt * share);
         var fund = old?.FundPrincipal * rate ?? (before.Id == "USD" ? 0 : prior?.FundBalance ?? 0);
@@ -223,7 +231,9 @@ internal static class EconomicFinance
             issued = Math.Max(0, issued - loans.Medium - loans.Long);
             medium += loans.Medium;
         }
-        shortTerm += issued * Math.Clamp(.15 + score * .14, .15, .55);
+        var slope = country.EconomyReport?.Links?.Bonds is { } yields
+            ? Math.Clamp(yields.LongRate - yields.ShortRate - .012, -.05, .06) : 0;
+        shortTerm += issued * Math.Clamp(.15 + score * .14 + slope, .15, .55);
         medium += issued * .36;
         var extended = months == 3 || b?.DebtRelief > 0 ? .55 * shortTerm : 0;
         shortTerm = Math.Clamp(shortTerm - extended, 0, debt);
@@ -492,6 +502,8 @@ internal static class EconomicFinance
         var target = Math.Clamp(.015 + .012 * (1 - independence) + .12 * Math.Max(0, openingInflation - .02), .012, .075);
         var credibility = Math.Clamp(.96 * (previous?.Credibility ?? (.5 + .4 * independence)) +
             .04 * Math.Max(0, .96 - 2 * Math.Abs((inflation ?? target) - target)), .12, 1);
+        var memory = country.EconomyReport?.Links?.Cycle;
+        if (memory != null) credibility = Math.Max(.12, credibility - .016 * Math.Max(0, memory.Distrust - .03));
         var risk = Math.Min(.08, (country.Budget?.PaymentArrears > 0 ? .035 : 0) +
             (country.Banking?.CapitalConstrained == true ? .012 : 0) + Math.Max(0, .65 - credibility) * .1);
         // Profit booked through a financial centre changes taxable income,
@@ -507,6 +519,15 @@ internal static class EconomicFinance
         // stay offshore. The net purchase is part of portfolio flows below.
         var privateFinancing = -.78 * balance * openness;
         var desired = privateFinancing - output * risk * openness - fundPurchaseUsd;
+        if (memory != null)
+        {
+            var instability = Math.Clamp((40 - country.GovernmentSupport) / 40, 0, 1);
+            // Only material distress motivates foreign transfers. Domestic
+            // refinancing friction by itself need not move capital abroad.
+            var flightRisk = instability * (1 - credibility) + Math.Max(0, memory.Distrust - .03)
+                + Math.Max(0, memory.CreditScar - .05);
+            desired -= output * Math.Min(.08, .045 * flightRisk) * openness;
+        }
         // For pegs the same rate pressure enters portfolio demand and reserve
         // intervention instead of moving the quote. Positive demand attracts funds.
         var interestFlow = peg || band
@@ -634,7 +655,12 @@ internal static class EconomicFinance
             (country.Access?.FinancialAccess ?? 1), 0, 1);
         var capacity = Math.Min((.12 + .25 * access) * receipts, (.045 + .09 * access) * output) * confidenceFactor;
         var remainingCapacity = capacity;
+        // Debt service and current purchases take priority over discretionary
+        // reserve accumulation when import cover is poor. An exceptional
+        // allocation or a hard parity is handled separately.
         var conversion = Math.Min(capacity, gap / (18 - 12 * access) * (1 + .35 * margin));
+        if (!peg && !currencyBoard && !commonCurrency && !euroMember && procurement > 0)
+            conversion *= .6 + .4 * Math.Clamp(stock / (3 * procurement), 0, 1);
         // Advanced floats already have a separate asset demand and intervention
         // rule. A member of a common currency has no national import-cover target.
         var buildBuffer = !commonCurrency && !euroMember && previous != null && (advanced == null || peg || band);
@@ -828,6 +854,22 @@ internal static class EconomicFinance
         // directly. Do not restrict FX sales needed to defend a parity.
         if (flow > 0 && !currencyBoard) interventionShare *= 1 - .55 * matchedExports;
         if (flow < 0 && !peg && !band) interventionShare *= 1 - .25 * matchedImports;
+        // Do not sell pledged trade collateral a second time. A hard parity
+        // consumes the usable buffer faster than a managed float.
+        if (country.EconomyReport?.Links is { } priorLinks)
+        {
+            var usable = Math.Max(0, stock - frozen - priorLinks.Fx.PledgedUsd);
+            available = Math.Min(available, usable);
+            if (flow < 0 && !commonCurrency && !euroMember && priorLinks.Fx.Shortage > .1)
+                interventionShare = peg ? 1 : Math.Min(1, interventionShare + .22 * priorLinks.Fx.Shortage);
+        }
+        if (flow > 0 && !peg && !currencyBoard && !commonCurrency && !euroMember && procurement > 0)
+        {
+            // Firms retain a fraction of receipts to settle pending imports.
+            // Their deposits are not part of official reserves.
+            var scarce = Math.Clamp(1 - stock / (3 * procurement), 0, 1);
+            interventionShare *= 1 - .34 * scarce * (1 - credibility * openness);
+        }
         var intervention = Math.Clamp(-flow * interventionShare, -Math.Max(0, ceiling - stock), available);
         var reserves = stock - intervention;
         var portfolio = -balance - intervention - internalTradeUsd;

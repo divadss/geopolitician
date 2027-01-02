@@ -17,6 +17,21 @@ public sealed class DevelopmentTests
         Policy, null, null, 1, 0.5, 0, [], 1, 0.2, 1, 1, 1, 1);
 
     [Fact]
+    public void RebuildingOnlyRestoresProvenCapacityWithWorkingEquipment()
+    {
+        static double Gain(double trend = .6, double investment = .16, double power = 1, double stress = 0) =>
+            DevelopmentModel.Rebuild(trend, 1, investment, .9, power, .8, .7, stress);
+        Assert.Equal(0, Gain(1));
+        Assert.Equal(0, Gain(1.2));
+        Assert.Equal(0, Gain(investment: 0));
+        Assert.Equal(0, Gain(power: 0));
+        Assert.Equal(0, Gain(stress: 1));
+        Assert.InRange(Gain(), .001, .01);
+        Assert.Equal(Gain() / 2, Gain(stress: .5), 10);
+        Assert.Equal(Gain() / 2, Gain(.8), 10);
+    }
+
+    [Fact]
     public void AgeGroupsReconcileAfterMigrationAndBoundaryChanges()
     {
         var age = Report().Ages;

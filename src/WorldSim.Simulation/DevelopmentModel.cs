@@ -215,6 +215,19 @@ internal static class DevelopmentModel
         return Math.Min(Math.Clamp(trend, 0, .025), .48 * Math.Max(0, gain - .01));
     }
 
+    // Existing plant may be restored with less schooling and fewer imported
+    // components than a first adoption. Actual installations, workers and
+    // electricity still limit restoration. No transfer or new spending here.
+    internal static double Rebuild(double trend, double knowHow, double installed, double employment,
+        double energy, double coverage, double training, double stress)
+    {
+        if (trend >= knowHow || installed <= 0) return 0;
+        var crew = Math.Clamp((employment - .4) / .45, 0, 1);
+        var replacement = Math.Min(.19, installed) * crew * Math.Clamp(energy, 0, 1);
+        var domestic = .5 + .25 * Math.Clamp(coverage, 0, 1) + .25 * Math.Clamp(training, 0, 1);
+        return (knowHow - trend) * replacement * domestic * (1 - Math.Clamp(stress, 0, 1)) / 12;
+    }
+
     internal static double CapacityRecovery(ImmutableArray<EconomicPoint> history, double current, double opening,
         double employment, double energy, double coverage, double investment)
     {

@@ -68,7 +68,7 @@ internal static partial class EconomicLinksModel
             + .35 * (1 - x.Openness) * Unit(1 - Ratio(x.LiquidUsd, 3 * x.ImportsUsd)));
         var premium = Math.Max(r.Crisis?.ParallelPremium ?? 0, shortage * (1 - x.Openness) * .8);
         var dollar = Ease(old?.Dollarization ?? .05, Unit(.03 + premium + Math.Max(0, real) * 2
-            + .22 * (1 - x.Credibility)), .06);
+            + .22 * (1 - x.Credibility) + .36 * (country.EconomyReport?.Links?.Cycle?.Distrust ?? 0)), .06);
         var pledged = Math.Min(x.LiquidUsd, (x.TradeCredit?.OutstandingUsd ?? 0) * (.04 + .22 * shortage));
         var deposits = Math.Max(0, country.Banking?.Balance.Deposits ?? 0) / quote;
         var families = Math.Min(deposits, r.Households.Groups.Sum(g => Math.Max(0, g.Savings)) / quote);
@@ -180,10 +180,16 @@ internal static partial class EconomicLinksModel
                 Ratio(point.Real - series[^2].Output, series[^2].Output) : 0, PriceChange(r), -r.External.InterventionUsd));
         var links = new EconomicLinks(plants, relationships, trade, fx, baskets, banks, credit, bonds, military,
             Growth(country.EconomyReport, r, plants), series, shocks, shortage, offer, import, export, integration, pressure);
+        var transmission = Update(country, r, links, opening, flows);
+        links = links with { Cycle = transmission };
         var deferral = Ratio((old?.Baskets.Sum(b => b.Deferred) ?? 0) - baskets.Sum(b => b.Deferred),
             baskets.Sum(b => b.Consumption));
         var demand = Math.Clamp(deferral, -.03, .03) + credit.WealthEffect + bonds.FiscalImpulse - .035 * pressure - .05 * military.Rationing
-            - .02 * baskets.Average(b => 1 - b.Confidence);
+            - .02 * baskets.Average(b => 1 - b.Confidence)
+            - .028 * transmission.HouseholdStress - .018 * transmission.SalesPressure
+            - .035 * transmission.PartnerGap - .04 * transmission.CreditScar
+            + .024 * transmission.Investment - Math.Clamp(.22 * transmission.RateLag, -.012, .04)
+            + Math.Min(0, .9 * transmission.ExpectedPrices);
         return r with
         {
             // The general auction is the whole order book where no
@@ -194,12 +200,14 @@ internal static partial class EconomicLinksModel
             Links = links,
             CapacityFactor = r.CapacityFactor * Math.Clamp(1 + (.12 - .095 * structure.Weight) * (efficiency - 1)
                 - (.05 - .025 * structure.Weight) * shortage -
-                .10 * military.Conversion - military.SkillLoss + .03 * military.Relocated, .8, 1.09),
+                .10 * military.Conversion - military.SkillLoss + .03 * military.Relocated
+                - .035 * transmission.SkillLoss - .015 * transmission.ContractLoss, .8, 1.09),
             DemandFactor = r.DemandFactor * Math.Clamp(1 + demand, .9, 1.06),
             Finance = r.Finance with
             {
                 RunShare = Math.Max(r.Finance.RunShare, credit.Run),
-                DefaultPremium = Math.Max(r.Finance.DefaultPremium, .008 * banks.Average(b => b.Stress))
+                DefaultPremium = Math.Max(r.Finance.DefaultPremium, .008 * banks.Average(b => b.Stress)
+                    + .012 * transmission.ForcedSales + .004 * transmission.CreditScar)
             }
         };
     }

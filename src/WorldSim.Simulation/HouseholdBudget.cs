@@ -42,7 +42,13 @@ internal sealed class HouseholdBudget
             var unspent = group.Income > 0 ? Math.Clamp(.78 - group.Expenses / group.Income, 0, .35) : 0;
             var buffer = pay > 0 ? Math.Clamp((funds / pay - 6) / 12, 0, 1) : 0;
             extra += .14 * unspent * buffer * pay * (1 - stress);
-            orders[i] = retail * (.10 / 5 + .90 * share) + propensity * extra;
+            // Only paid necessities can displace retail spending or justify
+            // an emergency draw. General precaution is already in extra.
+            var insecurity = bills > 0 ? Math.Clamp((.91 - employment) * 2 + stress, 0, 1) : 0;
+            var essential = Math.Clamp(group.EssentialShare, 0, 1);
+            var emergencyDraw = Math.Min(.03 * funds, insecurity * essential * pay * .12);
+            orders[i] = retail * (.10 / 5 + .90 * share) * (1 - .12 * insecurity * (1 - essential))
+                + propensity * extra + emergencyDraw;
             // Where liquid wealth has persisted far beyond a precautionary
             // buffer, update the opening basket from each group's own budget.
             // These are orders only. Undelivered purchases stay on deposit.

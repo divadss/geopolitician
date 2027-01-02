@@ -18,7 +18,7 @@ GROUPS = {
     "population": "population residents statisticalPopulation populationGrowth area density births deaths migration "
                   "birthRate deathRate migrationRate urban",
     "households": "consumption income lifeExpectancy health education electricityAccess drinkingWater inequality "
-                  "livingStandard satisfaction foodShortfall waterStress pollution homicideRate",
+                  "livingStandard satisfaction cultureAccess sportStrength sportParticipation softPower foodShortfall waterStress pollution homicideRate",
     "politics": "politicalRights support stability crisisPressure administration corruption turnout legitimacy parties admitted "
                 "elections coups failedCoups regimeChanges juntaMonths interimMonths revolutions collapses strikeMonths",
     "energy": "generation powerDemand powerUsed powerImports powerExports powerNet powerUse powerPrice independence "
@@ -66,7 +66,7 @@ PARAMETERS = {
 DOMAIN = {k: group for group, names in GROUPS.items() for k in names.split()}
 RANKING = {key: key for key in """gdp annualGdp perCapita realGdp growth inflation investment exports aircraft
     airPersonnel airSpending statisticalPopulation populationGrowth area density births deaths migration employment
-    education electricityAccess drinkingWater health urban inequality livingStandard satisfaction businessConfidence
+    education electricityAccess drinkingWater health urban inequality livingStandard satisfaction businessConfidence cultureAccess sportStrength sportParticipation softPower
     support stability crisisPressure administration corruption generation powerImports powerExports powerUse powerPrice independence
     efficiency cleanPower unserved oilProduction gasProduction coalProduction energyPoverty energy foodShortfall
     waterStress pollution monthlyBalance fiscalBalance publicRevenue overdueBills warCount borderPressure""".split()}
@@ -102,9 +102,9 @@ for unit, keys in {
     "million opening USD": "annualRealConsumption annualRealHouseholdIncome",
     "million local": "paymentArrears", "months": "foodStockMonths strikeMonths interimMonths juntaMonths",
     "ratio": "foodHarvestShare foodNetImportShare",
-    "%": "monthlyBalance fiscalBalance publicRevenue overdueBills chipCapacity researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
+    "%": "sportParticipation monthlyBalance fiscalBalance publicRevenue overdueBills chipCapacity researchShare growth unemployment inflation debt investment militaryShare urban inequality electricityAccess drinkingWater cleanPower",
     "fraction": "liquidityStress disruption trauma foodUnaffordable foodUnavailable pollution waterStress foodShortfall education health employment energy independence energyPoverty unserved",
-    "score": "borderPressure support stability crisisPressure administration legitimacy turnout livingStandard satisfaction corruption "
+    "score": "cultureAccess sportStrength softPower borderPressure support stability crisisPressure administration legitimacy turnout livingStandard satisfaction corruption "
              "businessConfidence intelligence readiness",
     "CV": "regionOutput regionHealth regionEducation regionJobs",
     "TWh": "generation powerImports powerExports powerNet powerDemand powerUsed " + FUELS,

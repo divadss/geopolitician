@@ -185,7 +185,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var to = Owner(target.Id);
             if (scenario.GlobalCalibration)
             {
-                var housing = (origin.Housing?.RentBurden ?? .23) - (target.Housing?.RentBurden ?? .23);
+                var housing = (origin.Housing?.RentBurden ?? .23) - (target.Housing?.RentBurden ?? .23)
+                    - .25 * Math.Clamp((target.Housing?.MortgageBurden ?? 0) - .4, 0, 1);
                 var jobs = from == to ? .65 * (target.Employment - origin.Employment) + .22 * pay :
                     RegionalBalance.Recruitment(states.GetValueOrDefault(from)?.EconomyReport, states.GetValueOrDefault(to)?.EconomyReport);
                 if (from == to)

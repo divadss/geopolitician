@@ -118,7 +118,11 @@ public sealed record LabourMobility(long TemporaryWorkers, long WorkersAbroad, l
     long IncomingCommuters, long OutgoingCommuters, double RemittancesReceivedUsd, double RemittancesPaidUsd,
     double CommuterIncomeUsd);
 public sealed record HousingMarket(double Homes, double Built, double Vacancy, double Price, double Rent,
-    double RentBurden, double MortgageBurden, string Phase);
+    double RentBurden, double MortgageBurden, string Phase)
+{
+    public double Unfinished { get; init; }
+    public double ForcedSales { get; init; }
+}
 public sealed record TaxReceipts(double Corporation, double Property, double Resources, double Customs,
     double StateDividends, double Uncollected)
 {

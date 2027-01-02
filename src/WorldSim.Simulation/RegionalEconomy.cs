@@ -226,7 +226,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var priceLevel = crisis?.PriceMultiplier ?? 1;
         var publicChange = WorkplaceTerms(authority, month, ref industry, ref services, out var reductions);
         var nominalBase = PriceLevel(month, false) * priceLevel;
-        var wageScale = WageScale(old, nominalBase) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old) *
+        var memory = authority?.EconomyReport?.Links?.Cycle;
+        var wageScale = WageScale(old, nominalBase) * (1 + (memory?.ExpectedWages ?? 0)) * potential * wageFactor * NorthSeaEconomy.Bargaining(authority, old) *
             ResidentWorkforce.ContractPay(authority, contractJobs, industry.Jobs + services.Jobs) * NegotiatedPay(authority);
         var renewal = Renewal(month);
         wageScale *= PayrollAdjustment(old.Accounts, (industry.WageBase + services.WageBase) * wageScale, renewal);
@@ -553,6 +554,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         {
             // Firms avoid exposed districts when rebuilding production lines.
             var safe = 1 - 2 * Math.Clamp(old.District?.Damage ?? 0, 0, 1);
+            if (markets.Cycle is { } cycle)
+                investmentSpending *= 1 + .1 * cycle.Investment - .035 * cycle.CreditScar;
             investmentSpending *= 1 - .18 * markets.Bonds.Crowding + .18 * safe * markets.Defence.Relocated
                 - .04 * markets.Bonds.Conflict;
         }
@@ -598,7 +601,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             authority?.EconomyReport?.Industries.FirstOrDefault(b => b.Name == sector) is { ValueAdded: > 0 } branch)
         {
             var exposure = Math.Clamp(AmericanState.For(region.Id)?.Concentration ?? 1.5, 1, 4);
-            var shock = Math.Clamp(branch.Demand / branch.ValueAdded - 1, -.4, .4) * .035 * exposure;
+            var cluster = Math.Clamp((branch.Medium + 4d * branch.Large) / Math.Max(1, branch.Small)
+                * (old.Transport?.MotorwayQuality ?? 50) / 100, 0, 1);
+            var shock = Math.Clamp(branch.Demand / branch.ValueAdded - 1, -.4, .4) * .035 * exposure
+                + .005 * cluster * Math.Clamp(branch.Profit / branch.ValueAdded, -.5, .5);
             if (sector is "Tourism" or "Finance" or "IT and communications" or "Transport")
                 industryInvestmentShare -= shock * industryInvestmentShare * (1 - industryInvestmentShare);
             else capacity *= 1 + shock;
@@ -787,6 +793,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var industrialOrders = goodsOrders + investmentOrders + constructionOrders + industrialTrade.ExportUnits;
         var serviceDemand = serviceOrders + travelServices + investmentServiceOrders;
         var benchmark = PriceLevel(month, true) * priceLevel;
+        // Expectation and imported input mark-ups affect marginal costs. The
+        // actual price impulse is applied only once below, after price controls.
+        if (memory != null)
+            benchmark *= 1 + .6 * memory.ExpectedWages + memory.Markup;
         var localUnitLaborCost = (calibratedMarket ? benchmark * Math.Pow(old.PriceIndex / nominalBase, 0.24) : Math.Pow(old.PriceIndex, 0.4)) /
             Math.Sqrt(Math.Max(0.01, old.Technology / (old.TechnologyReference ?? 1)));
         var tariffCost = passThrough * (industrialTrade.TariffDue + industrialTrade.EnergyDuty) /
@@ -829,7 +839,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 Industry = nextPrices.Industry * (1 + system.PriceShock),
                 Services = nextPrices.Services * (1 + system.PriceShock)
             };
-        if (crisis is { PriceImpulse: > 0 })
+        if (crisis is { PriceImpulse: > 0 or < 0 })
         {
             var factor = 1 + crisis.PriceImpulse;
             benchmark *= factor;
@@ -1051,6 +1061,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var friction = authority.EconomyReport is { } market
             ? Math.Min(1, AlpineEconomy.Fees(authority) / .025) * AlpineEconomy.Matching(region, market) : 0;
         var rebound = RegionalBalance.RecoveryHiring(demand, _opening.Employment, years, shortage);
+        if (authority.EconomyReport?.Links?.Cycle is { } cycleMemory)
+            rebound -= .016 * cycleMemory.SalesPressure + .012 * cycleMemory.SkillLoss;
         return Math.Max(matching, rebound) - disruption - friction
             + RegionalBalance.EmployerShock(region.Id, authority.EconomyReport);
     }
@@ -1145,7 +1157,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         {
             var span = Math.Min(elapsed, year == start.Year ? 13 - start.Month : 12);
             var observed = year == start.Year ? region.OpeningInflation ?? 0 : historical?.FirstOrDefault(item => item.Year == year)?.Inflation;
-            level *= Math.Pow(1 + Math.Clamp(observed ?? 0.02, -0.15, 1.0), span / 12d);
+            // Wage agreements signed at opening roll off, even in the absence
+            // of later observations. Carry only the extreme component, with
+            // the same decay for deflation and very high inflation everywhere.
+            var initial = region.OpeningInflation ?? .02;
+            var residue = Math.Clamp(initial - .12, 0, .6) + Math.Clamp(initial, -.08, 0);
+            var carry = .02 + .35 * residue * Math.Pow(.35, year - start.Year - 1);
+            level *= Math.Pow(1 + Math.Clamp(observed ?? carry, -0.15, 1.0), span / 12d);
             elapsed -= span;
         }
         // The opening calibration has ended. The price and payroll bases

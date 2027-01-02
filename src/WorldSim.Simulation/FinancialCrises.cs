@@ -64,6 +64,9 @@ internal static class FinancialCrises
         var months = prior.Treasury.DistressMonths;
         var consent = Math.Clamp(.06 * months + .35 * (prior.Funding?.Stress ?? 0) +
             .25 * (settled.Society?.Administration ?? 50) / 100, 0, 1);
+        if (prior.Links is { } market)
+            consent = Math.Clamp(consent + .1 * (1 - market.Bonds.Access) -
+                .06 * market.Bonds.ForeignDemand, 0, 1);
         var program = annualReview ? Workout(opening, debtRatio, dollarPrices) : 0;
         if (program == 0 && (months < 6 || debtRatio < .8 || consent < .66)) return settled;
 
@@ -149,6 +152,22 @@ internal static class FinancialCrises
             premium = Math.Max(premium, oil.ExchangeControls * (.19 + scarcity + oil.Stress + oil.Leakage));
             var passThrough = oil.MoneyPressure * (.045 + .81 * Math.Pow(oil.Stress, 4)) * (1 - .35 * oil.Dollarization);
             impulse = Math.Max(impulse, Math.Clamp(Math.Min(passThrough, 10_000 / multiplier - 1), 0, .66));
+        }
+        // One price level cannot identify a trend. Require two actual closes.
+        if (country.EconomyReport is { History.Length: >= 2, Links.Cycle: { } cycle } && !collapse)
+        {
+            // Reserve money grows only with funded purchases. Substitution
+            // into foreign money initially accelerates spending, then weakens
+            // pass-through once most payments use a different unit.
+            var printed = (country.EconomyReport.BalanceSheet?.Purchases ?? 0) /
+                Math.Max(.001, treasury.AnnualNominal ?? 12 * country.EconomyReport.History[^1].Nominal);
+            var unanchored = cycle.Distrust * (1 - external.Independence);
+            var spiral = .16 * cycle.ExpectedPrices + .11 * cycle.ExpectedWages
+                + .026 * (cycle.Velocity - 1) + Math.Clamp(printed, 0, .04) * unanchored;
+            var deflation = .003 * cycle.Slack * (1 - cycle.Distrust);
+            var monthly = Math.Clamp(spiral * (ownCurrency ? 1 : .25) - deflation, -.005, .07);
+            if (impulse == 0 || monthly > impulse)
+                impulse = Math.Clamp(monthly, Math.Min(0, .65 / multiplier - 1), Math.Max(0, 10000 / multiplier - 1));
         }
         var relief = country.Budget?.DebtRelief ?? 0;
         var cooldown = relief > 0 ? 120 : Math.Max(0, (old?.ReliefCooldown ?? 0) - 1);

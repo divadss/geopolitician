@@ -438,7 +438,7 @@ public sealed partial class WorldEngine
                     a.Expenditure.FixedInvestment * (1 + .12 * country.Effect("Housing")), definition.MonthlyOutputMillions * before.PriceIndex, bankRate, region.Employment, creditShare + .32 * (old?.Links?.Credit.Speculation ?? 0), size, before.District?.Damage ?? 0, pressure, regionalData?.Price / 119600d ?? localCost,
                     _scenario.GlobalCalibration ? RegionalBalance.VisitorLoad(a.Tourism, residents) : 0,
                     regionalData?.Rent / 602d, regionalData?.PerCapita / 30000d ?? 1,
-                    world.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Construction ?? 1);
+                    world.Security?.PlayerEffects?.GetValueOrDefault(region.Id)?.Construction ?? 1, old?.Links?.Cycle);
                 regions[i] = region with { Housing = housing };
                 homes.Add(housing);
                 nominal += region.NominalOutput * factor;
@@ -491,16 +491,14 @@ public sealed partial class WorldEngine
             double Weighted(Func<HousingMarket, double> read) => homes.Sum(h => read(h) * h.Homes) / Math.Max(1, stock);
             var housingMarket = new HousingMarket(stock, homes.Sum(h => h.Built), Weighted(h => h.Vacancy), Weighted(h => h.Price),
                 Weighted(h => h.Rent), Weighted(h => h.RentBurden), Weighted(h => h.MortgageBurden),
-                homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key);
+                homes.GroupBy(h => h.Phase).MaxBy(g => g.Sum(h => h.Homes))!.Key)
+            { Unfinished = homes.Sum(h => h.Unfinished), ForcedSales = homes.Sum(h => h.ForcedSales) };
             var labour = EnterpriseEconomy.Labour(country, workforce, shortages, surplus, tech / Math.Max(1, workforce),
                 ids.Length, employment?.GetValueOrDefault(country.Id));
             if (flow.Mobility is not null) labour = labour with { Mobility = flow.Mobility };
             if (flow.Mobility != null && WorkPermits.ResidentGroups(country.Id))
-                labour = labour with
-                {
-                    Residents = ResidentWorkforce.Split(labour, country.Development!.Observation.Population,
-                        flow.ForeignResidents, WorkPermits.WageRatio(country.Id), country.Institutions?.Practice.Ownership.Industry.Public ?? .5)
-                };
+                labour = ResidentWorkforce.Split(labour, observation.Population, flow.ForeignResidents,
+                    WorkPermits.WageRatio(country.Id), country.Institutions?.Practice.Ownership.Industry.Public ?? .5);
             // Annualize only missing months at opening. A single harvest month is not an annual GDP estimate.
             var comparable = ComparableHistory(world, country, month);
             var annualNominal = EconomicFinance.AnnualNominal(comparable, _openingOutput[index], nominal);
@@ -732,7 +730,7 @@ public sealed partial class WorldEngine
                 {
                     Stocks = flow.AdaptingInputsUsd > 0 && d.Stocks != null
                         ? d.Stocks with { AdaptingUsd = flow.AdaptingInputsUsd } : d.Stocks,
-                    FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28, 0, .25))
+                    FertilityFactor = d.FertilityFactor * (1 - Math.Clamp(housingMarket.RentBurden - .28 + .2 * Math.Max(0, housingMarket.MortgageBurden - .4), 0, .25))
                     * (report.BalanceSheet is { } household ? 1 - MatureEconomy.FamilyCost(report)
                         - household.DeferredBirths + .85 * (old?.BalanceSheet?.DeferredBirths ?? 0) : 1)
                 }

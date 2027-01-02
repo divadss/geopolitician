@@ -133,6 +133,7 @@ public sealed partial class WorldEngine
             var standard = Score(22 * d.Health + 18 * d.Education + 20 * d.Observation.Employment + 12 * access +
                 14 * (1 - living.ConsumptionPressure) + 14 * (1 - Unit(e.Housing.RentBurden)) + 6 * realIncome -
                 16 * pollution - 8 * stress - 20 * d.Observation.Shortfall -
+                5 * (e.Links?.Cycle?.HouseholdStress ?? 0) -
                 (c.CivicAccess is { } controls ? 14 * controls.Malnutrition + 10 * controls.PowerShortage +
                     7 * controls.Exit + 8 * controls.Rationing * AccessModel.RationBurden(c) : 0));
             // JGSS measures current happiness and specific domains separately

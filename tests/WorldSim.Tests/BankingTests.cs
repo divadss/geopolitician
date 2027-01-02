@@ -273,12 +273,19 @@ public sealed class BankingTests
         }).Advance(beforeClose, false);
 
         var bank = Bank(observed, "CZE");
-        Assert.Equal(1600, bank.Flows!.Withdrawals);
+        // The observed withdrawal is in addition to endogenous withdrawals.
+        // Settle both branches from the same ledger on each test date.
+        Assert.Equal(1600, bank.Flows!.Withdrawals - Bank(baseline, "CZE").Flows!.Withdrawals, 7);
         Assert.Equal(0, bank.Flows.UnpaidWithdrawals);
         Assert.Equal(1600, Bank(baseline, "CZE").Balance.LiquidAssets - bank.Balance.LiquidAssets, 6);
         Assert.Equal(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity, 6);
         Assert.Single(observed.Events, item => item.Type == "bank_deposit_withdrawals" && item.CountryId == "CZE");
-        Assert.Equal(0, Bank(Through(engine, observed, new DateOnly(2000, 8, 1)), "CZE").Flows!.Withdrawals);
+        var july = Through(engine, observed, new DateOnly(2000, 7, 31));
+        var regular = new WorldEngine(scenario with
+        {
+            Banking = [.. scenario.Banking!.Value.Select(item => item with { Shocks = null })]
+        }).Advance(july, false);
+        Assert.Equal(Bank(regular, "CZE").Flows!.Withdrawals, Bank(engine.Advance(july, false), "CZE").Flows!.Withdrawals);
     }
 
     private static Scenario Load(string filename) =>

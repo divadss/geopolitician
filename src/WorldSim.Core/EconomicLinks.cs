@@ -9,7 +9,17 @@ public sealed record EconomicLinks(ImmutableArray<Producer> Producers, Immutable
     ImmutableArray<BankGroup> Banks, CreditCycle Credit, PublicMarket Bonds, DefenceEconomy Defence,
     ImmutableArray<GrowthContribution> Growth, ImmutableList<EconomicSample> Series,
     ImmutableArray<ShockRecord> Shocks, double Bottleneck, double OfferShare, double OrderFactor,
-    double ExportFactor, double Integration, double LivingPressure);
+    double ExportFactor, double Integration, double LivingPressure)
+{
+    public Transmission? Cycle { get; init; }
+}
+
+// Monthly expectations are rates, not price levels. Scars, arrears and
+// contract shares survive elections. The ledger contains no future outcomes.
+public sealed record Transmission(double ExpectedPrices, double ExpectedWages, double Velocity, double Distrust,
+    double CreditScar, double RateLag, double Standards, double SalesPressure, double PartnerGap,
+    double Slack, double SkillLoss, double Investment, double ForcedSales, double ForeignCapital,
+    double ContractLoss, double Markup, double Exposure, double InsuranceCost, double HouseholdStress);
 
 public sealed record Producer(string Name, double Installed, double Operable, double Used, double Inputs,
     double Orders, double Delivered, double Backlog, double ImportShare, double Substitution, double LeadMonths,
@@ -33,7 +43,10 @@ public sealed record HouseholdBasket(int Fifth, double Essential, double Regular
 public sealed record BankGroup(string Name, double Business, double Consumer, double Mortgages,
     double InterbankAssets, double InterbankDebt, double ParentStress, double Stress);
 public sealed record CreditCycle(double MortgageRate, double Speculation, double Collateral,
-    double Run, double Insured, double Rescue, double EquityIndex, double WealthEffect);
+    double Run, double Insured, double Rescue, double EquityIndex, double WealthEffect)
+{
+    public double? FixedCoupon { get; init; }
+}
 public sealed record PublicMarket(double ShortRate, double MediumRate, double LongRate, double Due,
     double DomesticDemand, double ForeignDemand, double Access, double Evasion, double Pensions,
     double Transfers, double FiscalImpulse, double Crowding, double Conflict);

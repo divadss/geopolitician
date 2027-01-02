@@ -19,9 +19,24 @@ internal static class ResidentWorkforce
 
     // Foreign-born communities proxy non-citizens where nationality stocks are absent.
     // Split already settled residents, jobs and payroll without adding new entitlements.
-    internal static ResidentLabour Split(LabourMarket labour, long population, long foreignBorn,
+    internal static LabourMarket Split(LabourMarket labour, long population, long foreignBorn,
         double contractWage, double publicOwnership)
     {
+        // Payroll covers the month, whereas the population is a closing stock.
+        // Following exits or border changes, scale the resident headcounts together
+        // without clawing back wages earned by people who have since left.
+        if (labour.Workforce > population)
+        {
+            var weight = population / labour.Workforce;
+            labour = labour with
+            {
+                Workforce = population,
+                Unemployed = Math.Min(population, labour.Unemployed * weight),
+                LongTerm = labour.LongTerm * weight,
+                Retrained = labour.Retrained * weight,
+                ProgrammeTraining = labour.ProgrammeTraining * weight
+            };
+        }
         var foreign = Math.Clamp(foreignBorn, 0, population);
         var citizens = population - foreign;
         var contracts = Math.Min(labour.Mobility?.TemporaryWorkers ?? 0, foreign);
@@ -29,15 +44,19 @@ internal static class ResidentWorkforce
         var workers = Math.Clamp(contracts + .32 * other, Math.Max(0, labour.Workforce - citizens),
             Math.Max(0, Math.Min(labour.Workforce, foreign)));
         var local = labour.Workforce - workers;
+        var maxJobless = Math.Min(labour.Unemployed, workers);
         var jobless = Math.Clamp(labour.Unemployed * workers * .26 / Math.Max(1, local + workers * .26),
-            Math.Max(0, labour.Unemployed - local), Math.Min(labour.Unemployed, workers));
+            Math.Clamp(labour.Unemployed - local, 0, maxJobless), maxJobless);
         var employed = labour.Workforce - labour.Unemployed;
         var civil = Math.Clamp((local - labour.Unemployed + jobless) * (.35 + .4 * publicOwnership)
             + .06 * (workers - jobless), 0, employed);
         var premium = 1 + .6 * (1 - contractWage);
         var wage = employed > 0 ? employed / (employed + civil * (premium - 1)) : 1;
-        return new(citizens, contracts, other, local, workers, labour.Unemployed - jobless, jobless,
-            civil, employed - civil, wage * premium, wage);
+        return labour with
+        {
+            Residents = new(citizens, contracts, other, local, workers, labour.Unemployed - jobless, jobless,
+                civil, employed - civil, wage * premium, wage)
+        };
     }
 
     internal static double CitizenShare(ResidentLabour r) =>

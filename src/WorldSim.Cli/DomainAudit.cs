@@ -286,6 +286,13 @@ internal sealed class DomainAudit(SecurityState opening, DateOnly openingDate)
                 r["businessConfidence"] = social.BusinessConfidence;
                 r["administration"] = social.Administration;
             }
+            if (c.PublicAffairs?.Recreation is { } recreation)
+            {
+                r["cultureAccess"] = recreation.Culture;
+                r["sportStrength"] = recreation.SportStrength;
+                r["sportParticipation"] = recreation.Participation;
+                r["softPower"] = recreation.SoftPower;
+            }
             if (c.EconomyReport is { } economy) r["inequality"] = economy.Households.Gini;
             if (c.Progress?.Review?.Affairs?.History.LastOrDefault() is { } pressure) r["crisisPressure"] = pressure.Score;
             if (c.Politics is { } politics)

@@ -25,10 +25,11 @@ internal static partial class EconomicLinksModel
             var prices = (previous?.PriceIndex ?? 1) * (1 + change);
             var tenant = Unit(r.Housing.RentBurden * 3 / g.Fifth);
             var mortgage = Unit(r.Housing.MortgageBurden * (1 + 6 * (fixedRate - loan)) * 3 / g.Fifth);
-            var service = g.DebtService + g.Debt * owner * (fixedRate - loan) / 12;
+            var service = g.DebtService;
             var defaults = g.Debt * .04 * Unit(Ratio(service, g.Income + g.Savings) - .25 + .16 * war.Rationing);
             var confidence = Ease(previous?.Confidence ?? .8, Unit(.95 - .4 * g.EssentialShare
-                - 2 * Math.Max(0, change) - (r.Funding?.Stress ?? 0) - .3 * war.Rationing), .3);
+                - 2 * Math.Max(0, change) - (r.Funding?.Stress ?? 0)
+                - .16 * (old?.Links?.Cycle?.SalesPressure ?? 0) - .18 * Unit(Ratio(service, g.Income)) - .3 * war.Rationing), .3);
             var deferral = (1 - essential) * .28 * (1 - confidence) * g.Expenses;
             var deferred = (previous?.Deferred ?? 0) * (1 - .25 * confidence) + deferral;
             var liquid = g.Savings * (.98 - .07 * g.Fifth);
@@ -46,10 +47,14 @@ internal static partial class EconomicLinksModel
         var last = c.EconomyReport?.Links;
         var f = r.Finance;
         var rate = c.Banking?.NewLoanRate ?? .05;
-        var repriced = Ease(last?.Credit.MortgageRate ?? rate, rate, .25 + .75 / 60);
+        // Floating contracts reset now. Only maturing fixed loans reprice.
+        var floating = Math.Clamp(.15 + .45 * (1 - r.External.Credibility) + .25 * f.ForeignRisk, .1, .9);
+        var fixedLoan = Ease(last?.Credit.FixedCoupon ?? last?.Credit.MortgageRate ?? rate, rate, 1d / 60);
+        var repriced = floating * rate + (1 - floating) * fixedLoan;
         var bubble = Ease(last?.Credit.Speculation ?? 0, Unit((.06 - rate) * 8 + .3 * (f.CreditBoom ? 1 : 0)
             - 2 * r.Housing.Vacancy + .18 * Math.Max(0, r.Housing.Price - 1)), .08);
-        var collateral = groups.Sum(b => b.Property) * (1 - .24 * bubble);
+        var fireSale = last?.Cycle?.ForcedSales ?? 0;
+        var collateral = groups.Sum(b => b.Property) * (1 - .24 * bubble - .25 * fireSale);
         var underwater = Unit(Ratio(f.Mortgages - collateral, f.Mortgages));
         var customers = Unit(Ratio(groups.Sum(b => b.Defaults), f.ConsumerLoans + f.Mortgages) * 12);
         var producers = Unit(Ratio(plants.Sum(p => p.Risk * p.Loans), f.BusinessLoans));
@@ -63,7 +68,10 @@ internal static partial class EconomicLinksModel
             var h = housing * f.Mortgages;
             var loss = (last?.Banks[counterparty].Stress ?? 0) * claims;
             var stress = Unit(Ratio(b * producers + u * customers + h * underwater + loss, b + u + h + claims)
-                + .25 * parent + .4 * (r.Crisis?.BankingStress ?? 0));
+                + .25 * parent + .4 * (r.Crisis?.BankingStress ?? 0)
+                + .12 * (last?.Cycle?.CreditScar ?? 0) + .18 * fireSale * housing
+                + .22 * Unit(Ratio(r.Crisis?.DebtRelief ?? 0, c.Banking?.Balance.Equity ?? 0))
+                  * (1 - parent) * (1 - Unit(Ratio(r.Treasury.ForeignHeld, c.Debt))));
             return new(name, b, u, h, claims, funded, parent, stress);
         }
         ImmutableArray<BankGroup> banks = [
@@ -71,12 +79,12 @@ internal static partial class EconomicLinksModel
             Group("business", .63, .18, .16, .55 * funds, funds, 0, 2),
             Group("international", .21, .18, .12, .35 * funds, .55 * funds, foreign, 0)];
         var insured = Math.Min(f.InsuredDeposits, c.Banking?.Balance.Deposits ?? 0);
-        var run = Unit(banks.Max(g => g.Stress) - .33) * .12 * (1 - Unit(Ratio(insured, c.Banking?.Balance.Deposits ?? 0)));
+        var run = Unit(banks.Max(g => g.Stress) + .2 * (last?.Cycle?.Distrust ?? 0) - .33) * .12 * (1 - Unit(Ratio(insured, c.Banking?.Balance.Deposits ?? 0)));
         var equity = Ratio(plants.Sum(p => p.EquityIndex * p.Used), plants.Sum(p => p.Used));
         var assets = Ratio(groups.Sum(g => g.Securities), r.Households.Groups.Sum(g => g.Income));
         var wealth = Math.Clamp(.007 * assets * (Ratio(equity, last?.Credit.EquityIndex ?? 100) - 1), -.018, .018);
         return (banks, new(repriced, bubble, collateral, run, insured,
-            c.Banking?.Flows?.Intervention?.PublicEquityPurchase ?? 0, equity, wealth));
+            c.Banking?.Flows?.Intervention?.PublicEquityPurchase ?? 0, equity, wealth) { FixedCoupon = fixedLoan });
     }
 
     private static PublicMarket Treasury(CountryState c, EconomicReport r, ImmutableArray<BankGroup> banks,
@@ -88,10 +96,13 @@ internal static partial class EconomicLinksModel
         var stress = Unit(.45 * (r.Funding?.Stress ?? 0) + .25 * banks.Average(g => g.Stress) +
             .45 * Unit(t.DebtRatio - .85) + .12 * t.DistressMonths);
         var previous = c.EconomyReport?.Links?.Bonds;
-        var access = Ease(previous?.Access ?? 1, 1 - stress, .13);
+        var scar = Unit((r.Crisis?.ReliefCooldown ?? 0) / 120d);
+        var access = Ease(previous?.Access ?? 1, (1 - stress) * (1 - .7 * scar), .13);
         var shortRate = b?.NewBorrowingRate ?? .03;
         var medium = Math.Max(0, shortRate + .004 + .014 * stress - .08 * Math.Max(0, shortRate - .12));
-        var longRate = medium + .008 + .015 * (1 - r.External.Credibility);
+        var refinancing = Unit(Ratio(t.Refinanced, nominal));
+        var longRate = Math.Max(0, medium + .008 + .015 * (1 - r.External.Credibility)
+            + .022 * scar + .012 * refinancing - .07 * Unit(shortRate - .10));
         var domestic = Unit(.69 + .18 * military.Conversion - stress + .3 * (medium - shortRate));
         var foreign = Unit((.23 + medium) * r.External.Openness * access * (1 - r.External.ExchangePressure));
         var evasion = Unit(t.InformalShare * (.9 - .007 * (c.Society?.Administration ?? 50)));

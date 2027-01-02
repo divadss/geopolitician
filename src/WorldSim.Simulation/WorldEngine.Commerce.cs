@@ -101,6 +101,33 @@ public sealed partial class WorldEngine
                 id = split.Parent;
             return id;
         }
+        // Distribute a bounded share of realised profit to existing owners.
+        // Reinvested earnings are both primary income and a matching FDI flow.
+        foreach (var (i, host) in world.Countries.Index())
+        {
+            if (host.Progress?.Finance is not { CapitalUsd: > 0 } finance ||
+                host.EconomyReport is not { Links.Cycle: { } cycle } r) continue;
+            var profit = Math.Max(0, r.Industries.Sum(b => b.Profit)) / Math.Max(.001, r.Links.Fx.Quote);
+            var pool = Math.Min(.003 * finance.CapitalUsd, profit * cycle.ForeignCapital);
+            if (pool <= 0) continue;
+            foreach (var investor in finance.Investors)
+            {
+                if (investor.CapitalUsd <= 0 || !_countryIndex.TryGetValue(investor.Partner, out var owner)
+                    || owner == i || wars.Contains(Geography().Keys[owner, i])
+                    || sanctions?.Contains(Geography().Keys[owner, i]) == true) continue;
+                var dividend = pool * investor.CapitalUsd / finance.CapitalUsd *
+                    TradeAccess.Fraction(host.Id, investor.Partner, month, TradeSector.Payments, world.Security);
+                if (dividend <= 0) continue;
+                var retained = sanctioned.Contains(host.Id) && un!.Contains(investor.Partner) ? 0 :
+                    dividend * Math.Clamp(.4 + .25 * cycle.Investment - .3 * cycle.CreditScar, 0, .8)
+                    * TradeAccess.Fraction(investor.Partner, host.Id, month, TradeSector.Investment, world.Security);
+                accounts[i].Income -= dividend;
+                accounts[owner].Income += dividend;
+                accounts[i].Inward += retained;
+                accounts[owner].Outward += retained;
+                if (retained > 0) accounts[i].Link(investor.Partner, retained, 0, investor.Stress);
+            }
+        }
         var budget = world.Countries.Select(c => c.Institutions?.UsesMoney == false ? 0 :
             (c.Development?.Observation.NominalOutputUsd ?? 0) * (EconomicHistory.Commerce(Origin(c.Id))?.Outward ?? 0)
             * (1 - .6 * (c.EconomyReport?.Funding?.Stress ?? 0))).ToArray();
@@ -539,6 +566,13 @@ public sealed partial class WorldEngine
                     accounts[i].Inward - accounts[i].Outward;
                 demand[i] = ImportWindow(accounts[i].Imports, demand[i], receipts, prior.Links?.Fx.LiquidUsd ?? fx.LiquidUsd);
             }
+            if (prior?.Links is { Fx.Shortage: > .12 } paymentWindow && prior.External.ImportsUsd > 0)
+            {
+                var resources = paymentWindow.Fx.LiquidUsd / 3 + prior.External.ExportsUsd +
+                    Math.Max(0, prior.External.TransfersUsd + prior.External.IncomeUsd) + accounts[i].Inward;
+                var gap = Math.Max(0, demand[i] - Math.Max(0, resources - accounts[i].Imports));
+                demand[i] -= gap * Math.Clamp(paymentWindow.Fx.Shortage, 0, .95);
+            }
             accounts[i].Other = new OtherTrade(0, 0, 0, 0, 0)
             {
                 Orders = new(requestedValue, funded, demand[i], 0),
@@ -628,6 +662,7 @@ public sealed partial class WorldEngine
             var area = world.International?.Areas.FirstOrDefault(a => a.Members.Contains(buyer.Id));
             var established = buyer.EconomyReport?.Suppliers.ToDictionary(s => s.Supplier, s => s.DeliveredUsd);
             var contracts = established?.Values.Sum() ?? 0;
+            var continuity = buyer.EconomyReport?.Links?.Partners.ToDictionary(p => p.Country);
             var average = AverageDelivery(books[i].Old);
             var repeatable = IndustrialOrders(accounts[i].Other!.Orders!.RequestedUsd * quotedShare[i], machinery[i], substitutes[i]);
             for (var j = 0; j < count; j++)
@@ -661,6 +696,15 @@ public sealed partial class WorldEngine
                 var share = (history?.Amount ?? 0) / Math.Max(.001, books[i].Past);
                 var friction = DeliveryFriction(history, average, TrialDuty(seller.Id, buyer.Id), books[i].GoodsShare);
                 var loyalty = .66 * legacy * lane.Share * incumbency[j] + (.68 - .5 * legacy) * share;
+                var incumbent = continuity?.GetValueOrDefault(seller.Id);
+                if (incumbent is { ImportsUsd: > 0 })
+                {
+                    var term = Math.Min(1, incumbent.Months / 18d);
+                    loyalty *= 1 + .18 * term * incumbent.Reliability;
+                    friction *= 1 + .04 * (1 - term) * (1 - incumbent.Reliability);
+                }
+                else if (contracts > 0 && history == null)
+                    friction *= 1 + .055 * books[i].GoodsShare;
                 var gravity = supply[j] / total * (1 + 4 * repeatable * repeat) * (1 + 3 * ties);
                 var strategic = books[i].Policy;
                 if (strategic?.Partner == seller.Id && ties > 0) preference *= 1.6;
